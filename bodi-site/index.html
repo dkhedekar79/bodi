@@ -403,6 +403,250 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;paddin
 .pill3 .art{height:220px}
 .pill3 .fcard h3{font-size:23px}
 
+/* ===================== v6: polish layer ===================== */
+
+/* ---- Mascot: glossy, shaded, sparkly eyes, cheeks ---- */
+.blob{
+  background:
+    radial-gradient(22% 18% at 30% 24%,rgba(255,255,255,.75),rgba(255,255,255,0) 70%),
+    radial-gradient(14% 10% at 24% 66%,rgba(255,120,140,.55),rgba(255,120,140,0) 70%),
+    radial-gradient(14% 10% at 76% 66%,rgba(255,120,140,.55),rgba(255,120,140,0) 70%),
+    radial-gradient(120% 110% at 35% 25%,#FFB27A 0%,#FF7B3A 42%,#E8521A 78%,#C8400F 100%);
+  box-shadow:inset -3px -5px 8px rgba(140,30,0,.28),inset 3px 3px 6px rgba(255,230,210,.35),0 4px 10px -3px rgba(200,64,15,.45);
+}
+.blob::before,.blob::after{top:38%;width:15%;height:23%;background:radial-gradient(circle at 38% 30%,#fff 0 16%,#1B100A 26%)}
+.blob::before{left:28%}.blob::after{right:28%}
+.blob.happy::before,.blob.happy::after{background:none;height:12%;top:44%;border:solid #1B100A;border-width:2px 2px 0 2px;border-radius:50% 50% 0 0;animation:none}
+.buddy .blob{animation:bob 3.2s ease-in-out infinite,glow 2.6s ease-out infinite}
+@keyframes glow{0%{box-shadow:inset -3px -5px 8px rgba(140,30,0,.28),inset 3px 3px 6px rgba(255,230,210,.35),0 4px 10px -3px rgba(200,64,15,.45),0 0 0 0 rgba(240,104,42,.35)}
+  80%,100%{box-shadow:inset -3px -5px 8px rgba(140,30,0,.28),inset 3px 3px 6px rgba(255,230,210,.35),0 4px 10px -3px rgba(200,64,15,.45),0 0 0 14px rgba(240,104,42,0)}}
+
+/* ---- Nudge card ---- */
+.buddy{gap:12px;align-items:flex-end}
+.bub{position:relative;width:min(318px,100%);padding:12px 14px 13px;border-radius:18px 18px 6px 18px;
+  background:rgba(255,255,255,.82);backdrop-filter:blur(22px) saturate(1.8);-webkit-backdrop-filter:blur(22px) saturate(1.8);
+  box-shadow:0 0 0 .5px rgba(0,0,0,.12),0 1px 0 rgba(255,255,255,.8) inset,0 18px 40px -14px rgba(20,20,40,.45),0 4px 10px -4px rgba(0,0,0,.12);
+  font-size:14px;line-height:1.42;letter-spacing:-.005em;color:#141416}
+.bub.on{animation:nudge .5s cubic-bezier(.2,.9,.25,1.25)}
+@keyframes nudge{from{opacity:0;transform:translateY(10px) scale(.94);transform-origin:bottom right}}
+.bub .meta{display:flex;align-items:center;gap:7px;margin:0 0 6px;font-size:11.5px;color:#7A7A80;font-weight:500}
+.bub .meta::before{content:"";width:18px;height:18px;border-radius:46% 54% 50% 50%/55% 52% 48% 45%;flex:none;
+  background:radial-gradient(circle at 36% 44%,#1B100A 0 9%,transparent 11%),radial-gradient(circle at 64% 44%,#1B100A 0 9%,transparent 11%),radial-gradient(120% 110% at 35% 25%,#FFB27A,#FF7B3A 45%,#E8521A 85%)}
+.bub .meta::after{content:"";width:5px;height:5px;border-radius:50%;background:#34C759;order:-1;display:none}
+.bub .meta b,.bub .meta strong{color:#141416}
+.keys{gap:6px;margin-top:11px}
+.key{height:30px;padding:0 12px;border-radius:10px;background:rgba(0,0,0,.055);font-size:12.5px;font-weight:600;color:#1D1D1F;box-shadow:inset 0 0 0 .5px rgba(0,0,0,.06)}
+.key.go{background:linear-gradient(180deg,#FF8443,#F0612A);color:#fff;box-shadow:0 1px 0 rgba(255,255,255,.25) inset,0 4px 10px -4px rgba(240,97,42,.7)}
+.key.go kbd{background:rgba(255,255,255,.22);color:#fff}
+kbd{font:600 10px var(--f);border-radius:5px;padding:2px 5px;background:rgba(0,0,0,.07)}
+.status-pill{display:inline-flex;align-items:center;gap:6px;margin-top:6px;font-size:11px;font-weight:600;color:#5E5E63;background:rgba(255,255,255,.75);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:999px;padding:4px 9px;box-shadow:0 0 0 .5px rgba(0,0,0,.08)}
+.status-pill i{width:6px;height:6px;border-radius:50%;background:#34C759;box-shadow:0 0 0 3px rgba(52,199,89,.18)}
+
+/* ---- macOS window + Chrome ---- */
+.win{border-radius:12px;box-shadow:0 0 0 .5px rgba(0,0,0,.22),0 30px 70px -20px rgba(15,15,35,.45),0 10px 24px -10px rgba(0,0,0,.18)}
+.panel:not(.pad) .win{border-radius:12px 12px 0 0}
+.chrome{height:42px;background:linear-gradient(#ECECEB,#E3E3E1);border-bottom:0;padding:0 10px;gap:12px;align-items:flex-end}
+.chrome .lights{align-self:center}
+.lights i{width:12px;height:12px;box-shadow:inset 0 0 0 .5px rgba(0,0,0,.18)}
+.tabs,.atabs{align-self:flex-end;gap:0}
+.tab,.atab{height:34px;border-radius:10px 10px 0 0;padding:0 14px;font-size:12px;position:relative;color:#4A4A4F}
+.tab:not(.on)+.tab:not(.on)::before,.atab:not(.on)+.atab:not(.on)::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:1px;background:rgba(0,0,0,.14)}
+.tab.on,.atab.on{background:#fff;box-shadow:none;color:#1D1D1F}
+.fav{border-radius:3px;width:14px;height:14px}
+.omni{display:flex;align-items:center;gap:12px;height:40px;padding:0 12px;background:#fff;border-bottom:1px solid #E7E7E5;color:#8A8A8F;font-size:15px;min-width:0}
+.omni .nav3{display:flex;gap:14px;flex:none}
+.omni .url{flex:1;min-width:0;height:28px;border-radius:999px;background:#F1F1EF;display:flex;align-items:center;gap:8px;padding:0 12px;font-size:12.5px;color:#3A3A3E;white-space:nowrap;overflow:hidden}
+.omni .url::before{content:"";width:9px;height:11px;flex:none;border-radius:2px;background:#8A8A8F;clip-path:polygon(15% 45%,15% 30%,30% 8%,70% 8%,85% 30%,85% 45%,100% 45%,100% 100%,0 100%,0 45%,28% 45%,28% 32%,38% 20%,62% 20%,72% 32%,72% 45%)}
+.omni .ext{flex:none;display:flex;align-items:center;gap:6px}
+.omni .ext .blob{--s:20px}
+
+/* ---- macOS menu bar ---- */
+.menubar{max-width:980px;margin:0 auto 14px;height:28px;border-radius:9px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 12px;
+  background:rgba(255,255,255,.32);backdrop-filter:blur(20px) saturate(1.6);-webkit-backdrop-filter:blur(20px) saturate(1.6);color:#151515;font-size:12.5px;box-shadow:0 0 0 .5px rgba(255,255,255,.35) inset}
+.menubar .l{display:flex;gap:16px;align-items:center;white-space:nowrap;overflow:hidden}
+.menubar .l b{font-weight:700}
+.menubar .r{display:flex;gap:12px;align-items:center;white-space:nowrap;font-weight:500}
+.mb-bodi{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 8px 0 4px;border-radius:7px;background:rgba(255,255,255,.55);font-weight:600;font-variant-numeric:tabular-nums;box-shadow:0 0 0 .5px rgba(0,0,0,.08)}
+.mb-bodi .blob{--s:16px}
+.mb-bodi i{width:6px;height:6px;border-radius:50%;background:#F0612A}
+@media (max-width:640px){.menubar .l span:not(:first-child),.menubar .hide-sm{display:none}}
+
+/* ---- Google Docs ---- */
+.gdocs{display:grid;grid-template-rows:auto auto auto 1fr;height:100%;background:#F8F9FA;font-family:var(--f)}
+.gd-top{display:flex;align-items:center;gap:10px;padding:8px 14px 2px;background:#F8F9FA}
+.gd-ico{width:22px;height:28px;border-radius:3px;background:linear-gradient(#4285F4,#3B78E7);position:relative;flex:none}
+.gd-ico::after{content:"";position:absolute;left:5px;right:5px;top:9px;height:11px;background:repeating-linear-gradient(#fff 0 2px,transparent 2px 4.5px)}
+.gd-t{flex:1;min-width:0}
+.gd-t b{display:block;font-size:14px;font-weight:500;color:#1F1F1F}
+.gd-menu{display:flex;gap:12px;font-size:12px;color:#444;white-space:nowrap;overflow:hidden}
+.gd-share{flex:none;height:30px;padding:0 16px;border-radius:999px;background:#C2E7FF;color:#001D35;font-size:12.5px;font-weight:600;display:flex;align-items:center}
+.gd-av{flex:none;width:28px;height:28px;border-radius:50%;background:#7B5CE6;color:#fff;display:grid;place-items:center;font-size:12px;font-weight:600}
+.gd-tools{margin:4px 12px 0;height:34px;border-radius:999px;background:#EDF2FA;display:flex;align-items:center;gap:12px;padding:0 14px;font-size:12px;color:#444;white-space:nowrap;overflow:hidden}
+.gd-tools .sep{width:1px;height:18px;background:#C7C7C7}
+.gd-tools b,.gd-tools i,.gd-tools u{font-size:13px;color:#333}
+.gd-ruler{height:14px;margin:6px 0 0;background:linear-gradient(90deg,transparent 0 calc(50% - 300px),#fff calc(50% - 300px) calc(50% + 300px),transparent 0),repeating-linear-gradient(90deg,transparent 0 9px,#D5D5D5 9px 10px) center/600px 5px no-repeat}
+.gdocs .page-area{padding-top:8px;background:#F8F9FA}
+.gdocs .page{box-shadow:0 1px 3px rgba(60,64,67,.15),0 0 0 .5px rgba(60,64,67,.12)}
+@media (max-width:640px){.gd-menu,.gd-share{display:none}}
+
+/* ---- YouTube ---- */
+.ytx{height:100%;background:#0F0F0F;color:#F1F1F1;display:grid;grid-template-rows:auto 1fr;font-family:var(--f);overflow:hidden}
+.yt-top{display:flex;align-items:center;gap:16px;padding:10px 16px}
+.yt-logo{display:flex;align-items:center;gap:5px;font-weight:700;font-size:15px;letter-spacing:-.04em;flex:none}
+.yt-logo i{width:24px;height:17px;border-radius:5px;background:#F00;position:relative}
+.yt-logo i::after{content:"";position:absolute;left:9px;top:4.5px;border-left:7px solid #fff;border-top:4px solid transparent;border-bottom:4px solid transparent}
+.yt-search{flex:1;max-width:420px;margin:0 auto;height:32px;border-radius:999px;border:1px solid #303030;background:#121212;color:#888;font-size:13px;display:flex;align-items:center;padding:0 14px}
+.yt-uav{width:28px;height:28px;border-radius:50%;background:#7B5CE6;flex:none}
+.yt-main{display:grid;grid-template-columns:1fr 250px;gap:18px;padding:4px 16px 0;min-height:0}
+.yt-player{position:relative;border-radius:12px;overflow:hidden;aspect-ratio:16/9;background:#000}
+.yt-art{position:absolute;inset:0}
+.yt-art::before{background:linear-gradient(180deg,transparent 55%,rgba(0,0,0,.55))!important}
+.yt-cap{position:absolute;left:16px;top:14px;font-weight:800;font-size:clamp(14px,2vw,22px);letter-spacing:-.03em;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.5);max-width:60%;line-height:1.05}
+.yt-ctrl{position:absolute;left:0;right:0;bottom:0;padding:0 12px 8px;font-size:11px;color:#fff}
+.yt-prog{height:3px;background:rgba(255,255,255,.3);margin-bottom:8px;border-radius:2px}
+.yt-prog i{display:block;height:100%;background:#F00;position:relative;border-radius:2px}
+.yt-prog i::after{content:"";position:absolute;right:-5px;top:-4px;width:11px;height:11px;border-radius:50%;background:#F00}
+.yt-title{font-size:15px;font-weight:650;margin-top:10px;letter-spacing:-.01em}
+.yt-ch{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:12px}
+.yt-ch small{display:block;color:#AAA;font-size:11px}
+.yt-cav{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#F5B342,#E8521A);flex:none}
+.yt-sub{margin-left:8px;height:30px;padding:0 14px;border-radius:999px;background:#F1F1F1;color:#0F0F0F;font-weight:600;display:flex;align-items:center}
+.yt-side{display:grid;gap:10px;align-content:start}
+.yt-rec{display:grid;grid-template-columns:110px 1fr;gap:8px;font-size:11.5px;line-height:1.3}
+.yt-th{aspect-ratio:16/9;border-radius:8px;display:block;position:relative;overflow:hidden}
+.yt-rec b{font-weight:600;display:block;margin-bottom:3px;color:#F1F1F1}
+.yt-rec small{color:#AAA;font-size:10.5px}
+@media (max-width:760px){.yt-main{grid-template-columns:1fr}.yt-side{display:none}}
+
+/* ---- Google Calendar ---- */
+.gcal{display:grid;grid-template-columns:210px 1fr;height:100%;background:#fff;font-family:var(--f)}
+.gc-side{border-right:1px solid #EEE;padding:14px;display:grid;gap:12px;align-content:start;font-size:12px;color:#3C4043}
+.gc-create{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px;border-radius:14px;background:#fff;box-shadow:0 1px 3px rgba(60,64,67,.3),0 4px 8px 3px rgba(60,64,67,.12);font-weight:600;font-size:13px;width:max-content}
+.gc-create::before{content:"+";font-size:20px;color:#1A73E8;font-weight:400}
+.gc-side .mini{font-size:10.5px;gap:3px}
+.gc-side .mini span{height:20px;display:grid;place-items:center}
+.gc-side .mini .t{background:#1A73E8;color:#fff;border-radius:50%}
+.gc-cals{display:grid;gap:7px}
+.gc-cals span{display:flex;gap:8px;align-items:center}
+.gc-cals i{width:13px;height:13px;border-radius:3px}
+.gc-main{display:grid;grid-template-rows:auto auto 1fr;min-width:0}
+.gc-head{display:flex;align-items:center;gap:12px;padding:12px 16px 8px}
+.gc-day{display:grid;justify-items:center;font-size:11px;color:#1A73E8;font-weight:600}
+.gc-day b{width:40px;height:40px;border-radius:50%;background:#1A73E8;color:#fff;display:grid;place-items:center;font-size:20px;font-weight:500}
+.gc-allday{margin:0 16px 6px 64px;font-size:11.5px;padding:4px 8px;border-radius:5px;background:#039BE5;color:#fff;font-weight:500}
+.gc-grid{--h:50px;position:relative;margin-left:64px;margin-right:12px;border-left:1px solid #EEE;overflow:hidden}
+.gc-hr{height:var(--h);border-top:1px solid #EEE;position:relative}
+.gc-hr span{position:absolute;left:-56px;top:-7px;font-size:10px;color:#70757A;width:48px;text-align:right}
+.gc-ev{position:absolute;left:6px;right:8px;border-radius:6px;padding:5px 8px;font-size:11.5px;line-height:1.3;color:#fff;overflow:hidden}
+.gc-ev small{display:block;opacity:.85;font-size:10.5px}
+.gc-ev.bodi{background:linear-gradient(135deg,#FF8443,#F0612A);box-shadow:0 4px 12px -4px rgba(240,97,42,.6)}
+.gc-now{position:absolute;left:-5px;right:0;height:2px;background:#EA4335}
+.gc-now::before{content:"";position:absolute;left:-1px;top:-4px;width:10px;height:10px;border-radius:50%;background:#EA4335}
+@media (max-width:640px){.gcal{grid-template-columns:1fr}.gc-side{display:none}}
+
+/* ---- Bodi stats app ---- */
+.bapp{height:100%;display:grid;grid-template-columns:180px 1fr;background:#FBFBFA;font-family:var(--f)}
+.bapp-side{padding:14px 10px;border-right:1px solid #EDEDEB;display:grid;gap:4px;align-content:start;font-size:12.5px}
+.bapp-side .me{display:flex;align-items:center;gap:8px;font-weight:650;font-size:14px;padding:4px 8px 12px}
+.bapp-side .me .blob{--s:22px}
+.bapp-side a{padding:7px 10px;border-radius:8px;color:#55555A}
+.bapp-side a.on{background:#fff;color:#1D1D1F;font-weight:600;box-shadow:0 0 0 .5px rgba(0,0,0,.08),0 1px 2px rgba(0,0,0,.05)}
+.bapp-main{padding:18px 20px;display:grid;gap:14px;align-content:start;min-width:0}
+.bapp-main h4{margin:0;font-size:18px;letter-spacing:-.02em}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.kpi{background:#fff;border-radius:12px;padding:12px;box-shadow:0 0 0 .5px rgba(0,0,0,.07),0 2px 6px -2px rgba(0,0,0,.06)}
+.kpi span{font-size:11px;color:#7A7A80}
+.kpi b{display:block;font-size:22px;font-weight:650;letter-spacing:-.03em;font-variant-numeric:tabular-nums;margin-top:2px}
+.kpi small{font-size:11px;color:#2E8B57;font-weight:600}
+.ring{--p:72;width:64px;height:64px;border-radius:50%;background:conic-gradient(#F0612A calc(var(--p)*1%),#EEE 0);display:grid;place-items:center;flex:none}
+.ring::after{content:attr(data-l);width:50px;height:50px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:12px;font-weight:700}
+.focusrow{display:flex;gap:14px;align-items:center;background:#fff;border-radius:12px;padding:12px;box-shadow:0 0 0 .5px rgba(0,0,0,.07)}
+.focusrow p{font-size:12.5px;color:#55555A;margin:0}
+.focusrow p b{color:#1D1D1F}
+@media (max-width:640px){.bapp{grid-template-columns:1fr}.bapp-side{display:none}.kpis{grid-template-columns:repeat(2,1fr)}}
+
+/* ---- Chat ---- */
+.chatui{gap:8px;max-width:300px}
+.bubb,.bubu{font-size:13px;line-height:1.38;padding:8px 12px;border-radius:18px;max-width:88%}
+.bubu{background:linear-gradient(180deg,#2E8CFF,#0A7AFF);border-bottom-right-radius:6px;box-shadow:0 2px 6px -2px rgba(10,122,255,.45)}
+.bubb{position:relative;margin-left:28px;background:rgba(255,255,255,.95);border-bottom-left-radius:6px;box-shadow:0 0 0 .5px rgba(0,0,0,.08),0 4px 12px -6px rgba(0,0,0,.2)}
+.bubb::before{content:"";position:absolute;left:-28px;bottom:0;width:22px;height:22px;border-radius:46% 54% 50% 50%/55% 52% 48% 45%;
+  background:radial-gradient(circle at 36% 44%,#1B100A 0 8%,transparent 10%),radial-gradient(circle at 64% 44%,#1B100A 0 8%,transparent 10%),radial-gradient(120% 110% at 35% 25%,#FFB27A,#FF7B3A 45%,#E8521A 85%)}
+.bubb+.bubb::before{display:none}
+.seen{justify-self:end;font-size:10.5px;color:#8A8A8F;margin-top:-4px}
+
+/* ---- Action log ---- */
+.log{border-radius:16px;padding:16px;box-shadow:0 0 0 .5px rgba(0,0,0,.1),0 24px 50px -20px rgba(20,20,40,.35)}
+.lrow{grid-template-columns:22px 1fr auto;gap:10px;padding:8px 10px;border-radius:11px;background:#F6F6F4}
+.lrow .t{display:none}
+.lrow::before{content:"";width:22px;height:22px;border-radius:7px;grid-row:1;grid-column:1;background:#E9E9E6}
+.lrow.k-c::before{background:#FDE7E7 radial-gradient(circle,#D93025 0 2px,transparent 3px)}
+.lrow.k-k::before{background:#E4F4EA radial-gradient(circle,#2E8B57 0 3px,transparent 4px)}
+.lrow.k-b::before{background:#EEEAFE linear-gradient(45deg,transparent 46%,#6A4BD6 46% 56%,transparent 56%)}
+.lrow.k-s::before{background:#FFF0E5 radial-gradient(circle,#C4511C 0 3px,transparent 4px)}
+.lrow.k-o::before{background:#E6F0FE radial-gradient(circle,#1A73E8 0 3px,transparent 4px)}
+.lrow .u{font-weight:600;font-size:11.5px}
+.lrow>span:nth-child(2){grid-column:2}
+.lrow .tag{background:transparent;padding:0;font-size:12px;margin-right:2px}
+
+/* ---- Meet Bodi section ---- */
+.meet{display:grid;grid-template-columns:1fr 1.1fr 1fr;gap:20px;align-items:start;max-width:1100px;margin:0 auto}
+.meet>*{min-width:0}
+@media (max-width:980px){.meet{grid-template-columns:1fr;max-width:460px}}
+.meet .cap{text-align:center;color:rgba(255,255,255,.92);font-size:13px;font-weight:600;margin-top:12px;text-shadow:0 1px 8px rgba(0,0,0,.2)}
+.cmdk{border-radius:18px;overflow:hidden;background:rgba(250,250,250,.86);backdrop-filter:blur(30px) saturate(1.8);-webkit-backdrop-filter:blur(30px) saturate(1.8);box-shadow:0 0 0 .5px rgba(0,0,0,.18),0 30px 60px -20px rgba(15,15,35,.5)}
+.cmdk-in{display:flex;align-items:center;gap:10px;padding:14px 16px;font-size:16px;border-bottom:1px solid rgba(0,0,0,.08)}
+.cmdk-in .blob{--s:24px}
+.cmdk-in .q{flex:1;min-width:0;white-space:nowrap;overflow:hidden}
+.cmdk-in .q::after{content:"";display:inline-block;width:2px;height:18px;background:#F0612A;vertical-align:-3px;margin-left:1px;animation:caret 1s steps(1) infinite}
+.cmdk-in kbd{flex:none}
+.cmdk-l{padding:8px;display:grid;gap:2px}
+.cmdk-l .h{font-size:11px;font-weight:600;color:#8A8A8F;padding:6px 10px 4px}
+.ci{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;font-size:13.5px}
+.ci.on{background:rgba(240,97,42,.12)}
+.ci .ic{width:26px;height:26px;border-radius:7px;display:grid;place-items:center;font-size:13px;flex:none;color:#fff}
+.ci small{margin-left:auto;color:#8A8A8F;font-size:11.5px;white-space:nowrap}
+.chatwin{border-radius:18px;overflow:hidden;background:#fff;box-shadow:0 0 0 .5px rgba(0,0,0,.15),0 30px 60px -20px rgba(15,15,35,.5);display:grid;grid-template-rows:auto 1fr auto}
+.cw-h{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid #F0F0EE}
+.cw-h .blob{--s:34px}
+.cw-h b{font-size:14px;display:block}
+.cw-h small{font-size:11.5px;color:#2E8B57;display:flex;align-items:center;gap:5px}
+.cw-h small::before{content:"";width:6px;height:6px;border-radius:50%;background:#34C759}
+.cw-b{padding:14px;display:grid;gap:8px;background:linear-gradient(#FCFCFB,#F7F7F5);align-content:start}
+.cw-b .chatui{max-width:none}
+.actcard{margin-left:28px;justify-self:start;background:#fff;border-radius:14px;padding:10px 12px;box-shadow:0 0 0 .5px rgba(0,0,0,.08),0 4px 12px -6px rgba(0,0,0,.18);font-size:12.5px;display:grid;gap:6px;min-width:200px}
+.actcard .r{display:flex;justify-content:space-between;gap:10px}
+.actcard .r span:first-child{display:flex;align-items:center;gap:7px}
+.actcard .r i{width:7px;height:7px;border-radius:50%}
+.actcard .ud{color:#F0612A;font-weight:600}
+.cw-in{display:flex;align-items:center;gap:8px;padding:10px 12px;border-top:1px solid #F0F0EE}
+.cw-in span{flex:1;height:34px;border-radius:999px;background:#F3F3F1;display:flex;align-items:center;padding:0 14px;color:#9A9A9F;font-size:13px}
+.cw-in i{width:34px;height:34px;border-radius:50%;background:linear-gradient(180deg,#FF8443,#F0612A);flex:none;position:relative}
+.cw-in i::after{content:"";position:absolute;left:12px;top:10px;width:10px;height:14px;border:2px solid #fff;border-top:0;border-radius:0 0 6px 6px}
+.mbdrop{border-radius:14px;overflow:hidden;background:rgba(246,246,246,.88);backdrop-filter:blur(30px) saturate(1.8);-webkit-backdrop-filter:blur(30px) saturate(1.8);box-shadow:0 0 0 .5px rgba(0,0,0,.18),0 30px 60px -20px rgba(15,15,35,.5);padding:6px;font-size:13px}
+.mbd-top{display:flex;gap:12px;align-items:center;padding:10px}
+.mbd-top b{font-size:14px;display:block}
+.mbd-top small{color:#6E6E73;font-size:12px}
+.mbd-sep{height:1px;background:rgba(0,0,0,.08);margin:4px 8px}
+.mbd-row{display:flex;justify-content:space-between;align-items:center;padding:7px 10px;border-radius:7px}
+.mbd-row.hl{background:#F0612A;color:#fff}
+.mbd-row small{color:#8A8A8F;font-size:12px}
+.mbd-row.hl small{color:rgba(255,255,255,.8)}
+.mbd-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:4px 8px 8px}
+.mbd-kpis div{background:#fff;border-radius:9px;padding:8px;text-align:center;box-shadow:0 0 0 .5px rgba(0,0,0,.06)}
+.mbd-kpis b{display:block;font-size:16px;font-weight:650;font-variant-numeric:tabular-nums}
+.mbd-kpis span{font-size:10.5px;color:#7A7A80}
+
+/* ---- misc polish ---- */
+.fcard{border-radius:24px;transition:transform .25s,box-shadow .25s}
+.fcard:hover{transform:translateY(-3px);box-shadow:0 0 0 .5px rgba(0,0,0,.08),0 18px 40px -18px rgba(0,0,0,.2)}
+.ui{border-radius:14px;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);background:rgba(255,255,255,.9)}
+.pillchip{backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);background:rgba(255,255,255,.9);font-weight:500}
+.msgcard .txt{background:#E9E9EB;font-size:13.5px}
+@media (prefers-reduced-motion: reduce){.buddy .blob{animation:none}}
+
+.act{align-items:start}
+
 body{margin:0} img{max-width:100%} :root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}</style>
 </head>
 <body>
@@ -412,7 +656,7 @@ body{margin:0} img{max-width:100%} :root{padding-top:env(safe-area-inset-top,0px
     <button class="dark sm" data-join="founding">Get Bodi early</button>
     <button class="burger" id="burger" aria-label="Menu" aria-expanded="false"><i></i></button>
     <nav class="menu" id="menu" hidden aria-label="Sections">
-      <a href="#three">What he is</a><a href="#agent">What he does</a><a href="#day">Your day</a><a href="#track">Tracking</a><a href="#how">How it works</a><a href="#stakes">Stakes</a><a href="#pricing">Pricing</a><a href="#faq">Questions</a>
+      <a href="#three">What he is</a><a href="#meet">His app</a><a href="#agent">What he does</a><a href="#day">Your day</a><a href="#track">Tracking</a><a href="#how">How it works</a><a href="#stakes">Stakes</a><a href="#pricing">Pricing</a><a href="#faq">Questions</a>
     </nav>
   </div>
 </header>
@@ -435,55 +679,65 @@ body{margin:0} img{max-width:100%} :root{padding-top:env(safe-area-inset-top,0px
   </div>
 
   <div class="panel sky sky-dawn" id="demo">
+    <div class="menubar" aria-hidden="true"><span class="l"><b>Chrome</b><span>File</span><span>Edit</span><span>View</span><span>History</span><span>Window</span></span><span class="r"><span class="mb-bodi"><span class="blob"></span><span id="mb-txt">Plan ready</span></span><span class="hide-sm">Wi‑Fi</span><span>Sat 29 Nov <span id="mb-clock">8:40 AM</span></span></span></div>
     <div class="win">
-      <div class="chrome">
-        <div class="lights" aria-hidden="true"><i></i><i></i><i></i></div>
-        <div class="tabs" id="hero-tabs"></div>
-        <div class="addr" id="hero-addr">calendar.google.com</div>
-      </div>
+      <div class="chrome"><div class="lights" aria-hidden="true"><i></i><i></i><i></i></div><div class="tabs" id="hero-tabs"></div></div>
+      <div class="omni"><span class="nav3" aria-hidden="true"><span>←</span><span>→</span><span>↻</span></span><div class="url" id="hero-addr">calendar.google.com</div><span class="ext"><span class="blob" aria-hidden="true"></span></span></div>
       <div class="body">
         <div class="scene on" data-scene="0">
-          <div class="cal">
-            <div class="side"><b>November 2026</b>
-              <div class="mini"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span><span>23</span><span>24</span><span>25</span><span>26</span><span>27</span><span>28</span><span class="t">29</span></div>
-              <span>My calendars</span><span>● Classes</span><span>● Bodi blocks</span><span>● Personal</span>
+          <div class="gcal">
+            <div class="gc-side"><span class="gc-create">Create</span>
+              <div><b style="font-size:12.5px">November 2026</b><div class="mini" style="margin-top:6px"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span><span>16</span><span>17</span><span>18</span><span>19</span><span>20</span><span>21</span><span>22</span><span>23</span><span>24</span><span>25</span><span>26</span><span>27</span><span>28</span><span class="t">29</span></div></div>
+              <div class="gc-cals"><b style="font-size:12px">My calendars</b><span><i style="background:#039BE5"></i>Classes</span><span><i style="background:#F0612A"></i>Bodi blocks</span><span><i style="background:#33B679"></i>Personal</span></div>
             </div>
-            <div class="day"><h4>Saturday 29</h4>
-              <div class="ev"><span class="tm">2:00 PM</span><div class="bx">Gym<small>1 hr</small></div></div>
-              <div class="ev"><span class="tm">4:00 PM</span><div class="bx o">Essay block · intro + body 1<small>Lock-in · planned by Bodi</small></div></div>
-              <div class="ev"><span class="tm">6:30 PM</span><div class="bx g">Dinner with Sam<small>Nando’s</small></div></div>
-              <div class="ev"><span class="tm">11:59 PM</span><div class="bx">ENGL 102 draft due<small>Canvas</small></div></div>
+            <div class="gc-main">
+              <div class="gc-head"><span class="gc-day">SAT<b>29</b></span><span style="font-size:12px;color:#70757A">3 things today · planned by Bodi</span></div>
+              <div class="gc-allday">ENGL 102 draft due · 11:59 PM · Canvas</div>
+              <div class="gc-grid">
+                <div class="gc-hr"><span>1 PM</span></div><div class="gc-hr"><span>2 PM</span></div><div class="gc-hr"><span>3 PM</span></div><div class="gc-hr"><span>4 PM</span></div><div class="gc-hr"><span>5 PM</span></div><div class="gc-hr"><span>6 PM</span></div><div class="gc-hr"><span>7 PM</span></div>
+                <div class="gc-ev" style="top:calc(var(--h)*1 + 1px);height:calc(var(--h) - 3px);background:#33B679"><b>Gym</b><small>2 – 3pm</small></div>
+                <div class="gc-ev bodi" style="top:calc(var(--h)*3 + 1px);height:calc(var(--h)*1.5 - 3px)"><b>Essay · intro + body 1</b><small>4 – 5:30pm · Lock-in · your sharpest hour</small></div>
+                <div class="gc-ev" style="top:calc(var(--h)*5.5 + 1px);height:calc(var(--h) - 3px);background:#7986CB"><b>Dinner with Sam</b><small>6:30 – 7:30pm</small></div>
+                <div class="gc-now" style="top:calc(var(--h)*2.95)"></div>
+              </div>
             </div>
           </div>
         </div>
-        <div class="scene" data-scene="1">
-          <div class="docs">
-            <div class="toolbar"><b>ENGL 102 Essay</b><span class="sep"></span><span>Times New Roman</span><span>12</span><span class="sep"></span><span>Double spacing</span><span class="sep"></span><span>MLA 9</span></div>
-            <div class="page-area"><div class="page reveal">
-              <div class="hd"><span>Maya Chen</span><span>Professor Alvarez</span><span>ENGL 102</span><span>29 November 2026</span></div>
-              <div class="tt">The Cost of Convenience</div>
-              <div class="outline"><b>Outline from your notes</b><br>1. Hook: the 2-minute delivery promise<br>2. Thesis: convenience shifts costs onto workers<br>3. Body: gig wages · packaging waste · counterargument</div>
-              <div class="p"><span class="caret"></span></div>
-            </div></div>
+        <div class="scene" data-scene="1"><div id="hero-docs" style="height:100%"></div></div>
+        <div class="scene" data-scene="2">
+          <div class="ytx">
+            <div class="yt-top"><span class="yt-logo"><i></i>YouTube</span><div class="yt-search">Search</div><span class="yt-uav"></span></div>
+            <div class="yt-main">
+              <div><div class="yt-player"><div class="yt-art sky sky-dusk"></div><div class="yt-cap">i studied 12 hours straight (realistic)</div><div class="yt-ctrl"><div class="yt-prog"><i style="width:38%"></i></div><span>▶&nbsp;&nbsp;⏭&nbsp;&nbsp;4:12 / 11:03</span></div></div>
+                <div class="yt-title">i studied 12 hours straight (realistic)</div>
+                <div class="yt-ch"><span class="yt-cav"></span><span><b>study with jess</b><small>1.2M subscribers</small></span><span class="yt-sub">Subscribe</span></div></div>
+              <div class="yt-side">
+                <div class="yt-rec"><span class="yt-th sky sky-peach"></span><span><b>the most productive day of my life</b><small>morning routines · 2.1M views</small></span></div>
+                <div class="yt-rec"><span class="yt-th sky sky-night"></span><span><b>why you can’t focus (it’s not your fault)</b><small>brain stuff · 890K views</small></span></div>
+                <div class="yt-rec"><span class="yt-th sky sky-lilac"></span><span><b>day in my life as a med student</b><small>future dr. k · 3.4M views</small></span></div>
+                <div class="yt-rec"><span class="yt-th sky sky-day"></span><span><b>lofi beats to study to 📚</b><small>chill radio · live</small></span></div>
+              </div>
+            </div>
           </div>
         </div>
-        <div class="scene" data-scene="2"><div class="yt"><div class="pl"><i></i></div><div class="rl"><span></span><span></span><span></span><span></span></div></div></div>
         <div class="scene" data-scene="3">
-          <div class="stats"><div class="ui">
-            <div class="r"><b>Today</b><span class="m">so far</span></div>
-            <div class="r"><span>Locked in</span><span class="big">2h 10m</span></div>
-            <div class="stack"><span style="flex:130;background:var(--accent)"></span><span style="flex:40;background:#4C8BF5"></span><span style="flex:25;background:#E33"></span><span style="flex:30;background:#C7C7CC"></span></div>
-            <div class="r"><span>Tabs closed</span><b>7</b></div>
-            <div class="r"><span>Drifts caught</span><b>3</b></div>
-            <div class="r"><span>Streak</span><b>3 days</b></div>
-          </div></div>
+          <div class="bapp">
+            <div class="bapp-side"><span class="me"><span class="blob"></span>Bodi</span><a class="on">Today</a><a>Chat</a><a>Plan</a><a>Stats</a><a>Rules</a><a>Stakes</a></div>
+            <div class="bapp-main">
+              <h4>Saturday · nice work 🫡</h4>
+              <div class="kpis"><div class="kpi"><span>Locked in</span><b>2h 10m</b><small>+40m vs avg</small></div><div class="kpi"><span>Tabs closed</span><b>7</b><small>3 drifts caught</small></div><div class="kpi"><span>Streak</span><b>3 days</b><small>best: 9</small></div></div>
+              <div class="focusrow"><span class="ring" style="--p:72" data-l="72%"></span><p><b>Focus score 72.</b> youtube got u once at 4:14, u came back in under a min. W</p></div>
+              <div class="kpi"><span>Where today went</span><div class="stack" style="margin-top:8px"><span style="flex:130;background:#F0612A"></span><span style="flex:40;background:#4C8BF5"></span><span style="flex:25;background:#E33"></span><span style="flex:30;background:#C7C7CC"></span></div></div>
+            </div>
+          </div>
         </div>
         <div class="buddy">
-          <div>
-            <div class="bub on" data-b="0"><span class="meta">8:40 AM · Bodi</span>morning 🫡 3 things today. essay’s the big one so i put it at 4, that’s ur best hour. gym at 2 stays<div class="keys"><span class="key go">bet <kbd>⏎</kbd></span><span class="key">move it</span></div></div>
-            <div class="bub" data-b="1"><span class="meta">4:00 PM · set up in 6s</span>doc’s ready. MLA done, prompt pinned, outline from ur notes. u just write fr</div>
-            <div class="bub" data-b="2"><span class="meta">4:14 PM · closed youtube</span>nah. 18 min left on the intro. closed it, the video’s not going anywhere<div class="keys"><span class="key go">ok ok <kbd>⏎</kbd></span><span class="key">2 min pls</span></div></div>
-            <div class="bub" data-b="3"><span class="meta">5:10 PM</span>intro done. 2 hrs locked in, 3 days straight. lowkey proud of u. take 5</div>
+          <div style="display:grid;justify-items:end">
+            <div class="bub on" data-b="0"><span class="meta"><b>Bodi</b>· 8:40 AM</span>morning 🫡 3 things today. essay’s the big one so i put it at 4, that’s ur best hour. gym at 2 stays<div class="keys"><span class="key go">bet <kbd>⏎</kbd></span><span class="key">move it</span></div></div>
+            <div class="bub" data-b="1"><span class="meta"><b>Bodi</b>· 4:00 PM · set up in 6s</span>doc’s ready. MLA done, prompt pinned, outline from ur notes. u just write fr</div>
+            <div class="bub" data-b="2"><span class="meta"><b>Bodi</b>· 4:14 PM</span>nah. 18 min left on the intro. closing this, the video’s not going anywhere<div class="keys"><span class="key go">ok ok <kbd>⏎</kbd></span><span class="key">2 min pls</span></div></div>
+            <div class="bub" data-b="3"><span class="meta"><b>Bodi</b>· 5:10 PM</span>intro done. 2 hrs locked in, 3 days straight. lowkey proud of u. take 5</div>
+            <span class="status-pill"><i></i><span id="buddy-status">Watching: Calendar</span></span>
           </div>
           <span class="blob" aria-hidden="true"></span>
         </div>
@@ -512,15 +766,56 @@ body{margin:0} img{max-width:100%} :root{padding-top:env(safe-area-inset-top,0px
     </div>
   </section>
 
+
+  <!-- 2b. MEET BODI'S UI -->
+  <section id="meet" style="padding-top:0">
+    <div class="panel pad sky sky-dusk">
+      <div class="panel-head"><h2>Everything Bodi. One keystroke away.</h2><p>Hit ⌥ Space to tell him what to do, chat when you’re stuck, or check your day from the menu bar.</p></div>
+      <div class="meet">
+        <div><div class="cmdk">
+          <div class="cmdk-in"><span class="blob" aria-hidden="true"></span><span class="q">set up my chem homework</span><kbd>⌥ Space</kbd></div>
+          <div class="cmdk-l"><span class="h">Bodi can</span>
+            <div class="ci on"><span class="ic" style="background:#F0612A">⚡</span>Set up Problem Set 7<small>Canvas + textbook</small></div>
+            <div class="ci"><span class="ic" style="background:#1D1D1F">🔒</span>Start Lock-in · 45 min<small>⌘ L</small></div>
+            <div class="ci"><span class="ic" style="background:#6A4BD6">⛔</span>Block TikTok till 6<small>⌘ B</small></div>
+            <div class="ci"><span class="ic" style="background:#2E8B57">✓</span>What’s left today?<small>3 things</small></div>
+            <div class="ci"><span class="ic" style="background:#4C8BF5">💬</span>Explain this page<small>uses your screen</small></div>
+          </div></div><p class="cap">Tell him what to do</p></div>
+        <div><div class="chatwin">
+          <div class="cw-h"><span class="blob" aria-hidden="true"></span><span><b>Bodi</b><small>watching ENGL 102 Essay</small></span></div>
+          <div class="cw-b"><div class="chatui">
+            <div class="bubu">i can’t start this intro 😭</div>
+            <div class="bubb">ok no stress. start w the hook. what’s the most annoying thing about 2-min delivery?</div>
+            <div class="bubu">the drivers get rushed lol</div>
+            <div class="bubb">that’s literally ur thesis. write that down rn</div>
+            <div class="bubb">also i cleaned up ur tabs</div></div>
+            <div class="actcard"><div class="r"><span><i style="background:#D93025"></i>Closed reddit, x, amazon</span><span class="ud">Undo</span></div><div class="r"><span><i style="background:#2E8B57"></i>Kept Lecture 7</span><span style="color:#8A8A8F">for class</span></div></div>
+          </div>
+          <div class="cw-in"><span>Message Bodi…</span><i aria-hidden="true"></i></div>
+        </div><p class="cap">Talk to him like a person</p></div>
+        <div><div class="mbdrop">
+          <div class="mbd-top"><span class="ring" style="--p:58" data-l="18:42"></span><span><b>Locked in</b><small>Essay · intro + body 1</small></span></div>
+          <div class="mbd-kpis"><div><b>2h 10m</b><span>today</span></div><div><b>7</b><span>tabs closed</span></div><div><b>3🔥</b><span>day streak</span></div></div>
+          <div class="mbd-sep"></div>
+          <div class="mbd-row hl"><span>Next: Chem set</span><small>8:00 PM</small></div>
+          <div class="mbd-row"><span>Take a 5 min break</span><small>⌘ ⇧ B</small></div>
+          <div class="mbd-row"><span>Pause Bodi for 1 hour</span><small>⌘ P</small></div>
+          <div class="mbd-sep"></div>
+          <div class="mbd-row"><span>Blocked: TikTok, Reddit, Insta</span><small>till 4:45</small></div>
+          <div class="mbd-row"><span>Open Bodi…</span><small>⌘ O</small></div>
+        </div><p class="cap">Your day, from the menu bar</p></div>
+      </div>
+    </div>
+  </section>
   <!-- 3. AGENT JUDGMENT -->
   <section id="agent" style="padding-top:0">
     <div class="sh"><span class="eyb agent dot">AI agent</span><h2>He reads the room, then cleans it up.</h2><p>Bodi knows what you’re working on, so he decides what’s helping and what isn’t. The lecture stays. The Shorts go. You can undo anything.</p></div>
     <div class="panel pad sky sky-peach">
       <div class="act">
         <div class="win">
-          <div class="chrome"><div class="lights" aria-hidden="true"><i></i><i></i><i></i></div><div class="atabs" id="atabs"></div></div>
+          <div class="chrome"><div class="lights" aria-hidden="true"><i></i><i></i><i></i></div><div class="atabs" id="atabs"></div></div><div class="omni"><span class="nav3" aria-hidden="true"><span>←</span><span>→</span><span>↻</span></span><div class="url">docs.google.com/document/d/engl-102</div><span class="ext"><span class="blob" aria-hidden="true"></span></span></div>
           <div class="body"><div class="ghostdoc"><div class="pg"><b>ENGL 102 Essay</b><i style="width:40%"></i><i></i><i></i><i style="width:85%"></i><i></i><i style="width:70%"></i><i></i><i style="width:55%"></i></div></div>
-            <div class="buddy"><div><div class="bub on" id="act-bub"><span class="meta">4:00 PM · Lock-in on</span>lemme clean this up rq</div></div><span class="blob" aria-hidden="true"></span></div></div>
+            <div class="buddy"><div><div class="bub on" id="act-bub"><span class="meta"><b>Bodi</b>· Lock-in on</span>lemme clean this up rq</div></div><span class="blob" aria-hidden="true"></span></div></div>
         </div>
         <div class="log" aria-live="polite">
           <div class="hd"><b><span class="blob" style="--s:16px" aria-hidden="true"></span>What Bodi did, and why</b><span>Undo anything</span></div>
@@ -559,7 +854,7 @@ body{margin:0} img{max-width:100%} :root{padding-top:env(safe-area-inset-top,0px
               <div class="ev"><span class="tm">8:00 PM</span><div class="bx">Chem set ch. 7<small>45 min · light</small></div></div>
               <div class="ev"><span class="tm">11:59 PM</span><div class="bx g">Essay draft due<small>you’ll be done by 6</small></div></div>
             </div></div>
-            <div class="buddy"><div><div class="bub on"><span class="meta">3:58 PM · Bodi</span>yo essay in 2. want me to set u up?<div class="keys"><span class="key go">set me up <kbd>⏎</kbd></span><span class="key">gimme 5</span></div></div></div><span class="blob" aria-hidden="true"></span></div>
+            <div class="buddy"><div><div class="bub on"><span class="meta"><b>Bodi</b>· 3:58 PM</span>yo essay in 2. want me to set u up?<div class="keys"><span class="key go">set me up <kbd>⏎</kbd></span><span class="key">gimme 5</span></div></div></div><span class="blob" aria-hidden="true"></span></div>
           </div>
         </div>
       </div>
@@ -571,7 +866,7 @@ body{margin:0} img{max-width:100%} :root{padding-top:env(safe-area-inset-top,0px
     <div class="sh"><span class="eyb agent dot">AI agent</span><h2>Say the word. It’s already set up.</h2><p>Starting is the hardest part, so Bodi does it. He learns how you like things, and next time it’s one line.</p></div>
     <div class="panel pad sky sky-dusk">
       <div class="win">
-        <div class="chrome"><div class="lights" aria-hidden="true"><i></i><i></i><i></i></div><div class="tabs" id="rec-tabs"></div></div>
+        <div class="chrome"><div class="lights" aria-hidden="true"><i></i><i></i><i></i></div><div class="tabs" id="rec-tabs"></div></div><div class="omni"><span class="nav3" aria-hidden="true"><span>←</span><span>→</span><span>↻</span></span><div class="url" id="rec-addr"></div><span class="ext"><span class="blob" aria-hidden="true"></span></span></div>
         <div class="body" id="rec-body" style="height:clamp(320px,40vw,420px)"></div>
       </div>
     </div>
@@ -613,7 +908,7 @@ body{margin:0} img{max-width:100%} :root{padding-top:env(safe-area-inset-top,0px
     <div class="bento">
       <article class="fcard wide"><div class="tx" style="padding:14px"><span class="eyb">Lock-in</span><h3>He gets serious one step at a time.</h3><p>When a block starts, Lock-in kicks on. First a nudge. Then he closes the tab. Then he locks it. You set how far he goes.</p></div>
         <div class="art sky sky-day" style="height:220px"><div class="ladder"><div class="rung"><span class="n">1</span><b>Nudge</b><span style="color:var(--muted)">“bro.”</span></div><div class="rung"><span class="n">2</span><b>Redirect</b><span style="color:var(--muted)">closes it, puts u back</span></div><div class="rung hot"><span class="n">3</span><b>Lock</b><span style="color:var(--muted)">till 4:45. u asked</span></div></div></div></article>
-      <article class="fcard"><div class="art sky sky-peach"><div class="chatui"><div class="bubu">what does this paragraph even mean</div><div class="bubb">fast delivery has hidden costs. that’s literally ur body 1 point</div><div class="bubu">quiz me after</div><div class="bubb">bet</div></div></div>
+      <article class="fcard"><div class="art sky sky-peach"><div class="chatui"><div class="bubu">what does this paragraph even mean</div><div class="bubb">fast delivery has hidden costs. that’s literally ur body 1 point</div><div class="bubu">quiz me after</div><div class="bubb">bet</div><span class="seen">Seen</span></div></div>
         <div class="tx"><h3>Ask him anything.</h3><p>Tutor, assistant, hype man. He’s looking at the same screen, so you never have to explain.</p></div></article>
       <article class="fcard"><div class="art sky sky-lilac"><div class="chatui"><div class="bubb">tuesdays are rough for u. lighter plan this week?</div><div class="bubb">u always stall on intros. outline first like last time?</div></div></div>
         <div class="tx"><h3>He gets you.</h3><p>Your good hours, your rough days, your go-to excuses. He’s heard them all, and plans around them.</p></div></article>
@@ -751,21 +1046,26 @@ body{margin:0} img{max-width:100%} :root{padding-top:env(safe-area-inset-top,0px
   bg.onclick=()=>{mn.hidden=!mn.hidden;bg.setAttribute('aria-expanded',String(!mn.hidden));};
   mn.addEventListener('click',()=>{mn.hidden=true;bg.setAttribute('aria-expanded','false');});
 
-  const tabsHTML=list=>list.map(([t,c,on])=>`<span class="tab${on?' on':''}"><span class="fav ${c}"></span>${t}</span>`).join('');
+  const tabsHTML=list=>list.map(([t,c,on])=>`<span class="tab${on?' on':''}"><span class="fav ${c}"${c==='o'?' style="background:linear-gradient(135deg,#FFB27A,#F0612A);border-radius:50%"':''}></span>${t}</span>`).join('');
 
   // hero demo
   const heroTabs=[
     [['Calendar','',1],['Canvas · ENGL 102','r',0]],
     [['ENGL 102 Essay','',1],['Prompt + rubric','y',0],['Sources (3)','g',0]],
     [['ENGL 102 Essay','',0],['Prompt + rubric','y',0],['youtube.com','r',1]],
-    [['Bodi · Today','',1],['ENGL 102 Essay','',0]]
+    [['Bodi','o',1],['ENGL 102 Essay','',0]]
   ];
-  const addrs=['calendar.google.com','docs.google.com/document/d/engl-102','youtube.com/watch','bodi · your stats'];
+  const addrs=['calendar.google.com/calendar/r/day','docs.google.com/document/d/engl-102/edit','youtube.com/watch?v=12hrs-realistic','bodi.app/today'];
+  const mb=[['Plan ready','8:40 AM'],['Lock-in · 45:00','4:00 PM'],['Lock-in · 31:12','4:14 PM'],['2h 10m today','5:10 PM']];
+  const watch=['Watching: Calendar','Watching: ENGL 102 Essay','Caught: YouTube','Block done ✓'];
+  const GD=(title,page)=>`<div class="gdocs"><div class="gd-top"><span class="gd-ico"></span><div class="gd-t"><b>${title}</b><div class="gd-menu"><span>File</span><span>Edit</span><span>View</span><span>Insert</span><span>Format</span><span>Tools</span><span>Extensions</span><span>Help</span></div></div><span class="gd-share">Share</span><span class="gd-av">M</span></div><div class="gd-tools"><span>↶</span><span>↷</span><span class="sep"></span><span>100%</span><span class="sep"></span><span>Normal text</span><span class="sep"></span><span>Times New Roman</span><span class="sep"></span><span>−&nbsp;12&nbsp;+</span><span class="sep"></span><b>B</b><i>I</i><u>U</u><span class="sep"></span><span>≡</span><span>⋮</span></div><div class="gd-ruler"></div><div class="page-area">${page}</div></div>`;
+  const ESSAY=`<div class="page reveal"><div class="hd"><span>Maya Chen</span><span>Professor Alvarez</span><span>ENGL 102</span><span>29 November 2026</span></div><div class="tt">The Cost of Convenience</div><div class="outline"><b>Outline from your notes</b><br>1. Hook: the 2-minute delivery promise<br>2. Thesis: convenience shifts costs onto workers<br>3. Body: gig wages · packaging waste · counterargument</div><div class="p"><span class="caret"></span></div></div>`;
+  $('#hero-docs').innerHTML=GD('ENGL 102 Essay',ESSAY);
   let s=0,timer;
   function go(n){s=n;
     $$('#demo .scene').forEach(e=>e.classList.toggle('on',+e.dataset.scene===n));
     $$('#demo .bub').forEach(e=>e.classList.toggle('on',+e.dataset.b===n));
-    $('#hero-tabs').innerHTML=tabsHTML(heroTabs[n]);$('#hero-addr').textContent=addrs[n];
+    $('#hero-tabs').innerHTML=tabsHTML(heroTabs[n]);$('#hero-addr').textContent=addrs[n];$('#mb-txt').textContent=mb[n][0];$('#mb-clock').textContent=mb[n][1];$('#buddy-status').textContent=watch[n];
     $$('.utab[data-s]').forEach(b=>b.setAttribute('aria-selected','false'));
     const cur=$(`.utab[data-s="${n}"]`);void cur.offsetWidth;cur.setAttribute('aria-selected','true');}
   function loop(){clearInterval(timer);if(!reduce)timer=setInterval(()=>go((s+1)%4),5000);}
@@ -790,12 +1090,12 @@ body{margin:0} img{max-width:100%} :root{padding-top:env(safe-area-inset-top,0px
     ['Opened','o','Essay at your last line','back to the intro','','done. back to ur intro, go']
   ];
   const T=$('#atabs'),R=$('#arows'),B=$('#act-bub');
-  function reset(){T.innerHTML=tabs.map(([t,c,bad,on])=>`<span class="atab${on?' on':''}${bad?' bad':''}" data-n="${t}"><span class="fav ${c}"></span>${t}</span>`).join('');R.innerHTML='';B.innerHTML='<span class="meta">4:00 PM · Lock-in on</span>lemme clean this up rq';}
-  function row(i){const [v,k,what,why,dom,say]=steps[i];const d=document.createElement('div');d.className='lrow';
+  function reset(){T.innerHTML=tabs.map(([t,c,bad,on])=>`<span class="atab${on?' on':''}${bad?' bad':''}" data-n="${t}"><span class="fav ${c}"></span>${t}</span>`).join('');R.innerHTML='';B.innerHTML='<span class="meta"><b>Bodi</b>· Lock-in on</span>lemme clean this up rq';}
+  function row(i){const [v,k,what,why,dom,say]=steps[i];const d=document.createElement('div');d.className='lrow k-'+k;
     d.innerHTML=`<span class="t">4:00:${String(2+i*3).padStart(2,'0')}</span><span><span class="tag ${k}">${v}</span> ${what}<span class="reason">${why}</span></span><span class="u">Undo</span>`;R.appendChild(d);
     if(dom){const tab=[...T.children].find(x=>x.dataset.n===dom);tab&&tab.classList.add('gone');}
     if(v==='Kept'){const tab=[...T.children].find(x=>x.dataset.n===what);tab&&tab.classList.add('keep');}
-    B.innerHTML=`<span class="meta">4:00 PM · Lock-in on</span>${say}`;}
+    B.innerHTML=`<span class="meta"><b>Bodi</b>· Lock-in on</span>${say}`;}
   reset();
   if(reduce){steps.forEach((_,i)=>row(i));}
   else{let i=0;setInterval(()=>{if(i<steps.length){row(i);i++;}else if(i<steps.length+3){i++;}else{i=0;reset();}},1200);}
@@ -803,17 +1103,17 @@ body{margin:0} img{max-width:100%} :root{padding-top:env(safe-area-inset-top,0px
   // setups
   const recipes=[
     {tabs:[['ENGL 102 Essay','',1],['Prompt + rubric','y',0],['JSTOR · Gig work','g',0],['Sources (2)','g',0]],
-     html:`<div class="docs"><div class="toolbar"><b>ENGL 102 Essay</b><span class="sep"></span><span>MLA 9</span><span class="sep"></span><span>Ready in 6s</span></div><div class="page-area"><div class="page"><div class="hd"><span>Maya Chen</span><span>Professor Alvarez</span><span>ENGL 102</span><span>29 November 2026</span></div><div class="tt">The Cost of Convenience</div><div class="outline"><b>Outline from your notes</b><br>1. Hook · 2. Thesis · 3. Body 1–3 · 4. Conclusion</div></div></div></div>`,
+     url:'docs.google.com/document/d/engl-102/edit',html:GD('ENGL 102 Essay',`<div class="page"><div class="hd"><span>Maya Chen</span><span>Professor Alvarez</span><span>ENGL 102</span><span>29 November 2026</span></div><div class="tt">The Cost of Convenience</div><div class="outline"><b>Outline from your notes</b><br>1. Hook · 2. Thesis · 3. Body 1–3 · 4. Conclusion</div></div>`),
      say:'essay’s ready. MLA, prompt pinned, outline from ur notes. go'},
-    {tabs:[['Canvas · CHEM 110','r',1],['Textbook ch. 7','y',0],['Scratch','',0]],
+    {tabs:[['Canvas · CHEM 110','r',1],['Textbook ch. 7','y',0],['Scratch','',0]],url:'canvas.school.edu/courses/chem-110/assignments/7',
      html:`<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:16px;height:100%;background:#F7F7F5"><div class="page" style="font-family:var(--f);font-size:12.5px;line-height:1.7;padding:18px"><b style="font-size:14px">Problem Set 7: Equilibrium</b><br><span style="color:var(--muted)">Due Mon 9:00 AM · 10 questions</span><br><br>1. Write K<sub>c</sub> for N₂ + 3H₂ ⇌ 2NH₃<br>2. At 500 K, K<sub>c</sub> = 0.061. Find…<br>3. Predict the shift when pressure…</div><div class="page" style="font-family:var(--f);font-size:12.5px;line-height:1.7;padding:18px"><b style="font-size:14px">Chapter 7 · p. 214</b><br><span style="color:var(--muted)">7.2 The equilibrium constant</span><br><br>For a general reaction aA + bB ⇌ cC + dD, the equilibrium constant expression is…</div></div>`,
      say:'problem set’s up, textbook’s on p. 214. closed the rest. ur welcome'},
-    {tabs:[['Figma · Client deck','p',1],['Brief.pdf','r',0],['Spotify · focus','g',0]],
+    {tabs:[['Figma · Client deck','p',1],['Brief.pdf','r',0],['Spotify · focus','g',0]],url:'figma.com/design/client-deck',
      html:`<div style="display:grid;grid-template-columns:180px 1fr;height:100%;background:#2C2C2C"><div style="background:#1E1E1E;padding:14px;display:grid;gap:8px;align-content:start;color:#bbb;font-size:12px"><b style="color:#fff">Pages</b><span>Cover</span><span style="color:#fff">Problem</span><span>Solution</span><span>Pricing</span></div><div style="display:grid;place-items:center;padding:20px"><div style="background:#fff;border-radius:6px;width:min(420px,90%);aspect-ratio:16/9;padding:22px;font-size:13px;display:grid;align-content:space-between"><b style="font-size:20px;letter-spacing:-.02em">Problem</b><span style="color:var(--muted)">Teams lose 9 hrs a week to context switching</span></div></div></div>`,
      say:'deck + brief open. slack’s snoozed till 6, nobody needs u rn'}
   ];
-  function rec(n){const r=recipes[n];$('#rec-tabs').innerHTML=tabsHTML(r.tabs);
-    $('#rec-body').innerHTML=r.html+`<div class="buddy"><div><div class="bub on"><span class="meta">Bodi</span>${r.say}</div></div><span class="blob" aria-hidden="true"></span></div>`;
+  function rec(n){const r=recipes[n];$('#rec-tabs').innerHTML=tabsHTML(r.tabs);$('#rec-addr').textContent=r.url;
+    $('#rec-body').innerHTML=r.html+`<div class="buddy"><div><div class="bub on"><span class="meta"><b>Bodi</b>· just now</span>${r.say}</div></div><span class="blob" aria-hidden="true"></span></div>`;
     $$('#rec-switch .utab').forEach(b=>b.setAttribute('aria-selected',String(+b.dataset.r===n)));}
   $$('#rec-switch .utab').forEach(b=>b.onclick=()=>rec(+b.dataset.r));
   rec(0);
@@ -821,8 +1121,8 @@ body{margin:0} img{max-width:100%} :root{padding-top:env(safe-area-inset-top,0px
   // how it works
   const how=[
     {cap:'Your morning plan',html:`<div class="cal" style="grid-template-columns:1fr"><div class="day"><h4>Today · 3 things</h4><div class="ev"><span class="tm">2:00</span><div class="bx g">Gym<small>kept</small></div></div><div class="ev"><span class="tm">4:00</span><div class="bx o">Essay draft<small>your sharpest hour</small></div></div><div class="ev"><span class="tm">8:00</span><div class="bx">Chem set<small>45 min</small></div></div></div></div>`},
-    {cap:'A check-in, not a nag',html:`<div style="height:100%;background:#F7F7F5"></div><div class="buddy"><div><div class="bub on"><span class="meta">3:58 PM · Bodi</span>yo essay in 2. want me to set u up?<div class="keys"><span class="key go">set me up <kbd>⏎</kbd></span><span class="key">gimme 5</span></div></div></div><span class="blob" aria-hidden="true"></span></div>`},
-    {cap:'Ready in 6 seconds',html:`<div class="docs"><div class="toolbar"><b>ENGL 102 Essay</b><span class="sep"></span><span>MLA 9</span></div><div class="page-area"><div class="page" style="font-size:12px"><div class="hd"><span>Maya Chen</span><span>ENGL 102</span></div><div class="tt">The Cost of Convenience</div><div class="outline">Outline from your notes</div></div></div></div>`},
+    {cap:'A check-in, not a nag',html:`<div style="height:100%;background:#F7F7F5"></div><div class="buddy"><div><div class="bub on"><span class="meta"><b>Bodi</b>· 3:58 PM</span>yo essay in 2. want me to set u up?<div class="keys"><span class="key go">set me up <kbd>⏎</kbd></span><span class="key">gimme 5</span></div></div></div><span class="blob" aria-hidden="true"></span></div>`},
+    {cap:'Ready in 6 seconds',html:GD('ENGL 102 Essay',`<div class="page" style="font-size:12px"><div class="hd"><span>Maya Chen</span><span>ENGL 102</span></div><div class="tt">The Cost of Convenience</div><div class="outline">Outline from your notes</div></div>`)},
     {cap:'Kept the lecture, closed the Shorts',html:`<div style="display:grid;place-items:center;height:100%;background:#F7F7F5;padding:16px"><div class="ui" style="max-width:300px"><div class="r"><span><span class="tag" style="color:var(--green);font-weight:600">Kept</span> YouTube · Lecture 7</span></div><div class="r"><span><span style="color:#C0392B;font-weight:600">Closed</span> youtube.com/shorts</span></div><div class="r"><span><span style="color:#C0392B;font-weight:600">Closed</span> reddit.com</span></div><div class="r"><span><span style="color:#B4461A;font-weight:600">Snoozed</span> Slack till 6</span></div></div></div>`},
     {cap:'Your weekly recap',html:`<div style="display:grid;place-items:center;height:100%;background:#F7F7F5;padding:16px"><div class="ui" style="max-width:300px"><div class="r"><b>Week of Nov 23</b><span class="m">example</span></div><div class="r"><span>Locked in</span><b>14.5 hrs</b></div><div class="r"><span>Tasks done</span><b>9 of 11</b></div><div class="r"><span>Tabs closed</span><b>63</b></div><div class="r"><span class="m">tuesdays are rough. lighter plan next week?</span></div></div></div>`}
   ];

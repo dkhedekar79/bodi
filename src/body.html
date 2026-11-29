@@ -4,7 +4,7 @@
     <button class="dark sm" data-join="founding">Get Bodi early</button>
     <button class="burger" id="burger" aria-label="Menu" aria-expanded="false"><i></i></button>
     <nav class="menu" id="menu" hidden aria-label="Sections">
-      <a href="#three">What he is</a><a href="#agent">What he does</a><a href="#day">Your day</a><a href="#track">Tracking</a><a href="#how">How it works</a><a href="#stakes">Stakes</a><a href="#pricing">Pricing</a><a href="#faq">Questions</a>
+      <a href="#three">What he is</a><a href="#meet">His app</a><a href="#agent">What he does</a><a href="#day">Your day</a><a href="#track">Tracking</a><a href="#how">How it works</a><a href="#stakes">Stakes</a><a href="#pricing">Pricing</a><a href="#faq">Questions</a>
     </nav>
   </div>
 </header>
@@ -27,55 +27,65 @@
   </div>
 
   <div class="panel sky sky-dawn" id="demo">
+    <div class="menubar" aria-hidden="true"><span class="l"><b>Chrome</b><span>File</span><span>Edit</span><span>View</span><span>History</span><span>Window</span></span><span class="r"><span class="mb-bodi"><span class="blob"></span><span id="mb-txt">Plan ready</span></span><span class="hide-sm">Wi‑Fi</span><span>Sat 29 Nov <span id="mb-clock">8:40 AM</span></span></span></div>
     <div class="win">
-      <div class="chrome">
-        <div class="lights" aria-hidden="true"><i></i><i></i><i></i></div>
-        <div class="tabs" id="hero-tabs"></div>
-        <div class="addr" id="hero-addr">calendar.google.com</div>
-      </div>
+      <div class="chrome"><div class="lights" aria-hidden="true"><i></i><i></i><i></i></div><div class="tabs" id="hero-tabs"></div></div>
+      <div class="omni"><span class="nav3" aria-hidden="true"><span>←</span><span>→</span><span>↻</span></span><div class="url" id="hero-addr">calendar.google.com</div><span class="ext"><span class="blob" aria-hidden="true"></span></span></div>
       <div class="body">
         <div class="scene on" data-scene="0">
-          <div class="cal">
-            <div class="side"><b>November 2026</b>
-              <div class="mini"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span><span>23</span><span>24</span><span>25</span><span>26</span><span>27</span><span>28</span><span class="t">29</span></div>
-              <span>My calendars</span><span>● Classes</span><span>● Bodi blocks</span><span>● Personal</span>
+          <div class="gcal">
+            <div class="gc-side"><span class="gc-create">Create</span>
+              <div><b style="font-size:12.5px">November 2026</b><div class="mini" style="margin-top:6px"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span><span>16</span><span>17</span><span>18</span><span>19</span><span>20</span><span>21</span><span>22</span><span>23</span><span>24</span><span>25</span><span>26</span><span>27</span><span>28</span><span class="t">29</span></div></div>
+              <div class="gc-cals"><b style="font-size:12px">My calendars</b><span><i style="background:#039BE5"></i>Classes</span><span><i style="background:#F0612A"></i>Bodi blocks</span><span><i style="background:#33B679"></i>Personal</span></div>
             </div>
-            <div class="day"><h4>Saturday 29</h4>
-              <div class="ev"><span class="tm">2:00 PM</span><div class="bx">Gym<small>1 hr</small></div></div>
-              <div class="ev"><span class="tm">4:00 PM</span><div class="bx o">Essay block · intro + body 1<small>Lock-in · planned by Bodi</small></div></div>
-              <div class="ev"><span class="tm">6:30 PM</span><div class="bx g">Dinner with Sam<small>Nando’s</small></div></div>
-              <div class="ev"><span class="tm">11:59 PM</span><div class="bx">ENGL 102 draft due<small>Canvas</small></div></div>
+            <div class="gc-main">
+              <div class="gc-head"><span class="gc-day">SAT<b>29</b></span><span style="font-size:12px;color:#70757A">3 things today · planned by Bodi</span></div>
+              <div class="gc-allday">ENGL 102 draft due · 11:59 PM · Canvas</div>
+              <div class="gc-grid">
+                <div class="gc-hr"><span>1 PM</span></div><div class="gc-hr"><span>2 PM</span></div><div class="gc-hr"><span>3 PM</span></div><div class="gc-hr"><span>4 PM</span></div><div class="gc-hr"><span>5 PM</span></div><div class="gc-hr"><span>6 PM</span></div><div class="gc-hr"><span>7 PM</span></div>
+                <div class="gc-ev" style="top:calc(var(--h)*1 + 1px);height:calc(var(--h) - 3px);background:#33B679"><b>Gym</b><small>2 – 3pm</small></div>
+                <div class="gc-ev bodi" style="top:calc(var(--h)*3 + 1px);height:calc(var(--h)*1.5 - 3px)"><b>Essay · intro + body 1</b><small>4 – 5:30pm · Lock-in · your sharpest hour</small></div>
+                <div class="gc-ev" style="top:calc(var(--h)*5.5 + 1px);height:calc(var(--h) - 3px);background:#7986CB"><b>Dinner with Sam</b><small>6:30 – 7:30pm</small></div>
+                <div class="gc-now" style="top:calc(var(--h)*2.95)"></div>
+              </div>
             </div>
           </div>
         </div>
-        <div class="scene" data-scene="1">
-          <div class="docs">
-            <div class="toolbar"><b>ENGL 102 Essay</b><span class="sep"></span><span>Times New Roman</span><span>12</span><span class="sep"></span><span>Double spacing</span><span class="sep"></span><span>MLA 9</span></div>
-            <div class="page-area"><div class="page reveal">
-              <div class="hd"><span>Maya Chen</span><span>Professor Alvarez</span><span>ENGL 102</span><span>29 November 2026</span></div>
-              <div class="tt">The Cost of Convenience</div>
-              <div class="outline"><b>Outline from your notes</b><br>1. Hook: the 2-minute delivery promise<br>2. Thesis: convenience shifts costs onto workers<br>3. Body: gig wages · packaging waste · counterargument</div>
-              <div class="p"><span class="caret"></span></div>
-            </div></div>
+        <div class="scene" data-scene="1"><div id="hero-docs" style="height:100%"></div></div>
+        <div class="scene" data-scene="2">
+          <div class="ytx">
+            <div class="yt-top"><span class="yt-logo"><i></i>YouTube</span><div class="yt-search">Search</div><span class="yt-uav"></span></div>
+            <div class="yt-main">
+              <div><div class="yt-player"><div class="yt-art sky sky-dusk"></div><div class="yt-cap">i studied 12 hours straight (realistic)</div><div class="yt-ctrl"><div class="yt-prog"><i style="width:38%"></i></div><span>▶&nbsp;&nbsp;⏭&nbsp;&nbsp;4:12 / 11:03</span></div></div>
+                <div class="yt-title">i studied 12 hours straight (realistic)</div>
+                <div class="yt-ch"><span class="yt-cav"></span><span><b>study with jess</b><small>1.2M subscribers</small></span><span class="yt-sub">Subscribe</span></div></div>
+              <div class="yt-side">
+                <div class="yt-rec"><span class="yt-th sky sky-peach"></span><span><b>the most productive day of my life</b><small>morning routines · 2.1M views</small></span></div>
+                <div class="yt-rec"><span class="yt-th sky sky-night"></span><span><b>why you can’t focus (it’s not your fault)</b><small>brain stuff · 890K views</small></span></div>
+                <div class="yt-rec"><span class="yt-th sky sky-lilac"></span><span><b>day in my life as a med student</b><small>future dr. k · 3.4M views</small></span></div>
+                <div class="yt-rec"><span class="yt-th sky sky-day"></span><span><b>lofi beats to study to 📚</b><small>chill radio · live</small></span></div>
+              </div>
+            </div>
           </div>
         </div>
-        <div class="scene" data-scene="2"><div class="yt"><div class="pl"><i></i></div><div class="rl"><span></span><span></span><span></span><span></span></div></div></div>
         <div class="scene" data-scene="3">
-          <div class="stats"><div class="ui">
-            <div class="r"><b>Today</b><span class="m">so far</span></div>
-            <div class="r"><span>Locked in</span><span class="big">2h 10m</span></div>
-            <div class="stack"><span style="flex:130;background:var(--accent)"></span><span style="flex:40;background:#4C8BF5"></span><span style="flex:25;background:#E33"></span><span style="flex:30;background:#C7C7CC"></span></div>
-            <div class="r"><span>Tabs closed</span><b>7</b></div>
-            <div class="r"><span>Drifts caught</span><b>3</b></div>
-            <div class="r"><span>Streak</span><b>3 days</b></div>
-          </div></div>
+          <div class="bapp">
+            <div class="bapp-side"><span class="me"><span class="blob"></span>Bodi</span><a class="on">Today</a><a>Chat</a><a>Plan</a><a>Stats</a><a>Rules</a><a>Stakes</a></div>
+            <div class="bapp-main">
+              <h4>Saturday · nice work 🫡</h4>
+              <div class="kpis"><div class="kpi"><span>Locked in</span><b>2h 10m</b><small>+40m vs avg</small></div><div class="kpi"><span>Tabs closed</span><b>7</b><small>3 drifts caught</small></div><div class="kpi"><span>Streak</span><b>3 days</b><small>best: 9</small></div></div>
+              <div class="focusrow"><span class="ring" style="--p:72" data-l="72%"></span><p><b>Focus score 72.</b> youtube got u once at 4:14, u came back in under a min. W</p></div>
+              <div class="kpi"><span>Where today went</span><div class="stack" style="margin-top:8px"><span style="flex:130;background:#F0612A"></span><span style="flex:40;background:#4C8BF5"></span><span style="flex:25;background:#E33"></span><span style="flex:30;background:#C7C7CC"></span></div></div>
+            </div>
+          </div>
         </div>
         <div class="buddy">
-          <div>
-            <div class="bub on" data-b="0"><span class="meta">8:40 AM · Bodi</span>morning 🫡 3 things today. essay’s the big one so i put it at 4, that’s ur best hour. gym at 2 stays<div class="keys"><span class="key go">bet <kbd>⏎</kbd></span><span class="key">move it</span></div></div>
-            <div class="bub" data-b="1"><span class="meta">4:00 PM · set up in 6s</span>doc’s ready. MLA done, prompt pinned, outline from ur notes. u just write fr</div>
-            <div class="bub" data-b="2"><span class="meta">4:14 PM · closed youtube</span>nah. 18 min left on the intro. closed it, the video’s not going anywhere<div class="keys"><span class="key go">ok ok <kbd>⏎</kbd></span><span class="key">2 min pls</span></div></div>
-            <div class="bub" data-b="3"><span class="meta">5:10 PM</span>intro done. 2 hrs locked in, 3 days straight. lowkey proud of u. take 5</div>
+          <div style="display:grid;justify-items:end">
+            <div class="bub on" data-b="0"><span class="meta"><b>Bodi</b>· 8:40 AM</span>morning 🫡 3 things today. essay’s the big one so i put it at 4, that’s ur best hour. gym at 2 stays<div class="keys"><span class="key go">bet <kbd>⏎</kbd></span><span class="key">move it</span></div></div>
+            <div class="bub" data-b="1"><span class="meta"><b>Bodi</b>· 4:00 PM · set up in 6s</span>doc’s ready. MLA done, prompt pinned, outline from ur notes. u just write fr</div>
+            <div class="bub" data-b="2"><span class="meta"><b>Bodi</b>· 4:14 PM</span>nah. 18 min left on the intro. closing this, the video’s not going anywhere<div class="keys"><span class="key go">ok ok <kbd>⏎</kbd></span><span class="key">2 min pls</span></div></div>
+            <div class="bub" data-b="3"><span class="meta"><b>Bodi</b>· 5:10 PM</span>intro done. 2 hrs locked in, 3 days straight. lowkey proud of u. take 5</div>
+            <span class="status-pill"><i></i><span id="buddy-status">Watching: Calendar</span></span>
           </div>
           <span class="blob" aria-hidden="true"></span>
         </div>
@@ -104,15 +114,56 @@
     </div>
   </section>
 
+
+  <!-- 2b. MEET BODI'S UI -->
+  <section id="meet" style="padding-top:0">
+    <div class="panel pad sky sky-dusk">
+      <div class="panel-head"><h2>Everything Bodi. One keystroke away.</h2><p>Hit ⌥ Space to tell him what to do, chat when you’re stuck, or check your day from the menu bar.</p></div>
+      <div class="meet">
+        <div><div class="cmdk">
+          <div class="cmdk-in"><span class="blob" aria-hidden="true"></span><span class="q">set up my chem homework</span><kbd>⌥ Space</kbd></div>
+          <div class="cmdk-l"><span class="h">Bodi can</span>
+            <div class="ci on"><span class="ic" style="background:#F0612A">⚡</span>Set up Problem Set 7<small>Canvas + textbook</small></div>
+            <div class="ci"><span class="ic" style="background:#1D1D1F">🔒</span>Start Lock-in · 45 min<small>⌘ L</small></div>
+            <div class="ci"><span class="ic" style="background:#6A4BD6">⛔</span>Block TikTok till 6<small>⌘ B</small></div>
+            <div class="ci"><span class="ic" style="background:#2E8B57">✓</span>What’s left today?<small>3 things</small></div>
+            <div class="ci"><span class="ic" style="background:#4C8BF5">💬</span>Explain this page<small>uses your screen</small></div>
+          </div></div><p class="cap">Tell him what to do</p></div>
+        <div><div class="chatwin">
+          <div class="cw-h"><span class="blob" aria-hidden="true"></span><span><b>Bodi</b><small>watching ENGL 102 Essay</small></span></div>
+          <div class="cw-b"><div class="chatui">
+            <div class="bubu">i can’t start this intro 😭</div>
+            <div class="bubb">ok no stress. start w the hook. what’s the most annoying thing about 2-min delivery?</div>
+            <div class="bubu">the drivers get rushed lol</div>
+            <div class="bubb">that’s literally ur thesis. write that down rn</div>
+            <div class="bubb">also i cleaned up ur tabs</div></div>
+            <div class="actcard"><div class="r"><span><i style="background:#D93025"></i>Closed reddit, x, amazon</span><span class="ud">Undo</span></div><div class="r"><span><i style="background:#2E8B57"></i>Kept Lecture 7</span><span style="color:#8A8A8F">for class</span></div></div>
+          </div>
+          <div class="cw-in"><span>Message Bodi…</span><i aria-hidden="true"></i></div>
+        </div><p class="cap">Talk to him like a person</p></div>
+        <div><div class="mbdrop">
+          <div class="mbd-top"><span class="ring" style="--p:58" data-l="18:42"></span><span><b>Locked in</b><small>Essay · intro + body 1</small></span></div>
+          <div class="mbd-kpis"><div><b>2h 10m</b><span>today</span></div><div><b>7</b><span>tabs closed</span></div><div><b>3🔥</b><span>day streak</span></div></div>
+          <div class="mbd-sep"></div>
+          <div class="mbd-row hl"><span>Next: Chem set</span><small>8:00 PM</small></div>
+          <div class="mbd-row"><span>Take a 5 min break</span><small>⌘ ⇧ B</small></div>
+          <div class="mbd-row"><span>Pause Bodi for 1 hour</span><small>⌘ P</small></div>
+          <div class="mbd-sep"></div>
+          <div class="mbd-row"><span>Blocked: TikTok, Reddit, Insta</span><small>till 4:45</small></div>
+          <div class="mbd-row"><span>Open Bodi…</span><small>⌘ O</small></div>
+        </div><p class="cap">Your day, from the menu bar</p></div>
+      </div>
+    </div>
+  </section>
   <!-- 3. AGENT JUDGMENT -->
   <section id="agent" style="padding-top:0">
     <div class="sh"><span class="eyb agent dot">AI agent</span><h2>He reads the room, then cleans it up.</h2><p>Bodi knows what you’re working on, so he decides what’s helping and what isn’t. The lecture stays. The Shorts go. You can undo anything.</p></div>
     <div class="panel pad sky sky-peach">
       <div class="act">
         <div class="win">
-          <div class="chrome"><div class="lights" aria-hidden="true"><i></i><i></i><i></i></div><div class="atabs" id="atabs"></div></div>
+          <div class="chrome"><div class="lights" aria-hidden="true"><i></i><i></i><i></i></div><div class="atabs" id="atabs"></div></div><div class="omni"><span class="nav3" aria-hidden="true"><span>←</span><span>→</span><span>↻</span></span><div class="url">docs.google.com/document/d/engl-102</div><span class="ext"><span class="blob" aria-hidden="true"></span></span></div>
           <div class="body"><div class="ghostdoc"><div class="pg"><b>ENGL 102 Essay</b><i style="width:40%"></i><i></i><i></i><i style="width:85%"></i><i></i><i style="width:70%"></i><i></i><i style="width:55%"></i></div></div>
-            <div class="buddy"><div><div class="bub on" id="act-bub"><span class="meta">4:00 PM · Lock-in on</span>lemme clean this up rq</div></div><span class="blob" aria-hidden="true"></span></div></div>
+            <div class="buddy"><div><div class="bub on" id="act-bub"><span class="meta"><b>Bodi</b>· Lock-in on</span>lemme clean this up rq</div></div><span class="blob" aria-hidden="true"></span></div></div>
         </div>
         <div class="log" aria-live="polite">
           <div class="hd"><b><span class="blob" style="--s:16px" aria-hidden="true"></span>What Bodi did, and why</b><span>Undo anything</span></div>
@@ -151,7 +202,7 @@
               <div class="ev"><span class="tm">8:00 PM</span><div class="bx">Chem set ch. 7<small>45 min · light</small></div></div>
               <div class="ev"><span class="tm">11:59 PM</span><div class="bx g">Essay draft due<small>you’ll be done by 6</small></div></div>
             </div></div>
-            <div class="buddy"><div><div class="bub on"><span class="meta">3:58 PM · Bodi</span>yo essay in 2. want me to set u up?<div class="keys"><span class="key go">set me up <kbd>⏎</kbd></span><span class="key">gimme 5</span></div></div></div><span class="blob" aria-hidden="true"></span></div>
+            <div class="buddy"><div><div class="bub on"><span class="meta"><b>Bodi</b>· 3:58 PM</span>yo essay in 2. want me to set u up?<div class="keys"><span class="key go">set me up <kbd>⏎</kbd></span><span class="key">gimme 5</span></div></div></div><span class="blob" aria-hidden="true"></span></div>
           </div>
         </div>
       </div>
@@ -163,7 +214,7 @@
     <div class="sh"><span class="eyb agent dot">AI agent</span><h2>Say the word. It’s already set up.</h2><p>Starting is the hardest part, so Bodi does it. He learns how you like things, and next time it’s one line.</p></div>
     <div class="panel pad sky sky-dusk">
       <div class="win">
-        <div class="chrome"><div class="lights" aria-hidden="true"><i></i><i></i><i></i></div><div class="tabs" id="rec-tabs"></div></div>
+        <div class="chrome"><div class="lights" aria-hidden="true"><i></i><i></i><i></i></div><div class="tabs" id="rec-tabs"></div></div><div class="omni"><span class="nav3" aria-hidden="true"><span>←</span><span>→</span><span>↻</span></span><div class="url" id="rec-addr"></div><span class="ext"><span class="blob" aria-hidden="true"></span></span></div>
         <div class="body" id="rec-body" style="height:clamp(320px,40vw,420px)"></div>
       </div>
     </div>
@@ -205,7 +256,7 @@
     <div class="bento">
       <article class="fcard wide"><div class="tx" style="padding:14px"><span class="eyb">Lock-in</span><h3>He gets serious one step at a time.</h3><p>When a block starts, Lock-in kicks on. First a nudge. Then he closes the tab. Then he locks it. You set how far he goes.</p></div>
         <div class="art sky sky-day" style="height:220px"><div class="ladder"><div class="rung"><span class="n">1</span><b>Nudge</b><span style="color:var(--muted)">“bro.”</span></div><div class="rung"><span class="n">2</span><b>Redirect</b><span style="color:var(--muted)">closes it, puts u back</span></div><div class="rung hot"><span class="n">3</span><b>Lock</b><span style="color:var(--muted)">till 4:45. u asked</span></div></div></div></article>
-      <article class="fcard"><div class="art sky sky-peach"><div class="chatui"><div class="bubu">what does this paragraph even mean</div><div class="bubb">fast delivery has hidden costs. that’s literally ur body 1 point</div><div class="bubu">quiz me after</div><div class="bubb">bet</div></div></div>
+      <article class="fcard"><div class="art sky sky-peach"><div class="chatui"><div class="bubu">what does this paragraph even mean</div><div class="bubb">fast delivery has hidden costs. that’s literally ur body 1 point</div><div class="bubu">quiz me after</div><div class="bubb">bet</div><span class="seen">Seen</span></div></div>
         <div class="tx"><h3>Ask him anything.</h3><p>Tutor, assistant, hype man. He’s looking at the same screen, so you never have to explain.</p></div></article>
       <article class="fcard"><div class="art sky sky-lilac"><div class="chatui"><div class="bubb">tuesdays are rough for u. lighter plan this week?</div><div class="bubb">u always stall on intros. outline first like last time?</div></div></div>
         <div class="tx"><h3>He gets you.</h3><p>Your good hours, your rough days, your go-to excuses. He’s heard them all, and plans around them.</p></div></article>

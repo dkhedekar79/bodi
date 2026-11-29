@@ -10,21 +10,26 @@
   bg.onclick=()=>{mn.hidden=!mn.hidden;bg.setAttribute('aria-expanded',String(!mn.hidden));};
   mn.addEventListener('click',()=>{mn.hidden=true;bg.setAttribute('aria-expanded','false');});
 
-  const tabsHTML=list=>list.map(([t,c,on])=>`<span class="tab${on?' on':''}"><span class="fav ${c}"></span>${t}</span>`).join('');
+  const tabsHTML=list=>list.map(([t,c,on])=>`<span class="tab${on?' on':''}"><span class="fav ${c}"${c==='o'?' style="background:linear-gradient(135deg,#FFB27A,#F0612A);border-radius:50%"':''}></span>${t}</span>`).join('');
 
   // hero demo
   const heroTabs=[
     [['Calendar','',1],['Canvas · ENGL 102','r',0]],
     [['ENGL 102 Essay','',1],['Prompt + rubric','y',0],['Sources (3)','g',0]],
     [['ENGL 102 Essay','',0],['Prompt + rubric','y',0],['youtube.com','r',1]],
-    [['Bodi · Today','',1],['ENGL 102 Essay','',0]]
+    [['Bodi','o',1],['ENGL 102 Essay','',0]]
   ];
-  const addrs=['calendar.google.com','docs.google.com/document/d/engl-102','youtube.com/watch','bodi · your stats'];
+  const addrs=['calendar.google.com/calendar/r/day','docs.google.com/document/d/engl-102/edit','youtube.com/watch?v=12hrs-realistic','bodi.app/today'];
+  const mb=[['Plan ready','8:40 AM'],['Lock-in · 45:00','4:00 PM'],['Lock-in · 31:12','4:14 PM'],['2h 10m today','5:10 PM']];
+  const watch=['Watching: Calendar','Watching: ENGL 102 Essay','Caught: YouTube','Block done ✓'];
+  const GD=(title,page)=>`<div class="gdocs"><div class="gd-top"><span class="gd-ico"></span><div class="gd-t"><b>${title}</b><div class="gd-menu"><span>File</span><span>Edit</span><span>View</span><span>Insert</span><span>Format</span><span>Tools</span><span>Extensions</span><span>Help</span></div></div><span class="gd-share">Share</span><span class="gd-av">M</span></div><div class="gd-tools"><span>↶</span><span>↷</span><span class="sep"></span><span>100%</span><span class="sep"></span><span>Normal text</span><span class="sep"></span><span>Times New Roman</span><span class="sep"></span><span>−&nbsp;12&nbsp;+</span><span class="sep"></span><b>B</b><i>I</i><u>U</u><span class="sep"></span><span>≡</span><span>⋮</span></div><div class="gd-ruler"></div><div class="page-area">${page}</div></div>`;
+  const ESSAY=`<div class="page reveal"><div class="hd"><span>Maya Chen</span><span>Professor Alvarez</span><span>ENGL 102</span><span>29 November 2026</span></div><div class="tt">The Cost of Convenience</div><div class="outline"><b>Outline from your notes</b><br>1. Hook: the 2-minute delivery promise<br>2. Thesis: convenience shifts costs onto workers<br>3. Body: gig wages · packaging waste · counterargument</div><div class="p"><span class="caret"></span></div></div>`;
+  $('#hero-docs').innerHTML=GD('ENGL 102 Essay',ESSAY);
   let s=0,timer;
   function go(n){s=n;
     $$('#demo .scene').forEach(e=>e.classList.toggle('on',+e.dataset.scene===n));
     $$('#demo .bub').forEach(e=>e.classList.toggle('on',+e.dataset.b===n));
-    $('#hero-tabs').innerHTML=tabsHTML(heroTabs[n]);$('#hero-addr').textContent=addrs[n];
+    $('#hero-tabs').innerHTML=tabsHTML(heroTabs[n]);$('#hero-addr').textContent=addrs[n];$('#mb-txt').textContent=mb[n][0];$('#mb-clock').textContent=mb[n][1];$('#buddy-status').textContent=watch[n];
     $$('.utab[data-s]').forEach(b=>b.setAttribute('aria-selected','false'));
     const cur=$(`.utab[data-s="${n}"]`);void cur.offsetWidth;cur.setAttribute('aria-selected','true');}
   function loop(){clearInterval(timer);if(!reduce)timer=setInterval(()=>go((s+1)%4),5000);}
@@ -49,12 +54,12 @@
     ['Opened','o','Essay at your last line','back to the intro','','done. back to ur intro, go']
   ];
   const T=$('#atabs'),R=$('#arows'),B=$('#act-bub');
-  function reset(){T.innerHTML=tabs.map(([t,c,bad,on])=>`<span class="atab${on?' on':''}${bad?' bad':''}" data-n="${t}"><span class="fav ${c}"></span>${t}</span>`).join('');R.innerHTML='';B.innerHTML='<span class="meta">4:00 PM · Lock-in on</span>lemme clean this up rq';}
-  function row(i){const [v,k,what,why,dom,say]=steps[i];const d=document.createElement('div');d.className='lrow';
+  function reset(){T.innerHTML=tabs.map(([t,c,bad,on])=>`<span class="atab${on?' on':''}${bad?' bad':''}" data-n="${t}"><span class="fav ${c}"></span>${t}</span>`).join('');R.innerHTML='';B.innerHTML='<span class="meta"><b>Bodi</b>· Lock-in on</span>lemme clean this up rq';}
+  function row(i){const [v,k,what,why,dom,say]=steps[i];const d=document.createElement('div');d.className='lrow k-'+k;
     d.innerHTML=`<span class="t">4:00:${String(2+i*3).padStart(2,'0')}</span><span><span class="tag ${k}">${v}</span> ${what}<span class="reason">${why}</span></span><span class="u">Undo</span>`;R.appendChild(d);
     if(dom){const tab=[...T.children].find(x=>x.dataset.n===dom);tab&&tab.classList.add('gone');}
     if(v==='Kept'){const tab=[...T.children].find(x=>x.dataset.n===what);tab&&tab.classList.add('keep');}
-    B.innerHTML=`<span class="meta">4:00 PM · Lock-in on</span>${say}`;}
+    B.innerHTML=`<span class="meta"><b>Bodi</b>· Lock-in on</span>${say}`;}
   reset();
   if(reduce){steps.forEach((_,i)=>row(i));}
   else{let i=0;setInterval(()=>{if(i<steps.length){row(i);i++;}else if(i<steps.length+3){i++;}else{i=0;reset();}},1200);}
@@ -62,17 +67,17 @@
   // setups
   const recipes=[
     {tabs:[['ENGL 102 Essay','',1],['Prompt + rubric','y',0],['JSTOR · Gig work','g',0],['Sources (2)','g',0]],
-     html:`<div class="docs"><div class="toolbar"><b>ENGL 102 Essay</b><span class="sep"></span><span>MLA 9</span><span class="sep"></span><span>Ready in 6s</span></div><div class="page-area"><div class="page"><div class="hd"><span>Maya Chen</span><span>Professor Alvarez</span><span>ENGL 102</span><span>29 November 2026</span></div><div class="tt">The Cost of Convenience</div><div class="outline"><b>Outline from your notes</b><br>1. Hook · 2. Thesis · 3. Body 1–3 · 4. Conclusion</div></div></div></div>`,
+     url:'docs.google.com/document/d/engl-102/edit',html:GD('ENGL 102 Essay',`<div class="page"><div class="hd"><span>Maya Chen</span><span>Professor Alvarez</span><span>ENGL 102</span><span>29 November 2026</span></div><div class="tt">The Cost of Convenience</div><div class="outline"><b>Outline from your notes</b><br>1. Hook · 2. Thesis · 3. Body 1–3 · 4. Conclusion</div></div>`),
      say:'essay’s ready. MLA, prompt pinned, outline from ur notes. go'},
-    {tabs:[['Canvas · CHEM 110','r',1],['Textbook ch. 7','y',0],['Scratch','',0]],
+    {tabs:[['Canvas · CHEM 110','r',1],['Textbook ch. 7','y',0],['Scratch','',0]],url:'canvas.school.edu/courses/chem-110/assignments/7',
      html:`<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:16px;height:100%;background:#F7F7F5"><div class="page" style="font-family:var(--f);font-size:12.5px;line-height:1.7;padding:18px"><b style="font-size:14px">Problem Set 7: Equilibrium</b><br><span style="color:var(--muted)">Due Mon 9:00 AM · 10 questions</span><br><br>1. Write K<sub>c</sub> for N₂ + 3H₂ ⇌ 2NH₃<br>2. At 500 K, K<sub>c</sub> = 0.061. Find…<br>3. Predict the shift when pressure…</div><div class="page" style="font-family:var(--f);font-size:12.5px;line-height:1.7;padding:18px"><b style="font-size:14px">Chapter 7 · p. 214</b><br><span style="color:var(--muted)">7.2 The equilibrium constant</span><br><br>For a general reaction aA + bB ⇌ cC + dD, the equilibrium constant expression is…</div></div>`,
      say:'problem set’s up, textbook’s on p. 214. closed the rest. ur welcome'},
-    {tabs:[['Figma · Client deck','p',1],['Brief.pdf','r',0],['Spotify · focus','g',0]],
+    {tabs:[['Figma · Client deck','p',1],['Brief.pdf','r',0],['Spotify · focus','g',0]],url:'figma.com/design/client-deck',
      html:`<div style="display:grid;grid-template-columns:180px 1fr;height:100%;background:#2C2C2C"><div style="background:#1E1E1E;padding:14px;display:grid;gap:8px;align-content:start;color:#bbb;font-size:12px"><b style="color:#fff">Pages</b><span>Cover</span><span style="color:#fff">Problem</span><span>Solution</span><span>Pricing</span></div><div style="display:grid;place-items:center;padding:20px"><div style="background:#fff;border-radius:6px;width:min(420px,90%);aspect-ratio:16/9;padding:22px;font-size:13px;display:grid;align-content:space-between"><b style="font-size:20px;letter-spacing:-.02em">Problem</b><span style="color:var(--muted)">Teams lose 9 hrs a week to context switching</span></div></div></div>`,
      say:'deck + brief open. slack’s snoozed till 6, nobody needs u rn'}
   ];
-  function rec(n){const r=recipes[n];$('#rec-tabs').innerHTML=tabsHTML(r.tabs);
-    $('#rec-body').innerHTML=r.html+`<div class="buddy"><div><div class="bub on"><span class="meta">Bodi</span>${r.say}</div></div><span class="blob" aria-hidden="true"></span></div>`;
+  function rec(n){const r=recipes[n];$('#rec-tabs').innerHTML=tabsHTML(r.tabs);$('#rec-addr').textContent=r.url;
+    $('#rec-body').innerHTML=r.html+`<div class="buddy"><div><div class="bub on"><span class="meta"><b>Bodi</b>· just now</span>${r.say}</div></div><span class="blob" aria-hidden="true"></span></div>`;
     $$('#rec-switch .utab').forEach(b=>b.setAttribute('aria-selected',String(+b.dataset.r===n)));}
   $$('#rec-switch .utab').forEach(b=>b.onclick=()=>rec(+b.dataset.r));
   rec(0);
@@ -80,8 +85,8 @@
   // how it works
   const how=[
     {cap:'Your morning plan',html:`<div class="cal" style="grid-template-columns:1fr"><div class="day"><h4>Today · 3 things</h4><div class="ev"><span class="tm">2:00</span><div class="bx g">Gym<small>kept</small></div></div><div class="ev"><span class="tm">4:00</span><div class="bx o">Essay draft<small>your sharpest hour</small></div></div><div class="ev"><span class="tm">8:00</span><div class="bx">Chem set<small>45 min</small></div></div></div></div>`},
-    {cap:'A check-in, not a nag',html:`<div style="height:100%;background:#F7F7F5"></div><div class="buddy"><div><div class="bub on"><span class="meta">3:58 PM · Bodi</span>yo essay in 2. want me to set u up?<div class="keys"><span class="key go">set me up <kbd>⏎</kbd></span><span class="key">gimme 5</span></div></div></div><span class="blob" aria-hidden="true"></span></div>`},
-    {cap:'Ready in 6 seconds',html:`<div class="docs"><div class="toolbar"><b>ENGL 102 Essay</b><span class="sep"></span><span>MLA 9</span></div><div class="page-area"><div class="page" style="font-size:12px"><div class="hd"><span>Maya Chen</span><span>ENGL 102</span></div><div class="tt">The Cost of Convenience</div><div class="outline">Outline from your notes</div></div></div></div>`},
+    {cap:'A check-in, not a nag',html:`<div style="height:100%;background:#F7F7F5"></div><div class="buddy"><div><div class="bub on"><span class="meta"><b>Bodi</b>· 3:58 PM</span>yo essay in 2. want me to set u up?<div class="keys"><span class="key go">set me up <kbd>⏎</kbd></span><span class="key">gimme 5</span></div></div></div><span class="blob" aria-hidden="true"></span></div>`},
+    {cap:'Ready in 6 seconds',html:GD('ENGL 102 Essay',`<div class="page" style="font-size:12px"><div class="hd"><span>Maya Chen</span><span>ENGL 102</span></div><div class="tt">The Cost of Convenience</div><div class="outline">Outline from your notes</div></div>`)},
     {cap:'Kept the lecture, closed the Shorts',html:`<div style="display:grid;place-items:center;height:100%;background:#F7F7F5;padding:16px"><div class="ui" style="max-width:300px"><div class="r"><span><span class="tag" style="color:var(--green);font-weight:600">Kept</span> YouTube · Lecture 7</span></div><div class="r"><span><span style="color:#C0392B;font-weight:600">Closed</span> youtube.com/shorts</span></div><div class="r"><span><span style="color:#C0392B;font-weight:600">Closed</span> reddit.com</span></div><div class="r"><span><span style="color:#B4461A;font-weight:600">Snoozed</span> Slack till 6</span></div></div></div>`},
     {cap:'Your weekly recap',html:`<div style="display:grid;place-items:center;height:100%;background:#F7F7F5;padding:16px"><div class="ui" style="max-width:300px"><div class="r"><b>Week of Nov 23</b><span class="m">example</span></div><div class="r"><span>Locked in</span><b>14.5 hrs</b></div><div class="r"><span>Tasks done</span><b>9 of 11</b></div><div class="r"><span>Tabs closed</span><b>63</b></div><div class="r"><span class="m">tuesdays are rough. lighter plan next week?</span></div></div></div>`}
   ];
