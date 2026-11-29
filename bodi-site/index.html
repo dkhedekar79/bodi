@@ -1,0 +1,890 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bodi · The AI that gets you locked in</title>
+<meta name="description" content="Bodi is an AI agent on your screen with big-brother energy. He plans your day, sets up your work, closes what’s distracting you, and tracks where your time goes.">
+<meta property="og:title" content="Bodi · The AI that gets you locked in">
+<meta property="og:description" content="Plans your day. Sets you up. Closes the noise. Talks like your big bro.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#FBFBFA">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23FF8A4C'/%3E%3Cstop offset='1' stop-color='%23EC5A1E'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M32 4C50 4 60 16 60 33S49 60 31 60 4 50 4 33 14 4 32 4Z' fill='url(%23g)'/%3E%3Cellipse cx='24' cy='29' rx='4' ry='7' fill='%2324160E'/%3E%3Cellipse cx='40' cy='29' rx='4' ry='7' fill='%2324160E'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..750&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap">
+<style>
+/* Layout: one centered column (1160 max). Light, quiet canvas; each feature gets a painted-sky panel holding a real-feeling product mock. Single light theme on purpose. */
+:root{
+  color-scheme:light;
+  --bg:#FBFBFA; --card:#FFFFFF; --ink:#1D1D1F; --muted:#6E6E73; --faint:#AEAEB2; --line:#ECECEA; --chip:#F3F3F1;
+  --accent:#F0682A; --accent-soft:#FFF1E8; --green:#2E8B57; --green-soft:#EEF7F1;
+  --f:"Inter", -apple-system, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
+  --serif:"Newsreader", "Times New Roman", Georgia, serif;
+  --shadow:0 0 0 .5px rgba(0,0,0,.08), 0 4px 18px rgba(0,0,0,.05);
+  --winshadow:0 0 0 .5px rgba(0,0,0,.12), 0 24px 60px -18px rgba(20,20,40,.35);
+  --noise:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --clouds:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='600' preserveAspectRatio='none'%3E%3Cfilter id='c' x='0' y='0'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.004 .011' numOctaves='5' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 2.4 0 0 0 -1.05'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23c)'/%3E%3C/svg%3E");
+  --clouds2:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='600' preserveAspectRatio='none'%3E%3Cfilter id='c' x='0' y='0'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006 .016' numOctaves='5' seed='23'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .96 0 0 0 0 .94 2.2 0 0 0 -1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23c)'/%3E%3C/svg%3E");
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:var(--f);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{margin:0;font-weight:650;text-wrap:balance}
+p{margin:0}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:8px}
+.wrap{max-width:1160px;margin:0 auto}
+
+/* painted skies */
+.sky{position:relative;overflow:hidden;isolation:isolate}
+.sky::before,.sky::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none}
+.sky::after{background-image:var(--noise);opacity:.22;mix-blend-mode:soft-light}
+.sky-dawn{background:var(--clouds) center/cover, radial-gradient(120% 80% at 20% 110%,#F4B88F 0,transparent 60%), radial-gradient(90% 70% at 85% 100%,#E7A6B5 0,transparent 55%), linear-gradient(180deg,#8FA9D6 0%,#B8C4E4 38%,#E9C9C7 70%,#F2D2B6 100%)}
+.sky-day{background:var(--clouds2) center/cover, radial-gradient(80% 60% at 70% 90%,#F6E3D3 0,transparent 60%), linear-gradient(180deg,#9DB8DB 0%,#C3D3E8 50%,#E8E4E4 100%)}
+.sky-lilac{background:var(--clouds) center/cover, radial-gradient(90% 70% at 30% 100%,#E9C4D6 0,transparent 60%), linear-gradient(180deg,#A3A5D6 0%,#C8BEE3 55%,#ECD9E2 100%)}
+.sky-peach{background:var(--clouds2) center/cover, radial-gradient(90% 80% at 80% 100%,#F7C6A3 0,transparent 60%), linear-gradient(180deg,#B9C9E6 0%,#E6D4DC 55%,#F6DCC6 100%)}
+.sky-night{background:radial-gradient(5% 7% at 62% 22%,#FFF6DA 0,#FFF1C8 30%,transparent 70%), radial-gradient(30% 30% at 62% 22%,rgba(255,240,200,.35) 0,transparent 70%), var(--clouds) center/cover, linear-gradient(180deg,#1B2340 0%,#2C3558 45%,#4A4A6A 75%,#5E5068 100%)}
+.sky-night::before{background:linear-gradient(180deg,transparent 60%,rgba(10,14,28,.55) 100%)}
+.sky-dusk{background:var(--clouds) center/cover, radial-gradient(100% 60% at 50% 100%,#E58E64 0,transparent 60%), linear-gradient(180deg,#3B2F5C 0%,#7A5A8C 40%,#D88C7A 78%,#F0B07A 100%)}
+
+/* nav */
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.nav{position:sticky;top:calc(env(safe-area-inset-top,0px) + 14px);z-index:40;display:flex;justify-content:center;margin-top:14px;pointer-events:none}
+.pill{pointer-events:auto;display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.86);backdrop-filter:saturate(1.6) blur(16px);-webkit-backdrop-filter:saturate(1.6) blur(16px);border-radius:999px;padding:5px 6px 5px 14px;box-shadow:var(--shadow);position:relative}
+.logo{display:flex;align-items:center;gap:8px;font-weight:650;font-size:15px;letter-spacing:-.01em}
+.dark{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 18px;border-radius:999px;background:var(--ink);color:#fff;font-weight:600;font-size:14.5px;border:0;cursor:pointer;white-space:nowrap;transition:transform .15s,background .15s}
+.dark:hover{background:#000;transform:translateY(-1px)}
+.dark.sm{height:34px;padding:0 14px;font-size:13.5px}
+.dark.lg{height:46px;padding:0 22px;font-size:15px}
+.burger{width:34px;height:34px;border-radius:50%;border:0;background:transparent;cursor:pointer;display:grid;place-items:center}
+.burger i{display:block;width:14px;height:1.5px;background:var(--ink);box-shadow:0 -4.5px 0 var(--ink),0 4.5px 0 var(--ink)}
+.menu{position:absolute;top:calc(100% + 8px);right:0;background:#fff;border-radius:16px;box-shadow:var(--shadow);padding:8px;display:grid;min-width:190px}
+.menu a{padding:9px 12px;border-radius:10px;font-size:14px}
+.menu a:hover{background:var(--chip)}
+.link{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:14.5px;height:46px;padding:0 10px}
+.link span{transition:transform .15s}.link:hover span{transform:translateX(3px)}
+
+/* blob mascot */
+.blob{--s:20px;width:var(--s);height:var(--s);border-radius:46% 54% 50% 50%/55% 52% 48% 45%;background:linear-gradient(160deg,#FF8A4C,#EC5A1E);position:relative;flex:none;box-shadow:inset -2px -3px 0 rgba(0,0,0,.12)}
+.blob::before,.blob::after{content:"";position:absolute;top:36%;width:14%;height:24%;border-radius:50%;background:#24160E;animation:blink 5s infinite}
+.blob::before{left:30%}.blob::after{right:30%}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+
+/* hero */
+.hero{text-align:center;display:grid;justify-items:center;gap:18px;padding-block:72px 40px}
+.hero h1{font-size:clamp(46px,7.4vw,78px);line-height:1;letter-spacing:-.05em}
+.hero p{font-size:17px;color:var(--muted);max-width:560px;line-height:1.5}
+.ctas{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:center;margin-top:6px}
+
+.panel{border-radius:28px;padding:clamp(18px,5vw,64px) clamp(14px,5vw,64px) 0;margin-top:8px}
+.panel.pad{padding-bottom:clamp(18px,5vw,64px)}
+
+/* fake mac window */
+.win{background:#fff;border-radius:12px 12px 0 0;box-shadow:var(--winshadow);overflow:hidden;max-width:980px;margin:0 auto;text-align:left;font-size:13px}
+.panel.pad .win{border-radius:12px}
+.chrome{display:flex;align-items:center;gap:10px;height:40px;padding:0 12px;background:#F2F2F0;border-bottom:1px solid #E4E4E1;min-width:0}
+.lights{display:flex;gap:7px;flex:none}.lights i{width:11px;height:11px;border-radius:50%;display:block;background:#FF5F57}.lights i:nth-child(2){background:#FEBC2E}.lights i:nth-child(3){background:#28C840}
+.tabs{display:flex;gap:2px;min-width:0;overflow:hidden;flex:1}
+.tab{display:flex;align-items:center;gap:7px;height:28px;padding:0 12px;border-radius:8px;color:var(--muted);font-size:12px;white-space:nowrap;transition:all .3s;max-width:200px;overflow:hidden}
+.tab.on{background:#fff;color:var(--ink);box-shadow:0 0 0 .5px rgba(0,0,0,.08),0 1px 2px rgba(0,0,0,.06)}
+.fav{width:12px;height:12px;border-radius:3px;flex:none;background:#4C8BF5}
+.fav.r{background:#E33}.fav.g{background:#2BA24C}.fav.y{background:#F4B400}.fav.p{background:#7B5CE6}
+.addr{height:28px;flex:0 1 260px;border-radius:8px;background:#fff;box-shadow:0 0 0 .5px rgba(0,0,0,.08);display:flex;align-items:center;padding:0 10px;color:var(--muted);font-size:12px;min-width:0;overflow:hidden;white-space:nowrap}
+@media (max-width:640px){.addr{display:none}}
+.body{position:relative;height:clamp(360px,48vw,500px);background:#F7F7F5;overflow:hidden}
+.scene{position:absolute;inset:0;opacity:0;transition:opacity .45s;pointer-events:none}
+.scene.on{opacity:1;pointer-events:auto}
+
+/* docs mock */
+.docs{display:grid;grid-template-rows:auto 1fr;height:100%}
+.toolbar{display:flex;gap:14px;align-items:center;padding:8px 16px;background:#fff;border-bottom:1px solid #EEE;color:var(--muted);font-size:12px;overflow:hidden;white-space:nowrap}
+.toolbar b{color:var(--ink);font-weight:600}
+.toolbar .sep{width:1px;height:14px;background:#E4E4E1}
+.page-area{overflow:hidden;padding:18px clamp(10px,6%,80px) 0}
+.page{background:#fff;min-height:100%;border-radius:2px;box-shadow:0 0 0 .5px rgba(0,0,0,.08),0 2px 8px rgba(0,0,0,.05);padding:clamp(18px,4%,44px) clamp(18px,7%,72px);font-family:var(--serif);font-size:14px;line-height:2;color:#202124}
+.page .hd span{display:block}
+.page .tt{text-align:center}
+.page .p{text-indent:2.2em}
+.page .caret{display:inline-block;width:1.5px;height:16px;background:#1A73E8;vertical-align:-3px;animation:caret 1s steps(1) infinite}
+@keyframes caret{50%{opacity:0}}
+.outline{font-family:var(--f);font-size:12.5px;line-height:1.65;background:var(--accent-soft);border-radius:10px;padding:10px 14px;margin-top:8px;color:var(--ink)}
+.outline b{font-weight:600}
+.reveal>*{opacity:0;transform:translateY(4px);transition:opacity .35s,transform .35s}
+.scene.on .reveal>*{opacity:1;transform:none}
+.reveal>*:nth-child(2){transition-delay:.15s}.reveal>*:nth-child(3){transition-delay:.3s}.reveal>*:nth-child(4){transition-delay:.45s}.reveal>*:nth-child(5){transition-delay:.6s}
+
+/* calendar mock */
+.cal{display:grid;grid-template-columns:200px 1fr;height:100%;background:#fff}
+@media (max-width:640px){.cal{grid-template-columns:1fr}.cal .side{display:none}}
+.cal .side{border-right:1px solid #EEE;padding:16px;display:grid;gap:10px;align-content:start;color:var(--muted);font-size:12px}
+.cal .side b{color:var(--ink);font-size:14px;font-weight:650}
+.mini{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;font-size:10.5px}
+.mini .t{background:var(--accent);color:#fff;border-radius:50%}
+.cal .day{padding:16px 20px;display:grid;gap:8px;align-content:start}
+.cal .day h4{margin:0 0 4px;font-size:15px;font-weight:650}
+.ev{display:grid;grid-template-columns:52px 1fr;gap:10px;align-items:start;font-size:12.5px}
+.ev .tm{color:var(--muted);font-variant-numeric:tabular-nums;padding-top:6px}
+.ev .bx{border-radius:8px;padding:6px 10px;background:#EEF3FD;border-left:3px solid #4C8BF5}
+.ev .bx.o{background:var(--accent-soft);border-left-color:var(--accent)}
+.ev .bx.g{background:#EEF6EF;border-left-color:#2BA24C}
+.ev .bx small{display:block;color:var(--muted)}
+
+/* video mock */
+.yt{display:grid;grid-template-columns:2fr 1fr;gap:16px;padding:18px;height:100%;background:#0F0F0F}
+.yt .pl{border-radius:12px;background:linear-gradient(135deg,#2a2a35,#14141a);display:grid;place-items:center;position:relative;overflow:hidden}
+.yt .pl::after{content:"";position:absolute;left:0;bottom:0;height:3px;width:38%;background:#E33}
+.yt .pl i{width:0;height:0;border-left:20px solid #fff;border-top:12px solid transparent;border-bottom:12px solid transparent;opacity:.85}
+.yt .rl{display:grid;gap:10px;align-content:start}
+.yt .rl span{height:58px;border-radius:10px;background:#1E1E22}
+@media (max-width:640px){.yt{grid-template-columns:1fr}.yt .rl{display:none}}
+
+/* companion overlay */
+.buddy{position:absolute;right:clamp(12px,3%,28px);bottom:clamp(12px,4%,28px);display:flex;align-items:flex-end;gap:10px;z-index:5;max-width:calc(100% - 24px)}
+.buddy .blob{--s:44px;animation:bob 3s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-4px)}}
+.bub{display:none;background:rgba(255,255,255,.96);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:16px 16px 4px 16px;padding:12px 14px;width:min(300px,100%);box-shadow:0 0 0 .5px rgba(0,0,0,.1),0 14px 34px -10px rgba(0,0,0,.35);font-family:var(--f);font-size:13.5px;line-height:1.45;color:var(--ink)}
+.bub.on{display:block;animation:pop .35s ease-out}
+@keyframes pop{from{opacity:0;transform:translateY(6px) scale(.98)}}
+.bub .meta{display:block;font-size:11px;color:var(--muted);margin-bottom:3px}
+.keys{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.key{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;padding:5px 9px;border-radius:8px;background:var(--chip);color:var(--ink)}
+.key.go{background:var(--ink);color:#fff}
+kbd{font:600 10.5px var(--f);border-radius:5px;padding:1px 5px;background:rgba(0,0,0,.08)}
+.key.go kbd{background:rgba(255,255,255,.18)}
+
+/* underline tabs */
+.utabs{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;max-width:900px;margin:20px auto 0}
+.utab{border:0;background:none;text-align:left;cursor:pointer;padding:12px 0 0;border-top:2px solid var(--line);position:relative;display:grid;gap:2px}
+.utab .l{font-size:13.5px;font-weight:600;display:flex;gap:7px;align-items:center;color:var(--faint);transition:color .2s}
+.utab .s{font-size:12.5px;color:var(--faint)}
+.utab[aria-selected="true"] .l{color:var(--ink)}
+.utab[aria-selected="true"] .s{color:var(--muted)}
+.utab .bar{position:absolute;top:-2px;left:0;height:2px;width:0;background:var(--ink)}
+.utab[aria-selected="true"] .bar{width:100%;transition:width var(--dur,5s) linear}
+.utab .dot{width:8px;height:8px;border-radius:3px;background:currentColor;opacity:.9}
+@media (max-width:640px){.utabs{grid-template-columns:repeat(2,1fr)}}
+.small{font-size:13px;color:var(--muted);text-align:center;margin-top:22px}
+
+/* section heads */
+section{padding-block:clamp(72px,11vw,140px)}
+.sh{text-align:center;display:grid;justify-items:center;gap:12px;margin-bottom:44px}
+.sh h2{font-size:clamp(34px,4.6vw,47px);line-height:1.05;letter-spacing:-.04em}
+.sh.sm h2{font-size:clamp(28px,3.6vw,37px)}
+.sh p{font-size:17px;color:var(--muted);max-width:540px}
+
+/* app icon row */
+.apps{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;max-width:860px;margin:0 auto}
+.app{display:grid;justify-items:center;gap:8px;font-size:11.5px;color:var(--muted);width:72px}
+.app i{width:54px;height:54px;border-radius:14px;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:20px;color:#fff;box-shadow:0 1px 2px rgba(0,0,0,.08),inset 0 0 0 .5px rgba(0,0,0,.08)}
+
+/* feature cards */
+.cards3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+@media (max-width:900px){.cards3{grid-template-columns:1fr}}
+.fcard{background:var(--card);border-radius:22px;box-shadow:var(--shadow);padding:12px;display:grid;gap:16px;align-content:start}
+.fcard .art{border-radius:14px;height:200px;display:grid;place-items:center;padding:16px}
+.fcard .tx{padding:0 10px 12px;display:grid;gap:6px}
+.eyb{font-size:12px;color:var(--muted)}
+.fcard h3{font-size:21px;letter-spacing:-.025em}
+.fcard p{font-size:14.5px;color:var(--muted);line-height:1.5}
+.ui{background:rgba(255,255,255,.95);border-radius:12px;box-shadow:0 0 0 .5px rgba(0,0,0,.08),0 10px 24px -10px rgba(0,0,0,.25);padding:10px 12px;font-size:12.5px;width:100%;max-width:260px;display:grid;gap:6px}
+.ui .r{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.ui .m{color:var(--muted);font-size:11.5px}
+.ui .chk{display:flex;gap:8px;align-items:center}
+.ui .chk i{width:14px;height:14px;border-radius:4px;background:var(--green);flex:none;position:relative}
+.ui .chk i::after{content:"";position:absolute;left:4.5px;top:2px;width:4px;height:7px;border:solid #fff;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
+.pillchip{display:inline-flex;gap:6px;align-items:center;background:rgba(255,255,255,.95);border-radius:999px;padding:7px 12px;font-size:12.5px;box-shadow:0 0 0 .5px rgba(0,0,0,.08),0 6px 16px -8px rgba(0,0,0,.3)}
+
+/* bento */
+.bento{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.bento .wide{grid-column:span 2;grid-template-columns:1fr 1.25fr;align-items:center}
+@media (max-width:900px){.bento{grid-template-columns:1fr}.bento .wide{grid-column:auto;grid-template-columns:1fr}}
+.bento .fcard{min-width:0}
+.ladder{display:grid;gap:6px;width:100%;max-width:280px}
+.rung{display:flex;gap:8px;align-items:center;background:rgba(255,255,255,.95);border-radius:10px;padding:7px 10px;font-size:12.5px;box-shadow:0 0 0 .5px rgba(0,0,0,.08)}
+.rung b{font-weight:600}
+.rung .n{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;background:var(--chip);font-size:10.5px;font-weight:600;flex:none}
+.rung.hot .n{background:var(--accent);color:#fff}
+.bars{display:flex;gap:6px;align-items:flex-end;height:90px;margin-top:4px}
+.bars i{flex:1;border-radius:4px 4px 1px 1px;background:#E4E4E1}
+.bars i.b{background:var(--accent)}
+.days{display:flex;gap:6px;font-size:10px;color:var(--muted)}.days span{flex:1;text-align:center}
+.bubu,.bubb{max-width:85%;padding:7px 11px;border-radius:14px;font-size:12.5px}
+.bubu{justify-self:end;background:#0A84FF;color:#fff;border-bottom-right-radius:4px}
+.bubb{justify-self:start;background:rgba(255,255,255,.96);border-bottom-left-radius:4px;box-shadow:0 0 0 .5px rgba(0,0,0,.08)}
+.chatui{display:grid;gap:6px;width:100%;max-width:280px}
+
+/* how it works (sticky) */
+.how{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(24px,5vw,72px);align-items:start}
+.how>*{min-width:0}
+.stick{position:sticky;top:96px}
+.stick .panel{padding:clamp(14px,3vw,32px);border-radius:24px}
+.stick .win{border-radius:10px}
+.stick .body{height:clamp(260px,30vw,340px)}
+.stick .cap{text-align:center;font-size:13px;margin-top:12px;font-weight:500}
+.steps{display:grid}
+.step{min-height:56vh;display:grid;align-content:center;gap:10px;color:var(--faint);transition:color .3s}
+.step .no{font-size:12px;font-variant-numeric:tabular-nums}
+.step h3{font-size:clamp(22px,2.6vw,28px);letter-spacing:-.03em}
+.step p{font-size:16px;max-width:42ch;line-height:1.55}
+.step.on{color:var(--ink)}
+.step.on p,.step.on .no{color:var(--muted)}
+@media (max-width:900px){.how{grid-template-columns:1fr}.stick{position:relative;top:0}.step{min-height:auto;padding-block:28px;color:var(--ink)}.step p,.step .no{color:var(--muted)}}
+
+/* stakes dark panel */
+.stakes{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:center;max-width:980px;margin:0 auto}
+@media (max-width:860px){.stakes{grid-template-columns:1fr}}
+.stakes>*{min-width:0}
+.deal{background:#fff;border-radius:14px;box-shadow:var(--winshadow);padding:16px;display:grid;gap:12px}
+.deal .top{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:var(--muted)}
+.deal h4{margin:0;font-size:15px;font-weight:650}
+.opt-list{display:grid;gap:6px}
+.sopt{display:flex;gap:10px;align-items:center;border:0;background:var(--chip);border-radius:10px;padding:10px 12px;font-size:13.5px;text-align:left;cursor:pointer;transition:background .15s,box-shadow .15s}
+.sopt .ic{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:#fff;font-size:13px;flex:none;box-shadow:0 0 0 .5px rgba(0,0,0,.08)}
+.sopt small{display:block;color:var(--muted);font-size:12px}
+.sopt[aria-pressed="true"]{background:var(--accent-soft);box-shadow:inset 0 0 0 1.5px var(--accent)}
+.deal .terms{font-size:13px;background:var(--chip);border-radius:10px;padding:10px 12px}
+.msgcard{background:rgba(255,255,255,.96);border-radius:14px;padding:14px;box-shadow:var(--winshadow);display:grid;gap:8px;font-size:13px}
+.msgcard .who{display:flex;gap:8px;align-items:center;font-weight:600}
+.msgcard .who i{width:26px;height:26px;border-radius:50%;background:#7B5CE6;display:grid;place-items:center;color:#fff;font-style:normal;font-size:11px}
+.msgcard .txt{background:#E9E9EB;border-radius:14px 14px 14px 4px;padding:8px 11px;justify-self:start}
+.fineprint{color:rgba(255,255,255,.75);font-size:13px;text-align:center;margin-top:20px}
+.panel-head{text-align:center;color:#fff;display:grid;gap:10px;justify-items:center;margin-bottom:32px}
+.panel-head h2{font-size:clamp(32px,4.4vw,47px);letter-spacing:-.04em;line-height:1.05}
+.panel-head p{color:rgba(255,255,255,.8);font-size:17px;max-width:520px}
+
+/* compare */
+.cmpwrap{overflow-x:auto;border-radius:22px;box-shadow:var(--shadow);background:#fff}
+.cmp{width:100%;min-width:780px;border-collapse:collapse;font-size:13.5px}
+.cmp th,.cmp td{padding:16px;text-align:left;vertical-align:top;border-top:1px solid var(--line)}
+.cmp thead th{border-top:0;font-weight:650;font-size:14.5px}
+.cmp thead th small{display:block;font-weight:400;font-size:12px;color:var(--muted);margin-top:2px}
+.cmp tbody th{font-weight:600;width:22%}
+.cmp .us{background:var(--green-soft)}
+.cmp thead .us{color:var(--green)}
+.yes{color:var(--green)}.no{color:var(--muted)}
+.yes::before{content:"\2713  "}.no::before{content:"\2013  "}
+
+/* pricing */
+.plans{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;max-width:1000px;margin:0 auto}
+@media (max-width:900px){.plans{grid-template-columns:1fr}}
+.plan{background:#fff;border-radius:22px;box-shadow:var(--shadow);padding:24px;display:grid;gap:16px;align-content:start;position:relative}
+.plan.feat{box-shadow:0 0 0 1.5px var(--ink),0 10px 30px -12px rgba(0,0,0,.2)}
+.plan .tag{position:absolute;top:18px;right:18px;font-size:11.5px;font-weight:600;background:var(--accent-soft);color:#B4461A;border-radius:999px;padding:4px 9px}
+.plan h3{font-size:17px}
+.plan .pr{font-size:40px;font-weight:650;letter-spacing:-.04em;line-height:1}
+.plan .pr small{font-size:14px;color:var(--muted);font-weight:500;letter-spacing:0}
+.plan ul{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:14px;color:var(--muted)}
+.plan li::before{content:"\2713";color:var(--green);margin-right:8px}
+.plan .dark,.plan .ghost{width:100%}
+.ghost{display:inline-flex;align-items:center;justify-content:center;height:40px;border-radius:999px;border:0;background:var(--chip);font-weight:600;font-size:14.5px;cursor:pointer}
+.spots{display:grid;gap:6px;font-size:12.5px;color:var(--muted)}
+.spots .tr{height:5px;border-radius:9px;background:var(--chip);overflow:hidden}.spots .tr i{display:block;height:100%;width:0;background:var(--accent)}
+
+/* faq */
+.faq{display:grid;grid-template-columns:1fr 1.6fr;gap:40px;align-items:start}
+@media (max-width:860px){.faq{grid-template-columns:1fr}}
+.faq h2{font-size:clamp(36px,5vw,56px);letter-spacing:-.045em;line-height:1;color:#C7C7CC}
+.qa details{border-bottom:1px solid var(--line);padding:18px 0}
+.qa summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:16px;font-weight:600;font-size:15.5px}
+.qa summary::-webkit-details-marker{display:none}
+.qa summary::after{content:"+";width:22px;height:22px;border-radius:50%;background:var(--chip);display:grid;place-items:center;flex:none;font-weight:500;color:var(--muted)}
+.qa details[open] summary::after{content:"\2212"}
+.qa p{color:var(--muted);margin-top:10px;font-size:15px;max-width:60ch}
+
+/* final */
+.final{border-radius:28px;padding:clamp(64px,10vw,120px) 20px;text-align:center;color:#fff;display:grid;justify-items:center;gap:18px}
+.final h2{font-size:clamp(40px,6.4vw,72px);letter-spacing:-.05em;line-height:1}
+.final p{color:rgba(255,255,255,.85);font-size:17px}
+.final .dark{background:#fff;color:var(--ink)}
+footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-block:32px 40px;font-size:13px;color:var(--muted)}
+
+/* funnel */
+.ov{position:fixed;inset:0;z-index:60;background:rgba(20,20,24,.32);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:grid;place-items:center;padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.modal{background:#fff;border-radius:24px;width:min(460px,100%);max-height:100%;overflow:auto;padding:24px;display:grid;gap:18px;position:relative;box-shadow:0 30px 80px -20px rgba(0,0,0,.4)}
+.x{position:absolute;top:14px;right:14px;width:30px;height:30px;border-radius:50%;border:0;background:var(--chip);cursor:pointer;font-size:17px;line-height:1}
+.prog{height:3px;background:var(--chip);border-radius:9px;margin-right:44px;overflow:hidden}.prog i{display:block;height:100%;background:var(--ink);transition:width .3s}
+.modal h3{font-size:24px;letter-spacing:-.03em;line-height:1.15}
+.modal .lead{color:var(--muted);font-size:14.5px;margin-top:6px}
+.fld{display:grid;gap:6px}.fld label{font-size:13px;font-weight:600}
+.fld input{font:16px var(--f);padding:12px 14px;border-radius:12px;border:0;background:var(--chip);color:var(--ink)}
+.fld input:focus{outline:2px solid var(--ink);outline-offset:0}
+.opts{display:grid;gap:8px}
+.opt{text-align:left;font-size:15px;font-weight:500;padding:12px 14px;border-radius:12px;border:0;background:var(--chip);cursor:pointer}
+.opt[aria-pressed="true"]{background:var(--ink);color:#fff}
+.err{color:#C0392B;font-size:13px}
+.rowb{display:flex;gap:8px}.rowb>*{flex:1}
+.done{display:grid;gap:12px;justify-items:center;text-align:center}
+.copy{display:flex;gap:8px;width:100%}.copy input{flex:1;min-width:0;font:13px ui-monospace,Menlo,monospace;padding:10px 12px;border-radius:10px;border:0;background:var(--chip)}
+
+
+/* actions section */
+.act{display:grid;grid-template-columns:1.45fr 1fr;gap:16px;max-width:1040px;margin:0 auto;align-items:stretch}
+@media (max-width:900px){.act{grid-template-columns:1fr}}
+.act>*{min-width:0}
+.act .win{border-radius:12px;margin:0}
+.act .body{height:clamp(300px,34vw,380px)}
+.atabs{display:flex;gap:2px;flex:1;min-width:0;overflow:hidden}
+.atab{display:flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:8px;font-size:11.5px;color:var(--muted);white-space:nowrap;max-width:140px;overflow:hidden;transition:max-width .45s,padding .45s,opacity .35s,background .3s}
+.atab.on{background:#fff;color:var(--ink);box-shadow:0 0 0 .5px rgba(0,0,0,.08)}
+.atab.bad{background:rgba(227,51,51,.08)}
+.atab.gone{max-width:0;padding:0;opacity:0}
+.ghostdoc{padding:22px clamp(14px,6%,60px);height:100%;background:#F7F7F5}
+.ghostdoc .pg{background:#fff;height:100%;border-radius:2px;box-shadow:0 0 0 .5px rgba(0,0,0,.08);padding:26px 32px;display:grid;gap:10px;align-content:start}
+.ghostdoc b{font-family:var(--serif);font-weight:500;font-size:17px;text-align:center}
+.ghostdoc i{display:block;height:9px;border-radius:5px;background:#EFEFEC}
+.log{background:#fff;border-radius:14px;box-shadow:var(--winshadow);padding:14px;display:grid;grid-template-rows:auto 1fr;gap:10px;font-size:12.5px;min-height:300px}
+.log .hd{display:flex;justify-content:space-between;align-items:center}
+.log .hd b{font-size:13.5px;font-weight:650;display:flex;gap:8px;align-items:center}
+.log .hd span{font-size:11.5px;color:var(--muted)}
+.rows{display:grid;gap:6px;align-content:start}
+.lrow{display:grid;grid-template-columns:54px 1fr auto;gap:8px;align-items:center;padding:7px 9px;border-radius:9px;background:var(--chip);animation:pop .35s ease-out}
+.lrow .t{color:var(--muted);font-variant-numeric:tabular-nums;font-size:11px}
+.lrow .tag{font-size:10.5px;font-weight:600;padding:2px 7px;border-radius:999px;background:#fff}
+.lrow .tag.c{color:#C0392B}.lrow .tag.b{color:#7B5CE6}.lrow .tag.o{color:var(--green)}.lrow .tag.s{color:#B4461A}
+.lrow .u{color:var(--accent);font-size:11px;cursor:default}
+.act3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;max-width:1040px;margin:16px auto 0}
+@media (max-width:900px){.act3{grid-template-columns:1fr}}
+.tg{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.sw{width:30px;height:18px;border-radius:9px;background:#D8D8D5;position:relative;flex:none}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2);transition:left .2s}
+.sw.on{background:var(--green)}.sw.on::after{left:14px}
+.stack{display:flex;height:12px;border-radius:6px;overflow:hidden;gap:2px}
+.stack span{display:block;height:100%}
+.leg{display:grid;gap:4px;font-size:11.5px}
+.leg div{display:flex;justify-content:space-between;gap:8px}
+.leg i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px;vertical-align:0}
+.now{display:grid;gap:8px;width:100%;max-width:260px}
+.now .live{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--muted)}
+.now .live i{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 4px rgba(46,139,87,.15);animation:blink2 2s infinite}
+@keyframes blink2{50%{opacity:.4}}
+.dayline{background:#fff;border-radius:22px;box-shadow:var(--shadow);padding:22px;max-width:1040px;margin:16px auto 0;display:grid;gap:14px}
+.dayline .top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline}
+.dayline h3{font-size:21px;letter-spacing:-.025em}
+.strip{display:flex;height:34px;border-radius:9px;overflow:hidden;gap:2px}
+.strip span{display:block;height:100%}
+.hours{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.keyrow{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.keyrow i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.take{display:flex;gap:10px;align-items:flex-start;background:var(--accent-soft);border-radius:12px;padding:12px 14px;font-size:14px}
+
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+
+/* v5 additions */
+.hero{padding-block:64px 32px}
+.hero .tri{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:4px}
+.tri span{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:500;padding:7px 12px;border-radius:999px;background:#fff;box-shadow:var(--shadow)}
+.tri i{width:8px;height:8px;border-radius:3px;display:block}
+.c-agent{background:#7B5CE6}.c-prod{background:#4C8BF5}.c-bro{background:var(--accent)}
+.eyb.agent{color:#6A4BD6}.eyb.prod{color:#2F6FDE}.eyb.bro{color:#C4511C}
+.eyb.dot::before{content:"";display:inline-block;width:7px;height:7px;border-radius:2px;margin-right:6px;vertical-align:1px;background:currentColor}
+.bub{text-transform:none}
+.bub .say{font-size:13.5px}
+.stats{display:grid;place-items:center;height:100%;background:#F7F7F5;padding:16px}
+.stats .ui{max-width:320px;gap:10px;font-size:13px}
+.stats .big{font-size:30px;font-weight:650;letter-spacing:-.03em}
+.reason{display:block;color:var(--muted);font-size:11px;margin-top:1px}
+.lrow .tag.k{color:var(--green)}
+.atab.keep{background:rgba(46,139,87,.08)}
+.split2{display:grid;grid-template-columns:1fr 1.2fr;gap:clamp(24px,5vw,64px);align-items:center;max-width:1100px;margin:0 auto}
+.split2>*{min-width:0}
+@media (max-width:900px){.split2{grid-template-columns:1fr}}
+.split2 .sh{text-align:left;justify-items:start;margin:0}
+.ticks{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:12px}
+.ticks li{display:flex;gap:10px;font-size:15.5px;line-height:1.45}
+.ticks li::before{content:"";flex:none;width:18px;height:18px;margin-top:2px;border-radius:6px;background:var(--accent-soft);box-shadow:inset 0 0 0 1.5px var(--accent)}
+.split2 .panel{margin:0}
+.split2 .apps{justify-content:flex-start;margin-top:24px;gap:10px}
+.split2 .app{width:56px}
+.split2 .app i{width:42px;height:42px;border-radius:11px;font-size:16px}
+.pill3 .art{height:220px}
+.pill3 .fcard h3{font-size:23px}
+
+body{margin:0} img{max-width:100%} :root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}</style>
+</head>
+<body>
+<header class="nav">
+  <div class="pill">
+    <a class="logo" href="#top"><span class="blob" aria-hidden="true"></span>Bodi</a>
+    <button class="dark sm" data-join="founding">Get Bodi early</button>
+    <button class="burger" id="burger" aria-label="Menu" aria-expanded="false"><i></i></button>
+    <nav class="menu" id="menu" hidden aria-label="Sections">
+      <a href="#three">What he is</a><a href="#agent">What he does</a><a href="#day">Your day</a><a href="#track">Tracking</a><a href="#how">How it works</a><a href="#stakes">Stakes</a><a href="#pricing">Pricing</a><a href="#faq">Questions</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap" id="top">
+
+  <!-- 1. HERO: all three angles in the first screen -->
+  <div class="hero">
+    <h1>The AI that gets you locked in.</h1>
+    <p>Bodi is an AI agent on your screen with big-brother energy. He plans your day, sets up your work, closes whatever’s distracting you, and tracks where your time actually goes. Chill when you’re on it. On you when you’re not.</p>
+    <div class="ctas">
+      <button class="dark lg" data-join="founding">Claim your spot</button>
+      <a class="link" href="#demo">Watch him work <span aria-hidden="true">→</span></a>
+    </div>
+    <div class="tri" aria-label="What Bodi is">
+      <span><i class="c-agent"></i>Does stuff on your screen</span>
+      <span><i class="c-prod"></i>Blocks, plans and tracks</span>
+      <span><i class="c-bro"></i>Talks like your big bro</span>
+    </div>
+  </div>
+
+  <div class="panel sky sky-dawn" id="demo">
+    <div class="win">
+      <div class="chrome">
+        <div class="lights" aria-hidden="true"><i></i><i></i><i></i></div>
+        <div class="tabs" id="hero-tabs"></div>
+        <div class="addr" id="hero-addr">calendar.google.com</div>
+      </div>
+      <div class="body">
+        <div class="scene on" data-scene="0">
+          <div class="cal">
+            <div class="side"><b>November 2026</b>
+              <div class="mini"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span><span>23</span><span>24</span><span>25</span><span>26</span><span>27</span><span>28</span><span class="t">29</span></div>
+              <span>My calendars</span><span>● Classes</span><span>● Bodi blocks</span><span>● Personal</span>
+            </div>
+            <div class="day"><h4>Saturday 29</h4>
+              <div class="ev"><span class="tm">2:00 PM</span><div class="bx">Gym<small>1 hr</small></div></div>
+              <div class="ev"><span class="tm">4:00 PM</span><div class="bx o">Essay block · intro + body 1<small>Lock-in · planned by Bodi</small></div></div>
+              <div class="ev"><span class="tm">6:30 PM</span><div class="bx g">Dinner with Sam<small>Nando’s</small></div></div>
+              <div class="ev"><span class="tm">11:59 PM</span><div class="bx">ENGL 102 draft due<small>Canvas</small></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="scene" data-scene="1">
+          <div class="docs">
+            <div class="toolbar"><b>ENGL 102 Essay</b><span class="sep"></span><span>Times New Roman</span><span>12</span><span class="sep"></span><span>Double spacing</span><span class="sep"></span><span>MLA 9</span></div>
+            <div class="page-area"><div class="page reveal">
+              <div class="hd"><span>Maya Chen</span><span>Professor Alvarez</span><span>ENGL 102</span><span>29 November 2026</span></div>
+              <div class="tt">The Cost of Convenience</div>
+              <div class="outline"><b>Outline from your notes</b><br>1. Hook: the 2-minute delivery promise<br>2. Thesis: convenience shifts costs onto workers<br>3. Body: gig wages · packaging waste · counterargument</div>
+              <div class="p"><span class="caret"></span></div>
+            </div></div>
+          </div>
+        </div>
+        <div class="scene" data-scene="2"><div class="yt"><div class="pl"><i></i></div><div class="rl"><span></span><span></span><span></span><span></span></div></div></div>
+        <div class="scene" data-scene="3">
+          <div class="stats"><div class="ui">
+            <div class="r"><b>Today</b><span class="m">so far</span></div>
+            <div class="r"><span>Locked in</span><span class="big">2h 10m</span></div>
+            <div class="stack"><span style="flex:130;background:var(--accent)"></span><span style="flex:40;background:#4C8BF5"></span><span style="flex:25;background:#E33"></span><span style="flex:30;background:#C7C7CC"></span></div>
+            <div class="r"><span>Tabs closed</span><b>7</b></div>
+            <div class="r"><span>Drifts caught</span><b>3</b></div>
+            <div class="r"><span>Streak</span><b>3 days</b></div>
+          </div></div>
+        </div>
+        <div class="buddy">
+          <div>
+            <div class="bub on" data-b="0"><span class="meta">8:40 AM · Bodi</span>morning 🫡 3 things today. essay’s the big one so i put it at 4, that’s ur best hour. gym at 2 stays<div class="keys"><span class="key go">bet <kbd>⏎</kbd></span><span class="key">move it</span></div></div>
+            <div class="bub" data-b="1"><span class="meta">4:00 PM · set up in 6s</span>doc’s ready. MLA done, prompt pinned, outline from ur notes. u just write fr</div>
+            <div class="bub" data-b="2"><span class="meta">4:14 PM · closed youtube</span>nah. 18 min left on the intro. closed it, the video’s not going anywhere<div class="keys"><span class="key go">ok ok <kbd>⏎</kbd></span><span class="key">2 min pls</span></div></div>
+            <div class="bub" data-b="3"><span class="meta">5:10 PM</span>intro done. 2 hrs locked in, 3 days straight. lowkey proud of u. take 5</div>
+          </div>
+          <span class="blob" aria-hidden="true"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="utabs" role="tablist" aria-label="Demo">
+    <button class="utab" role="tab" aria-selected="true" data-s="0"><span class="bar"></span><span class="l"><span class="dot" style="color:#4C8BF5"></span>Finds your day</span><span class="s">Calendar + Canvas</span></button>
+    <button class="utab" role="tab" aria-selected="false" data-s="1"><span class="bar"></span><span class="l"><span class="dot" style="color:#7B5CE6"></span>Sets you up</span><span class="s">Docs, tabs, format</span></button>
+    <button class="utab" role="tab" aria-selected="false" data-s="2"><span class="bar"></span><span class="l"><span class="dot" style="color:#E33"></span>Closes the noise</span><span class="s">Tabs + sites</span></button>
+    <button class="utab" role="tab" aria-selected="false" data-s="3"><span class="bar"></span><span class="l"><span class="dot" style="color:#F0682A"></span>Keeps score</span><span class="s">Your stats</span></button>
+  </div>
+  <p class="small">Free to start · Mac and Windows · Only sees the windows you pick</p>
+
+  <!-- 2. THE THREE ANGLES -->
+  <section id="three" class="pill3">
+    <div class="sh"><h2>An AI agent, a tracker and a big bro. In one.</h2><p>Most apps pick one thing. They block, or they track, or they chat. Bodi does all three, and they make each other better.</p></div>
+    <div class="cards3">
+      <article class="fcard"><div class="art sky sky-lilac"><div class="ui">
+          <div class="chk"><i></i>Opened ENGL 102 Essay</div><div class="chk"><i></i>Set MLA format</div><div class="chk"><i></i>Closed 4 distracting tabs</div><div class="chk"><i></i>Snoozed Slack till 6</div></div></div>
+        <div class="tx"><span class="eyb agent dot">AI agent</span><h3>He actually does stuff.</h3><p>Opens your work, formats your doc, closes tabs, snoozes notifications. Tell him once, and he handles it from then on.</p></div></article>
+      <article class="fcard"><div class="art sky sky-day"><div class="ui"><div class="r"><b>This week</b><span class="m">14.5 hrs focused</span></div><div class="bars" id="bars"></div><div class="days"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div></div></div>
+        <div class="tx"><span class="eyb prod dot">Productivity</span><h3>He keeps score.</h3><p>Plans your day, blocks what you pick, and tracks time per app and per task. No timers, no logging. Just your real numbers.</p></div></article>
+      <article class="fcard"><div class="art sky sky-peach"><div class="chatui"><div class="bubb">bro. reddit? 👀</div><div class="bubu">ok ok closing it</div><div class="bubb">W. back to the intro</div></div></div>
+        <div class="tx"><span class="eyb bro dot">Big bro</span><h3>He’s got your back.</h3><p>Calls you out when you slip, hypes you when you win, never makes you feel bad. He talks like a person, not a productivity app.</p></div></article>
+    </div>
+  </section>
+
+  <!-- 3. AGENT JUDGMENT -->
+  <section id="agent" style="padding-top:0">
+    <div class="sh"><span class="eyb agent dot">AI agent</span><h2>He reads the room, then cleans it up.</h2><p>Bodi knows what you’re working on, so he decides what’s helping and what isn’t. The lecture stays. The Shorts go. You can undo anything.</p></div>
+    <div class="panel pad sky sky-peach">
+      <div class="act">
+        <div class="win">
+          <div class="chrome"><div class="lights" aria-hidden="true"><i></i><i></i><i></i></div><div class="atabs" id="atabs"></div></div>
+          <div class="body"><div class="ghostdoc"><div class="pg"><b>ENGL 102 Essay</b><i style="width:40%"></i><i></i><i></i><i style="width:85%"></i><i></i><i style="width:70%"></i><i></i><i style="width:55%"></i></div></div>
+            <div class="buddy"><div><div class="bub on" id="act-bub"><span class="meta">4:00 PM · Lock-in on</span>lemme clean this up rq</div></div><span class="blob" aria-hidden="true"></span></div></div>
+        </div>
+        <div class="log" aria-live="polite">
+          <div class="hd"><b><span class="blob" style="--s:16px" aria-hidden="true"></span>What Bodi did, and why</b><span>Undo anything</span></div>
+          <div class="rows" id="arows"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. FINDS YOUR DAY -->
+  <section id="day" style="padding-top:0">
+    <div class="split2">
+      <div>
+        <div class="sh"><span class="eyb prod dot">Productivity</span><h2>He finds your day before you do.</h2><p>Bodi reads everything that’s due and turns it into a plan you can actually follow.</p></div>
+        <ul class="ticks">
+          <li>Pulls deadlines from your calendar, Canvas, Notion and to-dos</li>
+          <li>Puts the hard stuff in the hours you’re sharpest</li>
+          <li>Checks in before each block, with one tap to start</li>
+          <li>Moves things around when your day goes sideways</li>
+        </ul>
+        <div class="apps">
+          <div class="app"><i style="background:#4C8BF5">31</i>Calendar</div>
+          <div class="app"><i style="background:#2F6FDE">D</i>Docs</div>
+          <div class="app"><i style="background:#E0533B">C</i>Canvas</div>
+          <div class="app"><i style="background:#1D1D1F">N</i>Notion</div>
+          <div class="app"><i style="background:#E44332">✓</i>Todoist</div>
+          <div class="app"><i style="background:#F4B400">◐</i>Chrome</div>
+        </div>
+      </div>
+      <div class="panel pad sky sky-day">
+        <div class="win"><div class="chrome"><div class="lights" aria-hidden="true"><i></i><i></i><i></i></div><div class="tabs"><span class="tab on"><span class="fav o" style="background:var(--accent)"></span>Bodi · Today</span></div></div>
+          <div class="body" style="height:clamp(420px,40vw,460px)">
+            <div class="cal" style="grid-template-columns:1fr"><div class="day"><h4>Today’s plan</h4>
+              <div class="ev"><span class="tm">2:00 PM</span><div class="bx">Gym<small>kept, it’s non-negotiable</small></div></div>
+              <div class="ev"><span class="tm">4:00 PM</span><div class="bx o">Essay · intro + body 1<small>your sharpest hour · Lock-in</small></div></div>
+              <div class="ev"><span class="tm">8:00 PM</span><div class="bx">Chem set ch. 7<small>45 min · light</small></div></div>
+              <div class="ev"><span class="tm">11:59 PM</span><div class="bx g">Essay draft due<small>you’ll be done by 6</small></div></div>
+            </div></div>
+            <div class="buddy"><div><div class="bub on"><span class="meta">3:58 PM · Bodi</span>yo essay in 2. want me to set u up?<div class="keys"><span class="key go">set me up <kbd>⏎</kbd></span><span class="key">gimme 5</span></div></div></div><span class="blob" aria-hidden="true"></span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. SETS YOU UP -->
+  <section style="padding-top:0">
+    <div class="sh"><span class="eyb agent dot">AI agent</span><h2>Say the word. It’s already set up.</h2><p>Starting is the hardest part, so Bodi does it. He learns how you like things, and next time it’s one line.</p></div>
+    <div class="panel pad sky sky-dusk">
+      <div class="win">
+        <div class="chrome"><div class="lights" aria-hidden="true"><i></i><i></i><i></i></div><div class="tabs" id="rec-tabs"></div></div>
+        <div class="body" id="rec-body" style="height:clamp(320px,40vw,420px)"></div>
+      </div>
+    </div>
+    <div class="utabs" role="tablist" aria-label="Setups" id="rec-switch" style="grid-template-columns:repeat(3,1fr);max-width:760px">
+      <button class="utab" role="tab" aria-selected="true" data-r="0" style="--dur:0s"><span class="bar"></span><span class="l">Essays</span><span class="s">“set up my essay”</span></button>
+      <button class="utab" role="tab" aria-selected="false" data-r="1" style="--dur:0s"><span class="bar"></span><span class="l">Studying</span><span class="s">“chem problem set”</span></button>
+      <button class="utab" role="tab" aria-selected="false" data-r="2" style="--dur:0s"><span class="bar"></span><span class="l">Work</span><span class="s">“deep work, client deck”</span></button>
+    </div>
+  </section>
+
+  <!-- 6. TRACKING -->
+  <section id="track" style="padding-top:0">
+    <div class="sh"><span class="eyb prod dot">Productivity</span><h2>See where your time actually goes.</h2><p>Bodi tracks it for you. No timers, no logging. Just your real day, and a better plan for tomorrow.</p></div>
+    <div class="act3" style="margin-top:0">
+      <article class="fcard"><div class="art sky sky-day"><div class="ui"><div class="r"><b>Blocked during Lock-in</b></div>
+        <div class="tg"><span>TikTok</span><span class="sw on"></span></div><div class="tg"><span>YouTube Shorts</span><span class="sw on"></span></div><div class="tg"><span>Reddit</span><span class="sw on"></span></div><div class="tg"><span>Instagram</span><span class="sw on"></span></div><div class="tg"><span>Steam</span><span class="sw"></span></div></div></div>
+        <div class="tx"><h3>He blocks what you pick.</h3><p>During Lock-in your problem sites are off. Unlocking early has a cooldown, so you can’t just click past it.</p></div></article>
+      <article class="fcard"><div class="art sky sky-lilac"><div class="ui"><div class="r"><b>Today so far</b><span class="m">5 h 10 m</span></div>
+        <div class="stack"><span style="flex:130;background:var(--accent)"></span><span style="flex:40;background:#4C8BF5"></span><span style="flex:65;background:#E33"></span><span style="flex:35;background:#FF8F3F"></span><span style="flex:40;background:#C7C7CC"></span></div>
+        <div class="leg"><div><span><i style="background:var(--accent)"></i>Essay</span><span>2 h 10 m</span></div><div><span><i style="background:#4C8BF5"></i>Canvas</span><span>40 m</span></div><div><span><i style="background:#E33"></i>YouTube</span><span>1 h 05 m</span></div><div><span><i style="background:#FF8F3F"></i>Reddit</span><span>35 m</span></div><div><span><i style="background:#C7C7CC"></i>Other</span><span>40 m</span></div></div></div></div>
+        <div class="tx"><h3>Time per app, per task.</h3><p>Worked out automatically from what you’re doing, not from timers you forget to start.</p></div></article>
+      <article class="fcard"><div class="art sky sky-peach"><div class="now"><div class="pillchip"><span class="live"><i></i>Live</span>Writing · ENGL 102 Essay</div><div class="ui"><div class="r"><span>On task</span><b>42 min</b></div><div class="r"><span>Drifts caught</span><b>1</b></div><div class="r"><span>Words written</span><b>412</b></div></div></div></div>
+        <div class="tx"><h3>Real work vs fake work.</h3><p>Writing, researching or doom-scrolling. Bodi can tell the difference, so your stats are honest.</p></div></article>
+    </div>
+    <div class="dayline">
+      <div class="top"><h3>Your day, no cap.</h3><span class="eyb">Example day · 9 AM to 11 PM</span></div>
+      <div class="strip" aria-label="Example day: focus, admin, drift and breaks">
+        <span style="flex:60;background:#E5E5E2"></span><span style="flex:50;background:#4C8BF5"></span><span style="flex:40;background:#E33"></span><span style="flex:90;background:#E5E5E2"></span><span style="flex:25;background:#E33"></span><span style="flex:70;background:var(--accent)"></span><span style="flex:15;background:#E33"></span><span style="flex:60;background:var(--accent)"></span><span style="flex:120;background:#E5E5E2"></span><span style="flex:45;background:#4C8BF5"></span><span style="flex:50;background:var(--accent)"></span><span style="flex:215;background:#E5E5E2"></span>
+      </div>
+      <div class="hours"><span>9 AM</span><span>12 PM</span><span>3 PM</span><span>6 PM</span><span>9 PM</span><span>11 PM</span></div>
+      <div class="keyrow"><span><i style="background:var(--accent)"></i>Locked in</span><span><i style="background:#4C8BF5"></i>Admin</span><span><i style="background:#E33"></i>Drift</span><span><i style="background:#E5E5E2"></i>Away or breaks</span></div>
+      <div class="take"><span class="blob" style="--s:22px" aria-hidden="true"></span><span>ngl youtube got u at 11 for 40 min. again. tmrw i’m putting the essay at 4 and blocking yt till lunch. cool?</span></div>
+    </div>
+  </section>
+
+  <!-- 7. BIG BRO BENTO -->
+  <section style="padding-top:0">
+    <div class="sh"><span class="eyb bro dot">Big bro</span><h2>Chill most of the day. On you when it counts.</h2><p>He’s not a boss, a parent or a blocker. He’s the older brother who’s been there, and wants you to win.</p></div>
+    <div class="bento">
+      <article class="fcard wide"><div class="tx" style="padding:14px"><span class="eyb">Lock-in</span><h3>He gets serious one step at a time.</h3><p>When a block starts, Lock-in kicks on. First a nudge. Then he closes the tab. Then he locks it. You set how far he goes.</p></div>
+        <div class="art sky sky-day" style="height:220px"><div class="ladder"><div class="rung"><span class="n">1</span><b>Nudge</b><span style="color:var(--muted)">“bro.”</span></div><div class="rung"><span class="n">2</span><b>Redirect</b><span style="color:var(--muted)">closes it, puts u back</span></div><div class="rung hot"><span class="n">3</span><b>Lock</b><span style="color:var(--muted)">till 4:45. u asked</span></div></div></div></article>
+      <article class="fcard"><div class="art sky sky-peach"><div class="chatui"><div class="bubu">what does this paragraph even mean</div><div class="bubb">fast delivery has hidden costs. that’s literally ur body 1 point</div><div class="bubu">quiz me after</div><div class="bubb">bet</div></div></div>
+        <div class="tx"><h3>Ask him anything.</h3><p>Tutor, assistant, hype man. He’s looking at the same screen, so you never have to explain.</p></div></article>
+      <article class="fcard"><div class="art sky sky-lilac"><div class="chatui"><div class="bubb">tuesdays are rough for u. lighter plan this week?</div><div class="bubb">u always stall on intros. outline first like last time?</div></div></div>
+        <div class="tx"><h3>He gets you.</h3><p>Your good hours, your rough days, your go-to excuses. He’s heard them all, and plans around them.</p></div></article>
+      <article class="fcard"><div class="art sky sky-day"><div class="chatui"><div class="bubb">rough day. no stress</div><div class="bubb">new block, clean slate. 25 min?</div></div></div>
+        <div class="tx"><h3>Zero guilt. Ever.</h3><p>He’ll tell you when you’re slacking. He’ll never make you feel bad about it. Bad days happen.</p></div></article>
+      <article class="fcard"><div class="art sky sky-dawn"><span class="pillchip">⏸ Paused for 1 hour</span></div>
+        <div class="tx"><h3>Knows when to back off.</h3><p>One click and he gives you space. Everything he does is logged, and you can undo any of it.</p></div></article>
+    </div>
+  </section>
+
+  <!-- 8. HOW IT WORKS -->
+  <section id="how" style="padding-top:0">
+    <div class="sh"><h2>How it works.</h2><p>He runs in the background. You’ll hear from him when it matters.</p></div>
+    <div class="how">
+      <div class="stick">
+        <div class="panel pad sky sky-dawn">
+          <div class="win"><div class="chrome"><div class="lights" aria-hidden="true"><i></i><i></i><i></i></div><div class="tabs"><span class="tab on"><span class="fav"></span>Bodi</span></div></div>
+            <div class="body" id="how-body"></div></div>
+        </div>
+        <p class="cap" id="how-cap">Your morning plan</p>
+      </div>
+      <div class="steps">
+        <div class="step on" data-h="0"><span class="no">01</span><h3>He finds your day.</h3><p>Every morning he checks your calendar, Canvas and to-dos, then puts the hard stuff in your best hours.</p></div>
+        <div class="step" data-h="1"><span class="no">02</span><h3>He checks in.</h3><p>A heads-up before each block. Never naggy, always one tap to start.</p></div>
+        <div class="step" data-h="2"><span class="no">03</span><h3>He sets you up.</h3><p>Doc made and formatted, sources open, notifications snoozed. You just sit down.</p></div>
+        <div class="step" data-h="3"><span class="no">04</span><h3>He reads the room.</h3><p>During Lock-in he watches only the windows you shared, keeps what helps, and closes what doesn’t.</p></div>
+        <div class="step" data-h="4"><span class="no">05</span><h3>He keeps score.</h3><p>Every block ends with a recap. He keeps short notes, never video, and gets better at you every week.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9. STAKES -->
+  <section id="stakes" style="padding-top:0">
+    <div class="panel pad sky sky-night">
+      <div class="panel-head"><h2>Bet on yourself.</h2><p>Put something on the line before a block. Bail, and Bodi follows through, like a brother who won’t let you off the hook. Make it up the same day and you’re square.</p></div>
+      <div class="stakes">
+        <div class="deal">
+          <div class="top"><h4>4:00 PM essay block</h4><span>Stake</span></div>
+          <div class="opt-list" role="group" aria-label="Choose a stake">
+            <button class="sopt" aria-pressed="false" data-k="streak"><span class="ic">🔥</span><span>Streak on the line<small>Your 12-day streak resets</small></span></button>
+            <button class="sopt" aria-pressed="true" data-k="friend"><span class="ic">💬</span><span>Tell a friend<small>Bodi texts Sam, who opted in</small></span></button>
+            <button class="sopt" aria-pressed="false" data-k="app"><span class="ic">🔒</span><span>Lose the app<small>TikTok locked for 24 hours</small></span></button>
+            <button class="sopt" aria-pressed="false" data-k="money"><span class="ic">$</span><span>Pay up<small>$10 goes to a charity you picked</small></span></button>
+          </div>
+          <div class="terms" id="terms">Finish the block, or Bodi texts Sam. Make it up by 9 PM and it’s off.</div>
+        </div>
+        <div class="msgcard" id="conseq">
+          <div class="who"><i>S</i>Sam · from Bodi</div>
+          <div class="txt">maya bailed on her essay block 💀 go check on her</div>
+          <span style="color:var(--muted);font-size:12px">Only sent if Maya skips and doesn’t make it up</span>
+        </div>
+      </div>
+      <p class="fineprint">Stakes stay off until your second week. You get 2 free passes a month, because life happens. Bodi never keeps a cent.</p>
+    </div>
+  </section>
+
+  <!-- 10. COMPARE -->
+  <section id="compare" style="padding-top:0">
+    <div class="sh"><h2>Why not just use a blocker?</h2><p>Blockers say no. Timers count down. Chatbots wait for you to ask. Bodi knows what you’re working on, acts on it, and keeps you honest.</p></div>
+    <div class="cmpwrap"><table class="cmp">
+      <thead><tr><th></th><th class="us">Bodi<small>AI agent + big bro</small></th><th>Site blockers<small>Opal, Freedom</small></th><th>Focus timers<small>Pomodoro apps</small></th><th>AI chat<small>ChatGPT, Gemini</small></th><th>Body-double calls<small>Focusmate</small></th></tr></thead>
+      <tbody>
+        <tr><th>Does things on your screen</th><td class="us yes">Opens, sets up, closes, snoozes</td><td class="no">No</td><td class="no">No</td><td class="no">You copy and paste</td><td class="no">No</td></tr>
+        <tr><th>Decides what’s distracting</th><td class="us yes">Based on what you’re working on</td><td class="no">Fixed block lists</td><td class="no">No</td><td class="no">No</td><td class="no">No</td></tr>
+        <tr><th>Plans your day</th><td class="us yes">From calendar, Canvas, to-dos</td><td class="no">Manual schedules</td><td class="no">No</td><td class="no">If you ask</td><td class="no">You book sessions</td></tr>
+        <tr><th>Tracks where time goes</th><td class="us yes">Per app and per task, automatic</td><td class="yes">Per app</td><td class="no">Timed sessions only</td><td class="no">No</td><td class="no">No</td></tr>
+        <tr><th>Keeps you accountable</th><td class="us yes">Nudges, stakes, streaks</td><td class="yes">Blocks only</td><td class="no">No</td><td class="no">No</td><td class="yes">A stranger on camera</td></tr>
+        <tr><th>What it can see</th><td class="us yes">Only windows you share</td><td>App and site names</td><td>Nothing</td><td>What you paste</td><td>Your webcam</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <!-- 11. PRICING -->
+  <section id="pricing" style="padding-top:0">
+    <div class="sh"><h2>Cheaper than bribing your actual brother.</h2><p>Pay nothing until launch. Get in early and your price is locked for life.</p></div>
+    <div class="plans">
+      <div class="plan"><h3>Free</h3><div class="pr">$0</div><ul><li>Daily plan + check-ins</li><li>3 Lock-in blocks a week</li><li>Nudges + basic tracking</li></ul><button class="ghost" data-join="free">Join the waitlist</button></div>
+      <div class="plan feat"><span class="tag">First 500</span><h3>Founding</h3><div class="pr">$9<small> /mo, for life</small></div><ul><li>Everything in Pro</li><li>First into the pilot</li><li>Private Discord with the team</li></ul><div class="spots"><span><b id="left">500</b> founding spots</span><div class="tr"><i id="track-bar"></i></div></div><button class="dark" data-join="founding">I’m in</button></div>
+      <div class="plan"><h3>Pro</h3><div class="pr">$15<small> /mo</small></div><ul><li>Agent actions: setup, close, block</li><li>Unlimited Lock-in + stakes</li><li>Full tracking + weekly recaps</li><li>Chat, tutor, memory</li></ul><button class="ghost" data-join="pro">Join for Pro</button></div>
+    </div>
+  </section>
+
+  <!-- 12. FAQ -->
+  <section id="faq" style="padding-top:0">
+    <div class="faq">
+      <h2>Fair questions</h2>
+      <div class="qa">
+        <details><summary>What is Bodi?</summary><p>An AI agent that lives on your screen. He plans your day, sets up your work, closes what’s distracting you, tracks your time, and talks to you like an older brother who wants you to win.</p></details>
+        <details><summary>Does he actually control my computer?</summary><p>Only what you allow. He can open apps and docs, close or block tabs, and snooze notifications. He asks before any new kind of action until you tell him to just handle it. Everything is logged, and you can undo it.</p></details>
+        <details><summary>How does he decide what to close?</summary><p>He looks at what you’re working on. A lecture video for your class stays. Shorts don’t. If he’s not sure, he asks. You can also set rules like “never touch Spotify”.</p></details>
+        <details><summary>Is he watching my whole screen?</summary><p>No. You pick which windows he can see, each session. He looks, then forgets. Short text notes only, never recordings.</p></details>
+        <details><summary>Is this only for ADHD?</summary><p>He’s built for ADHD brains: starting is hard, time is slippery, tabs are tempting. But anyone who struggles to lock in will get it.</p></details>
+        <details><summary>Why “Bodi”?</summary><p>From “body double”: the trick of working next to someone so you actually get going. Bodi is that someone, with an older brother’s attitude.</p></details>
+        <details><summary>When can I get him?</summary><p>We’re starting with a small pilot. Founding members get in first and pay nothing until launch.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <div class="final sky sky-dusk">
+    <span class="blob" style="--s:56px" aria-hidden="true"></span>
+    <h2>Lock in. He’s got you.</h2>
+    <p>Plans your day. Sets you up. Keeps you on it.</p>
+    <button class="dark lg" data-join="founding">Claim your spot</button>
+  </div>
+  <footer><span>© 2026 Bodi</span><span>Your AI big bro for getting stuff done</span></footer>
+</main>
+
+<div class="ov" id="funnel" hidden role="dialog" aria-modal="true" aria-labelledby="f-title">
+  <div class="modal"><button class="x" id="f-close" aria-label="Close">×</button><div class="prog"><i id="f-prog"></i></div><div id="f-body"></div></div>
+</div>
+
+<script>
+(function(){
+  const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+  // ===== CONFIG: paste your Google Apps Script web app URL (or a Formspree URL) here =====
+  const CONFIG={ENDPOINT:'', FOUNDING_SPOTS:500};
+  // ======================================================================================
+  const qp=new URLSearchParams(location.search);
+  const SRC={ref:qp.get('ref')||'',utm_source:qp.get('utm_source')||'',utm_medium:qp.get('utm_medium')||'',utm_campaign:qp.get('utm_campaign')||'',referrer:document.referrer||''};
+  let MYCODE='';try{MYCODE=localStorage.getItem('bodi-code')||'';}catch(e){}
+  if(!MYCODE){MYCODE=Math.random().toString(36).slice(2,8);try{localStorage.setItem('bodi-code',MYCODE);}catch(e){}}
+  const inviteLink=()=>location.origin+location.pathname+'?ref='+MYCODE;
+  async function send(data){
+    if(!CONFIG.ENDPOINT){console.warn('[Bodi] CONFIG.ENDPOINT is empty, so this signup was not sent:',data);return false;}
+    const flat={};Object.entries({...SRC,code:MYCODE,...data}).forEach(([k,v])=>flat[k]=Array.isArray(v)?v.join(', '):(v??''));
+    try{await fetch(CONFIG.ENDPOINT,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(flat)});return true;}
+    catch(e){console.error('[Bodi] signup failed',e);return false;}
+  }
+
+  // nav
+  const bg=$('#burger'),mn=$('#menu');
+  bg.onclick=()=>{mn.hidden=!mn.hidden;bg.setAttribute('aria-expanded',String(!mn.hidden));};
+  mn.addEventListener('click',()=>{mn.hidden=true;bg.setAttribute('aria-expanded','false');});
+
+  const tabsHTML=list=>list.map(([t,c,on])=>`<span class="tab${on?' on':''}"><span class="fav ${c}"></span>${t}</span>`).join('');
+
+  // hero demo
+  const heroTabs=[
+    [['Calendar','',1],['Canvas · ENGL 102','r',0]],
+    [['ENGL 102 Essay','',1],['Prompt + rubric','y',0],['Sources (3)','g',0]],
+    [['ENGL 102 Essay','',0],['Prompt + rubric','y',0],['youtube.com','r',1]],
+    [['Bodi · Today','',1],['ENGL 102 Essay','',0]]
+  ];
+  const addrs=['calendar.google.com','docs.google.com/document/d/engl-102','youtube.com/watch','bodi · your stats'];
+  let s=0,timer;
+  function go(n){s=n;
+    $$('#demo .scene').forEach(e=>e.classList.toggle('on',+e.dataset.scene===n));
+    $$('#demo .bub').forEach(e=>e.classList.toggle('on',+e.dataset.b===n));
+    $('#hero-tabs').innerHTML=tabsHTML(heroTabs[n]);$('#hero-addr').textContent=addrs[n];
+    $$('.utab[data-s]').forEach(b=>b.setAttribute('aria-selected','false'));
+    const cur=$(`.utab[data-s="${n}"]`);void cur.offsetWidth;cur.setAttribute('aria-selected','true');}
+  function loop(){clearInterval(timer);if(!reduce)timer=setInterval(()=>go((s+1)%4),5000);}
+  $$('.utab[data-s]').forEach(b=>b.onclick=()=>{go(+b.dataset.s);loop();});
+  go(0);loop();
+
+  // weekly bars (example data, 4h scale)
+  const hrs=[2.5,1,2,3.5,2,2.5,1],mx=Math.max(...hrs);
+  $('#bars').innerHTML=hrs.map(h=>`<i class="${h===mx?'b':''}" style="height:${h/4*100}%" title="${h} hrs"></i>`).join('');
+
+  // agent judgment demo
+  const tabs=[['ENGL 102 Essay','',0,1],['reddit.com','r',1],['YouTube · Lecture 7','r',0],['youtube.com/shorts','r',1],['JSTOR · Gig work','g',0],['x.com','',1],['Spotify · lofi','g',0],['instagram.com','p',1],['amazon.com','y',1]];
+  const steps=[
+    ['Closed','c','reddit.com','not essay stuff','reddit.com','reddit’s not essay stuff. gone'],
+    ['Kept','k','YouTube · Lecture 7','it’s for your class','','kept the lecture, that’s actually for class'],
+    ['Closed','c','youtube.com/shorts','shorts during a block? nah','youtube.com/shorts','shorts? nah'],
+    ['Closed','c','x.com','doom-scroll risk','x.com','x can wait fr'],
+    ['Kept','k','Spotify · lofi','your focus music','','kept ur lofi, that’s valid'],
+    ['Blocked','b','instagram.com till 4:45','you asked for this one','instagram.com','insta’s blocked till 4:45. u asked'],
+    ['Closed','c','amazon.com','shopping can wait','amazon.com','cart’s not going anywhere'],
+    ['Snoozed','s','Slack + Mail till 6','nothing urgent','','snoozed slack. nobody needs u rn'],
+    ['Opened','o','Essay at your last line','back to the intro','','done. back to ur intro, go']
+  ];
+  const T=$('#atabs'),R=$('#arows'),B=$('#act-bub');
+  function reset(){T.innerHTML=tabs.map(([t,c,bad,on])=>`<span class="atab${on?' on':''}${bad?' bad':''}" data-n="${t}"><span class="fav ${c}"></span>${t}</span>`).join('');R.innerHTML='';B.innerHTML='<span class="meta">4:00 PM · Lock-in on</span>lemme clean this up rq';}
+  function row(i){const [v,k,what,why,dom,say]=steps[i];const d=document.createElement('div');d.className='lrow';
+    d.innerHTML=`<span class="t">4:00:${String(2+i*3).padStart(2,'0')}</span><span><span class="tag ${k}">${v}</span> ${what}<span class="reason">${why}</span></span><span class="u">Undo</span>`;R.appendChild(d);
+    if(dom){const tab=[...T.children].find(x=>x.dataset.n===dom);tab&&tab.classList.add('gone');}
+    if(v==='Kept'){const tab=[...T.children].find(x=>x.dataset.n===what);tab&&tab.classList.add('keep');}
+    B.innerHTML=`<span class="meta">4:00 PM · Lock-in on</span>${say}`;}
+  reset();
+  if(reduce){steps.forEach((_,i)=>row(i));}
+  else{let i=0;setInterval(()=>{if(i<steps.length){row(i);i++;}else if(i<steps.length+3){i++;}else{i=0;reset();}},1200);}
+
+  // setups
+  const recipes=[
+    {tabs:[['ENGL 102 Essay','',1],['Prompt + rubric','y',0],['JSTOR · Gig work','g',0],['Sources (2)','g',0]],
+     html:`<div class="docs"><div class="toolbar"><b>ENGL 102 Essay</b><span class="sep"></span><span>MLA 9</span><span class="sep"></span><span>Ready in 6s</span></div><div class="page-area"><div class="page"><div class="hd"><span>Maya Chen</span><span>Professor Alvarez</span><span>ENGL 102</span><span>29 November 2026</span></div><div class="tt">The Cost of Convenience</div><div class="outline"><b>Outline from your notes</b><br>1. Hook · 2. Thesis · 3. Body 1–3 · 4. Conclusion</div></div></div></div>`,
+     say:'essay’s ready. MLA, prompt pinned, outline from ur notes. go'},
+    {tabs:[['Canvas · CHEM 110','r',1],['Textbook ch. 7','y',0],['Scratch','',0]],
+     html:`<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:16px;height:100%;background:#F7F7F5"><div class="page" style="font-family:var(--f);font-size:12.5px;line-height:1.7;padding:18px"><b style="font-size:14px">Problem Set 7: Equilibrium</b><br><span style="color:var(--muted)">Due Mon 9:00 AM · 10 questions</span><br><br>1. Write K<sub>c</sub> for N₂ + 3H₂ ⇌ 2NH₃<br>2. At 500 K, K<sub>c</sub> = 0.061. Find…<br>3. Predict the shift when pressure…</div><div class="page" style="font-family:var(--f);font-size:12.5px;line-height:1.7;padding:18px"><b style="font-size:14px">Chapter 7 · p. 214</b><br><span style="color:var(--muted)">7.2 The equilibrium constant</span><br><br>For a general reaction aA + bB ⇌ cC + dD, the equilibrium constant expression is…</div></div>`,
+     say:'problem set’s up, textbook’s on p. 214. closed the rest. ur welcome'},
+    {tabs:[['Figma · Client deck','p',1],['Brief.pdf','r',0],['Spotify · focus','g',0]],
+     html:`<div style="display:grid;grid-template-columns:180px 1fr;height:100%;background:#2C2C2C"><div style="background:#1E1E1E;padding:14px;display:grid;gap:8px;align-content:start;color:#bbb;font-size:12px"><b style="color:#fff">Pages</b><span>Cover</span><span style="color:#fff">Problem</span><span>Solution</span><span>Pricing</span></div><div style="display:grid;place-items:center;padding:20px"><div style="background:#fff;border-radius:6px;width:min(420px,90%);aspect-ratio:16/9;padding:22px;font-size:13px;display:grid;align-content:space-between"><b style="font-size:20px;letter-spacing:-.02em">Problem</b><span style="color:var(--muted)">Teams lose 9 hrs a week to context switching</span></div></div></div>`,
+     say:'deck + brief open. slack’s snoozed till 6, nobody needs u rn'}
+  ];
+  function rec(n){const r=recipes[n];$('#rec-tabs').innerHTML=tabsHTML(r.tabs);
+    $('#rec-body').innerHTML=r.html+`<div class="buddy"><div><div class="bub on"><span class="meta">Bodi</span>${r.say}</div></div><span class="blob" aria-hidden="true"></span></div>`;
+    $$('#rec-switch .utab').forEach(b=>b.setAttribute('aria-selected',String(+b.dataset.r===n)));}
+  $$('#rec-switch .utab').forEach(b=>b.onclick=()=>rec(+b.dataset.r));
+  rec(0);
+
+  // how it works
+  const how=[
+    {cap:'Your morning plan',html:`<div class="cal" style="grid-template-columns:1fr"><div class="day"><h4>Today · 3 things</h4><div class="ev"><span class="tm">2:00</span><div class="bx g">Gym<small>kept</small></div></div><div class="ev"><span class="tm">4:00</span><div class="bx o">Essay draft<small>your sharpest hour</small></div></div><div class="ev"><span class="tm">8:00</span><div class="bx">Chem set<small>45 min</small></div></div></div></div>`},
+    {cap:'A check-in, not a nag',html:`<div style="height:100%;background:#F7F7F5"></div><div class="buddy"><div><div class="bub on"><span class="meta">3:58 PM · Bodi</span>yo essay in 2. want me to set u up?<div class="keys"><span class="key go">set me up <kbd>⏎</kbd></span><span class="key">gimme 5</span></div></div></div><span class="blob" aria-hidden="true"></span></div>`},
+    {cap:'Ready in 6 seconds',html:`<div class="docs"><div class="toolbar"><b>ENGL 102 Essay</b><span class="sep"></span><span>MLA 9</span></div><div class="page-area"><div class="page" style="font-size:12px"><div class="hd"><span>Maya Chen</span><span>ENGL 102</span></div><div class="tt">The Cost of Convenience</div><div class="outline">Outline from your notes</div></div></div></div>`},
+    {cap:'Kept the lecture, closed the Shorts',html:`<div style="display:grid;place-items:center;height:100%;background:#F7F7F5;padding:16px"><div class="ui" style="max-width:300px"><div class="r"><span><span class="tag" style="color:var(--green);font-weight:600">Kept</span> YouTube · Lecture 7</span></div><div class="r"><span><span style="color:#C0392B;font-weight:600">Closed</span> youtube.com/shorts</span></div><div class="r"><span><span style="color:#C0392B;font-weight:600">Closed</span> reddit.com</span></div><div class="r"><span><span style="color:#B4461A;font-weight:600">Snoozed</span> Slack till 6</span></div></div></div>`},
+    {cap:'Your weekly recap',html:`<div style="display:grid;place-items:center;height:100%;background:#F7F7F5;padding:16px"><div class="ui" style="max-width:300px"><div class="r"><b>Week of Nov 23</b><span class="m">example</span></div><div class="r"><span>Locked in</span><b>14.5 hrs</b></div><div class="r"><span>Tasks done</span><b>9 of 11</b></div><div class="r"><span>Tabs closed</span><b>63</b></div><div class="r"><span class="m">tuesdays are rough. lighter plan next week?</span></div></div></div>`}
+  ];
+  function setHow(n){$('#how-body').innerHTML=how[n].html;$('#how-cap').textContent=how[n].cap;$$('.step').forEach(e=>e.classList.toggle('on',+e.dataset.h===n));}
+  setHow(0);
+  if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting)setHow(+e.target.dataset.h);});},{rootMargin:'-45% 0px -45% 0px'});$$('.step').forEach(e=>io.observe(e));}
+
+  // stakes
+  const terms={
+    streak:['Finish the block, or your 12-day streak resets. Make it up by 9 PM and it’s safe.','<div class="who"><i style="background:#F0682A">🔥</i>Streak</div><div class="txt">12 days → 0 💀</div><span style="color:var(--muted);font-size:12px">Only if you skip and don’t make it up</span>'],
+    friend:['Finish the block, or Bodi texts Sam. Make it up by 9 PM and it’s off.','<div class="who"><i>S</i>Sam · from Bodi</div><div class="txt">maya bailed on her essay block 💀 go check on her</div><span style="color:var(--muted);font-size:12px">Only sent if Maya skips and doesn’t make it up</span>'],
+    app:['Finish the block, or TikTok is locked for 24 hours. Make it up by 9 PM and it’s off.','<div class="who"><i style="background:#1D1D1F">🔒</i>TikTok</div><div class="txt">locked till tmrw 4 PM. u made the deal</div><span style="color:var(--muted);font-size:12px">Emergency unlock has a 30 min cooldown</span>'],
+    money:['Finish the block, or $10 goes to charity. Make it up by 9 PM and you keep it.','<div class="who"><i style="background:#2E8B57">$</i>Stake</div><div class="txt">$10 → Feeding America</div><span style="color:var(--muted);font-size:12px">Bodi keeps none of it. Refunds are one tap.</span>']};
+  $$('.sopt').forEach(b=>b.onclick=()=>{$$('.sopt').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));const t=terms[b.dataset.k];$('#terms').textContent=t[0];$('#conseq').innerHTML=t[1];});
+
+  // waitlist funnel
+  const ov=$('#funnel'),body=$('#f-body'),prog=$('#f-prog');
+  const planNames={free:'Free waitlist',founding:'Founding · $9/mo for life',pro:'Pro · $15/mo'};
+  let st={},step=0,lastFocus=null;
+  const first={render:()=>`<div><h3 id="f-title">Good call.</h3><p class="lead">${planNames[st.plan]} · no card today.</p></div>
+      <div class="fld"><label for="f-email">Email</label><input id="f-email" type="email" autocomplete="email" placeholder="you@email.com"></div>
+      <div class="fld"><label for="f-name">First name (optional)</label><input id="f-name" type="text" autocomplete="given-name"></div>
+      <p class="err" id="f-err" hidden>Enter a valid email so we can send your invite.</p>
+      <p class="lead" style="font-size:12.5px;margin:0">We only email you about Bodi. Unsubscribe anytime.</p>
+      <button class="dark" id="f-next">Continue</button>`,
+    bind(){const e=$('#f-email');e.value=st.email||'';$('#f-name').value=st.name||'';e.focus();
+      const sub=()=>{const v=e.value.trim();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)){$('#f-err').hidden=false;e.focus();return;}st.email=v;st.name=$('#f-name').value.trim();send({stage:'email',plan:st.plan,email:st.email,name:st.name,at:new Date().toISOString()});next();};
+      $('#f-next').onclick=sub;e.onkeydown=ev=>{if(ev.key==='Enter')sub();};}};
+  const qs=[
+    {q:'Real talk: what trips you up most?',key:'struggle',multi:true,opts:['Starting tasks','Staying on task','Remembering deadlines','Time blindness','Getting back after a distraction']},
+    {q:'Which part of Bodi do you want most?',key:'want',multi:true,opts:['Setting up my work for me','Closing and blocking distractions','Planning my day','Tracking where my time goes','Someone keeping me accountable']},
+    {q:'Is ADHD part of the picture?',key:'adhd',opts:['Diagnosed','Pretty sure, not diagnosed','No, I just get distracted']},
+    {q:'What do you need backup with?',key:'use',opts:['School or exam prep','My job','Freelance or my own business','Creative projects']},
+    {q:'What would actually keep you honest?',key:'stake',opts:['Losing my streak','A friend getting a text','An app locked for a day','Money on the line','None, just nudges']}];
+  const optStep=d=>({render:()=>`<div><h3 id="f-title">${d.q}</h3>${d.multi?'<p class="lead">Pick all that apply.</p>':''}</div><div class="opts">${d.opts.map((o,i)=>`<button class="opt" aria-pressed="${(st[d.key]||[]).includes(o)}" data-i="${i}">${o}</button>`).join('')}</div><div class="rowb"><button class="ghost" id="f-back">Back</button><button class="dark" id="f-next">Continue</button></div>`,
+    bind(){const ob=$$('#f-body .opt'),nb=$('#f-next');const sync=()=>{const n=(st[d.key]||[]).length;nb.disabled=!n;nb.style.opacity=n?1:.35;};sync();
+      ob.forEach(b=>b.onclick=()=>{const o=d.opts[+b.dataset.i];let cur=st[d.key]||[];cur=d.multi?(cur.includes(o)?cur.filter(x=>x!==o):[...cur,o]):[o];st[d.key]=cur;ob.forEach(x=>x.setAttribute('aria-pressed',String(cur.includes(d.opts[+x.dataset.i]))));sync();if(!d.multi)setTimeout(next,200);});
+      nb.onclick=next;$('#f-back').onclick=()=>{step--;draw();};ob[0].focus();}});
+  const all=[first,...qs.map(optStep)];
+  function draw(){prog.style.width=((step+1)/(all.length+1)*100)+'%';body.innerHTML=all[step].render();all[step].bind();}
+  function next(){if(step<all.length-1){step++;draw();}else finish();}
+  async function finish(){
+    prog.style.width='100%';body.innerHTML='<div class="done"><span class="blob" style="--s:52px" aria-hidden="true"></span><h3 id="f-title">Saving your spot…</h3></div>';
+    const rec={stage:'complete',plan:st.plan,email:st.email,name:st.name||'',struggle:st.struggle,want:st.want,adhd:st.adhd[0],use:st.use[0],stake:st.stake[0],at:new Date().toISOString()};
+    await send(rec);
+    try{localStorage.setItem('bodi-joined',JSON.stringify({plan:rec.plan,at:rec.at}));}catch(e){}
+    const paid=st.plan!=='free';
+    body.innerHTML=`<div class="done"><span class="blob" style="--s:52px" aria-hidden="true"></span><h3 id="f-title">You’re in${st.name?', '+esc(st.name):''}.</h3>
+      <p class="lead">${paid?'Your spot’s locked. We’ll email you before you’re ever charged.':'You’re on the list. We’ll email when it’s your turn.'}</p>
+      <p style="font-size:14px">Bring a friend, skip 10 spots. Brothers share.</p>
+      <div class="copy"><input id="f-link" readonly aria-label="Invite link"><button class="dark sm" id="f-copy">Copy</button></div>
+      <button class="ghost" id="f-done" style="width:100%">Done</button></div>`;
+    $('#f-link').value=inviteLink();
+    $('#f-copy').onclick=async()=>{const i=$('#f-link');try{await navigator.clipboard.writeText(i.value);$('#f-copy').textContent='Copied';}catch(e){i.select();$('#f-copy').textContent='Select + copy';}};
+    $('#f-done').onclick=close;}
+  function open(plan){lastFocus=document.activeElement;st={plan};step=0;ov.hidden=false;document.body.style.overflow='hidden';draw();}
+  function close(){ov.hidden=true;document.body.style.overflow='';lastFocus&&lastFocus.focus();}
+  $$('[data-join]').forEach(b=>b.addEventListener('click',()=>open(b.dataset.join)));
+  $('#f-close').onclick=close;ov.addEventListener('click',e=>{if(e.target===ov)close();});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!ov.hidden)close();});
+})();
+
+</script>
+</body>
+</html>
