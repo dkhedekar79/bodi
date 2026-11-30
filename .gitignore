@@ -4,3 +4,5 @@ bodi.html
 wilby.html
 *.py
 !src/build.py
+src/body_v7_backup.html
+src/demo_block.html

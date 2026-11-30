@@ -9,9 +9,11 @@ import pathlib, re
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / 'src'
-css = (SRC / 'style.css').read_text(encoding='utf-8') + (SRC / 'extra.css').read_text(encoding='utf-8') + (SRC / 'v6.css').read_text(encoding='utf-8') + (SRC / 'v7.css').read_text(encoding='utf-8')
+css = (SRC / 'style.css').read_text(encoding='utf-8') + (SRC / 'extra.css').read_text(encoding='utf-8') + (SRC / 'v6.css').read_text(encoding='utf-8') + (SRC / 'v7.css').read_text(encoding='utf-8') + (SRC / 'v8.css').read_text(encoding='utf-8')
 body = (SRC / 'body.html').read_text(encoding='utf-8')
 js = (SRC / 'main.js').read_text(encoding='utf-8')
+b3d = (SRC / 'bodi3d.js').read_text(encoding='utf-8')
+THREE = '<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>'
 
 # Keep the standalone site's endpoint if one was already pasted in.
 site_path = ROOT / 'bodi-site' / 'index.html'
@@ -53,6 +55,10 @@ artifact = f"""<title>Bodi</title>
 {FONTS}
 <style>{css}</style>
 {body}
+{THREE}
+<script>
+{b3d}
+</script>
 <script>
 {js.replace('/*@SAVE@*/', SAVE_ARTIFACT)}
 </script>
@@ -81,6 +87,10 @@ body{{margin:0}} img{{max-width:100%}} :root{{padding-top:env(safe-area-inset-to
 </head>
 <body>
 {body}
+{THREE}
+<script>
+{b3d}
+</script>
 <script>
 {js.replace('/*@SAVE@*/', SAVE_SITE)}
 </script>
