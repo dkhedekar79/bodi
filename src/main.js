@@ -10,26 +10,6 @@
   bg.onclick=()=>{mn.hidden=!mn.hidden;bg.setAttribute('aria-expanded',String(!mn.hidden));};
   mn.addEventListener('click',()=>{mn.hidden=true;bg.setAttribute('aria-expanded','false');});
 
-  // ---------- hero: Bodi's moods, line and chips ----------
-  const moods=[
-    {v:'watch',meta:'3:58 PM',t:'Essay’s at 4. Want me to set it up?',k:['Set it up','Five more min']},
-    {v:'setup',meta:'4:00 PM',t:'Done. Doc’s formatted and the outline’s from your notes. You just write.'},
-    {v:'nudge',meta:'4:14 PM',t:'That’s YouTube. You’ve got 18 minutes left on the intro.',k:['Back to it','2 min']},
-    {v:'lock',meta:'4:15 PM',t:'Locked till 4:45. You asked me to, remember.'},
-    {v:'proud',meta:'5:10 PM',t:'Intro’s done. Three days in a row. Proud of you.'}
-  ];
-  let m=0,mt;
-  function mood(i){m=i;const d=moods[i];
-    const say=$('#say');say.classList.remove('swap');void say.offsetWidth;say.classList.add('swap');
-    say.querySelector('.meta').innerHTML='<b>Bodi</b>· '+d.meta;$('#say-t').textContent=d.t;
-    $('#say-k').innerHTML=(d.k||[]).map((x,j)=>`<span class="key${j?'':' go'}">${x}</span>`).join('');$('#say-k').hidden=!d.k;
-    $$('.fchip').forEach(c=>c.classList.toggle('on',c.dataset.c===d.v));
-    $$('#verbs span').forEach(c=>c.classList.toggle('on',c.dataset.v===d.v));
-    window.bodi&&window.bodi.setState(d.v);}
-  function moodLoop(){clearInterval(mt);if(!reduce)mt=setInterval(()=>mood((m+1)%moods.length),3600);}
-  $$('#verbs span').forEach(s=>{s.style.cursor='pointer';s.onclick=()=>{mood(moods.findIndex(d=>d.v===s.dataset.v));moodLoop();};});
-  setTimeout(()=>{mood(0);moodLoop();},300);
-
   // ---------- feature 01: escalation ladder ----------
   const rungs=$$('#ladder .r');let ri=0;
   if(rungs.length&&!reduce)setInterval(()=>{ri=(ri+1)%rungs.length;rungs.forEach((r,i)=>r.classList.toggle('on',i===ri));},2200);
@@ -37,14 +17,14 @@
   // ---------- demo: a day with Bodi ----------
   const tabsHTML=list=>list.map(([t,c,on])=>`<span class="tab${on?' on':''}"><span class="fav ${c}"${c==='o'?' style="background:linear-gradient(135deg,#FFB27A,#F0612A);border-radius:50%"':''}></span>${t}</span>`).join('');
   const heroTabs=[
-    [['Calendar','',1],['Canvas · ENGL 102','r',0]],
+    [['Bodi · Lock-in','o',1],['ENGL 102 Essay','',0]],
     [['ENGL 102 Essay','',1],['Prompt + rubric','y',0],['Sources (3)','g',0]],
     [['ENGL 102 Essay','',0],['Prompt + rubric','y',0],['youtube.com','r',1]],
     [['Bodi','o',1],['ENGL 102 Essay','',0]]
   ];
-  const addrs=['calendar.google.com/calendar/r/day','docs.google.com/document/d/engl-102/edit','youtube.com/watch?v=12hrs-realistic','bodi.app/today'];
-  const mb=[['Plan ready','8:40 AM'],['Lock-in · 45:00','4:00 PM'],['Lock-in · 31:12','4:14 PM'],['2h 10m today','5:10 PM']];
-  const watch=['Watching: Calendar','Watching: ENGL 102 Essay','Caught: YouTube','Block done ✓'];
+  const addrs=['bodi.app/lock-in','docs.google.com/document/d/engl-102/edit','youtube.com/watch?v=12hrs-realistic','bodi.app/today'];
+  const mb=[['Ready','3:58 PM'],['Lock-in · 45:00','4:00 PM'],['Lock-in · 31:12','4:14 PM'],['2h 10m today','5:10 PM']];
+  const watch=['Off task today: 24m','Watching: ENGL 102 Essay','Caught: YouTube','Block done ✓'];
   const GD=(title,page)=>`<div class="gdocs"><div class="gd-top"><span class="gd-ico"></span><div class="gd-t"><b>${title}</b><div class="gd-menu"><span>File</span><span>Edit</span><span>View</span><span>Insert</span><span>Format</span><span>Tools</span><span>Extensions</span><span>Help</span></div></div><span class="gd-share">Share</span><span class="gd-av">M</span></div><div class="gd-tools"><span>↶</span><span>↷</span><span class="sep"></span><span>100%</span><span class="sep"></span><span>Normal text</span><span class="sep"></span><span>Times New Roman</span><span class="sep"></span><span>−&nbsp;12&nbsp;+</span><span class="sep"></span><b>B</b><i>I</i><u>U</u><span class="sep"></span><span>≡</span><span>⋮</span></div><div class="gd-ruler"></div><div class="page-area">${page}</div></div>`;
   const ESSAY=`<div class="page reveal"><div class="hd"><span>Maya Chen</span><span>Professor Alvarez</span><span>ENGL 102</span><span>29 November 2026</span></div><div class="tt">The Cost of Convenience</div><div class="outline"><b>Outline from your notes</b><br>1. Hook: the 2-minute delivery promise<br>2. Thesis: convenience shifts costs onto workers<br>3. Body: gig wages · packaging waste · counterargument</div><div class="p"><span class="caret"></span></div></div>`;
   if($('#hero-docs'))$('#hero-docs').innerHTML=GD('ENGL 102 Essay',ESSAY);

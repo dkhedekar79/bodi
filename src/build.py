@@ -9,7 +9,7 @@ import pathlib, re
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / 'src'
-css = (SRC / 'style.css').read_text(encoding='utf-8') + (SRC / 'extra.css').read_text(encoding='utf-8') + (SRC / 'v6.css').read_text(encoding='utf-8') + (SRC / 'v7.css').read_text(encoding='utf-8') + (SRC / 'v8.css').read_text(encoding='utf-8')
+css = (SRC / 'style.css').read_text(encoding='utf-8') + (SRC / 'extra.css').read_text(encoding='utf-8') + (SRC / 'v6.css').read_text(encoding='utf-8') + (SRC / 'v7.css').read_text(encoding='utf-8') + (SRC / 'v8.css').read_text(encoding='utf-8') + (SRC / 'v9.css').read_text(encoding='utf-8')
 body = (SRC / 'body.html').read_text(encoding='utf-8')
 js = (SRC / 'main.js').read_text(encoding='utf-8')
 b3d = (SRC / 'bodi3d.js').read_text(encoding='utf-8')
@@ -55,10 +55,6 @@ artifact = f"""<title>Bodi</title>
 {FONTS}
 <style>{css}</style>
 {body}
-{THREE}
-<script>
-{b3d}
-</script>
 <script>
 {js.replace('/*@SAVE@*/', SAVE_ARTIFACT)}
 </script>
@@ -72,10 +68,10 @@ site = f"""<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Bodi · The AI that gets you locked in</title>
-<meta name="description" content="Bodi is an AI agent on your screen with big-brother energy. He plans your day, sets up your work, closes what’s distracting you, and tracks where your time goes.">
-<meta property="og:title" content="Bodi · The AI that gets you locked in">
-<meta property="og:description" content="Plans your day. Sets you up. Closes the noise. Talks like your big bro.">
+<title>Bodi · The AI that keeps you locked in</title>
+<meta name="description" content="Bodi is an AI agent on your screen with big-brother energy. He times your focus, sets up your work, closes what’s distracting you, and learns how you work.">
+<meta property="og:title" content="Bodi · The AI that keeps you locked in">
+<meta property="og:description" content="Times your focus. Closes the noise. Learns how you work. Talks like your big brother.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="og.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -87,10 +83,6 @@ body{{margin:0}} img{{max-width:100%}} :root{{padding-top:env(safe-area-inset-to
 </head>
 <body>
 {body}
-{THREE}
-<script>
-{b3d}
-</script>
 <script>
 {js.replace('/*@SAVE@*/', SAVE_SITE)}
 </script>
