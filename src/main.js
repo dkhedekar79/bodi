@@ -68,7 +68,7 @@
     lock:'<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3.5" y="7" width="9" height="6.5" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M5.5 7V5.2a2.5 2.5 0 015 0V7" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>',
     arrow:'<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5L12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     back:'<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8H4M7.5 4.5L4 8l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'};
-  let st={},step=0,lastFocus=null,busy=false;
+  let st={},step=0,lastFocus=null,busy=false,PREVIEW=false;
 
   const planCard=()=>{const p=PLAN[st.plan];return `<div class="ob-plan ob-plan-${st.plan}"><div><span class="ob-plan-k">Your plan</span><b>${p.name}</b>${p.tag?`<span class="ob-plan-tag">${p.tag}</span>`:''}</div><div class="ob-plan-p"><b>${p.price()}</b><small>${p.per}</small></div></div>`;};
 
@@ -86,7 +86,7 @@
       const fail=m=>{err.textContent=m;err.hidden=false;};
       const sub=async()=>{if(busy)return;const v=e.value.trim();
         if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)){fail('Enter a valid email so we can send your invite.');e.focus();return;}
-        st.email=v;st.name=n.value.trim();busy=true;const nb=$('#f-next');nb.classList.add('is-busy');nb.innerHTML='<i class="ob-spin"></i>Saving';
+        st.email=v;st.name=n.value.trim();if(PREVIEW){next();return;}busy=true;const nb=$('#f-next');nb.classList.add('is-busy');nb.innerHTML='<i class="ob-spin"></i>Saving';
         const r=await send({stage:'email',plan:st.plan,email:st.email,name:st.name,at:new Date().toISOString()});busy=false;
         if(r&&r.error==='rate'){nb.classList.remove('is-busy');nb.innerHTML='Continue '+ICO.arrow;fail('Too many attempts. Wait a few minutes and try again.');return;}
         if(r&&r.existing){markJoined(st.plan,st.email);toBoard('?back=1');return;}
@@ -112,6 +112,13 @@
       nb.onclick=next;$('#f-back').onclick=()=>obGo(step-1,-1);ob[0].focus({preventScroll:true});}});
 
   const all=[first,...qs.map(optStep)];
+  function previewBar(){
+    const bar=$('#ob-pv');if(!PREVIEW){bar&&bar.remove();return;}
+    if(bar)return;
+    const el=document.createElement('div');el.className='ob-preview';el.id='ob-pv';
+    el.innerHTML='<span>Preview mode · nothing is saved</span>'+['free','founding','lifetime'].map(p=>`<button type="button" data-pv="${p}" aria-pressed="${st.plan===p}">${PLAN[p].name.split(' ')[0]}</button>`).join('');
+    $('#f-prog').after(el);
+    el.querySelectorAll('[data-pv]').forEach(b=>b.onclick=()=>{st={plan:b.dataset.pv};el.querySelectorAll('[data-pv]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));obGo(0,1);});}
   function chrome(){
     $('#f-step').textContent=`Step ${step+1} of ${all.length}`;
     $('#f-prog').innerHTML=all.map((_,i)=>`<i class="${i<step?'done':i===step?'on':''}"></i>`).join('');}
@@ -121,17 +128,21 @@
   function next(){if(step<all.length-1)obGo(step+1,1);else finish();}
   async function finish(){
     body.onkeydown=null;$('#f-prog').innerHTML=all.map(()=>'<i class="done"></i>').join('');$('#f-step').textContent='Done';
+    if(PREVIEW){body.innerHTML='<div class="ob-saving"><span class="blob happy" style="--s:56px" aria-hidden="true"></span><h3 id="f-title">Preview finished</h3><p style="color:var(--mut2);font-size:14px">Nothing was sent or saved. Real users go to the leaderboard here.</p><button class="ob-next" id="f-again" style="margin:6px auto 0">Run it again</button></div>';$('#f-again').onclick=()=>{st={plan:st.plan};obGo(0,1);};return;}
     body.innerHTML='<div class="ob-saving"><span class="blob happy" style="--s:56px" aria-hidden="true"></span><h3 id="f-title">Building your spot on the board…</h3></div>';
     const rec={stage:'complete',plan:st.plan,email:st.email,name:st.name||'',struggle:st.struggle,want:st.want,adhd:st.adhd[0],use:st.use[0],stake:st.stake[0],at:new Date().toISOString()};
     await send(rec);markJoined(st.plan,st.email);
     setTimeout(()=>toBoard('?welcome=1'),500);}
-  function open(plan){
-    if(JOINED){toBoard();return;}
-    lastFocus=document.activeElement;st={plan};ov.hidden=false;document.body.style.overflow='hidden';
+  function open(plan,preview){
+    PREVIEW=!!preview;
+    if(JOINED&&!PREVIEW){toBoard();return;}
+    lastFocus=document.activeElement;st={plan};previewBar();ov.hidden=false;document.body.style.overflow='hidden';
     requestAnimationFrame(()=>ov.classList.add('show'));obGo(0,1);}
   function close(){ov.classList.remove('show');setTimeout(()=>{ov.hidden=true;},180);document.body.style.overflow='';lastFocus&&lastFocus.focus();}
   // every plan click is logged (no email needed) so demand per plan can be compared
   $$('[data-join]').forEach(b=>b.addEventListener('click',()=>{if(!JOINED)send({stage:'click',plan:b.dataset.join,page:location.pathname.split('/').pop()||'index',cur:CUR});open(b.dataset.join);}));
+  // secret: the © in the footer replays onboarding in preview mode (no saving, no redirect)
+  const pv=$('#ob-preview');if(pv)pv.addEventListener('click',()=>open('founding',true));
   $('#f-close').onclick=close;ov.addEventListener('click',e=>{if(e.target===ov)close();});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!ov.hidden)close();});
 })();
