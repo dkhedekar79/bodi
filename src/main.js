@@ -10,9 +10,14 @@
   bg.onclick=()=>{mn.hidden=!mn.hidden;bg.setAttribute('aria-expanded',String(!mn.hidden));};
   mn.addEventListener('click',()=>{mn.hidden=true;bg.setAttribute('aria-expanded','false');});
 
-  // ---------- feature 01: escalation ladder ----------
-  const rungs=$$('#ladder .r');let ri=0;
-  if(rungs.length&&!reduce)setInterval(()=>{ri=(ri+1)%rungs.length;rungs.forEach((r,i)=>r.classList.toggle('on',i===ri));},2200);
+  // ---------- feature 01: nudge → redirect → lock ----------
+  const seg=$$('#seg span:not(.pill-bg)'),pb=$('#seg .pill-bg'),yt=$('#yt'),say1=$('#say1');
+  const lines=['That’s YouTube. 18 minutes left on the intro.','Closed it. You’re back on your intro.','Locked till 4:45. You asked me to.'];
+  let si=0;
+  function stepTo(i){si=i;seg.forEach((s,k)=>s.classList.toggle('on',k===i));if(pb)pb.style.transform=`translateX(${i*100}%) translateX(${i*2}px)`;
+    if(say1)say1.textContent=lines[i];
+    if(yt){yt.classList.toggle('gone',i===1);yt.classList.toggle('locked',i===2);yt.classList.toggle('on',i!==1);}}
+  if(seg.length){seg.forEach((s,k)=>{s.style.cursor='pointer';s.onclick=()=>stepTo(k);});if(!reduce)setInterval(()=>stepTo((si+1)%3),2600);}
 
   // ---------- demo: a day with Bodi ----------
   const tabsHTML=list=>list.map(([t,c,on])=>`<span class="tab${on?' on':''}"><span class="fav ${c}"${c==='o'?' style="background:linear-gradient(135deg,#FFB27A,#F0612A);border-radius:50%"':''}></span>${t}</span>`).join('');
