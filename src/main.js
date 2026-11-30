@@ -45,11 +45,14 @@
   $$('.utab[data-s]').forEach(b=>b.onclick=()=>{go(+b.dataset.s);loop();});
   go(0);loop();
 
+  // ---------- currency toggle ----------
+  initCurrency();
+
   // ---------- waitlist funnel ----------
   const ov=$('#funnel'),body=$('#f-body'),prog=$('#f-prog');
-  const planNames={free:'Free waitlist',founding:'Founding · $9/mo for life',pro:'Pro · $15/mo'};
+  const planNames={free:()=>'Free waitlist',lifetime:()=>'Lifetime · '+money(69.99)+' once',pro:()=>'Pro · '+money(12)+'/mo'};
   let st={},step=0,lastFocus=null;
-  const first={render:()=>`<div><h3 id="f-title">Good call.</h3><p class="lead">${planNames[st.plan]} · no card today.</p></div>
+  const first={render:()=>`<div><h3 id="f-title">Good call.</h3><p class="lead">${planNames[st.plan]()}${st.plan==='lifetime'?' · checkout after 5 quick questions.':' · no card today.'}</p></div>
       <div class="fld"><label for="f-email">Email</label><input id="f-email" type="email" autocomplete="email" placeholder="you@email.com"></div>
       <div class="fld"><label for="f-name">First name (optional)</label><input id="f-name" type="text" autocomplete="given-name"></div>
       <p class="err" id="f-err" hidden>Enter a valid email so we can send your invite.</p>
@@ -75,11 +78,18 @@
     prog.style.width='100%';body.innerHTML='<div class="done"><span class="blob" style="--s:52px" aria-hidden="true"></span><h3 id="f-title">Saving your spot…</h3></div>';
     const rec={stage:'complete',plan:st.plan,email:st.email,name:st.name||'',struggle:st.struggle,want:st.want,adhd:st.adhd[0],use:st.use[0],stake:st.stake[0],at:new Date().toISOString()};
     await send(rec);
-    try{localStorage.setItem('bodi-joined',JSON.stringify({plan:rec.plan,at:rec.at}));}catch(e){}
-    const paid=st.plan!=='free';
+    try{localStorage.setItem('bodi-joined',JSON.stringify({plan:rec.plan,at:rec.at}));localStorage.setItem('bodi-email',rec.email);}catch(e){}
+    if(st.plan==='lifetime'){
+      body.innerHTML=`<div class="done"><span class="blob happy" style="--s:52px" aria-hidden="true"></span><h3 id="f-title">Last step${st.name?', '+esc(st.name):''}.</h3>
+        <p class="lead">Lifetime access with unlimited usage for ${money(69.99)}, paid once. You’re also on the waitlist, so you’ll hear from us either way.</p>
+        ${CUR==='USD'?`<p style="font-size:13px;color:var(--muted)">Charged as £69.99. Your bank converts it to about ${money(69.99)}.</p>`:''}
+        <button class="dark lg" id="f-pay" style="width:100%">Pre-order for ${money(69.99)}</button>
+        <a class="link" href="waitlist.html?code=${MYCODE}" style="font-size:14px">Not now, just keep my spot</a></div>`;
+      $('#f-pay').onclick=()=>{const u=preorderURL(st.email);if(u)location.href=u;else{$('#f-pay').textContent='Pre-orders open soon. Your spot is saved.';$('#f-pay').disabled=true;}};
+      return;}
     body.innerHTML=`<div class="done"><span class="blob happy" style="--s:52px" aria-hidden="true"></span><h3 id="f-title">You’re in${st.name?', '+esc(st.name):''}.</h3>
-      <p class="lead">${paid?'Your spot’s held. We’ll email you before you’re ever charged.':'You’re on the list. We’ll email you when it’s your turn.'}</p>
-      <p style="font-size:14px">Bring a friend and you both move up 10 spots.</p>
+      <p class="lead">${st.plan==='pro'?'Your spot’s held. We’ll email you before you’re ever charged.':'You’re on the list. We’ll email you when it’s your turn.'}</p>
+      <p style="font-size:14px">Bring a friend and you both move up 10 spots. <a href="waitlist.html?code=${MYCODE}">See your place in line</a></p>
       <div class="copy"><input id="f-link" readonly aria-label="Invite link"><button class="dark sm" id="f-copy">Copy</button></div>
       <button class="ghost" id="f-done" style="width:100%">Done</button></div>`;
     $('#f-link').value=inviteLink();

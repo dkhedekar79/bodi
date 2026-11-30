@@ -1,13 +1,14 @@
 # Bodi landing page — deploy guide
 
-A single static page (`index.html`) plus a free Google Sheet as the waitlist backend. No server, no build step. Setup takes about 15 minutes.
+Two static pages (`index.html`, `waitlist.html`) plus a free Google Sheet as the backend for users, the waitlist and lifetime pre-orders. No server. Setup takes about 25 minutes.
 
 ## Files
 
 | File | What it is |
 | --- | --- |
-| `index.html` | The whole site: landing page + 5-step waitlist funnel |
-| `apps-script.gs` | Backend that writes each signup into a Google Sheet |
+| `index.html` | Landing page, pricing (with £/$ toggle) and the 5-step signup funnel |
+| `waitlist.html` | Standalone waitlist page: join, see your place in line and referrals, pre-order lifetime |
+| `apps-script.gs` | Backend: `Users`, `Events` and `Preorders` tabs, a status API, and Stripe pre-order sync |
 | `og.png` | Link preview image for Reddit, X, iMessage and Discord |
 
 ## 1. Create the waitlist sheet (5 min)
@@ -25,8 +26,26 @@ A single static page (`index.html`) plus a free Google Sheet as the waitlist bac
 Open `index.html`, search for `CONFIG`, and paste the URL:
 
 ```js
-const CONFIG={ENDPOINT:'https://script.google.com/macros/s/XXXX/exec', FOUNDING_SPOTS:500};
+const CONFIG={ENDPOINT:'https://script.google.com/macros/s/XXXX/exec', PREORDER_URL:'', GBP_USD:1.27};
 ```
+
+Then run `python3 src/build.py`. It copies `ENDPOINT` and `PREORDER_URL` into both `index.html` and `waitlist.html`.
+
+## 2b. Lifetime pre-order (£69.99) with Stripe (10 min)
+
+1. In Stripe, create a product **Bodi Lifetime (pre-order)**, one-time price **£69.99 GBP**.
+2. Create a **Payment Link** for it. Under *After payment*, choose *Don't show confirmation page* and redirect to `https://your-site.com/waitlist.html?preorder=success`.
+3. Paste the link (`https://buy.stripe.com/...`) into `PREORDER_URL` in `index.html`, then rebuild.
+4. In Apps Script, go to **Project Settings → Script properties** and add:
+   - `STRIPE_SECRET_KEY`: a restricted key with read access to Checkout Sessions
+   - `STRIPE_PAYMENT_LINK`: the link's id (`plink_...`, from the Payment Link page)
+5. In the editor, run `installTriggers` once. Every 10 minutes it pulls paid checkouts into `Preorders` and marks the user `preorder = paid` in `Users` (matched by invite code, then email).
+
+The page sends the buyer's email and invite code to Stripe (`prefilled_email`, `client_reference_id`), so payments match their waitlist row. Paid users jump to the front of the line.
+
+**Currency:** prices are set in GBP. The £/$ toggle shows USD at `GBP_USD` (update it now and then); Stripe still charges £69.99, and the page says so. To charge in local currency, turn on Stripe's Adaptive Pricing.
+
+**Refunds:** the pricing card promises a full refund any time before launch. Change that text in `src/build.py` and `src/body.html` if your policy differs.
 
 Until you do this the funnel still works, but nothing is saved. It logs a warning in the browser console instead.
 
@@ -47,8 +66,9 @@ Optional: connect a domain like `bodi.app` or `getbodi.com` in your host's setti
 ## 4. Test it
 
 1. Open your live URL and go through the funnel with your own email.
-2. Check the sheet. There should be 2 rows: `stage = email`, then `stage = complete`.
-3. Delete your test rows.
+2. Check the sheet. `Events` should have 2 rows (`stage = email`, then `stage = complete`) and `Users` one row for your email.
+3. Open `waitlist.html` on the same browser. It should show your place in line.
+4. Delete your test rows.
 
 ## 5. Track where people come from
 
@@ -67,7 +87,8 @@ Each person also gets a personal invite link (`?ref=abc123`). When someone joins
 | --- | --- | --- |
 | Visit → email | email rows ÷ page views (Vercel Analytics) | 5%+ |
 | Email → finished survey | complete rows ÷ email rows | 60%+ |
-| Picked paid | complete rows with plan = founding or pro | 20%+ of signups |
+| Picked paid | `Users` rows with plan = lifetime or pro | 20%+ of signups |
+| Pre-orders | rows in `Preorders` ÷ rows in `Users` with plan = lifetime | 30%+ |
 | Channel | count rows by `utm_source` | Shows where to double down |
 
 ## Before you post publicly
@@ -81,9 +102,10 @@ Each person also gets a personal invite link (`?ref=abc123`). When someone joins
 Don't edit `index.html` directly. The page is built from `../src/`:
 
 - `body.html`: all page text and layout
+- `waitlist.html` + `waitlist.js`: the waitlist page
 - `main.js`: demos and the waitlist funnel
 - `style.css` + `extra.css`: styles
 
 After editing, run `python3 src/build.py` from the project folder. It rebuilds `bodi-site/index.html` (keeping your `ENDPOINT`) and the Claude preview `bodi.html`.
 
-If you already deployed `apps-script.gs`, paste the new version into Apps Script and deploy it again (**Deploy → Manage deployments → Edit → New version**). The funnel now asks "Which part of Bodi do you want most?", and the answers go in a new `want` column.
+If you already deployed `apps-script.gs`, paste the new version into Apps Script and deploy it again (**Deploy → Manage deployments → Edit → New version**). This version adds the `Users` and `Preorders` tabs. Old rows on your first sheet stay where they are; new signups go to the new tabs.

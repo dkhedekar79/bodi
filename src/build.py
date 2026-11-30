@@ -17,19 +17,40 @@ THREE = '<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three
 
 # Keep the standalone site's endpoint if one was already pasted in.
 site_path = ROOT / 'bodi-site' / 'index.html'
-endpoint = ''
+endpoint = preorder = ''
 if site_path.exists():
-    m = re.search(r"ENDPOINT:'([^']*)'", site_path.read_text(encoding='utf-8'))
+    old = site_path.read_text(encoding='utf-8')
+    m = re.search(r"ENDPOINT:'([^']*)'", old)
     if m:
         endpoint = m.group(1)
+    m = re.search(r"PREORDER_URL:'([^']*)'", old)
+    if m:
+        preorder = m.group(1)
 
 COMMON = """const qp=new URLSearchParams(location.search);
   const SRC={ref:qp.get('ref')||'',utm_source:qp.get('utm_source')||'',utm_medium:qp.get('utm_medium')||'',utm_campaign:qp.get('utm_campaign')||'',referrer:document.referrer||''};
   let MYCODE='';try{MYCODE=localStorage.getItem('bodi-code')||'';}catch(e){}
   if(!MYCODE){MYCODE=Math.random().toString(36).slice(2,8);try{localStorage.setItem('bodi-code',MYCODE);}catch(e){}}
-  const inviteLink=()=>location.origin+location.pathname+'?ref='+MYCODE;"""
+  const inviteLink=()=>location.origin+location.pathname.replace(/[^/]*$/,'')+'?ref='+MYCODE;
+  // Prices are set in GBP. USD is shown converted at CONFIG.GBP_USD; Stripe still charges GBP.
+  let CUR='GBP';try{CUR=localStorage.getItem('bodi-cur')||((navigator.language||'').startsWith('en-US')?'USD':'GBP');}catch(e){}
+  const money=gbp=>{const v=CUR==='USD'?gbp*CONFIG.GBP_USD:gbp;const sym=CUR==='USD'?'$':'£';
+    return sym+(v%1===0&&CUR==='GBP'?v:(CUR==='USD'&&gbp%1===0?Math.round(v):v.toFixed(2)));};
+  function initCurrency(){
+    const paint=()=>{document.querySelectorAll('[data-gbp]').forEach(el=>el.textContent=money(+el.dataset.gbp));
+      document.querySelectorAll('[data-cur]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.cur===CUR)));
+      document.querySelectorAll('[data-cur-note]').forEach(n=>n.textContent=CUR==='USD'?'Approximate. Charged as £69.99 in GBP. Full refund any time before launch.':'One payment. Full refund any time before launch.');};
+    document.querySelectorAll('[data-cur]').forEach(b=>b.addEventListener('click',()=>{CUR=b.dataset.cur;try{localStorage.setItem('bodi-cur',CUR);}catch(e){}paint();}));
+    paint();}
+  // Stripe Payment Link with the email prefilled and the invite code attached, so the backend can match the payment.
+  const preorderURL=email=>{if(!CONFIG.PREORDER_URL)return '';const u=new URL(CONFIG.PREORDER_URL);
+    if(email)u.searchParams.set('prefilled_email',email);u.searchParams.set('client_reference_id',MYCODE);return u.toString();};
+  async function status(code){
+    if(!CONFIG.ENDPOINT)return null;
+    try{const r=await fetch(CONFIG.ENDPOINT+'?action=status&code='+encodeURIComponent(code));const j=await r.json();return j.ok?j:null;}catch(e){return null;}
+  }"""
 
-SAVE_ARTIFACT = COMMON + """
+SAVE_ARTIFACT = "const CONFIG={ENDPOINT:'', PREORDER_URL:'', GBP_USD:1.27};\n  " + COMMON + """
   async function send(data){
     if(data.stage!=='complete')return false;
     try{const [db,user]=await Promise.all([window.claude?.use?.('db'),window.claude?.use?.('user')]);
@@ -38,12 +59,15 @@ SAVE_ARTIFACT = COMMON + """
   }"""
 
 SAVE_SITE = """// ===== CONFIG: paste your Google Apps Script web app URL (or a Formspree URL) here =====
-  const CONFIG={ENDPOINT:'%s', FOUNDING_SPOTS:500};
+  // PREORDER_URL: your Stripe Payment Link for the £69.99 lifetime pre-order (https://buy.stripe.com/...)
+  // GBP_USD: rate used to show USD prices. Update it now and then.
+  const CONFIG={ENDPOINT:'%s', PREORDER_URL:'%s', GBP_USD:1.27};
   // ======================================================================================
-  """ % endpoint + COMMON + """
+  """ % (endpoint, preorder) + COMMON + """
   async function send(data){
     if(!CONFIG.ENDPOINT){console.warn('[Bodi] CONFIG.ENDPOINT is empty, so this signup was not sent:',data);return false;}
     const flat={};Object.entries({...SRC,code:MYCODE,...data}).forEach(([k,v])=>flat[k]=Array.isArray(v)?v.join(', '):(v??''));
+    flat.website=(document.querySelector('#hp')||{}).value||'';
     try{await fetch(CONFIG.ENDPOINT,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(flat)});return true;}
     catch(e){console.error('[Bodi] signup failed',e);return false;}
   }"""
@@ -90,4 +114,11 @@ body{{margin:0}} img{{max-width:100%}} :root{{padding-top:env(safe-area-inset-to
 </html>
 """
 site_path.write_text(site, encoding='utf-8')
+
+# ---- waitlist page: bodi-site/waitlist.html ----
+wl_body = (SRC / 'waitlist.html').read_text(encoding='utf-8')
+wl_js = (SRC / 'waitlist.js').read_text(encoding='utf-8')
+head_end = site.index('</head>')
+wl = site[:head_end].replace('<title>Bodi · The AI that keeps you locked in</title>', '<title>Join the Bodi waitlist</title>') + '</head>\n<body>\n' + wl_body + '\n<script>\n' + wl_js.replace('/*@SAVE@*/', SAVE_SITE) + '\n</script>\n</body>\n</html>\n'
+(ROOT / 'bodi-site' / 'waitlist.html').write_text(wl, encoding='utf-8')
 print('built', len(artifact), len(site), 'endpoint kept' if endpoint else 'no endpoint set')

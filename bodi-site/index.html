@@ -1146,13 +1146,33 @@ html,body{overflow-x:clip}
 .hero9-sky{background:var(--clouds) center top/cover no-repeat,var(--clouds2) center 30%/cover no-repeat,linear-gradient(180deg,#A9C2E2 0%,#C8D7EC 28%,#E7E5EA 58%,#FBFBFA 100%)}
 .hero9-sky::before{background:var(--clouds) center 10%/cover no-repeat}
 
+/* ===== pricing currency toggle + waitlist page ===== */
+.cur11{display:inline-grid;grid-template-columns:1fr 1fr;padding:4px;border-radius:999px;background:#F1F1EF;gap:2px;margin-top:6px}
+.cur11 button{border:0;background:transparent;font:600 13px var(--f);padding:7px 16px;border-radius:999px;color:#55555A;cursor:pointer;transition:background .2s,color .2s}
+.cur11 button[aria-pressed="true"]{background:#1D1D1F;color:#fff}
+.plans11.one{grid-template-columns:minmax(0,420px);justify-content:center}
+.wl-hero{display:grid;justify-items:center;text-align:center}
+.wl-card{position:relative;width:min(440px,100%);margin-top:32px;background:#fff;border-radius:22px;padding:24px;display:grid;gap:14px;text-align:left;box-shadow:0 0 0 1px var(--hair),0 24px 60px -30px rgba(20,20,40,.4)}
+.wl-card .dark{width:100%}
+.wl-card .fine{font-size:12.5px;color:var(--mut2);margin:0}
+.wl-card .err{color:#C4321C;font-size:13px;margin:0}
+.wl-card .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+#wl-status{justify-items:center;text-align:center}
+#wl-status h2{font-size:22px;letter-spacing:-.03em}
+.wl-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}
+.wl-stats div{background:#F6F6F4;border-radius:14px;padding:14px;display:grid;gap:4px}
+.wl-stats b{font-size:28px;font-weight:650;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.wl-stats small{font-size:12px;color:var(--mut2)}
+.btn11:disabled,.dark:disabled{opacity:.6;cursor:default}
+.wl-card .copy .dark{width:auto;flex:none}
+
 body{margin:0} img{max-width:100%} :root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}</style>
 </head>
 <body>
 <header class="nav">
   <div class="pill">
     <a class="logo" href="#top"><span class="blob" aria-hidden="true"></span>Bodi</a>
-    <button class="dark sm" data-join="founding">Get early access</button>
+    <a class="dark sm" href="waitlist.html">Join the waitlist</a>
     <button class="burger" id="burger" aria-label="Menu" aria-expanded="false"><i></i></button>
     <nav class="menu" id="menu" hidden aria-label="Sections">
       <a href="#features">Features</a><a href="#how">How it works</a><a href="#pricing">Pricing</a><a href="#faq">Questions</a>
@@ -1168,7 +1188,7 @@ body{margin:0} img{max-width:100%} :root{padding-top:env(safe-area-inset-top,0px
     <h1>The AI that keeps you locked in.</h1>
     <p class="lead">Bodi sets up your work, times your focus and pulls you back when you drift. Like an older brother who wants you to win.</p>
     <div class="ctas">
-      <button class="dark lg" data-join="founding">Get early access</button>
+      <button class="dark lg" data-join="free">Join the waitlist</button>
       <a class="link" href="#features">See features <span aria-hidden="true">→</span></a>
     </div>
   </section>
@@ -1268,11 +1288,13 @@ body{margin:0} img{max-width:100%} :root{padding-top:env(safe-area-inset-top,0px
   </section>
 
   <section id="pricing" class="sec11">
-    <div class="hd11"><span class="eyb2">Pricing</span><h2>Free to start.</h2><p>Join early and keep the founding price for life.</p></div>
+    <div class="hd11"><span class="eyb2">Pricing</span><h2>Free to start. Or own it for life.</h2><p>Pre-order lifetime access once and never pay again.</p>
+      <div class="cur11" role="group" aria-label="Currency"><button type="button" data-cur="GBP" aria-pressed="true">£ GBP</button><button type="button" data-cur="USD" aria-pressed="false">$ USD</button></div>
+    </div>
     <div class="plans11">
-      <div class="pl"><h3>Free</h3><div class="pr">$0</div><ul><li>Lock-in timer</li><li>3 Lock-ins a week</li><li>Nudges and daily stats</li></ul><button class="btn11" data-join="free">Join the waitlist</button></div>
-      <div class="pl feat"><h3>Founding · first 500</h3><div class="pr">$9<small> /month, for life</small></div><ul><li>Everything in Pro</li><li>First into the pilot</li><li>Shape what we build</li></ul><button class="btn11" data-join="founding">Claim a founding spot</button><p class="note">No card until launch.</p></div>
-      <div class="pl"><h3>Pro</h3><div class="pr">$15<small> /month</small></div><ul><li>Unlimited Lock-ins</li><li>Redirect, lock and stakes</li><li>Setup and full stats</li></ul><button class="btn11" data-join="pro">Join for Pro</button></div>
+      <div class="pl"><h3>Free</h3><div class="pr"><span data-gbp="0">£0</span></div><ul><li>Lock-in timer</li><li>3 Lock-ins a week</li><li>Nudges and daily stats</li></ul><button class="btn11" data-join="free">Join the waitlist</button></div>
+      <div class="pl feat"><h3>Lifetime · pre-order</h3><div class="pr"><span data-gbp="69.99">£69.99</span><small> once, for life</small></div><ul><li>Unlimited usage, forever</li><li>Every Pro feature and future update</li><li>First into the pilot</li><li>Shape what we build</li></ul><button class="btn11" data-join="lifetime">Pre-order lifetime</button><p class="note" data-cur-note>One payment. Full refund any time before launch.</p></div>
+      <div class="pl"><h3>Pro</h3><div class="pr"><span data-gbp="12">£12</span><small> /month</small></div><ul><li>Unlimited Lock-ins</li><li>Redirect, lock and stakes</li><li>Setup and full stats</li></ul><button class="btn11" data-join="pro">Join for Pro</button></div>
     </div>
   </section>
 
@@ -1284,7 +1306,7 @@ body{margin:0} img{max-width:100%} :root{padding-top:env(safe-area-inset-top,0px
         <details><summary>How does he know what’s a distraction?</summary><p>He looks at what you’re working on. A lecture for class stays; Shorts don’t. You can set your own rules too.</p></details>
         <details><summary>Is he watching everything?</summary><p>No. Only the tabs and sites you allow. He keeps short notes, never recordings.</p></details>
         <details><summary>Where do I see my stats?</summary><p>Hover Bodi or his toolbar icon. The full stats page is one click away.</p></details>
-        <details><summary>When can I use it?</summary><p>We’re starting with a small pilot. Founding members get in first.</p></details>
+        <details><summary>When can I use it?</summary><p>We’re starting with a small pilot. Lifetime pre-orders get in first, then the waitlist in order.</p></details>
       </div>
     </div>
   </section>
@@ -1294,9 +1316,9 @@ body{margin:0} img{max-width:100%} :root{padding-top:env(safe-area-inset-top,0px
     <span class="blob happy" style="--s:44px" aria-hidden="true"></span>
     <h2>You don’t have to do it alone.</h2>
     <p>Get Bodi early and lock in with us.</p>
-    <button class="dark lg" data-join="founding">Get early access</button>
+    <button class="dark lg" data-join="lifetime">Pre-order lifetime</button>
   </section>
-  <footer class="foot11"><span class="l"><span class="blob" aria-hidden="true"></span>Bodi</span><nav><a href="#features">Features</a><a href="#pricing">Pricing</a><a href="#faq">Questions</a></nav><span>© 2026 Bodi</span></footer>
+  <footer class="foot11"><span class="l"><span class="blob" aria-hidden="true"></span>Bodi</span><nav><a href="#features">Features</a><a href="#pricing">Pricing</a><a href="#faq">Questions</a><a href="waitlist.html">Waitlist</a></nav><span>© 2026 Bodi</span></footer>
 </main>
 
 <div class="ov" id="funnel" hidden role="dialog" aria-modal="true" aria-labelledby="f-title">
@@ -1310,16 +1332,36 @@ body{margin:0} img{max-width:100%} :root{padding-top:env(safe-area-inset-top,0px
   const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
   // ===== CONFIG: paste your Google Apps Script web app URL (or a Formspree URL) here =====
-  const CONFIG={ENDPOINT:'', FOUNDING_SPOTS:500};
+  // PREORDER_URL: your Stripe Payment Link for the £69.99 lifetime pre-order (https://buy.stripe.com/...)
+  // GBP_USD: rate used to show USD prices. Update it now and then.
+  const CONFIG={ENDPOINT:'', PREORDER_URL:'', GBP_USD:1.27};
   // ======================================================================================
   const qp=new URLSearchParams(location.search);
   const SRC={ref:qp.get('ref')||'',utm_source:qp.get('utm_source')||'',utm_medium:qp.get('utm_medium')||'',utm_campaign:qp.get('utm_campaign')||'',referrer:document.referrer||''};
   let MYCODE='';try{MYCODE=localStorage.getItem('bodi-code')||'';}catch(e){}
   if(!MYCODE){MYCODE=Math.random().toString(36).slice(2,8);try{localStorage.setItem('bodi-code',MYCODE);}catch(e){}}
-  const inviteLink=()=>location.origin+location.pathname+'?ref='+MYCODE;
+  const inviteLink=()=>location.origin+location.pathname.replace(/[^/]*$/,'')+'?ref='+MYCODE;
+  // Prices are set in GBP. USD is shown converted at CONFIG.GBP_USD; Stripe still charges GBP.
+  let CUR='GBP';try{CUR=localStorage.getItem('bodi-cur')||((navigator.language||'').startsWith('en-US')?'USD':'GBP');}catch(e){}
+  const money=gbp=>{const v=CUR==='USD'?gbp*CONFIG.GBP_USD:gbp;const sym=CUR==='USD'?'$':'£';
+    return sym+(v%1===0&&CUR==='GBP'?v:(CUR==='USD'&&gbp%1===0?Math.round(v):v.toFixed(2)));};
+  function initCurrency(){
+    const paint=()=>{document.querySelectorAll('[data-gbp]').forEach(el=>el.textContent=money(+el.dataset.gbp));
+      document.querySelectorAll('[data-cur]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.cur===CUR)));
+      document.querySelectorAll('[data-cur-note]').forEach(n=>n.textContent=CUR==='USD'?'Approximate. Charged as £69.99 in GBP. Full refund any time before launch.':'One payment. Full refund any time before launch.');};
+    document.querySelectorAll('[data-cur]').forEach(b=>b.addEventListener('click',()=>{CUR=b.dataset.cur;try{localStorage.setItem('bodi-cur',CUR);}catch(e){}paint();}));
+    paint();}
+  // Stripe Payment Link with the email prefilled and the invite code attached, so the backend can match the payment.
+  const preorderURL=email=>{if(!CONFIG.PREORDER_URL)return '';const u=new URL(CONFIG.PREORDER_URL);
+    if(email)u.searchParams.set('prefilled_email',email);u.searchParams.set('client_reference_id',MYCODE);return u.toString();};
+  async function status(code){
+    if(!CONFIG.ENDPOINT)return null;
+    try{const r=await fetch(CONFIG.ENDPOINT+'?action=status&code='+encodeURIComponent(code));const j=await r.json();return j.ok?j:null;}catch(e){return null;}
+  }
   async function send(data){
     if(!CONFIG.ENDPOINT){console.warn('[Bodi] CONFIG.ENDPOINT is empty, so this signup was not sent:',data);return false;}
     const flat={};Object.entries({...SRC,code:MYCODE,...data}).forEach(([k,v])=>flat[k]=Array.isArray(v)?v.join(', '):(v??''));
+    flat.website=(document.querySelector('#hp')||{}).value||'';
     try{await fetch(CONFIG.ENDPOINT,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(flat)});return true;}
     catch(e){console.error('[Bodi] signup failed',e);return false;}
   }
@@ -1364,11 +1406,14 @@ body{margin:0} img{max-width:100%} :root{padding-top:env(safe-area-inset-top,0px
   $$('.utab[data-s]').forEach(b=>b.onclick=()=>{go(+b.dataset.s);loop();});
   go(0);loop();
 
+  // ---------- currency toggle ----------
+  initCurrency();
+
   // ---------- waitlist funnel ----------
   const ov=$('#funnel'),body=$('#f-body'),prog=$('#f-prog');
-  const planNames={free:'Free waitlist',founding:'Founding · $9/mo for life',pro:'Pro · $15/mo'};
+  const planNames={free:()=>'Free waitlist',lifetime:()=>'Lifetime · '+money(69.99)+' once',pro:()=>'Pro · '+money(12)+'/mo'};
   let st={},step=0,lastFocus=null;
-  const first={render:()=>`<div><h3 id="f-title">Good call.</h3><p class="lead">${planNames[st.plan]} · no card today.</p></div>
+  const first={render:()=>`<div><h3 id="f-title">Good call.</h3><p class="lead">${planNames[st.plan]()}${st.plan==='lifetime'?' · checkout after 5 quick questions.':' · no card today.'}</p></div>
       <div class="fld"><label for="f-email">Email</label><input id="f-email" type="email" autocomplete="email" placeholder="you@email.com"></div>
       <div class="fld"><label for="f-name">First name (optional)</label><input id="f-name" type="text" autocomplete="given-name"></div>
       <p class="err" id="f-err" hidden>Enter a valid email so we can send your invite.</p>
@@ -1394,11 +1439,18 @@ body{margin:0} img{max-width:100%} :root{padding-top:env(safe-area-inset-top,0px
     prog.style.width='100%';body.innerHTML='<div class="done"><span class="blob" style="--s:52px" aria-hidden="true"></span><h3 id="f-title">Saving your spot…</h3></div>';
     const rec={stage:'complete',plan:st.plan,email:st.email,name:st.name||'',struggle:st.struggle,want:st.want,adhd:st.adhd[0],use:st.use[0],stake:st.stake[0],at:new Date().toISOString()};
     await send(rec);
-    try{localStorage.setItem('bodi-joined',JSON.stringify({plan:rec.plan,at:rec.at}));}catch(e){}
-    const paid=st.plan!=='free';
+    try{localStorage.setItem('bodi-joined',JSON.stringify({plan:rec.plan,at:rec.at}));localStorage.setItem('bodi-email',rec.email);}catch(e){}
+    if(st.plan==='lifetime'){
+      body.innerHTML=`<div class="done"><span class="blob happy" style="--s:52px" aria-hidden="true"></span><h3 id="f-title">Last step${st.name?', '+esc(st.name):''}.</h3>
+        <p class="lead">Lifetime access with unlimited usage for ${money(69.99)}, paid once. You’re also on the waitlist, so you’ll hear from us either way.</p>
+        ${CUR==='USD'?`<p style="font-size:13px;color:var(--muted)">Charged as £69.99. Your bank converts it to about ${money(69.99)}.</p>`:''}
+        <button class="dark lg" id="f-pay" style="width:100%">Pre-order for ${money(69.99)}</button>
+        <a class="link" href="waitlist.html?code=${MYCODE}" style="font-size:14px">Not now, just keep my spot</a></div>`;
+      $('#f-pay').onclick=()=>{const u=preorderURL(st.email);if(u)location.href=u;else{$('#f-pay').textContent='Pre-orders open soon. Your spot is saved.';$('#f-pay').disabled=true;}};
+      return;}
     body.innerHTML=`<div class="done"><span class="blob happy" style="--s:52px" aria-hidden="true"></span><h3 id="f-title">You’re in${st.name?', '+esc(st.name):''}.</h3>
-      <p class="lead">${paid?'Your spot’s held. We’ll email you before you’re ever charged.':'You’re on the list. We’ll email you when it’s your turn.'}</p>
-      <p style="font-size:14px">Bring a friend and you both move up 10 spots.</p>
+      <p class="lead">${st.plan==='pro'?'Your spot’s held. We’ll email you before you’re ever charged.':'You’re on the list. We’ll email you when it’s your turn.'}</p>
+      <p style="font-size:14px">Bring a friend and you both move up 10 spots. <a href="waitlist.html?code=${MYCODE}">See your place in line</a></p>
       <div class="copy"><input id="f-link" readonly aria-label="Invite link"><button class="dark sm" id="f-copy">Copy</button></div>
       <button class="ghost" id="f-done" style="width:100%">Done</button></div>`;
     $('#f-link').value=inviteLink();

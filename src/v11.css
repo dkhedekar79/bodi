@@ -170,3 +170,23 @@
 .end11 .sky-band{background:var(--clouds) center/cover no-repeat,var(--clouds2) center 70%/cover no-repeat,linear-gradient(180deg,#FBFBFA 0%,#E4E6EE 26%,#C9D7EC 60%,#B4C8E5 100%)}
 .hero9-sky{background:var(--clouds) center top/cover no-repeat,var(--clouds2) center 30%/cover no-repeat,linear-gradient(180deg,#A9C2E2 0%,#C8D7EC 28%,#E7E5EA 58%,#FBFBFA 100%)}
 .hero9-sky::before{background:var(--clouds) center 10%/cover no-repeat}
+
+/* ===== pricing currency toggle + waitlist page ===== */
+.cur11{display:inline-grid;grid-template-columns:1fr 1fr;padding:4px;border-radius:999px;background:#F1F1EF;gap:2px;margin-top:6px}
+.cur11 button{border:0;background:transparent;font:600 13px var(--f);padding:7px 16px;border-radius:999px;color:#55555A;cursor:pointer;transition:background .2s,color .2s}
+.cur11 button[aria-pressed="true"]{background:#1D1D1F;color:#fff}
+.plans11.one{grid-template-columns:minmax(0,420px);justify-content:center}
+.wl-hero{display:grid;justify-items:center;text-align:center}
+.wl-card{position:relative;width:min(440px,100%);margin-top:32px;background:#fff;border-radius:22px;padding:24px;display:grid;gap:14px;text-align:left;box-shadow:0 0 0 1px var(--hair),0 24px 60px -30px rgba(20,20,40,.4)}
+.wl-card .dark{width:100%}
+.wl-card .fine{font-size:12.5px;color:var(--mut2);margin:0}
+.wl-card .err{color:#C4321C;font-size:13px;margin:0}
+.wl-card .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+#wl-status{justify-items:center;text-align:center}
+#wl-status h2{font-size:22px;letter-spacing:-.03em}
+.wl-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}
+.wl-stats div{background:#F6F6F4;border-radius:14px;padding:14px;display:grid;gap:4px}
+.wl-stats b{font-size:28px;font-weight:650;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.wl-stats small{font-size:12px;color:var(--mut2)}
+.btn11:disabled,.dark:disabled{opacity:.6;cursor:default}
+.wl-card .copy .dark{width:auto;flex:none}
