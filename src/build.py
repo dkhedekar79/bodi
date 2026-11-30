@@ -9,7 +9,7 @@ import pathlib, re
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / 'src'
-css = (SRC / 'style.css').read_text(encoding='utf-8') + (SRC / 'extra.css').read_text(encoding='utf-8') + (SRC / 'v6.css').read_text(encoding='utf-8') + (SRC / 'v7.css').read_text(encoding='utf-8') + (SRC / 'v8.css').read_text(encoding='utf-8') + (SRC / 'v9.css').read_text(encoding='utf-8')
+css = (SRC / 'style.css').read_text(encoding='utf-8') + (SRC / 'extra.css').read_text(encoding='utf-8') + (SRC / 'v6.css').read_text(encoding='utf-8') + (SRC / 'v7.css').read_text(encoding='utf-8') + (SRC / 'v8.css').read_text(encoding='utf-8') + (SRC / 'v9.css').read_text(encoding='utf-8') + (SRC / 'v10.css').read_text(encoding='utf-8')
 body = (SRC / 'body.html').read_text(encoding='utf-8')
 js = (SRC / 'main.js').read_text(encoding='utf-8')
 b3d = (SRC / 'bodi3d.js').read_text(encoding='utf-8')
@@ -69,7 +69,7 @@ site = f"""<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Bodi · The AI that keeps you locked in</title>
-<meta name="description" content="Bodi is an AI agent on your screen with big-brother energy. He times your focus, sets up your work, closes what’s distracting you, and learns how you work.">
+<meta name="description" content="Bodi is a Chrome extension that keeps you on task. He sets up your work, times your focus and pulls you back when you drift.">
 <meta property="og:title" content="Bodi · The AI that keeps you locked in">
 <meta property="og:description" content="Times your focus. Closes the noise. Learns how you work. Talks like your big brother.">
 <meta property="og:type" content="website">

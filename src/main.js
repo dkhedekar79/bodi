@@ -33,7 +33,7 @@
     $$('#demo .scene').forEach(e=>e.classList.toggle('on',+e.dataset.scene===n));
     $$('#demo .bub').forEach(e=>e.classList.toggle('on',+e.dataset.b===n));
     $('#hero-tabs').innerHTML=tabsHTML(heroTabs[n]);$('#hero-addr').textContent=addrs[n];
-    $('#mb-txt').textContent=mb[n][0];$('#mb-clock').textContent=mb[n][1];$('#buddy-status').textContent=watch[n];
+    $('#mb-txt')&&($('#mb-txt').textContent=mb[n][0]);$('#buddy-status').textContent=watch[n];
     $$('.utab[data-s]').forEach(b=>b.setAttribute('aria-selected','false'));
     const cur=$(`.utab[data-s="${n}"]`);void cur.offsetWidth;cur.setAttribute('aria-selected','true');}
   function loop(){clearInterval(timer);if(!reduce)timer=setInterval(()=>go((s+1)%4),5000);}
