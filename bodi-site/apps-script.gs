@@ -12,7 +12,7 @@
  *   Clicks     one row per pricing button click (no email needed), to weigh demand per plan
  *
  * Endpoints:
- *   POST (form-encoded)     stage=email|complete, email, plan, ...  → upserts the user
+ *   POST (form-encoded)     stage=email|complete, email, plan, ...  → upserts the user, returns {ok,code,existing}
  *   POST (form-encoded)     stage=click, plan, page, ...             → logs a pricing click
  *   GET  ?action=status&code=abc123                                → {position,total,referrals,plan}
  *   GET  ?action=leaderboard                                       → top 10 by referrals (first names only)
@@ -77,22 +77,63 @@ function readUsers_() {
 
 // ---------- write path ----------
 
+// ---------- rate limiting ----------
+// Apps Script can't see the visitor's IP address. If you put the Cloudflare Worker in
+// cloudflare-worker.js in front of this script, it passes the real IP plus a shared key,
+// and limits apply per IP. Without it, limits apply per email, per device and globally.
+const LIMITS = {
+  ip:     { max: 8,   secs: 600 },  // signups from one IP in 10 minutes
+  ipClick:{ max: 60,  secs: 600 },  // pricing clicks from one IP in 10 minutes
+  email:  { max: 6,   secs: 600 },  // posts for one email in 10 minutes
+  device: { max: 8,   secs: 600 },  // signups from one browser in 10 minutes
+  global: { max: 400, secs: 60 }    // everything, per minute (flood guard)
+};
+
+/** Returns true if this key is over its limit; counts the hit otherwise. */
+function limited_(kind, id) {
+  if (!id) return false;
+  const rule = LIMITS[kind];
+  const cache = CacheService.getScriptCache();
+  const key = 'rl:' + kind + ':' + String(id).slice(0, 200);
+  const n = Number(cache.get(key) || 0);
+  if (n >= rule.max) return true;
+  cache.put(key, String(n + 1), rule.secs);
+  return false;
+}
+
+// If WORKER_KEY is set in Script properties, only requests that came through the Worker are accepted.
+function trustedIp_(p) {
+  const key = PropertiesService.getScriptProperties().getProperty('WORKER_KEY');
+  if (!key) return { ok: true, ip: '' };
+  return p.wk === key ? { ok: true, ip: String(p.ip || '') } : { ok: false };
+}
+
+// ---------- write path ----------
+
 function doPost(e) {
+  const p = (e && e.parameter) || {};
+  const gate = trustedIp_(p);
+  if (!gate.ok) return json_({ ok: false, error: 'forbidden' });
+  if (limited_('global', 'all')) return json_({ ok: false, error: 'busy' });
+
+  if (p.stage === 'click') {
+    if (PLANS.indexOf(p.plan) === -1 || limited_('ipClick', gate.ip)) return json_({ ok: true });
+    tab_('Clicks', CLICK_COLUMNS).appendRow(CLICK_COLUMNS.map(c => c === 'received' ? new Date() : clean_(p[c])));
+    return json_({ ok: true });
+  }
+  if (!validEmail_(p.email)) return json_({ ok: false, error: 'bad email' });
+  // Honeypot field: real people never fill it in.
+  if (p.website) return json_({ ok: true, code: '' });
+  const email = String(p.email).trim().toLowerCase();
+  if (limited_('email', email) || limited_('device', p.code) || (p.stage === 'email' && limited_('ip', gate.ip))) {
+    return json_({ ok: false, error: 'rate' });
+  }
+
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);
   try {
-    const p = (e && e.parameter) || {};
-    if (p.stage === 'click') {
-      if (PLANS.indexOf(p.plan) !== -1) tab_('Clicks', CLICK_COLUMNS).appendRow(CLICK_COLUMNS.map(c => c === 'received' ? new Date() : clean_(p[c])));
-      return ContentService.createTextOutput('ok');
-    }
-    if (!validEmail_(p.email)) return ContentService.createTextOutput('bad email');
-    // Honeypot field: real people never fill it in.
-    if (p.website) return ContentService.createTextOutput('ok');
-
     tab_('Events', EVENT_COLUMNS).appendRow(EVENT_COLUMNS.map(c => c === 'received' ? new Date() : clean_(p[c])));
-    upsertUser_(p);
-    return ContentService.createTextOutput('ok');
+    return json_(Object.assign({ ok: true }, upsertUser_(p)));
   } finally {
     lock.releaseLock();
   }
@@ -132,12 +173,15 @@ function upsertUser_(p) {
   } else {
     sh.getRange(r + 2, 1, 1, row.length).setValues([row]);
   }
+  // existing = this email had already joined before this browser's signup.
+  return { code: String(row[idx.code]), existing: !isNew && String(row[idx.code]) !== String(p.code || '') };
 }
 
 // ---------- read path ----------
 
 function doGet(e) {
   const p = (e && e.parameter) || {};
+  if (p.action && !trustedIp_(p).ok) return json_({ ok: false, error: 'forbidden' });
   if (p.action === 'status') return json_(status_(String(p.code || '')));
   if (p.action === 'leaderboard') return json_(leaderboard_());
   if (p.action === 'count') return json_({ ok: true, total: Math.max(0, tab_('Users', USER_COLUMNS).getLastRow() - 1) });

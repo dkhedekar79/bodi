@@ -36,6 +36,12 @@ Then run `python3 src/build.py`. It copies `ENDPOINT` into both `index.html` and
 - **Clicks tab:** every pricing button click (Free, Founding, Pro, Lifetime) is logged with no email needed. Count rows by `plan` to compare demand, e.g. how many people clicked Lifetime. Nobody is charged for anything.
 - **Leaderboard:** `waitlist.html` ranks everyone by friends invited (ties go to whoever joined first). The board shows the top 10 by **first name only**; people who left the name blank show as "Someone". Emails are never returned.
 
+## 2c. Rate limiting
+
+`apps-script.gs` limits signups per email, per browser, and overall per minute (`LIMITS` at the top of the file).
+
+Apps Script can't see visitors' IP addresses. For per-IP limits, put `cloudflare-worker.js` in front of it (free Cloudflare account, about 10 minutes, steps at the top of the file). Then set `WORKER_KEY` in Script properties and point `CONFIG.ENDPOINT` at the Worker URL. Once `WORKER_KEY` is set, the script rejects requests that skip the Worker.
+
 ## 3. Deploy (5 min)
 
 **Option A: Vercel (recommended, free).** Gives you page-view analytics.

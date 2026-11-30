@@ -5,38 +5,59 @@
   </div>
 </header>
 
-<main class="wrap wl" id="top">
-  <section class="hero9 wl-hero" aria-labelledby="wl-title">
-    <div class="hero9-sky" aria-hidden="true"></div>
-    <span class="who" id="wl-count">Early access is opening in small batches</span>
-    <h1 id="wl-title">Join the Bodi leaderboard.</h1>
-    <p class="lead">Bodi is a Chrome extension that sets up your work, times your focus and pulls you back when you drift. Join free, invite friends to climb the board, and the top gets in first.</p>
+<main class="wrap wl2" id="top">
+  <section class="wl2-hero">
+    <span class="wl2-pill"><i aria-hidden="true"></i><span id="wl-count">Early access opens in batches</span></span>
+    <h1 id="wl-title">Climb the board. Get in first.</h1>
+    <p class="lead" id="wl-lead">Bodi lets people in from the top of the leaderboard. Join free, share your link, and every friend who joins moves you up.</p>
+  </section>
 
-    <form class="wl-card" id="wl-form" novalidate>
-      <div class="fld"><label for="wl-email">Email</label><input id="wl-email" type="email" autocomplete="email" placeholder="you@email.com" required></div>
-      <div class="fld"><label for="wl-name">First name (optional)</label><input id="wl-name" type="text" autocomplete="given-name"></div>
-      <input id="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="hp">
-      <p class="err" id="wl-err" hidden>Enter a valid email so we can send your invite.</p>
-      <button class="dark lg" type="submit">Join and get my link</button>
-      <p class="fine">Free. We only email you about Bodi. Unsubscribe anytime.</p>
+  <div class="wl2-grid">
+    <!-- not joined yet -->
+    <form class="wl2-card wl2-join" id="wl-form" novalidate>
+      <div><h2>Join the waitlist</h2><p class="sub">Free. You get a personal invite link right away.</p></div>
+      <div class="ob-fields">
+        <div class="ob-fld"><input id="wl-email" type="email" autocomplete="email" placeholder=" " required><label for="wl-email">Email address</label></div>
+        <div class="ob-fld"><input id="wl-name" type="text" autocomplete="given-name" placeholder=" " maxlength="40"><label for="wl-name">First name <span>· shown on the board</span></label></div>
+        <input id="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="hp">
+      </div>
+      <p class="ob-err" id="wl-err" role="alert" hidden></p>
+      <button class="ob-next" type="submit" id="wl-go">Join and get my link <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5L12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <p class="wl2-fine"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3.5" y="7" width="9" height="6.5" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M5.5 7V5.2a2.5 2.5 0 015 0V7" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>Only your first name is shown. We only email you about Bodi.</p>
     </form>
 
-    <div class="wl-card" id="wl-status" hidden aria-live="polite">
-      <span class="blob happy" style="--s:44px" aria-hidden="true"></span>
-      <h2 id="wl-h">You’re on the board.</h2>
-      <div class="wl-stats">
-        <div><b id="wl-pos">–</b><small>Your rank</small></div>
-        <div><b id="wl-refs">0</b><small>Friends invited</small></div>
+    <!-- joined -->
+    <section class="wl2-card rank" id="wl-status" hidden aria-live="polite">
+      <div>
+        <span class="rank-k" id="wl-kicker">Your rank</span>
+        <div class="rank-n"><b id="wl-pos">—</b><small id="wl-of"></small></div>
       </div>
-      <p class="fine" id="wl-sub">Share your link. Each friend who joins moves you up.</p>
-      <div class="copy"><input id="wl-link" readonly aria-label="Your invite link"><button class="dark sm" id="wl-copy" type="button">Copy</button></div>
-    </div>
-  </section>
+      <div><h2 id="wl-h">You’re on the board.</h2><p class="sub" id="wl-sub">Share your link to climb.</p></div>
+      <div class="rank-bar" aria-hidden="true"><i id="wl-bar"></i></div>
+      <div class="rank-meta"><span id="wl-bar-l"></span><span id="wl-bar-r"></span></div>
+      <div class="rank-stats"><div><b id="wl-refs">0</b><small>Friends joined</small></div><div><b id="wl-next">—</b><small>Invites to move up</small></div></div>
+      <div class="shr">
+        <div class="share-link"><input id="wl-link" readonly aria-label="Your invite link"><button type="button" id="wl-copy">Copy link</button></div>
+        <div class="share-btns">
+          <a id="sh-x" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 2.5l11 11M13.5 2.5l-11 11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>Post</a>
+          <a id="sh-wa" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13l.8-2.6A5.5 5.5 0 118 13.5a5.4 5.4 0 01-2.6-.7z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>WhatsApp</a>
+          <button type="button" id="sh-more"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 10V2.5M5 5.5l3-3 3 3M3 9v3.5A1.5 1.5 0 004.5 14h7a1.5 1.5 0 001.5-1.5V9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Share</button>
+        </div>
+      </div>
+      <p class="rank-note" id="wl-note" hidden></p>
+    </section>
 
-  <section class="sec11" id="board">
-    <div class="hd11"><span class="eyb2">Leaderboard</span><h2>Invite friends. Climb the board.</h2><p>Every friend who joins with your link moves you up. We let people in from the top.</p></div>
-    <ol class="lb" id="lb" aria-live="polite"><li class="lb-empty">The leaderboard is loading…</li></ol>
-  </section>
+    <section class="wl2-card board" aria-labelledby="board-h">
+      <div class="board-h"><h2 id="board-h">Leaderboard</h2><span>Top 10 · updates live</span></div>
+      <ol class="lb2" id="lb" aria-live="polite"><li class="sk"></li><li class="sk"></li><li class="sk"></li><li class="sk"></li><li class="sk"></li></ol>
+    </section>
+  </div>
+
+  <div class="how2">
+    <div><b>01</b><h3>Join free</h3><p>Get a personal invite link the moment you sign up.</p></div>
+    <div><b>02</b><h3>Share it</h3><p>Every friend who joins through your link moves you up the board.</p></div>
+    <div><b>03</b><h3>Get in first</h3><p>We open Bodi to the top of the board first, in batches.</p></div>
+  </div>
 
   <footer class="foot11"><span class="l"><span class="blob" aria-hidden="true"></span>Bodi</span><nav><a href="./">Home</a><a href="./#pricing">Pricing</a><a href="./#faq">Questions</a></nav><span>© 2026 Bodi</span></footer>
 </main>

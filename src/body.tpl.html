@@ -1,7 +1,7 @@
 <header class="nav">
   <div class="pill">
     <a class="logo" href="#top"><span class="blob" aria-hidden="true"></span>Bodi</a>
-    <a class="dark sm" href="waitlist.html">Join the waitlist</a>
+    <a class="dark sm js-cta" href="waitlist.html">Join the waitlist</a>
     <button class="burger" id="burger" aria-label="Menu" aria-expanded="false"><i></i></button>
     <nav class="menu" id="menu" hidden aria-label="Sections">
       <a href="#features">Features</a><a href="#how">How it works</a><a href="#pricing">Pricing</a><a href="#faq">Questions</a>
@@ -17,7 +17,7 @@
     <h1>The AI that keeps you locked in.</h1>
     <p class="lead">Bodi sets up your work, times your focus and pulls you back when you drift. Like an older brother who wants you to win.</p>
     <div class="ctas">
-      <button class="dark lg" data-join="free">Join the waitlist</button>
+      <button class="dark lg js-cta" data-join="free">Join the waitlist</button>
       <a class="link" href="#features">See features <span aria-hidden="true">→</span></a>
     </div>
   </section>
@@ -117,15 +117,33 @@
   </section>
 
   <section id="pricing" class="sec11">
-    <div class="hd11"><span class="eyb2">Pricing</span><h2>Free to start.</h2><p>Join early and keep the founding price for life.</p>
+    <div class="hd11"><span class="eyb2">Pricing</span><h2>Start free. Lock in early.</h2><p>Founding and Lifetime are early-access prices. Nothing to pay until launch.</p>
       <div class="cur11" role="group" aria-label="Currency"><button type="button" data-cur="GBP" aria-pressed="true">£ GBP</button><button type="button" data-cur="USD" aria-pressed="false">$ USD</button></div>
     </div>
-    <div class="plans11 four">
-      <div class="pl"><h3>Free</h3><div class="pr"><span data-gbp="0">£0</span></div><ul><li>Lock-in timer</li><li>3 Lock-ins a week</li><li>Nudges and daily stats</li></ul><button class="btn11" data-join="free">Join the waitlist</button></div>
-      <div class="pl feat"><h3>Founding · first 500</h3><div class="pr"><span data-gbp="7">£7</span><small> /month, for life</small></div><ul><li>Everything in Pro</li><li>First into the pilot</li><li>Shape what we build</li></ul><button class="btn11" data-join="founding">Claim a founding spot</button><p class="note">No card until launch.</p></div>
-      <div class="pl"><h3>Pro</h3><div class="pr"><span data-gbp="12">£12</span><small> /month</small></div><ul><li>Unlimited Lock-ins</li><li>Redirect, lock and stakes</li><li>Setup and full stats</li></ul><button class="btn11" data-join="pro">Join for Pro</button></div>
-      <div class="pl"><h3>Lifetime</h3><div class="pr"><span data-gbp="69.99">£69.99</span><small> once</small></div><ul><li>Unlimited usage, forever</li><li>Every feature and update</li><li>Pay once, never again</li></ul><button class="btn11" data-join="lifetime">Get lifetime</button></div>
+    <div class="plans12">
+      <article class="p12">
+        <header><h3>Free</h3><p>Try Bodi on your hardest days.</p></header>
+        <div class="p12-price"><b data-gbp="0">£0</b><small>forever</small></div>
+        <button class="p12-btn" data-join="free">Join the waitlist</button>
+        <ul><li>Lock-in timer</li><li>3 Lock-ins a week</li><li>Nudges and daily stats</li></ul>
+      </article>
+      <article class="p12">
+        <header><h3>Founding <span class="p12-chip">First 500</span></h3><p>Everything in Pro, at the early price.</p></header>
+        <div class="p12-price"><b data-gbp="7">£7</b><small>/month, locked for life</small></div>
+        <p class="p12-rise"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 11l3.5-3.5 2.5 2.5L13 6M9.5 6H13v3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Price rises at launch. Join now to keep <span data-gbp="7">£7</span>.</span></p>
+        <button class="p12-btn dk" data-join="founding">Claim a founding spot</button>
+        <ul><li>Unlimited Lock-ins</li><li>Redirect, lock and stakes</li><li>First into the pilot</li><li>Shape what we build</li></ul>
+      </article>
+      <article class="p12 life">
+        <div class="life-glow" aria-hidden="true"></div>
+        <header><h3>Lifetime <span class="p12-chip gold">Best value</span></h3><p>Pay once. Bodi is yours for good.</p></header>
+        <div class="p12-price"><b data-gbp="69.99">£69.99</b><small>one-time</small></div>
+        <p class="p12-eq">About the cost of 10 months of Founding, then free forever</p>
+        <button class="p12-btn life-btn" data-join="lifetime">Get lifetime access</button>
+        <ul><li>Unlimited usage, forever</li><li>Every feature and future update</li><li>No subscription, ever</li><li>First into the pilot</li></ul>
+      </article>
     </div>
+    <p class="p12-fine">No card until launch. Prices in <span data-curname>GBP</span>.</p>
   </section>
 
   <section id="faq" class="sec11">
@@ -146,11 +164,15 @@
     <span class="blob happy" style="--s:44px" aria-hidden="true"></span>
     <h2>You don’t have to do it alone.</h2>
     <p>Get Bodi early and lock in with us.</p>
-    <button class="dark lg" data-join="founding">Get early access</button>
+    <button class="dark lg js-cta" data-join="founding">Get early access</button>
   </section>
   <footer class="foot11"><span class="l"><span class="blob" aria-hidden="true"></span>Bodi</span><nav><a href="#features">Features</a><a href="#pricing">Pricing</a><a href="#faq">Questions</a><a href="waitlist.html">Leaderboard</a></nav><span>© 2026 Bodi</span></footer>
 </main>
 
-<div class="ov" id="funnel" hidden role="dialog" aria-modal="true" aria-labelledby="f-title">
-  <div class="modal"><button class="x" id="f-close" aria-label="Close">×</button><div class="prog"><i id="f-prog"></i></div><div id="f-body"></div></div>
+<div class="ov ob" id="funnel" hidden role="dialog" aria-modal="true" aria-labelledby="f-title">
+  <div class="modal ob-modal">
+    <div class="ob-top"><span class="ob-brand"><span class="blob" aria-hidden="true"></span>Bodi</span><span class="ob-step" id="f-step"></span><button class="ob-x" id="f-close" aria-label="Close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button></div>
+    <div class="ob-prog" id="f-prog" aria-hidden="true"></div>
+    <div class="ob-body" id="f-body"></div>
+  </div>
 </div>

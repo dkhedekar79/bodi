@@ -9,7 +9,7 @@ import pathlib, re
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / 'src'
-css = (SRC / 'style.css').read_text(encoding='utf-8') + (SRC / 'extra.css').read_text(encoding='utf-8') + (SRC / 'v6.css').read_text(encoding='utf-8') + (SRC / 'v7.css').read_text(encoding='utf-8') + (SRC / 'v8.css').read_text(encoding='utf-8') + (SRC / 'v9.css').read_text(encoding='utf-8') + (SRC / 'v10.css').read_text(encoding='utf-8') + (SRC / 'v11.css').read_text(encoding='utf-8')
+css = (SRC / 'style.css').read_text(encoding='utf-8') + (SRC / 'extra.css').read_text(encoding='utf-8') + (SRC / 'v6.css').read_text(encoding='utf-8') + (SRC / 'v7.css').read_text(encoding='utf-8') + (SRC / 'v8.css').read_text(encoding='utf-8') + (SRC / 'v9.css').read_text(encoding='utf-8') + (SRC / 'v10.css').read_text(encoding='utf-8') + (SRC / 'v11.css').read_text(encoding='utf-8') + (SRC / 'v12.css').read_text(encoding='utf-8')
 body = (SRC / 'body.html').read_text(encoding='utf-8')
 js = (SRC / 'main.js').read_text(encoding='utf-8')
 b3d = (SRC / 'bodi3d.js').read_text(encoding='utf-8')
@@ -28,6 +28,9 @@ COMMON = """const qp=new URLSearchParams(location.search);
   const SRC={ref:qp.get('ref')||'',utm_source:qp.get('utm_source')||'',utm_medium:qp.get('utm_medium')||'',utm_campaign:qp.get('utm_campaign')||'',referrer:document.referrer||''};
   let MYCODE='';try{MYCODE=localStorage.getItem('bodi-code')||'';}catch(e){}
   if(!MYCODE){MYCODE=Math.random().toString(36).slice(2,8);try{localStorage.setItem('bodi-code',MYCODE);}catch(e){}}
+  const setCode=c=>{if(/^[a-z0-9]{4,12}$/.test(c||'')){MYCODE=c;try{localStorage.setItem('bodi-code',c);}catch(e){}}};
+  let JOINED=null;try{JOINED=JSON.parse(localStorage.getItem('bodi-joined')||'null');}catch(e){}
+  const markJoined=(plan,email)=>{JOINED={plan,at:new Date().toISOString()};try{localStorage.setItem('bodi-joined',JSON.stringify(JOINED));if(email)localStorage.setItem('bodi-email',email);}catch(e){}};
   const inviteLink=()=>location.origin+location.pathname.replace(/[^/]*$/,'')+'?ref='+MYCODE;
   // Prices are set in GBP. USD is shown converted at CONFIG.GBP_USD; Stripe still charges GBP.
   let CUR='GBP';try{CUR=localStorage.getItem('bodi-cur')||((navigator.language||'').startsWith('en-US')?'USD':'GBP');}catch(e){}
@@ -35,7 +38,8 @@ COMMON = """const qp=new URLSearchParams(location.search);
     return sym+(v%1===0&&CUR==='GBP'?v:(CUR==='USD'&&gbp%1===0?Math.round(v):v.toFixed(2)));};
   function initCurrency(){
     const paint=()=>{document.querySelectorAll('[data-gbp]').forEach(el=>el.textContent=money(+el.dataset.gbp));
-      document.querySelectorAll('[data-cur]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.cur===CUR)));};
+      document.querySelectorAll('[data-cur]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.cur===CUR)));
+      document.querySelectorAll('[data-curname]').forEach(n=>n.textContent=CUR==='USD'?'USD, converted from GBP':'GBP');};
     document.querySelectorAll('[data-cur]').forEach(b=>b.addEventListener('click',()=>{CUR=b.dataset.cur;try{localStorage.setItem('bodi-cur',CUR);}catch(e){}paint();}));
     paint();}
   async function getJSON(q){
@@ -49,10 +53,10 @@ COMMON = """const qp=new URLSearchParams(location.search);
 
 SAVE_ARTIFACT = "const CONFIG={ENDPOINT:'', GBP_USD:1.27};\n  " + COMMON + """
   async function send(data){
-    if(data.stage!=='complete')return false;
+    if(data.stage!=='complete')return {ok:true};
     try{const [db,user]=await Promise.all([window.claude?.use?.('db'),window.claude?.use?.('user')]);
-      if(db&&user){const id=await user.id();if(id){await db.collection('waitlist').doc(id).set({...SRC,code:MYCODE,...data});return true;}}}catch(e){}
-    return false;
+      if(db&&user){const id=await user.id();if(id){await db.collection('waitlist').doc(id).set({...SRC,code:MYCODE,...data});return {ok:true};}}}catch(e){}
+    return {ok:true};
   }"""
 
 SAVE_SITE = """// ===== CONFIG: paste your Google Apps Script web app URL (or a Formspree URL) here =====
@@ -64,8 +68,12 @@ SAVE_SITE = """// ===== CONFIG: paste your Google Apps Script web app URL (or a 
     if(!CONFIG.ENDPOINT){console.warn('[Bodi] CONFIG.ENDPOINT is empty, so this signup was not sent:',data);return false;}
     const flat={};Object.entries({...SRC,code:MYCODE,...data}).forEach(([k,v])=>flat[k]=Array.isArray(v)?v.join(', '):(v??''));
     flat.website=(document.querySelector('#hp')||{}).value||'';
-    try{await fetch(CONFIG.ENDPOINT,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(flat)});return true;}
-    catch(e){console.error('[Bodi] signup failed',e);return false;}
+    const body=new URLSearchParams(flat);
+    // Readable reply first (tells us if the email already joined, or if we're rate-limited).
+    try{const r=await fetch(CONFIG.ENDPOINT,{method:'POST',body});const j=await r.json();if(j&&j.code)setCode(j.code);return j;}
+    catch(e){}
+    try{await fetch(CONFIG.ENDPOINT,{method:'POST',mode:'no-cors',body});return {ok:true,opaque:true};}
+    catch(e){console.error('[Bodi] signup failed',e);return {ok:false,error:'network'};}
   }"""
 
 FONTS = '<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..750&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap">'

@@ -2,44 +2,70 @@
   const $=s=>document.querySelector(s);
   const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   /*@SAVE@*/
-  const code=(qp.get('code')||'').toLowerCase()||MYCODE;
-  let joined=null;try{joined=JSON.parse(localStorage.getItem('bodi-joined')||'null');}catch(e){}
+  const qc=(qp.get('code')||'').toLowerCase();
+  if(qc)setCode(qc);
   let me=null;
+  const COLORS=['#F0612A','#6A4BD6','#2F6FDE','#2E9E5B','#D6457A','#C98A0E','#178F94','#8A5A3C'];
+  const avatar=n=>{let h=0;for(const c of n)h=(h*31+c.charCodeAt(0))>>>0;return `<span class="av" style="background:${COLORS[h%COLORS.length]}">${esc((n[0]||'?').toUpperCase())}</span>`;};
+  const plural=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
 
+  const row=(r,isMe)=>`<li class="${r.rank<=3?'top r'+r.rank:''}${isMe?' me':''}"><span class="rk">${r.rank}</span>${avatar(r.name)}<span class="nm">${esc(r.name)}${isMe?' · you':''}</span><span class="ct"><b>${r.referrals}</b> ${r.referrals===1?'invite':'invites'}</span></li>`;
   async function board(){
-    const j=await getJSON('action=leaderboard');
-    const lb=$('#lb');
-    if(!j){lb.innerHTML='<li class="lb-empty">The leaderboard will show here once people start joining.</li>';return;}
-    $('#wl-count').textContent=j.total.toLocaleString()+(j.total===1?' person':' people')+' on the waitlist';
-    if(!j.top.length){lb.innerHTML='<li class="lb-empty">No one yet. Be first.</li>';return;}
-    lb.innerHTML=j.top.map(r=>`<li${me&&me.position===r.rank?' class="me"':''}><span class="rk">${r.rank}</span><span class="nm">${esc(r.name)}${me&&me.position===r.rank?' (you)':''}</span><span class="ct">${r.referrals} ${r.referrals===1?'invite':'invites'}</span></li>`).join('')
-      +(me&&me.position>j.top.length?`<li class="gap" aria-hidden="true">…</li><li class="me"><span class="rk">${me.position}</span><span class="nm">You</span><span class="ct">${me.referrals} ${me.referrals===1?'invite':'invites'}</span></li>`:'');
+    const j=await getJSON('action=leaderboard');const lb=$('#lb');
+    if(!j){lb.innerHTML='<li class="empty">The leaderboard appears here once people start joining.</li>';return;}
+    $('#wl-count').textContent=plural(j.total,'person').replace('persons','people')+' on the waitlist';
+    if(!j.top.length){lb.innerHTML='<li class="empty">No one yet. Be the first on the board.</li>';return;}
+    const inTop=me&&me.position<=j.top.length;
+    lb.innerHTML=j.top.map(r=>row(r,inTop&&r.rank===me.position)).join('')
+      +(me&&!inTop?'<li class="gap" aria-hidden="true">···</li>'+row({rank:me.position,name:me.name||'You',referrals:me.referrals},true):'');
   }
 
-  async function show(fresh){
-    $('#wl-form').hidden=true;$('#wl-status').hidden=false;
-    $('#wl-link').value=inviteLink();
-    me=await status(code);
-    if(!me){$('#wl-pos').textContent=fresh?'Saved':'–';if(fresh)$('#wl-sub').textContent='Your rank shows here in a moment. Share your link. Each friend who joins moves you up.';}
-    else{
-      $('#wl-pos').textContent='#'+me.position.toLocaleString();
-      $('#wl-refs').textContent=me.referrals;
-      $('#wl-sub').textContent=me.position===1?'You’re top of the board. Keep inviting to stay there.':`Invite ${me.toNext} more ${me.toNext===1?'friend':'friends'} to move up a place.`;
-    }
+  function share(){
+    const link=inviteLink(),msg='I’m on the waitlist for Bodi, an AI that keeps you locked in. Join with my link:';
+    $('#wl-link').value=link;
+    $('#sh-x').href='https://x.com/intent/post?text='+encodeURIComponent(msg)+'&url='+encodeURIComponent(link);
+    $('#sh-wa').href='https://wa.me/?text='+encodeURIComponent(msg+' '+link);
+    $('#sh-more').onclick=async()=>{if(navigator.share){try{await navigator.share({title:'Bodi',text:msg,url:link});}catch(e){}}else $('#wl-copy').click();};
+    $('#wl-copy').onclick=async()=>{const i=$('#wl-link');try{await navigator.clipboard.writeText(i.value);}catch(e){i.select();document.execCommand&&document.execCommand('copy');}$('#wl-copy').textContent='Copied';setTimeout(()=>$('#wl-copy').textContent='Copy link',1800);};
+  }
+
+  async function showJoined(){
+    $('#wl-form').hidden=true;$('#wl-status').hidden=false;share();
+    if(qp.get('welcome')){$('#wl-title').textContent='You’re in. Now climb.';$('#wl-lead').textContent='Your spot is saved. Share your link below. The more friends who join, the sooner you get Bodi.';}
+    if(qp.get('back')){$('#wl-note').hidden=false;$('#wl-note').textContent='That email is already on the waitlist, so we’ve brought you back to your spot.';}
+    if(JOINED&&JOINED.plan&&JOINED.plan!=='free'){$('#wl-note').hidden=false;$('#wl-note').textContent=({founding:'Founding spot held at '+money(7)+'/month for life. The price rises at launch. Nothing to pay today.',lifetime:'You’re down for Lifetime access. We’ll be in touch before launch. Nothing to pay today.',pro:'You’re down for Pro. Nothing to pay today.'})[JOINED.plan]+($('#wl-note').textContent&&qp.get('back')?' '+$('#wl-note').textContent:'');}
+    me=await status(MYCODE);
+    if(!me){
+      // New signups can take a moment to land in the sheet.
+      $('#wl-pos').textContent='…';$('#wl-sub').textContent='Saving your spot. This takes a few seconds.';
+      setTimeout(async()=>{me=await status(MYCODE);if(me)paint();else{$('#wl-pos').textContent='—';$('#wl-sub').textContent='Your rank shows here shortly. Share your link in the meantime.';}board();},3500);
+    }else paint();
     board();
+  }
+  function paint(){
+    $('#wl-pos').textContent='#'+me.position.toLocaleString();
+    $('#wl-of').textContent='of '+me.total.toLocaleString();
+    $('#wl-refs').textContent=me.referrals;
+    $('#wl-next').textContent=me.position===1?'—':me.toNext;
+    $('#wl-h').textContent=me.position===1?'You’re top of the board.':(me.name&&me.name!=='Someone'?`Nice, ${me.name}. You’re on the board.`:'You’re on the board.');
+    $('#wl-sub').textContent=me.position===1?'Keep sharing to hold the top spot.':`Get ${plural(me.toNext,'more friend')} to join and you pass #${me.position-1}.`;
+    const pct=me.total>1?Math.max(4,Math.round((1-(me.position-1)/(me.total-1))*100)):100;
+    requestAnimationFrame(()=>$('#wl-bar').style.width=pct+'%');
+    $('#wl-bar-l').textContent='Back of the line';$('#wl-bar-r').textContent='Top · first in';
   }
 
   $('#wl-form').addEventListener('submit',async ev=>{
     ev.preventDefault();
-    const v=$('#wl-email').value.trim();
-    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)){$('#wl-err').hidden=false;$('#wl-email').focus();return;}
-    const at=new Date().toISOString();
-    await send({stage:'email',plan:'free',email:v,name:$('#wl-name').value.trim(),at});
-    try{localStorage.setItem('bodi-joined',JSON.stringify({plan:'free',at}));localStorage.setItem('bodi-email',v);}catch(e){}
-    setTimeout(()=>show(true),1200);
+    const e=$('#wl-email'),err=$('#wl-err'),v=e.value.trim(),go=$('#wl-go');
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)){err.textContent='Enter a valid email so we can send your invite.';err.hidden=false;e.focus();return;}
+    const label=go.innerHTML;go.classList.add('is-busy');go.innerHTML='<i class="ob-spin"></i>Joining';
+    const r=await send({stage:'email',plan:'free',email:v,name:$('#wl-name').value.trim(),at:new Date().toISOString()});
+    if(r&&r.error==='rate'){go.classList.remove('is-busy');go.innerHTML=label;err.textContent='Too many attempts. Wait a few minutes and try again.';err.hidden=false;return;}
+    if(r&&r.ok===false){go.classList.remove('is-busy');go.innerHTML=label;err.textContent='Something went wrong. Check your connection and try again.';err.hidden=false;return;}
+    markJoined('free',v);
+    history.replaceState(null,'','?'+(r&&r.existing?'back=1':'welcome=1'));
+    location.reload();
   });
 
-  $('#wl-copy').onclick=async()=>{const i=$('#wl-link');try{await navigator.clipboard.writeText(i.value);$('#wl-copy').textContent='Copied';}catch(e){i.select();$('#wl-copy').textContent='Select + copy';}};
-
-  if(joined||qp.get('code'))show(false);else board();
+  if(JOINED||qc)showJoined();else board();
 })();
