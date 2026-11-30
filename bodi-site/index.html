@@ -647,6 +647,93 @@ kbd{font:600 10px var(--f);border-radius:5px;padding:2px 5px;background:rgba(0,0
 
 .act{align-items:start}
 
+/* ===================== v7: learning loop ===================== */
+.learn-head h2{font-size:clamp(36px,5.2vw,58px);letter-spacing:-.045em;line-height:1}
+.learn-head .kicker{display:inline-flex;gap:8px;align-items:center;padding:6px 12px;border-radius:999px;background:#fff;box-shadow:var(--shadow);font-size:12.5px;font-weight:600}
+.learn-head .kicker i{width:8px;height:8px;border-radius:50%;background:#4C8BF5;box-shadow:0 0 0 4px rgba(76,139,245,.15)}
+.learn{display:grid;grid-template-columns:1fr 1.15fr;gap:20px;max-width:1080px;margin:0 auto;align-items:start}
+.learn>*{min-width:0}
+@media (max-width:920px){.learn{grid-template-columns:1fr}}
+
+/* notes on you */
+.notes{background:#fff;border-radius:18px;box-shadow:0 0 0 .5px rgba(0,0,0,.14),0 30px 60px -22px rgba(15,15,35,.45);overflow:hidden}
+.notes-h{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid #F0F0EE}
+.notes-h .blob{--s:30px}
+.notes-h b{font-size:15px;display:block;letter-spacing:-.01em}
+.notes-h small{font-size:11.5px;color:#7A7A80}
+.notes-h .pill{margin-left:auto;font-size:11px;font-weight:600;color:#2E8B57;background:#E9F6EE;border-radius:999px;padding:4px 9px;box-shadow:none;position:static;backdrop-filter:none}
+.note-l{display:grid}
+.nrow{display:grid;grid-template-columns:30px 1fr auto;gap:12px;align-items:center;padding:12px 16px;border-bottom:1px solid #F4F4F2;opacity:0;transform:translateY(6px);transition:opacity .5s,transform .5s}
+.notes.in .nrow{opacity:1;transform:none}
+.notes.in .nrow:nth-child(2){transition-delay:.12s}.notes.in .nrow:nth-child(3){transition-delay:.24s}.notes.in .nrow:nth-child(4){transition-delay:.36s}.notes.in .nrow:nth-child(5){transition-delay:.48s}.notes.in .nrow:nth-child(6){transition-delay:.6s}
+.nrow .ic{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-size:14px}
+.nrow b{display:block;font-size:13.5px;font-weight:600;letter-spacing:-.005em}
+.nrow small{display:flex;align-items:center;gap:6px;font-size:11.5px;color:#8A8A8F;margin-top:2px}
+.conf{display:inline-block;width:42px;height:4px;border-radius:3px;background:#EEE;overflow:hidden}
+.conf i{display:block;height:100%;background:#4C8BF5;border-radius:3px}
+.nrow .ed{font-size:11.5px;color:#B0B0B5;font-weight:600}
+.notes-f{padding:11px 16px;font-size:12px;color:#7A7A80;background:#FAFAF9;display:flex;justify-content:space-between;gap:10px}
+.notes-f b{color:#F0612A;font-weight:600}
+
+/* what he does with it */
+.does{display:grid;gap:12px}
+.dcard{background:rgba(255,255,255,.92);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-radius:16px;padding:14px 16px;box-shadow:0 0 0 .5px rgba(0,0,0,.1),0 18px 40px -20px rgba(15,15,35,.4);display:grid;gap:10px}
+.dcard .dh{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.dcard .dh span{font-size:11.5px;font-weight:600;color:#7A7A80;display:flex;gap:6px;align-items:center}
+.dcard .dh span::before{content:"";width:6px;height:6px;border-radius:50%;background:#4C8BF5}
+.dcard .dh em{font-style:normal;font-size:11px;font-weight:600;color:#F0612A;background:#FFF1E8;border-radius:999px;padding:3px 8px}
+.dcard h4{margin:0;font-size:16px;letter-spacing:-.02em}
+.est{display:grid;gap:6px;font-size:12px}
+.est .row{display:grid;grid-template-columns:110px 1fr 44px;gap:10px;align-items:center}
+.est .bar{height:12px;border-radius:6px;background:#EFEFEC;overflow:hidden}
+.est .bar i{display:block;height:100%;border-radius:6px;width:0;transition:width 1.1s cubic-bezier(.2,.8,.2,1)}
+.does.in .est .bar i{width:var(--w)}
+.est .row b{text-align:right;font-variant-numeric:tabular-nums}
+.est .strike{text-decoration:line-through;color:#9A9A9F}
+.tl{position:relative;height:46px;margin-top:4px}
+.tl .track{position:absolute;left:0;right:0;top:14px;height:10px;border-radius:5px;background:linear-gradient(90deg,#FFD9C4,#F0612A)}
+.tl .mk{position:absolute;top:6px;width:2px;height:26px;border-radius:2px}
+.tl .mk span{position:absolute;top:30px;transform:translateX(-50%);font-size:10.5px;white-space:nowrap;font-weight:600}
+.tl .ticks{position:absolute;left:0;right:0;top:-2px;display:flex;justify-content:space-between;font-size:10px;color:#9A9A9F}
+.nudges{display:grid;gap:7px;font-size:12px}
+.nudges .row{display:grid;grid-template-columns:118px 1fr 52px;gap:10px;align-items:center}
+.nudges .bar{height:10px;border-radius:5px;background:#EFEFEC;overflow:hidden}
+.nudges .bar i{display:block;height:100%;border-radius:5px;background:#C7C7CC;width:0;transition:width 1.1s cubic-bezier(.2,.8,.2,1)}
+.nudges .row.best .bar i{background:linear-gradient(90deg,#FF8443,#F0612A)}
+.does.in .nudges .bar i{width:var(--w)}
+.nudges .row b{text-align:right;font-variant-numeric:tabular-nums}
+.nudges .row.best span:first-child{font-weight:600}
+
+/* bottom row */
+.learn3{display:grid;grid-template-columns:1fr 1.25fr .8fr;gap:16px;max-width:1080px;margin:20px auto 0;align-items:stretch}
+.learn3>*{min-width:0}
+@media (max-width:920px){.learn3{grid-template-columns:1fr}}
+.recap{background:#fff;border-radius:22px;box-shadow:var(--shadow);padding:16px;display:grid;gap:10px;align-content:start}
+.recap .top{display:flex;align-items:center;gap:8px;font-size:12px;color:#7A7A80}
+.recap .top .blob{--s:22px}
+.recap .top b{color:#1D1D1F;font-size:13px}
+.r3{display:grid;gap:6px}
+.r3 .bubb{margin-left:0;max-width:100%}
+.r3 .bubb::before{display:none}
+.r3 .bubb strong{font-weight:700}
+.growth{background:#fff;border-radius:22px;box-shadow:var(--shadow);padding:16px 18px;display:grid;gap:8px}
+.growth .top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.growth h4{margin:0;font-size:16px;letter-spacing:-.02em}
+.growth .big{font-size:28px;font-weight:650;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.growth .big small{font-size:13px;color:#2E8B57;font-weight:600;margin-left:6px;letter-spacing:0}
+.growth svg{width:100%;height:auto;display:block}
+.growth .path{stroke-dasharray:600;stroke-dashoffset:600;transition:stroke-dashoffset 1.6s ease}
+.growth.in .path{stroke-dashoffset:0}
+.share{border-radius:22px;padding:16px;color:#fff;display:grid;align-content:space-between;gap:16px;min-height:240px;position:relative;overflow:hidden}
+.share .s-top{display:flex;align-items:center;gap:8px;font-weight:650;font-size:14px}
+.share .s-top .blob{--s:24px}
+.share .s-num{font-size:48px;font-weight:750;letter-spacing:-.05em;line-height:.9}
+.share .s-num small{display:block;font-size:14px;font-weight:600;letter-spacing:-.01em;margin-top:6px;opacity:.9}
+.share .s-btn{justify-self:start;height:32px;padding:0 14px;border-radius:999px;background:rgba(255,255,255,.92);color:#1D1D1F;font-size:12.5px;font-weight:600;display:flex;align-items:center;gap:6px}
+.learn-foot{text-align:center;font-size:13px;color:var(--muted);margin-top:18px}
+
+.share .s-num{font-size:clamp(34px,3.4vw,42px)}
+
 body{margin:0} img{max-width:100%} :root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}</style>
 </head>
 <body>
@@ -656,7 +743,7 @@ body{margin:0} img{max-width:100%} :root{padding-top:env(safe-area-inset-top,0px
     <button class="dark sm" data-join="founding">Get Bodi early</button>
     <button class="burger" id="burger" aria-label="Menu" aria-expanded="false"><i></i></button>
     <nav class="menu" id="menu" hidden aria-label="Sections">
-      <a href="#three">What he is</a><a href="#meet">His app</a><a href="#agent">What he does</a><a href="#day">Your day</a><a href="#track">Tracking</a><a href="#how">How it works</a><a href="#stakes">Stakes</a><a href="#pricing">Pricing</a><a href="#faq">Questions</a>
+      <a href="#three">What he is</a><a href="#meet">His app</a><a href="#agent">What he does</a><a href="#day">Your day</a><a href="#learn">How he learns</a><a href="#how">How it works</a><a href="#stakes">Stakes</a><a href="#pricing">Pricing</a><a href="#faq">Questions</a>
     </nav>
   </div>
 </header>
@@ -666,14 +753,14 @@ body{margin:0} img{max-width:100%} :root{padding-top:env(safe-area-inset-top,0px
   <!-- 1. HERO: all three angles in the first screen -->
   <div class="hero">
     <h1>The AI that gets you locked in.</h1>
-    <p>Bodi is an AI agent on your screen with big-brother energy. He plans your day, sets up your work, closes whatever’s distracting you, and tracks where your time actually goes. Chill when you’re on it. On you when you’re not.</p>
+    <p>Bodi is an AI agent on your screen with big-brother energy. He plans your day, sets up your work, closes whatever’s distracting you, and learns how you actually work, so every week he gets better at getting you locked in.</p>
     <div class="ctas">
       <button class="dark lg" data-join="founding">Claim your spot</button>
       <a class="link" href="#demo">Watch him work <span aria-hidden="true">→</span></a>
     </div>
     <div class="tri" aria-label="What Bodi is">
       <span><i class="c-agent"></i>Does stuff on your screen</span>
-      <span><i class="c-prod"></i>Blocks, plans and tracks</span>
+      <span><i class="c-prod"></i>Plans, blocks and learns you</span>
       <span><i class="c-bro"></i>Talks like your big bro</span>
     </div>
   </div>
@@ -760,7 +847,7 @@ body{margin:0} img{max-width:100%} :root{padding-top:env(safe-area-inset-top,0px
           <div class="chk"><i></i>Opened ENGL 102 Essay</div><div class="chk"><i></i>Set MLA format</div><div class="chk"><i></i>Closed 4 distracting tabs</div><div class="chk"><i></i>Snoozed Slack till 6</div></div></div>
         <div class="tx"><span class="eyb agent dot">AI agent</span><h3>He actually does stuff.</h3><p>Opens your work, formats your doc, closes tabs, snoozes notifications. Tell him once, and he handles it from then on.</p></div></article>
       <article class="fcard"><div class="art sky sky-day"><div class="ui"><div class="r"><b>This week</b><span class="m">14.5 hrs focused</span></div><div class="bars" id="bars"></div><div class="days"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div></div></div>
-        <div class="tx"><span class="eyb prod dot">Productivity</span><h3>He keeps score.</h3><p>Plans your day, blocks what you pick, and tracks time per app and per task. No timers, no logging. Just your real numbers.</p></div></article>
+        <div class="tx"><span class="eyb prod dot">Productivity</span><h3>He learns you.</h3><p>Plans your day and blocks what you pick. Then he learns from it: how long your stuff really takes, when you’re sharpest, what pulls you off.</p></div></article>
       <article class="fcard"><div class="art sky sky-peach"><div class="chatui"><div class="bubb">bro. reddit? 👀</div><div class="bubu">ok ok closing it</div><div class="bubb">W. back to the intro</div></div></div>
         <div class="tx"><span class="eyb bro dot">Big bro</span><h3>He’s got your back.</h3><p>Calls you out when you slip, hypes you when you win, never makes you feel bad. He talks like a person, not a productivity app.</p></div></article>
     </div>
@@ -825,6 +912,51 @@ body{margin:0} img{max-width:100%} :root{padding-top:env(safe-area-inset-top,0px
     </div>
   </section>
 
+  <!-- 6. THE LEARNING LOOP -->
+  <section id="learn" style="padding-top:0">
+    <div class="sh learn-head"><span class="kicker"><i></i>The part no other focus app does</span><h2>He keeps score so you don’t have to.</h2><p>Other apps hand you charts and hope you change. Bodi reads the numbers himself, learns how you actually work, and changes your day for you. The longer you use him, the better he gets.</p></div>
+    <div class="panel pad sky sky-lilac">
+      <div class="learn">
+        <div class="notes" id="notes">
+          <div class="notes-h"><span class="blob" aria-hidden="true"></span><span><b>Bodi’s notes on you</b><small>updated after every block</small></span><span class="pill">6 things learned</span></div>
+          <div class="note-l">
+            <div class="nrow"><span class="ic" style="background:#FFF1E8">⏱</span><span><b>Essays take you ~2.5× what you plan</b><small>from 14 essays <span class="conf"><i style="width:92%"></i></span></small></span><span class="ed">Edit</span></div>
+            <div class="nrow"><span class="ic" style="background:#E9F6EE">☀️</span><span><b>Sharpest 4–6 PM. Dead 1–3 PM.</b><small>from 3 weeks of blocks <span class="conf"><i style="width:85%"></i></span></small></span><span class="ed">Edit</span></div>
+            <div class="nrow"><span class="ic" style="background:#FDE7E7">📉</span><span><b>You drift ~20 min into writing</b><small>from 31 blocks <span class="conf"><i style="width:80%"></i></span></small></span><span class="ed">Edit</span></div>
+            <div class="nrow"><span class="ic" style="background:#EEEAFE">🌙</span><span><b>Reddit after 9 PM is your #1 trap</b><small>from 11 nights <span class="conf"><i style="width:74%"></i></span></small></span><span class="ed">Edit</span></div>
+            <div class="nrow"><span class="ic" style="background:#E6F0FE">😂</span><span><b>A joke gets you back faster than closing the tab</b><small>from 48 nudges <span class="conf"><i style="width:70%"></i></span></small></span><span class="ed">Edit</span></div>
+            <div class="nrow"><span class="ic" style="background:#F3F3F1">🎧</span><span><b>Lofi on = 30% longer focus</b><small>from 22 blocks <span class="conf"><i style="width:62%"></i></span></small></span><span class="ed">Edit</span></div>
+          </div>
+          <div class="notes-f"><span>You can edit or delete anything he learns.</span><b>Forget all</b></div>
+        </div>
+        <div class="does" id="does">
+          <div class="dcard"><div class="dh"><span>Fixes time blindness</span><em>auto</em></div><h4>He books the time it’ll really take.</h4>
+            <div class="est"><div class="row"><span class="strike">You planned</span><span class="bar"><i style="--w:40%;background:#C7C7CC"></i></span><b class="strike">1 hr</b></div><div class="row"><span><b style="text-align:left">Bodi blocked</b></span><span class="bar"><i style="--w:100%;background:linear-gradient(90deg,#FF8443,#F0612A)"></i></span><b>2.5 hrs</b></div></div></div>
+          <div class="dcard"><div class="dh"><span>Catches the slip early</span><em>auto</em></div><h4>He checks in right before you usually drift.</h4>
+            <div class="tl"><div class="ticks"><span>0 min</span><span>45 min</span></div><div class="track"></div>
+              <div class="mk" style="left:40%;background:#1D1D1F"><span style="color:#1D1D1F">check-in at 18</span></div>
+              <div class="mk" style="left:44.4%;background:#D93025;opacity:.35"><span style="color:#D93025;top:-16px">usual drift</span></div></div></div>
+          <div class="dcard"><div class="dh"><span>Tunes his own style</span><em>auto</em></div><h4>He uses whatever gets you back fastest.</h4>
+            <div class="nudges">
+              <div class="row best"><span>A joke</span><span class="bar"><i style="--w:18%"></i></span><b>14s</b></div>
+              <div class="row"><span>Closing the tab</span><span class="bar"><i style="--w:45%"></i></span><b>38s</b></div>
+              <div class="row"><span>Plain reminder</span><span class="bar"><i style="--w:100%"></i></span><b>2m 10s</b></div>
+            </div></div>
+        </div>
+      </div>
+    </div>
+    <div class="learn3">
+      <div class="recap"><div class="top"><span class="blob" aria-hidden="true"></span><b>Bodi</b>· Sunday recap</div>
+        <div class="r3"><div class="bubb"><strong>W:</strong> 4 days locked in. most since u started 🫡</div><div class="bubb"><strong>pattern:</strong> tuesdays keep getting u</div><div class="bubb"><strong>change:</strong> lighter tuesdays + essay at 4. cool?</div></div>
+        <div class="keys" style="margin-top:2px"><span class="key go">bet</span><span class="key">see the numbers</span></div></div>
+      <div class="growth" id="growth"><div class="top"><h4>He gets better at you every week</h4><span class="eyb">Example user</span></div>
+        <div class="big">14.5 hrs<small>+142% since week 1</small></div>
+        <svg viewBox="0 0 320 144" role="img" aria-label="Focused hours per week rising from 6 to 14.5 over six weeks"><line x1="24" x2="316" y1="98.0" y2="98.0" stroke="#EFEFEC"/><text x="0" y="101.0" font-size="9" fill="#9A9A9F">4h</text><line x1="24" x2="316" y1="72.0" y2="72.0" stroke="#EFEFEC"/><text x="0" y="75.0" font-size="9" fill="#9A9A9F">8h</text><line x1="24" x2="316" y1="46.0" y2="46.0" stroke="#EFEFEC"/><text x="0" y="49.0" font-size="9" fill="#9A9A9F">12h</text><line x1="24" x2="316" y1="20.0" y2="20.0" stroke="#EFEFEC"/><text x="0" y="23.0" font-size="9" fill="#9A9A9F">16h</text><path d="M24,124 L24,85.0 L80,72.0 L136,62.2 L192,52.5 L248,42.8 L304,29.8 L304,124 Z" fill="rgba(240,97,42,.10)"/><polyline class="path" points="24,85.0 80,72.0 136,62.2 192,52.5 248,42.8 304,29.8" fill="none" stroke="#F0612A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="24" cy="85.0" r="3" fill="#fff" stroke="#F0612A" stroke-width="2"/><circle cx="80" cy="72.0" r="3" fill="#fff" stroke="#F0612A" stroke-width="2"/><circle cx="136" cy="62.2" r="3" fill="#fff" stroke="#F0612A" stroke-width="2"/><circle cx="192" cy="52.5" r="3" fill="#fff" stroke="#F0612A" stroke-width="2"/><circle cx="248" cy="42.8" r="3" fill="#fff" stroke="#F0612A" stroke-width="2"/><circle cx="304" cy="29.8" r="4.5" fill="#F0612A" stroke="#F0612A" stroke-width="2"/><text x="24" y="138" font-size="9.5" fill="#9A9A9F" text-anchor="middle">Wk 1</text><text x="80" y="138" font-size="9.5" fill="#9A9A9F" text-anchor="middle">Wk 2</text><text x="136" y="138" font-size="9.5" fill="#9A9A9F" text-anchor="middle">Wk 3</text><text x="192" y="138" font-size="9.5" fill="#9A9A9F" text-anchor="middle">Wk 4</text><text x="248" y="138" font-size="9.5" fill="#9A9A9F" text-anchor="middle">Wk 5</text><text x="304" y="138" font-size="9.5" fill="#9A9A9F" text-anchor="middle">Wk 6</text></svg></div>
+      <div class="share sky sky-dusk"><div class="s-top"><span class="blob" aria-hidden="true"></span>bodi</div><div class="s-num">9 days🔥<small>locked in streak · 14.5 hrs this week</small></div><span class="s-btn">↗ Share</span></div>
+    </div>
+    <p class="learn-foot">Mostly cheap math on what Bodi already sees, so it stays fast and private. Want the full dashboard? It’s there too.</p>
+  </section>
+
   <!-- 4. FINDS YOUR DAY -->
   <section id="day" style="padding-top:0">
     <div class="split2">
@@ -877,31 +1009,6 @@ body{margin:0} img{max-width:100%} :root{padding-top:env(safe-area-inset-top,0px
     </div>
   </section>
 
-  <!-- 6. TRACKING -->
-  <section id="track" style="padding-top:0">
-    <div class="sh"><span class="eyb prod dot">Productivity</span><h2>See where your time actually goes.</h2><p>Bodi tracks it for you. No timers, no logging. Just your real day, and a better plan for tomorrow.</p></div>
-    <div class="act3" style="margin-top:0">
-      <article class="fcard"><div class="art sky sky-day"><div class="ui"><div class="r"><b>Blocked during Lock-in</b></div>
-        <div class="tg"><span>TikTok</span><span class="sw on"></span></div><div class="tg"><span>YouTube Shorts</span><span class="sw on"></span></div><div class="tg"><span>Reddit</span><span class="sw on"></span></div><div class="tg"><span>Instagram</span><span class="sw on"></span></div><div class="tg"><span>Steam</span><span class="sw"></span></div></div></div>
-        <div class="tx"><h3>He blocks what you pick.</h3><p>During Lock-in your problem sites are off. Unlocking early has a cooldown, so you can’t just click past it.</p></div></article>
-      <article class="fcard"><div class="art sky sky-lilac"><div class="ui"><div class="r"><b>Today so far</b><span class="m">5 h 10 m</span></div>
-        <div class="stack"><span style="flex:130;background:var(--accent)"></span><span style="flex:40;background:#4C8BF5"></span><span style="flex:65;background:#E33"></span><span style="flex:35;background:#FF8F3F"></span><span style="flex:40;background:#C7C7CC"></span></div>
-        <div class="leg"><div><span><i style="background:var(--accent)"></i>Essay</span><span>2 h 10 m</span></div><div><span><i style="background:#4C8BF5"></i>Canvas</span><span>40 m</span></div><div><span><i style="background:#E33"></i>YouTube</span><span>1 h 05 m</span></div><div><span><i style="background:#FF8F3F"></i>Reddit</span><span>35 m</span></div><div><span><i style="background:#C7C7CC"></i>Other</span><span>40 m</span></div></div></div></div>
-        <div class="tx"><h3>Time per app, per task.</h3><p>Worked out automatically from what you’re doing, not from timers you forget to start.</p></div></article>
-      <article class="fcard"><div class="art sky sky-peach"><div class="now"><div class="pillchip"><span class="live"><i></i>Live</span>Writing · ENGL 102 Essay</div><div class="ui"><div class="r"><span>On task</span><b>42 min</b></div><div class="r"><span>Drifts caught</span><b>1</b></div><div class="r"><span>Words written</span><b>412</b></div></div></div></div>
-        <div class="tx"><h3>Real work vs fake work.</h3><p>Writing, researching or doom-scrolling. Bodi can tell the difference, so your stats are honest.</p></div></article>
-    </div>
-    <div class="dayline">
-      <div class="top"><h3>Your day, no cap.</h3><span class="eyb">Example day · 9 AM to 11 PM</span></div>
-      <div class="strip" aria-label="Example day: focus, admin, drift and breaks">
-        <span style="flex:60;background:#E5E5E2"></span><span style="flex:50;background:#4C8BF5"></span><span style="flex:40;background:#E33"></span><span style="flex:90;background:#E5E5E2"></span><span style="flex:25;background:#E33"></span><span style="flex:70;background:var(--accent)"></span><span style="flex:15;background:#E33"></span><span style="flex:60;background:var(--accent)"></span><span style="flex:120;background:#E5E5E2"></span><span style="flex:45;background:#4C8BF5"></span><span style="flex:50;background:var(--accent)"></span><span style="flex:215;background:#E5E5E2"></span>
-      </div>
-      <div class="hours"><span>9 AM</span><span>12 PM</span><span>3 PM</span><span>6 PM</span><span>9 PM</span><span>11 PM</span></div>
-      <div class="keyrow"><span><i style="background:var(--accent)"></i>Locked in</span><span><i style="background:#4C8BF5"></i>Admin</span><span><i style="background:#E33"></i>Drift</span><span><i style="background:#E5E5E2"></i>Away or breaks</span></div>
-      <div class="take"><span class="blob" style="--s:22px" aria-hidden="true"></span><span>ngl youtube got u at 11 for 40 min. again. tmrw i’m putting the essay at 4 and blocking yt till lunch. cool?</span></div>
-    </div>
-  </section>
-
   <!-- 7. BIG BRO BENTO -->
   <section style="padding-top:0">
     <div class="sh"><span class="eyb bro dot">Big bro</span><h2>Chill most of the day. On you when it counts.</h2><p>He’s not a boss, a parent or a blocker. He’s the older brother who’s been there, and wants you to win.</p></div>
@@ -935,7 +1042,7 @@ body{margin:0} img{max-width:100%} :root{padding-top:env(safe-area-inset-top,0px
         <div class="step" data-h="1"><span class="no">02</span><h3>He checks in.</h3><p>A heads-up before each block. Never naggy, always one tap to start.</p></div>
         <div class="step" data-h="2"><span class="no">03</span><h3>He sets you up.</h3><p>Doc made and formatted, sources open, notifications snoozed. You just sit down.</p></div>
         <div class="step" data-h="3"><span class="no">04</span><h3>He reads the room.</h3><p>During Lock-in he watches only the windows you shared, keeps what helps, and closes what doesn’t.</p></div>
-        <div class="step" data-h="4"><span class="no">05</span><h3>He keeps score.</h3><p>Every block ends with a recap. He keeps short notes, never video, and gets better at you every week.</p></div>
+        <div class="step" data-h="4"><span class="no">05</span><h3>He learns.</h3><p>Every block teaches him something: how long things take you, when you drift, what gets you back. Next week’s plan is built on it.</p></div>
       </div>
     </div>
   </section>
@@ -976,6 +1083,7 @@ body{margin:0} img{max-width:100%} :root{padding-top:env(safe-area-inset-top,0px
         <tr><th>Plans your day</th><td class="us yes">From calendar, Canvas, to-dos</td><td class="no">Manual schedules</td><td class="no">No</td><td class="no">If you ask</td><td class="no">You book sessions</td></tr>
         <tr><th>Tracks where time goes</th><td class="us yes">Per app and per task, automatic</td><td class="yes">Per app</td><td class="no">Timed sessions only</td><td class="no">No</td><td class="no">No</td></tr>
         <tr><th>Keeps you accountable</th><td class="us yes">Nudges, stakes, streaks</td><td class="yes">Blocks only</td><td class="no">No</td><td class="no">No</td><td class="yes">A stranger on camera</td></tr>
+        <tr><th>Gets better at you over time</th><td class="us yes">Learns timing, traps, what works</td><td class="no">No</td><td class="no">No</td><td class="no">Chat memory only</td><td class="no">No</td></tr>
         <tr><th>What it can see</th><td class="us yes">Only windows you share</td><td>App and site names</td><td>Nothing</td><td>What you paste</td><td>Your webcam</td></tr>
       </tbody>
     </table></div>
@@ -987,7 +1095,7 @@ body{margin:0} img{max-width:100%} :root{padding-top:env(safe-area-inset-top,0px
     <div class="plans">
       <div class="plan"><h3>Free</h3><div class="pr">$0</div><ul><li>Daily plan + check-ins</li><li>3 Lock-in blocks a week</li><li>Nudges + basic tracking</li></ul><button class="ghost" data-join="free">Join the waitlist</button></div>
       <div class="plan feat"><span class="tag">First 500</span><h3>Founding</h3><div class="pr">$9<small> /mo, for life</small></div><ul><li>Everything in Pro</li><li>First into the pilot</li><li>Private Discord with the team</li></ul><div class="spots"><span><b id="left">500</b> founding spots</span><div class="tr"><i id="track-bar"></i></div></div><button class="dark" data-join="founding">I’m in</button></div>
-      <div class="plan"><h3>Pro</h3><div class="pr">$15<small> /mo</small></div><ul><li>Agent actions: setup, close, block</li><li>Unlimited Lock-in + stakes</li><li>Full tracking + weekly recaps</li><li>Chat, tutor, memory</li></ul><button class="ghost" data-join="pro">Join for Pro</button></div>
+      <div class="plan"><h3>Pro</h3><div class="pr">$15<small> /mo</small></div><ul><li>Agent actions: setup, close, block</li><li>Unlimited Lock-in + stakes</li><li>Learns you: notes + weekly recaps</li><li>Chat, tutor, memory</li></ul><button class="ghost" data-join="pro">Join for Pro</button></div>
     </div>
   </section>
 
@@ -999,6 +1107,7 @@ body{margin:0} img{max-width:100%} :root{padding-top:env(safe-area-inset-top,0px
         <details><summary>What is Bodi?</summary><p>An AI agent that lives on your screen. He plans your day, sets up your work, closes what’s distracting you, tracks your time, and talks to you like an older brother who wants you to win.</p></details>
         <details><summary>Does he actually control my computer?</summary><p>Only what you allow. He can open apps and docs, close or block tabs, and snooze notifications. He asks before any new kind of action until you tell him to just handle it. Everything is logged, and you can undo it.</p></details>
         <details><summary>How does he decide what to close?</summary><p>He looks at what you’re working on. A lecture video for your class stays. Shorts don’t. If he’s not sure, he asks. You can also set rules like “never touch Spotify”.</p></details>
+        <details><summary>What does he do with my stats?</summary><p>He uses them, so you don’t have to. He learns how long your tasks really take, when you’re sharpest, when you drift and what gets you back, then changes your plan and his nudges. You can see, edit or delete everything he’s learned.</p></details>
         <details><summary>Is he watching my whole screen?</summary><p>No. You pick which windows he can see, each session. He looks, then forgets. Short text notes only, never recordings.</p></details>
         <details><summary>Is this only for ADHD?</summary><p>He’s built for ADHD brains: starting is hard, time is slippery, tabs are tempting. But anyone who struggles to lock in will get it.</p></details>
         <details><summary>Why “Bodi”?</summary><p>From “body double”: the trick of working next to someone so you actually get going. Bodi is that someone, with an older brother’s attitude.</p></details>
@@ -1124,7 +1233,7 @@ body{margin:0} img{max-width:100%} :root{padding-top:env(safe-area-inset-top,0px
     {cap:'A check-in, not a nag',html:`<div style="height:100%;background:#F7F7F5"></div><div class="buddy"><div><div class="bub on"><span class="meta"><b>Bodi</b>· 3:58 PM</span>yo essay in 2. want me to set u up?<div class="keys"><span class="key go">set me up <kbd>⏎</kbd></span><span class="key">gimme 5</span></div></div></div><span class="blob" aria-hidden="true"></span></div>`},
     {cap:'Ready in 6 seconds',html:GD('ENGL 102 Essay',`<div class="page" style="font-size:12px"><div class="hd"><span>Maya Chen</span><span>ENGL 102</span></div><div class="tt">The Cost of Convenience</div><div class="outline">Outline from your notes</div></div>`)},
     {cap:'Kept the lecture, closed the Shorts',html:`<div style="display:grid;place-items:center;height:100%;background:#F7F7F5;padding:16px"><div class="ui" style="max-width:300px"><div class="r"><span><span class="tag" style="color:var(--green);font-weight:600">Kept</span> YouTube · Lecture 7</span></div><div class="r"><span><span style="color:#C0392B;font-weight:600">Closed</span> youtube.com/shorts</span></div><div class="r"><span><span style="color:#C0392B;font-weight:600">Closed</span> reddit.com</span></div><div class="r"><span><span style="color:#B4461A;font-weight:600">Snoozed</span> Slack till 6</span></div></div></div>`},
-    {cap:'Your weekly recap',html:`<div style="display:grid;place-items:center;height:100%;background:#F7F7F5;padding:16px"><div class="ui" style="max-width:300px"><div class="r"><b>Week of Nov 23</b><span class="m">example</span></div><div class="r"><span>Locked in</span><b>14.5 hrs</b></div><div class="r"><span>Tasks done</span><b>9 of 11</b></div><div class="r"><span>Tabs closed</span><b>63</b></div><div class="r"><span class="m">tuesdays are rough. lighter plan next week?</span></div></div></div>`}
+    {cap:'What he learned this week',html:`<div style="display:grid;place-items:center;height:100%;background:#F7F7F5;padding:16px"><div class="ui" style="max-width:300px"><div class="r"><b>Week of Nov 23</b><span class="m">example</span></div><div class="r"><span>Locked in</span><b>14.5 hrs</b></div><div class="r"><span>Tasks done</span><b>9 of 11</b></div><div class="r"><span>Tabs closed</span><b>63</b></div><div class="r"><span class="m">tuesdays are rough. lighter plan next week?</span></div></div></div>`}
   ];
   function setHow(n){$('#how-body').innerHTML=how[n].html;$('#how-cap').textContent=how[n].cap;$$('.step').forEach(e=>e.classList.toggle('on',+e.dataset.h===n));}
   setHow(0);
@@ -1138,6 +1247,11 @@ body{margin:0} img{max-width:100%} :root{padding-top:env(safe-area-inset-top,0px
     money:['Finish the block, or $10 goes to charity. Make it up by 9 PM and you keep it.','<div class="who"><i style="background:#2E8B57">$</i>Stake</div><div class="txt">$10 → Feeding America</div><span style="color:var(--muted);font-size:12px">Bodi keeps none of it. Refunds are one tap.</span>']};
   $$('.sopt').forEach(b=>b.onclick=()=>{$$('.sopt').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));const t=terms[b.dataset.k];$('#terms').textContent=t[0];$('#conseq').innerHTML=t[1];});
 
+
+  // learning section reveal
+  const reveal=['#notes','#does','#growth'].map(q=>$(q)).filter(Boolean);
+  if(reduce||!('IntersectionObserver' in window)){reveal.forEach(e=>e.classList.add('in'));}
+  else{const ro=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');ro.unobserve(e.target);}}),{threshold:.25});reveal.forEach(e=>ro.observe(e));}
   // waitlist funnel
   const ov=$('#funnel'),body=$('#f-body'),prog=$('#f-prog');
   const planNames={free:'Free waitlist',founding:'Founding · $9/mo for life',pro:'Pro · $15/mo'};

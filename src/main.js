@@ -88,7 +88,7 @@
     {cap:'A check-in, not a nag',html:`<div style="height:100%;background:#F7F7F5"></div><div class="buddy"><div><div class="bub on"><span class="meta"><b>Bodi</b>· 3:58 PM</span>yo essay in 2. want me to set u up?<div class="keys"><span class="key go">set me up <kbd>⏎</kbd></span><span class="key">gimme 5</span></div></div></div><span class="blob" aria-hidden="true"></span></div>`},
     {cap:'Ready in 6 seconds',html:GD('ENGL 102 Essay',`<div class="page" style="font-size:12px"><div class="hd"><span>Maya Chen</span><span>ENGL 102</span></div><div class="tt">The Cost of Convenience</div><div class="outline">Outline from your notes</div></div>`)},
     {cap:'Kept the lecture, closed the Shorts',html:`<div style="display:grid;place-items:center;height:100%;background:#F7F7F5;padding:16px"><div class="ui" style="max-width:300px"><div class="r"><span><span class="tag" style="color:var(--green);font-weight:600">Kept</span> YouTube · Lecture 7</span></div><div class="r"><span><span style="color:#C0392B;font-weight:600">Closed</span> youtube.com/shorts</span></div><div class="r"><span><span style="color:#C0392B;font-weight:600">Closed</span> reddit.com</span></div><div class="r"><span><span style="color:#B4461A;font-weight:600">Snoozed</span> Slack till 6</span></div></div></div>`},
-    {cap:'Your weekly recap',html:`<div style="display:grid;place-items:center;height:100%;background:#F7F7F5;padding:16px"><div class="ui" style="max-width:300px"><div class="r"><b>Week of Nov 23</b><span class="m">example</span></div><div class="r"><span>Locked in</span><b>14.5 hrs</b></div><div class="r"><span>Tasks done</span><b>9 of 11</b></div><div class="r"><span>Tabs closed</span><b>63</b></div><div class="r"><span class="m">tuesdays are rough. lighter plan next week?</span></div></div></div>`}
+    {cap:'What he learned this week',html:`<div style="display:grid;place-items:center;height:100%;background:#F7F7F5;padding:16px"><div class="ui" style="max-width:300px"><div class="r"><b>Week of Nov 23</b><span class="m">example</span></div><div class="r"><span>Locked in</span><b>14.5 hrs</b></div><div class="r"><span>Tasks done</span><b>9 of 11</b></div><div class="r"><span>Tabs closed</span><b>63</b></div><div class="r"><span class="m">tuesdays are rough. lighter plan next week?</span></div></div></div>`}
   ];
   function setHow(n){$('#how-body').innerHTML=how[n].html;$('#how-cap').textContent=how[n].cap;$$('.step').forEach(e=>e.classList.toggle('on',+e.dataset.h===n));}
   setHow(0);
@@ -102,6 +102,11 @@
     money:['Finish the block, or $10 goes to charity. Make it up by 9 PM and you keep it.','<div class="who"><i style="background:#2E8B57">$</i>Stake</div><div class="txt">$10 → Feeding America</div><span style="color:var(--muted);font-size:12px">Bodi keeps none of it. Refunds are one tap.</span>']};
   $$('.sopt').forEach(b=>b.onclick=()=>{$$('.sopt').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));const t=terms[b.dataset.k];$('#terms').textContent=t[0];$('#conseq').innerHTML=t[1];});
 
+
+  // learning section reveal
+  const reveal=['#notes','#does','#growth'].map(q=>$(q)).filter(Boolean);
+  if(reduce||!('IntersectionObserver' in window)){reveal.forEach(e=>e.classList.add('in'));}
+  else{const ro=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');ro.unobserve(e.target);}}),{threshold:.25});reveal.forEach(e=>ro.observe(e));}
   // waitlist funnel
   const ov=$('#funnel'),body=$('#f-body'),prog=$('#f-prog');
   const planNames={free:'Free waitlist',founding:'Founding · $9/mo for life',pro:'Pro · $15/mo'};
