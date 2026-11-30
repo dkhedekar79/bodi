@@ -17,15 +17,12 @@ THREE = '<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three
 
 # Keep the standalone site's endpoint if one was already pasted in.
 site_path = ROOT / 'bodi-site' / 'index.html'
-endpoint = preorder = ''
+endpoint = 'https://script.google.com/macros/s/AKfycbwPrFU-gwo7piQWs_K08kSrqtbb0zqKcqWs45ldQdD8IlKnKe7UmNFAsyTx_SWUKKAC/exec'
 if site_path.exists():
     old = site_path.read_text(encoding='utf-8')
     m = re.search(r"ENDPOINT:'([^']*)'", old)
-    if m:
+    if m and m.group(1):
         endpoint = m.group(1)
-    m = re.search(r"PREORDER_URL:'([^']*)'", old)
-    if m:
-        preorder = m.group(1)
 
 COMMON = """const qp=new URLSearchParams(location.search);
   const SRC={ref:qp.get('ref')||'',utm_source:qp.get('utm_source')||'',utm_medium:qp.get('utm_medium')||'',utm_campaign:qp.get('utm_campaign')||'',referrer:document.referrer||''};
@@ -38,19 +35,19 @@ COMMON = """const qp=new URLSearchParams(location.search);
     return sym+(v%1===0&&CUR==='GBP'?v:(CUR==='USD'&&gbp%1===0?Math.round(v):v.toFixed(2)));};
   function initCurrency(){
     const paint=()=>{document.querySelectorAll('[data-gbp]').forEach(el=>el.textContent=money(+el.dataset.gbp));
-      document.querySelectorAll('[data-cur]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.cur===CUR)));
-      document.querySelectorAll('[data-cur-note]').forEach(n=>n.textContent=CUR==='USD'?'Approximate. Charged as £69.99 in GBP. Full refund any time before launch.':'One payment. Full refund any time before launch.');};
+      document.querySelectorAll('[data-cur]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.cur===CUR)));};
     document.querySelectorAll('[data-cur]').forEach(b=>b.addEventListener('click',()=>{CUR=b.dataset.cur;try{localStorage.setItem('bodi-cur',CUR);}catch(e){}paint();}));
     paint();}
-  // Stripe Payment Link with the email prefilled and the invite code attached, so the backend can match the payment.
-  const preorderURL=email=>{if(!CONFIG.PREORDER_URL)return '';const u=new URL(CONFIG.PREORDER_URL);
-    if(email)u.searchParams.set('prefilled_email',email);u.searchParams.set('client_reference_id',MYCODE);return u.toString();};
+  async function getJSON(q){
+    if(!CONFIG.ENDPOINT)return null;
+    try{const r=await fetch(CONFIG.ENDPOINT+'?'+q);const j=await r.json();return j.ok?j:null;}catch(e){return null;}
+  }
   async function status(code){
     if(!CONFIG.ENDPOINT)return null;
     try{const r=await fetch(CONFIG.ENDPOINT+'?action=status&code='+encodeURIComponent(code));const j=await r.json();return j.ok?j:null;}catch(e){return null;}
   }"""
 
-SAVE_ARTIFACT = "const CONFIG={ENDPOINT:'', PREORDER_URL:'', GBP_USD:1.27};\n  " + COMMON + """
+SAVE_ARTIFACT = "const CONFIG={ENDPOINT:'', GBP_USD:1.27};\n  " + COMMON + """
   async function send(data){
     if(data.stage!=='complete')return false;
     try{const [db,user]=await Promise.all([window.claude?.use?.('db'),window.claude?.use?.('user')]);
@@ -59,11 +56,10 @@ SAVE_ARTIFACT = "const CONFIG={ENDPOINT:'', PREORDER_URL:'', GBP_USD:1.27};\n  "
   }"""
 
 SAVE_SITE = """// ===== CONFIG: paste your Google Apps Script web app URL (or a Formspree URL) here =====
-  // PREORDER_URL: your Stripe Payment Link for the £69.99 lifetime pre-order (https://buy.stripe.com/...)
   // GBP_USD: rate used to show USD prices. Update it now and then.
-  const CONFIG={ENDPOINT:'%s', PREORDER_URL:'%s', GBP_USD:1.27};
+  const CONFIG={ENDPOINT:'%s', GBP_USD:1.27};
   // ======================================================================================
-  """ % (endpoint, preorder) + COMMON + """
+  """ % endpoint + COMMON + """
   async function send(data){
     if(!CONFIG.ENDPOINT){console.warn('[Bodi] CONFIG.ENDPOINT is empty, so this signup was not sent:',data);return false;}
     const flat={};Object.entries({...SRC,code:MYCODE,...data}).forEach(([k,v])=>flat[k]=Array.isArray(v)?v.join(', '):(v??''));
