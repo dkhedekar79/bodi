@@ -1,4 +1,5 @@
-import { DEFAULT_SETTINGS, cleanList } from '../lib/core.js';
+import { DEFAULT_SETTINGS, DEFAULT_ALLOWLIST, cleanList, dayKey } from '../lib/core.js';
+import { refreshUsage } from '../lib/ai.js';
 const $ = (id) => document.getElementById(id);
 let settings = { ...DEFAULT_SETTINGS };
 let t;
@@ -16,6 +17,14 @@ function paint() {
   document.querySelectorAll('input[name=mode]').forEach((r) => (r.checked = r.value === settings.mode));
   $('list').value = settings.blocklist.join('\n');
   $('checkin').value = settings.checkinMinutes;
+  $('ai-on').checked = !!settings.aiEnabled;
+  $('allow').value = (settings.allowlist || DEFAULT_ALLOWLIST).join('\n');
+}
+
+async function paintUsage() {
+  const { aiQuota } = await chrome.storage.local.get('aiQuota');
+  const q = aiQuota && aiQuota.day === dayKey(Date.now()) ? aiQuota : { used: 0, limit: 20 };
+  $('ai-usage').textContent = `AI checks used today: ${q.used} of ${q.limit}`;
 }
 
 (async () => {
@@ -29,5 +38,11 @@ function paint() {
     const n = Math.min(120, Math.max(5, +$('checkin').value || 25));
     save({ checkinMinutes: n }).then(paint);
   });
+  $('ai-on').addEventListener('change', () => save({ aiEnabled: $('ai-on').checked }));
+  $('allow').addEventListener('change', () => save({ allowlist: cleanList($('allow').value.split('\n')) }).then(paint));
+  $('allow-reset').addEventListener('click', () => save({ allowlist: null }).then(paint));
+  await paintUsage();
+  refreshUsage().then(paintUsage).catch(() => {}); // asks the server for the real count, if it's set up
+  chrome.storage.onChanged.addListener((c) => { if (c.aiQuota) paintUsage(); });
   $('reset').addEventListener('click', () => save({ blocklist: DEFAULT_SETTINGS.blocklist }).then(paint));
 })();

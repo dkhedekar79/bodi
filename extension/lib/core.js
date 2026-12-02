@@ -17,6 +17,8 @@ export const DEFAULT_SETTINGS = {
   snoozeMinutes: 2,
   breakMinutes: 5,
   lockCooldownSeconds: 60,
+  aiEnabled: false, // off until the user turns it on: it sends page text to Bodi's server
+  allowlist: null, // null = use DEFAULT_ALLOWLIST
 };
 
 export const LENGTHS = [25, 45, 90];
@@ -145,3 +147,41 @@ export function minLeft(block, now = Date.now()) {
 export function msToMin(ms) { return Math.round((ms || 0) / 60000); }
 
 export function emptyDay() { return { locked: 0, off: 0, blocks: 0, finished: 0 }; }
+
+// ---------- smart drift (Task 3) ----------
+
+// Pages Bodi never needs to ask about. The work tab's own site is always allowed too.
+export const DEFAULT_ALLOWLIST = [
+  'docs.google.com', 'sheets.google.com', 'slides.google.com', 'drive.google.com', 'classroom.google.com',
+  'scholar.google.com', 'google.com/search', 'bing.com', 'duckduckgo.com',
+  'notion.so', 'instructure.com', 'blackboard.com',
+];
+
+export function urlKey(url) {
+  try { const u = new URL(url); u.hash = ''; return u.href; } catch { return String(url || ''); }
+}
+
+export function isAllowlisted(url, workUrl, allowlist) {
+  const host = hostOf(url);
+  if (!host) return true;
+  const work = hostOf(workUrl || '');
+  if (work && (host === work || host.endsWith('.' + work))) return true;
+  if (/^canvas\./.test(host)) return true; // canvas.myuni.edu and friends
+  return !!matchBlocklist(url, allowlist);
+}
+
+// Pages whose text we never send anywhere, even when the AI check is on.
+const NEVER_SEND = ['mail.google.com', 'accounts.google.com', 'outlook.live.com', 'outlook.office.com', 'web.whatsapp.com', 'messenger.com', 'paypal.com'];
+export function neverSend(url) {
+  const host = hostOf(url);
+  if (!host) return true;
+  return NEVER_SEND.some((h) => host === h || host.endsWith('.' + h)) || /bank/.test(host);
+}
+
+const cap = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
+export function aiDriftLine({ why, minLeft, task }) {
+  const min = Math.max(1, Math.round(minLeft));
+  const reason = cap(String(why || '').replace(/[.!?\s]+$/, '')) || 'Not sure that helps';
+  return `${reason}. ${min} ${plural(min)} left${task ? ` on ${task}` : ''}.`;
+}
+

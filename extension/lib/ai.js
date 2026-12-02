@@ -1,0 +1,57 @@
+// The extension's only door to AI: the Bodi Worker. No API key lives here.
+import { WORKER_URL, SHARED_SECRET } from './config.js';
+import { dayKey } from './core.js';
+
+const store = chrome.storage.local;
+
+// Dev override, so you can point a test build at a local Worker without editing code:
+//   chrome.storage.local.set({dev: {workerUrl: 'http://localhost:8787', secret: 'x'}})
+async function cfg() {
+  const { dev } = await store.get('dev');
+  return { url: (dev && dev.workerUrl) || WORKER_URL, secret: (dev && dev.secret) || SHARED_SECRET };
+}
+
+export async function installId() {
+  const { installId: id } = await store.get('installId');
+  if (id) return id;
+  const fresh = crypto.randomUUID();
+  await store.set({ installId: fresh });
+  return fresh;
+}
+
+async function call(path, body) {
+  const c = await cfg();
+  if (!c.url) return { ok: false, code: 'unconfigured' };
+  const ctl = new AbortController();
+  const t = setTimeout(() => ctl.abort(), 9000);
+  try {
+    const res = await fetch(c.url.replace(/\/+$/, '') + path, {
+      method: body ? 'POST' : 'GET',
+      headers: { 'content-type': 'application/json', 'x-bodi-install': await installId(), 'x-bodi-secret': c.secret },
+      body: body ? JSON.stringify(body) : undefined,
+      signal: ctl.signal,
+    });
+    const j = await res.json().catch(() => null);
+    return j || { ok: false, code: 'upstream' };
+  } catch (e) {
+    return { ok: false, code: 'network' };
+  } finally { clearTimeout(t); }
+}
+
+async function saveQuota(q) {
+  if (q) await store.set({ aiQuota: { day: dayKey(Date.now()), used: q.used, limit: q.limit } });
+}
+
+// One page, once. Returns {ok, on_task, why} or {ok:false, code, line}.
+export async function classifyPage({ task, url, title, excerpt }) {
+  const r = await call('/classify', { task, url, title, excerpt });
+  if (r.ok) await saveQuota(r.quota);
+  return r;
+}
+
+// For the settings page: "AI checks used today: 7 of 20".
+export async function refreshUsage() {
+  const r = await call('/usage');
+  if (r && r.ok) await saveQuota({ used: r.used.classify, limit: r.limits.classify });
+  return r;
+}

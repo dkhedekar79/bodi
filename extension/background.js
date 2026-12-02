@@ -2,9 +2,10 @@
 // The service worker can be stopped at any time, so all state lives in chrome.storage.local
 // and every handler runs through one queue so reads and writes never overlap.
 import {
-  DEFAULT_SETTINGS, matchBlocklist, hostOf, siteName, pickDriftLine, LINES,
-  dayKey, streak, minLeft, msToMin, emptyDay,
+  DEFAULT_SETTINGS, DEFAULT_ALLOWLIST, matchBlocklist, hostOf, siteName, pickDriftLine, LINES,
+  dayKey, streak, minLeft, msToMin, emptyDay, urlKey, isAllowlisted, neverSend, aiDriftLine,
 } from './lib/core.js';
+import { classifyPage, installId } from './lib/ai.js';
 
 const store = chrome.storage.local;
 const sess = chrome.storage.session;
@@ -87,10 +88,25 @@ async function activeTab() {
   return tab || null;
 }
 
+// The AI's verdict on this page for the rest of the block, if it gave one.
+function verdictFor(st, tab) {
+  return st.block && tab && tab.url ? (st.block.verdicts || {})[urlKey(tab.url)] || null : null;
+}
+
 function isOffTask(st, tab) {
   if (!tab || !tab.url) return false;
   if (st.block && tab.id === st.block.workTabId) return false;
-  return !!matchBlocklist(tab.url, st.settings.blocklist);
+  if (matchBlocklist(tab.url, st.settings.blocklist)) return true;
+  const v = verdictFor(st, tab);
+  return !!(v && v.on_task === false);
+}
+
+// The key we use to let a page through (Undo, Let me in): a blocklist entry, or the exact page for AI verdicts.
+function entryFor(st, tab) {
+  const hit = matchBlocklist(tab.url, st.settings.blocklist);
+  if (hit) return hit;
+  const v = verdictFor(st, tab);
+  return v && v.on_task === false ? 'ai:' + urlKey(tab.url) : hostOf(tab.url);
 }
 
 // ---------- talking to pages ----------
@@ -120,16 +136,21 @@ async function intervene(st, tab, now, force = false) {
   if (!tab) return;
   const seen = await shown();
   const b = st.block;
-  const hit = tab && tab.url ? matchBlocklist(tab.url, st.settings.blocklist) : null;
+  const isWork = b && tab.id === b.workTabId;
+  const hit = tab.url ? matchBlocklist(tab.url, st.settings.blocklist) : null;
+  const ver = !hit && !isWork ? verdictFor(st, tab) : null;
+  const aiOff = !!(ver && ver.on_task === false);
 
-  if (!hit || (b && tab.id === b.workTabId)) {
+  if ((!hit && !aiOff) || isWork) {
     if (seen[tab.id]) { delete seen[tab.id]; await setShown(seen); hideOnTab(tab.id); }
+    if (b && !isWork && !hit && !ver) await maybeAskAi(st, tab, now);
     return;
   }
   if (!b) return; // outside a block we only do check-ins (see tick)
   if (b.paused || now < (b.breakUntil || 0) || now < (b.snoozeUntil || 0)) return;
   const host = hostOf(tab.url);
-  if ((b.unlocked || []).includes(hit)) return;
+  const entry = entryFor(st, tab);
+  if ((b.unlocked || []).includes(entry)) return;
   if (!force && seen[tab.id] && seen[tab.id].url === tab.url) return;
 
   seen[tab.id] = { url: tab.url, at: now };
@@ -138,28 +159,87 @@ async function intervene(st, tab, now, force = false) {
   const site = siteName(tab.url);
   const left = minLeft(b, now);
   const mode = st.settings.mode;
+  const line = aiOff ? aiDriftLine({ why: ver.why, minLeft: left, task: b.task }) : null;
+  const onTaskBtn = aiOff ? [{ id: 'ontask', label: "It's for the task" }] : [];
 
   if (mode === 'lock') {
-    // Log once per host per block. Undo lets the site through until the block ends.
-    if (!st.log.some((e) => e.type === 'blocked' && e.entry === hit && e.blockAt === b.startedAt && !e.undone)) {
-      st.log.unshift({ id: newId(), ts: now, type: 'blocked', url: tab.url, title: tab.title || host, host, entry: hit, tabId: tab.id, blockAt: b.startedAt });
+    // Log once per page or site per block. Undo lets it through until the block ends.
+    if (!st.log.some((e) => e.type === 'blocked' && e.entry === entry && e.blockAt === b.startedAt && !e.undone)) {
+      st.log.unshift({ id: newId(), ts: now, type: 'blocked', url: tab.url, title: tab.title || host, host, entry, tabId: tab.id, blockAt: b.startedAt });
     }
     await showOnTab(tab.id, {
-      kind: 'lock', layout: 'lock', state: 'lock', text: LINES.lock({ site, minLeft: left }),
+      kind: 'lock', layout: 'lock', state: 'lock', text: line || LINES.lock({ site, minLeft: left }),
       cooldown: st.settings.lockCooldownSeconds,
-      buttons: [{ id: 'back', label: 'Ok ok, back', primary: true }, { id: 'unlockStart', label: 'Let me in' }],
+      buttons: [{ id: 'back', label: 'Ok ok, back', primary: true }, { id: 'unlockStart', label: 'Let me in' }, ...onTaskBtn],
     });
     return;
   }
 
   const buttons = [{ id: 'back', label: 'Ok ok, back', primary: true }];
   if (!b.snoozeUsed) buttons.push({ id: 'snooze', label: '2 more min' });
+  buttons.push(...onTaskBtn);
   await showOnTab(tab.id, {
     kind: 'drift', state: 'nudge',
-    text: pickDriftLine({ site, minLeft: left, task: b.task }),
+    text: line || pickDriftLine({ site, minLeft: left, task: b.task }),
     buttons,
     auto: mode === 'redirect' ? { id: 'back', seconds: st.settings.redirectSeconds } : null,
   });
+}
+
+// ---------- grey zone: ask the AI, but only when local rules can't decide ----------
+const pendingAi = new Set();
+let aiBackoffUntil = 0;
+const GREY_DELAY_MS = 4000; // wait a beat, so clicking around doesn't burn checks
+
+async function maybeAskAi(st, tab, now) {
+  const b = st.block;
+  const set = st.settings;
+  if (!set.aiEnabled || !b || b.paused || tab.incognito) return;
+  if (!tab.url || !/^https?:/.test(tab.url) || now < aiBackoffUntil) return;
+  const key = urlKey(tab.url);
+  if ((b.verdicts || {})[key] || pendingAi.has(key)) return;
+  if (neverSend(tab.url)) return;
+  const work = b.workTabId != null ? await chrome.tabs.get(b.workTabId).catch(() => null) : null;
+  if (isAllowlisted(tab.url, work && work.url, set.allowlist || DEFAULT_ALLOWLIST)) return;
+  const { aiOffDay } = await store.get('aiOffDay');
+  if (aiOffDay === dayKey(now)) return; // out of checks for today
+
+  pendingAi.add(key);
+  setTimeout(() => serial(() => askAi(tab.id, key)).catch(() => {}).finally(() => pendingAi.delete(key)), GREY_DELAY_MS);
+}
+
+async function askAi(tabId, key) {
+  const now = Date.now();
+  const st = await load();
+  const b = st.block;
+  const tab = await chrome.tabs.get(tabId).catch(() => null);
+  if (!b || b.paused || !tab || urlKey(tab.url) !== key || !tab.active) return; // they moved on
+  b.verdicts = b.verdicts || {};
+  if (b.verdicts[key]) return;
+
+  let excerpt = '';
+  try {
+    const [r] = await chrome.scripting.executeScript({ target: { tabId }, func: () => (document.body ? document.body.innerText : '').replace(/\s+/g, ' ').trim().slice(0, 500) });
+    excerpt = (r && r.result) || '';
+  } catch (e) { /* page won't let us read it: title and URL are still enough */ }
+
+  const r = await classifyPage({ task: b.task, url: key, title: tab.title || '', excerpt });
+  if (r.ok) {
+    b.verdicts[key] = { on_task: r.on_task, why: r.why, at: now };
+    const keys = Object.keys(b.verdicts);
+    if (keys.length > 300) for (const k of keys.slice(0, keys.length - 300)) delete b.verdicts[k];
+    account(st, now);
+    await commit(st);
+    if (!r.on_task) { st.track.off = true; await intervene(st, tab, now); await commit(st); }
+    return;
+  }
+  // Fail open: if the AI can't help, Bodi treats the page as fine. Timer and blocking still work.
+  if (r.code === 'budget') {
+    await store.set({ aiOffDay: dayKey(now) });
+    await showOnTab(tabId, { kind: 'info', state: 'watch', text: r.line, ttl: 9, buttons: [{ id: 'dismiss', label: 'Ok' }] });
+  } else if (r.code === 'rate') aiBackoffUntil = now + 60000;
+  else if (r.code !== 'unconfigured') aiBackoffUntil = now + 5 * 60000;
+  else aiBackoffUntil = now + 10 * 60000;
 }
 
 async function closeAndReturn(st, tabId, now) {
@@ -167,7 +247,7 @@ async function closeAndReturn(st, tabId, now) {
   let tab = null;
   try { tab = await chrome.tabs.get(tabId); } catch (e) { return; }
   const host = hostOf(tab.url);
-  const entry = matchBlocklist(tab.url, st.settings.blocklist) || host;
+  const entry = entryFor(st, tab);
   st.log.unshift({ id: newId(), ts: now, type: 'closed', url: tab.url, title: tab.title || host, host, entry, tabId, blockAt: b ? b.startedAt : 0 });
 
   let work = null;
@@ -204,6 +284,7 @@ async function startBlock(st, { task, workTabId, length }, now) {
     snoozeUntil: 0,
     breakUntil: 0,
     unlocked: [],
+    verdicts: {},
   };
   st.track.offOutside = 0;
   st.track.at = now;
@@ -329,6 +410,7 @@ chrome.alarms.onAlarm.addListener((a) => serial(async () => {
 
 function boot() {
   chrome.alarms.create('tick', { periodInMinutes: 0.5 });
+  installId(); // make the anonymous install ID now, once
   return serial(async () => {
     const st = await load();
     if (st.block && !st.block.paused) scheduleBlockAlarms(st.block);
@@ -410,6 +492,12 @@ async function bubbleAction(st, id, tabId, now) {
         if (tabId != null) { delete seen[tabId]; await setShown(seen); }
       }
       break;
+    case 'ontask': {
+      // "It's for the task": the user overrides the AI for this page, for the rest of the block.
+      const tab = tabId != null ? await chrome.tabs.get(tabId).catch(() => null) : null;
+      if (b && tab) { b.verdicts = b.verdicts || {}; b.verdicts[urlKey(tab.url)] = { on_task: true, why: 'you said so', at: now, user: true }; }
+      break;
+    }
     case 'break':
       if (b) {
         b.breakUntil = now + st.settings.breakMinutes * MIN;

@@ -37,3 +37,24 @@ test('Bodi speaks plainly', () => {
   }
   assert.equal(pickDriftLine({ site: 'YouTube', minLeft: 18, task: 'the intro' }, () => 0), "That's YouTube. 18 minutes left on the intro.");
 });
+
+import { isAllowlisted, neverSend, urlKey, aiDriftLine, DEFAULT_ALLOWLIST } from '../lib/core.js';
+test('allowlist: work site, Docs, Canvas pass; random sites do not', () => {
+  const work = 'https://www.example.edu/essay';
+  assert.ok(isAllowlisted('https://docs.google.com/document/d/1', work, DEFAULT_ALLOWLIST));
+  assert.ok(isAllowlisted('https://canvas.myuni.edu/courses/1', work, DEFAULT_ALLOWLIST));
+  assert.ok(isAllowlisted('https://notion.so/page', work, DEFAULT_ALLOWLIST));
+  assert.ok(isAllowlisted('https://library.example.edu/x', work, DEFAULT_ALLOWLIST));
+  assert.ok(isAllowlisted('https://www.google.com/search?q=x', work, DEFAULT_ALLOWLIST));
+  assert.ok(!isAllowlisted('https://www.google.com/maps', work, DEFAULT_ALLOWLIST));
+  assert.ok(!isAllowlisted('https://www.youtube.com/watch?v=1', work, DEFAULT_ALLOWLIST));
+});
+test('never send mail, banking, messaging; URL key drops the hash', () => {
+  assert.ok(neverSend('https://mail.google.com/mail/u/0'));
+  assert.ok(neverSend('https://online.mybank.com/login'));
+  assert.ok(!neverSend('https://www.youtube.com/watch?v=1'));
+  assert.equal(urlKey('https://a.com/x?y=1#frag'), 'https://a.com/x?y=1');
+});
+test('AI drift line is plain and short', () => {
+  assert.equal(aiDriftLine({ why: 'unrelated entertainment video', minLeft: 18, task: 'the intro' }), 'Unrelated entertainment video. 18 minutes left on the intro.');
+});
