@@ -1,5 +1,7 @@
 import { DEFAULT_SETTINGS, DEFAULT_ALLOWLIST, cleanList, dayKey } from '../lib/core.js';
 import { refreshUsage } from '../lib/ai.js';
+import { getToken, isConnected } from '../lib/google.js';
+import { track } from '../lib/track.js';
 const $ = (id) => document.getElementById(id);
 let settings = { ...DEFAULT_SETTINGS };
 let t;
@@ -43,6 +45,12 @@ async function paintUsage() {
   $('ai-on').addEventListener('change', () => save({ aiEnabled: $('ai-on').checked }));
   $('allow').addEventListener('change', () => save({ allowlist: cleanList($('allow').value.split('\n')) }).then(paint));
   $('allow-reset').addEventListener('click', () => save({ allowlist: null }).then(paint));
+  const paintG = async () => { $('g-state').textContent = (await isConnected()) ? 'Connected.' : 'Not connected.'; };
+  paintG();
+  $('g-connect').addEventListener('click', async () => {
+    try { await getToken(true); track('google_connected'); } catch (e) { $('g-state').textContent = "Couldn't connect. Try again."; return; }
+    paintG();
+  });
   await paintUsage();
   refreshUsage().then(paintUsage).catch(() => {}); // asks the server for the real count, if it's set up
   chrome.storage.onChanged.addListener((c) => { if (c.aiQuota) paintUsage(); });

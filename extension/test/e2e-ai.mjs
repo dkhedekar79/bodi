@@ -110,7 +110,12 @@ ok('redirect closed the random video');
 
 // 4. "It's for the task" overrides the AI for that page
 const rnd2 = await ctx.newPage();
-await sw.evaluate(async () => { const { block } = await chrome.storage.local.get('block'); block.unlocked = []; await chrome.storage.local.set({ block }); });
+for (let t = 0; t < 4; t++) { // a handler may overwrite our edit: retry until it sticks
+  await sleep(500);
+  await sw.evaluate(async () => { const { block } = await chrome.storage.local.get('block'); block.unlocked = []; await chrome.storage.local.set({ block }); });
+  await sleep(300);
+  if ((await sw.evaluate(async () => (await chrome.storage.local.get('block')).block.unlocked.length)) === 0) break;
+}
 await rnd2.goto(base + '/watch?v=3&t=Cat%20compilation'); await rnd2.bringToFront();
 await bubble(rnd2).waitFor({ state: 'attached', timeout: 14000 });
 await rnd2.evaluate(() => document.getElementById('bodi-root-7f3a').shadowRoot.querySelector('[data-id=ontask]').click());

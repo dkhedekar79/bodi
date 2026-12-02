@@ -33,11 +33,23 @@
       <input id="e-task" class="field" maxlength="60" placeholder="Econ essay" autocomplete="off">
       <label class="label" for="e-prompt" style="margin-top:12px">Paste the prompt or rubric</label>
       <textarea id="e-prompt" class="field" rows="5" placeholder="Discuss the main causes of inflation in the 2020s. 1200 words. Use three sources."></textarea>
+      <div class="two">
+        <div><label class="label" for="e-author" style="margin-top:12px">Your name</label><input id="e-author" class="field" maxlength="60" autocomplete="name" placeholder="Maya Chen"></div>
+        <div><label class="label" for="e-style" style="margin-top:12px">Style</label><select id="e-style" class="field"><option>MLA</option><option>APA</option></select></div>
+      </div>
+      <div class="two">
+        <div><label class="label" for="e-instr" style="margin-top:12px">Instructor</label><input id="e-instr" class="field" maxlength="60" placeholder="Prof. Alvarez"></div>
+        <div><label class="label" for="e-course" style="margin-top:12px">Course</label><input id="e-course" class="field" maxlength="60" placeholder="ENGL 102"></div>
+      </div>
       <label class="label" for="e-src" style="margin-top:12px">Source links <span class="opt">(one per line)</span></label>
       <textarea id="e-src" class="field" rows="3" placeholder="https://..."></textarea>
       <label class="check"><input type="checkbox" id="e-block" checked> Start a 45 minute block too</label>
       <p id="e-err" class="err" aria-live="polite"></p>
-      <div class="row"><button id="e-go" class="btn pri">Set me up</button><button id="e-back" class="btn ghost">Back</button></div>
+      <div id="e-ask" class="ask" hidden>
+        <p id="e-ask-text"></p>
+        <div class="row"><button id="e-yes" class="btn pri sm">Yes</button><button id="e-always" class="btn sm">Just do it from now on</button><button id="e-no" class="btn ghost sm">Not now</button></div>
+      </div>
+      <div class="row" id="e-btns"><button id="e-go" class="btn pri">Set me up</button><button id="e-back" class="btn ghost">Back</button></div>
     </div>
   </section>
 
@@ -61,7 +73,7 @@
 
   <section id="logsec" hidden>
     <h2 class="label">What I closed</h2>
-    <button id="undo-all" class="btn sm wide" hidden style="margin-bottom:8px">Bring them all back</button>
+    <button id="undo-all" class="btn sm wide" hidden style="margin-bottom:8px">Undo it all</button>
     <ul id="log"></ul>
   </section>
 

@@ -4,8 +4,9 @@ import {
   MODELS, INPUT_CAPS, MAX_TOKENS, EFFORT, LINES,
 } from './config.js';
 import {
-  PERSONA, CLASSIFY_SYSTEM, CLASSIFY_SCHEMA, OUTLINE_SYSTEM, OUTLINE_SCHEMA,
+  PERSONA, CLASSIFY_SYSTEM, CLASSIFY_SCHEMA, OUTLINE_SYSTEM,
 } from './prompts.js';
+import { toolDefs, CHAT_TOOLS } from './tools.js';
 
 export class AiFail extends Error {
   constructor(code, line) { super(code); this.code = code; this.line = line; }
@@ -68,13 +69,23 @@ export async function chat(client, input) {
   if (memory) system.push({ type: 'text', text: `What you remember about this user:\n${memory}`, cache_control: cache });
 
   const model = deep ? MODELS.smart : MODELS.fast;
-  const res = await client.messages.create({
+  const params = {
     model,
     max_tokens: MAX_TOKENS.chat,
     system,
     output_config: { effort: deep ? EFFORT.deepChat : EFFORT.chat },
     messages: turns,
-  });
+  };
+  // The model may ask the extension to do something. It only ever names a tool and fills in arguments.
+  // tool_choice stays auto: forcing a tool is rejected on these models.
+  if (input.actions) { params.tools = toolDefs(CHAT_TOOLS); params.tool_choice = { type: 'auto' }; }
+  const res = await client.messages.create(params);
+  if (input.actions && res.stop_reason === 'tool_use') {
+    const call = (res.content || []).find((b) => b.type === 'tool_use' && CHAT_TOOLS.includes(b.name));
+    const said = (res.content || []).find((b) => b.type === 'text');
+    if (call) return { data: { reply: ((said && said.text) || 'On it.').trim(), action: { name: call.name, args: call.input } }, usage: res.usage, model };
+    throw new AiFail('empty', LINES.upstream);
+  }
   return { data: { reply: readText(res).trim() }, usage: res.usage, model };
 }
 
@@ -87,10 +98,15 @@ export async function outline(client, input) {
     model: MODELS.smart,
     max_tokens: MAX_TOKENS.outline,
     system: [{ type: 'text', text: OUTLINE_SYSTEM, cache_control: cache }],
-    output_config: { effort: EFFORT.outline, format: { type: 'json_schema', schema: OUTLINE_SCHEMA } },
+    tools: toolDefs(['insert_outline']),
+    tool_choice: { type: 'auto' }, // forced tool choice is rejected on this model; the prompt tells it to call the tool
+    output_config: { effort: EFFORT.outline },
     messages: [{ role: 'user', content: `Assignment prompt or rubric:\n${prompt}\n\nSources:\n${sources.join('\n') || 'None given.'}` }],
   });
-  const j = readJson(res);
-  if (!j.thesis || !Array.isArray(j.sections)) throw new AiFail('bad_json', LINES.upstream);
-  return { data: j, usage: res.usage, model: MODELS.smart };
+  if (res.stop_reason === 'refusal') throw new AiFail('refused', LINES.refused);
+  if (res.stop_reason === 'max_tokens') throw new AiFail('truncated', LINES.upstream);
+  const call = (res.content || []).find((b) => b.type === 'tool_use' && b.name === 'insert_outline');
+  const o = call && call.input;
+  if (!o || !o.thesis || !Array.isArray(o.sections) || !o.sections.length) throw new AiFail('bad_json', LINES.upstream);
+  return { data: { ...o, action: { name: 'insert_outline', args: o } }, usage: res.usage, model: MODELS.smart };
 }

@@ -105,16 +105,38 @@ function setLen(n) {
 
 document.querySelectorAll('.chip').forEach((c) => c.addEventListener('click', () => setLen(+c.dataset.len)));
 $('undo-all').addEventListener('click', () => chrome.runtime.sendMessage({ type: 'undo-batch', batch: $('undo-all').dataset.batch }));
-$('to-setup').addEventListener('click', () => { setupOpen = true; $('e-prompt').focus(); render(); $('e-prompt').focus(); });
+$('to-setup').addEventListener('click', async () => {
+  try { const { essayProfile: p } = await chrome.storage.local.get('essayProfile'); if (p) { $('e-author').value = p.author || ''; $('e-style').value = p.style || 'MLA'; $('e-instr').value = p.instructor || ''; $('e-course').value = p.course || ''; } } catch (e) {}
+  setupOpen = true; $('e-prompt').focus(); render(); $('e-prompt').focus(); });
 $('e-back').addEventListener('click', () => { setupOpen = false; render(); });
-$('e-go').addEventListener('click', () => {
+const ESSAY_KINDS = ['create_doc', 'open', 'group', 'close_tabs', 'start'];
+async function submitEssay(consent) {
   const prompt = $('e-prompt').value.trim();
-  if (prompt.length < 20) { $('e-err').textContent = 'Paste the prompt or rubric first. A sentence or two is enough.'; return; }
+  const msg = {
+    type: 'setup-essay', consent, prompt, task: $('e-task').value.trim(), sources: $('e-src').value,
+    author: $('e-author').value.trim(), style: $('e-style').value, instructor: $('e-instr').value.trim(), course: $('e-course').value.trim(),
+    startBlock: $('e-block').checked,
+  };
+  try { await chrome.storage.local.set({ essayProfile: { author: msg.author, style: msg.style, instructor: msg.instructor, course: msg.course } }); } catch (e) {}
   // Open the side panel first, straight from the click, so Chrome counts it as the user's own action.
   try { if (myWindowId != null) chrome.sidePanel.open({ windowId: myWindowId }).catch(() => {}); } catch (e) {}
-  chrome.runtime.sendMessage({ type: 'setup-essay', task: $('e-task').value.trim(), prompt, sources: $('e-src').value, startBlock: $('e-block').checked, length: 45 });
-  setTimeout(() => window.close(), 150);
+  $('e-go').disabled = true; $('e-err').textContent = '';
+  const r = await chrome.runtime.sendMessage(msg);
+  $('e-go').disabled = false;
+  if (r && r.needsConsent) { $('e-ask-text').textContent = r.text; $('e-ask').hidden = false; $('e-btns').hidden = true; return; }
+  if (r && r.ok === false) { $('e-err').textContent = r.line || 'That did not work.'; return; }
+  if (r && r.line) { $('e-err').textContent = r.line; return; } // doc failed, tabs are set up: keep the popup open so they read why
+  window.close();
+}
+$('e-go').addEventListener('click', async () => {
+  if ($('e-prompt').value.trim().length < 20) { $('e-err').textContent = 'Paste the prompt or rubric first. A sentence or two is enough.'; return; }
+  const { consent } = await chrome.storage.local.get('consent');
+  const allSaid = ESSAY_KINDS.every((k) => consent && consent[k] === 'always');
+  submitEssay(allSaid ? 'always' : undefined);
 });
+$('e-yes').addEventListener('click', () => { $('e-ask').hidden = true; $('e-btns').hidden = false; submitEssay('once'); });
+$('e-always').addEventListener('click', () => { $('e-ask').hidden = true; $('e-btns').hidden = false; submitEssay('always'); });
+$('e-no').addEventListener('click', () => { $('e-ask').hidden = true; $('e-btns').hidden = false; });
 $('go').addEventListener('click', async () => {
   const task = $('task').value.trim();
   try { await chrome.storage.local.set({ lastTask: task, lastLen: len }); } catch (e) {}
