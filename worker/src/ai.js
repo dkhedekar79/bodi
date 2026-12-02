@@ -60,7 +60,7 @@ export async function chat(client, input) {
 
   // Volatile context goes in the last user turn, after every cache breakpoint.
   const left = Number.isFinite(+input.minLeft) ? `${Math.max(0, Math.round(+input.minLeft))} minutes left` : 'no block running';
-  const ctx = `<context>\nTask: ${clip(input.task, INPUT_CAPS.task) || 'not set'}\nTime: ${left}\nPage title: ${clip(input.pageTitle, INPUT_CAPS.pageTitle) || 'unknown'}\n</context>\n\n`;
+  const ctx = `<context>\nTask: ${clip(input.task, INPUT_CAPS.task) || 'not set'}\nTime: ${left}\nPage title: ${clip(input.pageTitle, INPUT_CAPS.pageTitle) || 'unknown'}${input.activity ? `\nActivity: ${clip(input.activity, 300)}` : ''}\n</context>\n\n`;
   const last = turns[turns.length - 1];
   turns[turns.length - 1] = { role: 'user', content: ctx + last.content };
 

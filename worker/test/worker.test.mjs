@@ -12,7 +12,7 @@ class FakeKV {
 }
 
 const ID = '123e4567-e89b-42d3-a456-426614174000';
-const env = () => ({ BODI_KV: new FakeKV(), SHARED_SECRET: 's3cret', ADMIN_TOKEN: 'adm', GROQ_API_KEY: 'x' });
+const env = (plan) => { const e = { BODI_KV: new FakeKV(), SHARED_SECRET: 's3cret', ADMIN_TOKEN: 'adm', GROQ_API_KEY: 'x' }; if (plan) e.BODI_KV.m.set('plan:' + ID, { v: plan }); return e; };
 const NOW = Date.UTC(2026, 11, 2, 12, 0, 0);
 const USAGE = { input_tokens: 700, output_tokens: 30, cache_read_input_tokens: 0, cache_creation_input_tokens: 0 };
 
@@ -34,7 +34,7 @@ test('rejects missing or wrong secret and bad install id', async () => {
 });
 
 test('classify: JSON in, JSON out, Haiku, low effort, structured output, excerpt capped', async () => {
-  const e = env(); const calls = [];
+  const e = env('free'); const calls = [];
   const res = await run(req('/classify', CL), e, fakeClient(textRes({ on_task: true, why: 'macro lecture on the essay topic' }), calls));
   const j = await res.json();
   assert.equal(j.ok, true); assert.equal(j.on_task, true);
@@ -47,7 +47,7 @@ test('classify: JSON in, JSON out, Haiku, low effort, structured output, excerpt
 });
 
 test('free plan: 20 classify calls, then the friendly line; outline is 0', async () => {
-  const e = env(); const c = fakeClient(textRes({ on_task: false, why: 'x' }));
+  const e = env('free'); const c = fakeClient(textRes({ on_task: false, why: 'x' }));
   for (let i = 0; i < PLANS.free.classify; i++) assert.equal((await run(req('/classify', CL), e, c, NOW + i * 6000)).status, 200);
   const over = await run(req('/classify', CL), e, c, NOW + 25 * 6000 + 60000);
   assert.equal(over.status, 429);

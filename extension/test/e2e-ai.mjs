@@ -56,7 +56,7 @@ let n = 0; const ok = (m) => console.log(`ok ${++n} ${m}`);
 await sw.evaluate(async (base) => {
   await chrome.storage.local.set({
     dev: { workerUrl: base, secret: 'test-secret' },
-    settings: { mode: 'redirect', redirectSeconds: 3, aiEnabled: true, blocklist: ['localhost/shorts'], allowlist: null },
+    settings: { mode: 'redirect', redirectSeconds: 3, aiEnabled: true, blocklist: ['localhost/shorts'], allowlist: ['127.0.0.1'] },
   });
 }, base);
 
@@ -140,7 +140,7 @@ ok('Shorts closed by local rules, zero AI calls');
 const wk = await ctx.newPage();
 await wk.goto(workBase + '/other?t=Another%20page%20on%20the%20work%20site'); await wk.bringToFront(); await sleep(6000);
 assert.equal(classifyCalls.length, before);
-ok('work tab\'s own site is never sent to the AI');
+ok('allowlisted sites are never sent to the AI');
 await wk.close();
 
 // 7. Settings show the count

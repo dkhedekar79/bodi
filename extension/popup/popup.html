@@ -13,8 +13,7 @@
     <div class="card">
       <label class="label" for="task">What are you getting done?</label>
       <input id="task" class="field" maxlength="60" placeholder="the intro" autocomplete="off">
-      <label class="label" for="tab" style="margin-top:12px">Work tab</label>
-      <select id="tab" class="field"></select>
+      <p class="hint">Bodi watches this whole window while you're locked in.</p>
       <label class="label" style="margin-top:12px">How long</label>
       <div class="chips" id="lens" role="radiogroup" aria-label="Block length">
         <button class="chip" data-len="25" role="radio">25 min</button>
@@ -70,6 +69,11 @@
     <div><b id="s-locked">0</b><span>min locked in</span></div>
     <div><b id="s-off">0</b><span>min off task</span></div>
     <div><b id="s-streak">0</b><span id="s-streak-l">day streak</span></div>
+  </section>
+
+  <section id="now" class="card nowcard" hidden>
+    <div class="nowline"><span class="dot" aria-hidden="true"></span><span id="now-text"></span></div>
+    <ul id="top-sites" aria-label="Where today's time went"></ul>
   </section>
 
   <section id="logsec" hidden>

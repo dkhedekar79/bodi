@@ -1,8 +1,8 @@
 import '../bodi/bodi.js';
-import { streak, minLeft, msToMin, dayKey, emptyDay, LINES, LENGTHS } from '../lib/core.js';
+import { streak, minLeft, msToMin, dayKey, emptyDay, LINES, LENGTHS, topSites } from '../lib/core.js';
 
 const $ = (id) => document.getElementById(id);
-let state = { block: null, stats: {}, days: [], log: [] };
+let state = { block: null, stats: {}, days: [], log: [], activity: {}, track: {} };
 let len = 25;
 let faceState = '';
 let setupOpen = false;
@@ -21,8 +21,8 @@ const fmt = (ms) => {
 };
 
 async function read() {
-  const d = await chrome.storage.local.get(['block', 'stats', 'days', 'log']);
-  state = { block: d.block || null, stats: d.stats || {}, days: d.days || [], log: d.log || [] };
+  const d = await chrome.storage.local.get(['block', 'stats', 'days', 'log', 'activity', 'track']);
+  state = { block: d.block || null, stats: d.stats || {}, days: d.days || [], log: d.log || [], activity: d.activity || {}, track: d.track || {} };
 }
 
 function render() {
@@ -53,7 +53,25 @@ function render() {
     setFace(setupOpen ? 'setup' : [3, 7, 14, 30, 50, 100, 365].includes(st) ? 'streak' : 'idle');
     $('say').textContent = LINES.idle;
   }
+  renderNow(now);
   renderLog();
+}
+
+function renderNow(now) {
+  const t = state.track || {};
+  const top = topSites(state.activity[dayKey(now)], 4).filter((x) => x.ms >= 60000);
+  $('now').hidden = !t.host && !top.length;
+  $('now-text').textContent = t.host ? `On ${t.host} for ${Math.max(1, Math.round((now - (t.tabSince || now)) / 60000))} min` : 'Nothing open right now';
+  const ul = $('top-sites');
+  ul.innerHTML = '';
+  const max = top.length ? top[0].ms : 1;
+  for (const x of top) {
+    const li = document.createElement('li');
+    const a = document.createElement('span'); a.textContent = x.host;
+    const b = document.createElement('span'); b.textContent = `${Math.round(x.ms / 60000)} min`;
+    const bar = document.createElement('i'); const f = document.createElement('b'); f.style.width = Math.max(4, Math.round((x.ms / max) * 100)) + '%'; bar.append(f);
+    li.append(a, b, bar); ul.append(li);
+  }
 }
 
 function renderLog() {
@@ -83,20 +101,6 @@ function renderLog() {
     }
     ul.append(li);
   }
-}
-
-async function fillTabs() {
-  const tabs = await chrome.tabs.query({ currentWindow: true });
-  const cur = tabs.find((t) => t.active);
-  const sel = $('tab');
-  sel.innerHTML = '';
-  for (const t of tabs) {
-    const o = document.createElement('option');
-    o.value = t.id;
-    o.textContent = (t.id === cur?.id ? 'This tab: ' : '') + (t.title || t.url || 'New tab').slice(0, 46);
-    sel.append(o);
-  }
-  if (cur) sel.value = cur.id;
 }
 
 function setLen(n) {
@@ -141,7 +145,7 @@ $('e-no').addEventListener('click', () => { $('e-ask').hidden = true; $('e-btns'
 $('go').addEventListener('click', async () => {
   const task = $('task').value.trim();
   try { await chrome.storage.local.set({ lastTask: task, lastLen: len }); } catch (e) {}
-  await chrome.runtime.sendMessage({ type: 'start', task, workTabId: +$('tab').value, length: len });
+  await chrome.runtime.sendMessage({ type: 'start', task, windowId: myWindowId ?? undefined, length: len });
   await read(); render();
 });
 $('task').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('go').click(); });
@@ -159,7 +163,6 @@ chrome.storage.onChanged.addListener(async () => { await read(); render(); });
   if (saved.lastTask) $('task').value = saved.lastTask;
   setLen(LENGTHS.includes(saved.lastLen) ? saved.lastLen : 25);
   try { myWindowId = (await chrome.windows.getCurrent()).id; } catch (e) {}
-  await fillTabs();
   await read(); render();
   setInterval(render, 1000);
   if (!state.block) $('task').focus();

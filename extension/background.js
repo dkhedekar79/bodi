@@ -3,7 +3,7 @@
 // and every handler runs through one queue so reads and writes never overlap.
 import {
   DEFAULT_SETTINGS, DEFAULT_ALLOWLIST, matchBlocklist, hostOf, siteName, pickDriftLine, LINES,
-  dayKey, streak, minLeft, msToMin, emptyDay, urlKey, isAllowlisted, neverSend, aiDriftLine, parseSources, deriveTask, shortTitle, siteCategory,
+  dayKey, streak, minLeft, msToMin, emptyDay, addActivity, activitySummary, urlKey, isAllowlisted, neverSend, aiDriftLine, parseSources, deriveTask, shortTitle, siteCategory,
 } from './lib/core.js';
 import { ready as bodiReady, bodiAsset } from './bodi/bodi.js';
 import { classifyPage, chatReply, outlineRequest, installId } from './lib/ai.js';
@@ -20,7 +20,7 @@ const MIN = 60000;
 
 // ---------- state ----------
 async function load() {
-  const d = await store.get(['block', 'settings', 'stats', 'days', 'log', 'track']);
+  const d = await store.get(['block', 'settings', 'stats', 'days', 'log', 'track', 'activity']);
   return {
     block: d.block || null,
     settings: { ...DEFAULT_SETTINGS, ...(d.settings || {}) },
@@ -28,6 +28,7 @@ async function load() {
     days: d.days || [],
     log: d.log || [],
     track: d.track || { at: 0, off: false, offOutside: 0 },
+    activity: d.activity || {},
   };
 }
 
@@ -37,7 +38,9 @@ async function commit(st) {
   const keys = Object.keys(st.stats).sort();
   while (keys.length > 120) delete st.stats[keys.shift()];
   st.days = st.days.slice(-400);
-  await store.set({ block: st.block, stats: st.stats, days: st.days, log: st.log, track: st.track });
+  const adays = Object.keys(st.activity).sort();
+  while (adays.length > 30) delete st.activity[adays.shift()];
+  await store.set({ block: st.block, stats: st.stats, days: st.days, log: st.log, track: st.track, activity: st.activity });
   updateBadge(st);
 }
 
@@ -73,6 +76,21 @@ function updateBadge(st, now = Date.now()) {
 
 // ---------- time accounting ----------
 // Attributes the time since the last event to whatever was true then.
+// Away detection: no activity is counted while the computer is idle or locked.
+let idleState = 'active';
+try { chrome.idle.setDetectionInterval(60); chrome.idle.onStateChanged.addListener((s) => { idleState = s; }); } catch (e) { /* idle API unavailable */ }
+
+// Which tab is in front right now. Only the site's name is kept (never the full address), and it stays on this device.
+function setTrackTab(st, tab, now) {
+  const t = st.track;
+  t.off = isOffTask(st, tab);
+  const host = tab && tab.url && /^https?:/.test(tab.url) && !tab.incognito ? hostOf(tab.url) : '';
+  if (!tab || tab.id !== t.tabId || host !== t.host) { t.tabSince = now; if (t.tabId != null && tab && tab.id !== t.tabId) t.switches = (t.switches || 0) + 1; }
+  t.tabId = tab ? tab.id : null;
+  t.host = host;
+  t.cat = host ? siteCategory(tab.url) : '';
+}
+
 function account(st, now) {
   const t = st.track;
   if (t.at) {
@@ -82,6 +100,7 @@ function account(st, now) {
     const running = b && !b.paused && now <= b.endsAt + 5000;
     const onBreak = b && now < (b.breakUntil || 0);
     if (running && !onBreak) day.locked += dt;
+    if (t.host && idleState === 'active') addActivity(st.activity, dayKey(now), t.host, t.cat, dt, running && !onBreak ? b.task : null);
     if (t.off) {
       if (running && !onBreak) { day.off += dt; b.offMs = (b.offMs || 0) + dt; }
       else if (!b) { day.off += dt; t.offOutside = (t.offOutside || 0) + dt; }
@@ -102,7 +121,7 @@ function verdictFor(st, tab) {
 
 function isOffTask(st, tab) {
   if (!tab || !tab.url) return false;
-  if (st.block && tab.id === st.block.workTabId) return false;
+  if (st.block && st.block.windowId != null && tab.windowId !== st.block.windowId) return false; // other windows aren't shared
   if (matchBlocklist(tab.url, st.settings.blocklist)) return true;
   const v = verdictFor(st, tab);
   return !!(v && v.on_task === false);
@@ -146,14 +165,15 @@ async function intervene(st, tab, now, force = false) {
   if (!tab) return;
   const seen = await shown();
   const b = st.block;
-  const isWork = b && tab.id === b.workTabId;
+  const isWork = false; // there is no work tab: the whole shared window is watched
+  const otherWindow = !!(b && b.windowId != null && tab.windowId !== b.windowId);
   const hit = tab.url ? matchBlocklist(tab.url, st.settings.blocklist) : null;
   const ver = !hit && !isWork ? verdictFor(st, tab) : null;
   const aiOff = !!(ver && ver.on_task === false);
 
-  if ((!hit && !aiOff) || isWork) {
+  if ((!hit && !aiOff) || isWork || otherWindow) {
     if (seen[tab.id]) { if (seen[tab.id].kind === 'drift' && !seen[tab.id].acted) track('nudge_action', { action: 'ignore' }); delete seen[tab.id]; await setShown(seen); hideOnTab(tab.id); }
-    if (b && !isWork && !hit && !ver) await maybeAskAi(st, tab, now);
+    if (b && !otherWindow && !hit && !ver) await maybeAskAi(st, tab, now);
     return;
   }
   if (!b) return; // outside a block we only do check-ins (see tick)
@@ -213,8 +233,7 @@ async function maybeAskAi(st, tab, now) {
   const key = urlKey(tab.url);
   if ((b.verdicts || {})[key] || pendingAi.has(key)) return;
   if (neverSend(tab.url)) return;
-  const work = b.workTabId != null ? await chrome.tabs.get(b.workTabId).catch(() => null) : null;
-  if (isAllowlisted(tab.url, work && work.url, set.allowlist || DEFAULT_ALLOWLIST)) return;
+  if (isAllowlisted(tab.url, null, set.allowlist || DEFAULT_ALLOWLIST)) return;
   const { aiOffDay } = await store.get('aiOffDay');
   if (aiOffDay === dayKey(now)) return; // out of checks for today
 
@@ -275,14 +294,11 @@ async function closeAndReturn(st, tabId, now) {
   const entry = entryFor(st, tab);
   st.log.unshift({ id: newId(), ts: now, type: 'closed', url: tab.url, title: tab.title || host, host, entry, tabId, blockAt: b ? b.startedAt : 0 });
 
-  let work = null;
-  if (b && b.workTabId != null && b.workTabId !== tabId) {
-    try { work = await chrome.tabs.get(b.workTabId); } catch (e) { work = null; }
-  }
-  if (!work) {
-    const others = (await chrome.tabs.query({ windowId: tab.windowId })).filter((t) => t.id !== tabId);
-    work = others.find((t) => !matchBlocklist(t.url || '', st.settings.blocklist)) || others[0] || null;
-  }
+  // Back to what you were doing: the most recently used tab in this window that isn't a distraction.
+  const others = (await chrome.tabs.query({ windowId: tab.windowId })).filter((t) => t.id !== tabId);
+  const calm = others.filter((t) => !matchBlocklist(t.url || '', st.settings.blocklist) && (((b && b.verdicts) || {})[urlKey(t.url || '')] || {}).on_task !== false);
+  const byUse = (xs) => xs.sort((x, y) => (y.lastAccessed || 0) - (x.lastAccessed || 0))[0] || null;
+  const work = byUse(calm.filter((t) => /^https?:/.test(t.url || ''))) || byUse(calm) || others[0] || null;
   if (work) {
     await chrome.windows.update(work.windowId, { focused: true }).catch(() => {});
     await chrome.tabs.update(work.id, { active: true }).catch(() => {});
@@ -312,12 +328,13 @@ function resumeBlock(st, now) {
   return true;
 }
 
-async function startBlock(st, { task, workTabId, length }, now) {
+async function startBlock(st, { task, length, windowId }, now) {
   if (st.block) return;
+  if (windowId == null) { try { windowId = (await chrome.windows.getLastFocused()).id; } catch (e) { windowId = null; } }
   const len = Math.max(1, Math.round(length || 25));
   st.block = {
     task: (task || '').trim() || 'your work',
-    workTabId: workTabId ?? null,
+    windowId: windowId ?? null, // the shared window: Bodi watches all of it, and only it
     length: len,
     startedAt: now,
     endsAt: now + len * MIN,
@@ -388,7 +405,7 @@ async function tick(now = Date.now()) {
     await showHalfway(st, now);
   }
   const tab = await activeTab();
-  st.track.off = isOffTask(st, tab);
+  setTrackTab(st, tab, now);
   if (tab && st.block) await intervene(st, tab, now);
   await maybeCheckin(st, tab, now);
   await commit(st);
@@ -425,7 +442,7 @@ async function onTabEvent(_tabId, now = Date.now()) {
   const st = await load();
   account(st, now);
   const tab = await activeTab();
-  st.track.off = isOffTask(st, tab);
+  setTrackTab(st, tab, now);
   if (tab) await intervene(st, tab, now);
   await maybeCheckin(st, tab, now);
   await commit(st);
@@ -450,7 +467,7 @@ chrome.alarms.onAlarm.addListener((a) => serial(async () => {
     const st = await load();
     account(st, now);
     const tab = await activeTab();
-    st.track.off = isOffTask(st, tab);
+    setTrackTab(st, tab, now);
     if (tab && st.block) await intervene(st, tab, now, true);
     await commit(st);
   }
@@ -531,7 +548,7 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
       default:
         result = { ok: false };
     }
-    st.track.off = isOffTask(st, await activeTab());
+    setTrackTab(st, await activeTab(), now);
     await commit(st);
     reply(result);
   });
@@ -572,9 +589,7 @@ async function bubbleAction(st, id, tabId, now, auto) {
       break;
     case 'start20': {
       if (b) break;
-      const tabs = await chrome.tabs.query({ lastFocusedWindow: true });
-      const work = tabs.find((t) => t.id !== tabId && t.url && !matchBlocklist(t.url, st.settings.blocklist)) || null;
-      await startBlock(st, { task: 'getting back on track', workTabId: work ? work.id : null, length: 20 }, now);
+      await startBlock(st, { task: 'getting back on track', length: 20 }, now);
       st.track.off = false;
       const tab = tabId != null ? await chrome.tabs.get(tabId).catch(() => null) : null;
       if (tab) await intervene(st, tab, now, true);
@@ -584,7 +599,7 @@ async function bubbleAction(st, id, tabId, now, auto) {
       if (b) break;
       const last = (await store.get('lastBlock')).lastBlock;
       const tab = await activeTab();
-      await startBlock(st, { task: last ? last.task : '', workTabId: tab ? tab.id : null, length: last ? last.length : 25 }, now);
+      await startBlock(st, { task: last ? last.task : '', windowId: tab ? tab.windowId : undefined, length: last ? last.length : 25 }, now);
       break;
     }
     case 'unlockStart':
@@ -679,7 +694,7 @@ async function closeAllBut(st, keywords, senderTab, now) {
   const matches = tabs.filter((t) => words.some((w) => tabMatches(w, t)));
   if (!matches.length) return `I don't see any ${keyword} tabs, so I closed nothing.`;
   const keep = new Set(matches.map((t) => t.id));
-  tabs.filter((t) => t.pinned || (senderTab && t.id === senderTab.id) || (b && t.id === b.workTabId)).forEach((t) => keep.add(t.id));
+  tabs.filter((t) => t.pinned || (senderTab && t.id === senderTab.id)).forEach((t) => keep.add(t.id));
   const toClose = tabs.filter((t) => !keep.has(t.id));
   if (!toClose.length) return `Nothing else is open besides ${keyword}.`;
   const batch = newId();
@@ -718,6 +733,7 @@ async function chatAi(msg, senderTab) {
     pageTitle: senderTab ? senderTab.title : '',
     messages,
     deep: !!(last && wantsDeep(last.content)),
+    activity: st.settings.chatActivity === false ? '' : activitySummary(st.activity[dayKey(Date.now())], st.track, Date.now()),
   });
   if (r.ok) return { ok: true, reply: r.reply, action: r.action || null };
   const line = r.code === 'unconfigured' ? "I can't reach my brain yet. The timer and blocking work fine." : r.line || 'I lost my train of thought. Try me again in a minute.';
@@ -840,7 +856,7 @@ async function runAction(name, rawArgs, ctx = {}) {
       if (st.block) reply = 'A block is already running.';
       else {
         const tab = ctx.senderTab || (await activeTab());
-        await startBlock(st, { task: args.task, workTabId: tab ? tab.id : null, length: args.minutes }, now);
+        await startBlock(st, { task: args.task, windowId: tab ? tab.windowId : undefined, length: args.minutes }, now);
         logAction(st, now, batch, name, `${args.minutes} min block`, { kind: 'end_block', startedAt: st.block.startedAt });
         reply = `Started a ${args.minutes} minute block on ${args.task}.`;
       }
@@ -987,7 +1003,7 @@ async function setupEssay(msg) {
 
     let blockStarted = false;
     if (startBlk && !st.block) {
-      await startBlock(st, { task, workTabId: docTab ? docTab.id : (srcTabs[0] ? srcTabs[0].id : null), length: 45 }, now);
+      await startBlock(st, { task, windowId: docTab ? docTab.windowId : undefined, length: 45 }, now);
       logAction(st, now, batch, 'start_block', '45 min block', { kind: 'end_block', startedAt: st.block.startedAt });
       blockStarted = true;
     }

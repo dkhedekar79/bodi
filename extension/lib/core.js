@@ -17,6 +17,7 @@ export const DEFAULT_SETTINGS = {
   snoozeMinutes: 2,
   breakMinutes: 5,
   lockCooldownSeconds: 60,
+  chatActivity: true, // lets Bodi's chat know which sites you've spent time on today (site names only)
   shareUsage: true, // anonymous usage events. Never URLs or page text. Switch off in Settings.
   aiEnabled: false, // off until the user turns it on: it sends page text to Bodi's server
   allowlist: null, // null = use DEFAULT_ALLOWLIST
@@ -282,4 +283,31 @@ export function cleanTrack(event, props) {
     else if (typeof v === 'string' && SAFE_WORD.test(v)) out[k] = v;
   }
   return out;
+}
+
+// ---------- activity: what you've been doing, kept on this device ----------
+// Only site names and minutes. Never page addresses, titles or content. Used for stats, and (if allowed) as chat context.
+export function addActivity(activity, day, host, cat, ms, task) {
+  const d = activity[day] || (activity[day] = { sites: {}, tasks: {} });
+  const e = d.sites[host] || (d.sites[host] = { ms: 0, cat: cat || 'other' });
+  e.ms += ms;
+  if (task) d.tasks[task] = (d.tasks[task] || 0) + ms;
+  const names = Object.keys(d.sites);
+  if (names.length > 150) { // keep the busiest 100
+    names.sort((a, b) => d.sites[b].ms - d.sites[a].ms).slice(100).forEach((n) => delete d.sites[n]);
+  }
+}
+
+export function topSites(day, n = 5) {
+  if (!day) return [];
+  return Object.entries(day.sites).map(([host, v]) => ({ host, ms: v.ms, cat: v.cat })).sort((a, b) => b.ms - a.ms).slice(0, n);
+}
+
+// One short line for the chat model: "Today: docs.google.com 42m, youtube.com 12m. Now on youtube.com (video) for 6m."
+export function activitySummary(day, track, now = Date.now()) {
+  const top = topSites(day, 5).filter((s) => s.ms >= 60000);
+  const parts = [];
+  if (top.length) parts.push('Today: ' + top.map((s) => `${s.host} ${Math.round(s.ms / 60000)}m`).join(', ') + '.');
+  if (track && track.host) parts.push(`Now on ${track.host}${track.cat && track.cat !== 'other' ? ` (${track.cat})` : ''} for ${Math.max(1, Math.round((now - (track.tabSince || now)) / 60000))}m.`);
+  return parts.join(' ').slice(0, 300);
 }

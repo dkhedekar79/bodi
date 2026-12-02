@@ -18,7 +18,9 @@ export const PLANS = {
   free: { classify: 20, chat: 0, outline: 0, deep: 0, maxCostUsd: 0.004 },
   pilot: { classify: 200, chat: 50, outline: 5, deep: 5, maxCostUsd: 0.033 },
 };
-export const DEFAULT_PLAN = 'free';
+// While Bodi is in testing, everyone gets the pilot allowance. Groq is cheap, and the per-day dollar cap still applies.
+// Switch back to 'free' at launch.
+export const DEFAULT_PLAN = 'pilot';
 
 export const RATE_LIMIT = { perMinute: 12 };
 

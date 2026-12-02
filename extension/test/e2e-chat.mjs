@@ -111,12 +111,12 @@ await sw.evaluate(async (base) => { for (const t of await chrome.tabs.query({}))
 await ask(page, 'close everything but Docs'); await sleep(1500);
 const left = ctx.pages().map((p) => p.url()).filter((u) => u.startsWith(base));
 assert.ok(!left.some((u) => u.includes('/a?') || u.includes('/b?')), left.join(','));
-assert.ok(left.some((u) => u.includes('/d?')) && left.some((u) => u.includes('/essay')) && left.some((u) => u.includes('/docs')));
+assert.ok(left.some((u) => u.includes('/d?')) && left.some((u) => u.includes('/docs')) && !left.some((u) => u.includes('/essay')), 'no work tab is protected any more: only matches, pinned tabs and this tab stay');
 m = await msgs(page);
-assert.match(m[m.length - 1], /^Closed 2 tabs\. Say 'undo'/);
+assert.match(m[m.length - 1], /^Closed 3 tabs\. Say 'undo'/);
 assert.equal(chatCalls.length, 2);
 await shot(page, 'chat-02-close-all');
-ok('"close everything but Docs" kept docs, work tab and this tab, closed 2, no AI call');
+ok('"close everything but Docs" kept docs and this tab, closed the rest (no work tab), no AI call');
 
 await ask(page, 'undo'); await sleep(1500);
 const back = ctx.pages().map((p) => p.url()).filter((u) => u.startsWith(base));

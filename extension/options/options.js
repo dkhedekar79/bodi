@@ -22,6 +22,7 @@ function paint() {
   $('checkin').value = settings.checkinMinutes;
   $('ai-on').checked = !!settings.aiEnabled;
   $('share').checked = settings.shareUsage !== false;
+  $('chat-act').checked = settings.chatActivity !== false;
   $('allow').value = (settings.allowlist || DEFAULT_ALLOWLIST).join('\n');
 }
 
@@ -41,6 +42,7 @@ async function paintUsage() {
     const n = Math.min(120, Math.max(5, +$('checkin').value || 25));
     save({ checkinMinutes: n }).then(paint);
   });
+  $('chat-act').addEventListener('change', () => save({ chatActivity: $('chat-act').checked }));
   $('share').addEventListener('change', () => save({ shareUsage: $('share').checked }));
   $('ai-on').addEventListener('change', () => save({ aiEnabled: $('ai-on').checked }));
   $('allow').addEventListener('change', () => save({ allowlist: cleanList($('allow').value.split('\n')) }).then(paint));
