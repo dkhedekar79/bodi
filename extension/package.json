@@ -8,7 +8,10 @@
     "e2e": "node test/e2e.mjs",
     "e2e-ai": "node test/e2e-ai.mjs",
     "e2e-chat": "node test/e2e-chat.mjs",
-    "e2e-setup": "node test/e2e-setup.mjs --runs 20",
+    "e2e-track": "node test/e2e-track.mjs",
+    "e2e-api": "node test/e2e-api.mjs --runs 20",
+    "e2e-actions": "node test/e2e-actions.mjs",
+    "sync-tools": "cp ../worker/src/tools.js lib/tools.js",
     "icons": "python3 ../scripts/make_brand_outputs.py",
     "bodi:sync": "node ../scripts/sync-bodi.mjs"
   },

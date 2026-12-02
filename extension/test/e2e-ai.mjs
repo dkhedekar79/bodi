@@ -45,6 +45,9 @@ if (!sw) sw = await ctx.waitForEvent('serviceworker');
 sw.on('console', (m) => { if (m.type() === 'error') errors.push('sw: ' + m.text()); });
 const id = new URL(sw.url()).host;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+// On a fresh install Bodi opens his welcome page. Close it so it can't get in the way of the test.
+const closeWelcome = async () => { for (let i = 0; i < 20; i++) { const w = ctx.pages().find((p) => p.url().includes('welcome.html')); if (w) { await w.close(); return; } await sleep(250); } };
+await closeWelcome();
 const bubble = (p) => p.locator('#bodi-root-7f3a');
 const say = (p) => p.evaluate(() => document.getElementById('bodi-root-7f3a').shadowRoot.getElementById('t').textContent);
 const shot = async (p, n) => { await sleep(700); if (shotsDir) await p.screenshot({ path: `${shotsDir}/${n}.png` }); };
@@ -107,7 +110,12 @@ ok('redirect closed the random video');
 
 // 4. "It's for the task" overrides the AI for that page
 const rnd2 = await ctx.newPage();
-await sw.evaluate(async () => { const { block } = await chrome.storage.local.get('block'); block.unlocked = []; await chrome.storage.local.set({ block }); });
+for (let t = 0; t < 4; t++) { // a handler may overwrite our edit: retry until it sticks
+  await sleep(500);
+  await sw.evaluate(async () => { const { block } = await chrome.storage.local.get('block'); block.unlocked = []; await chrome.storage.local.set({ block }); });
+  await sleep(300);
+  if ((await sw.evaluate(async () => (await chrome.storage.local.get('block')).block.unlocked.length)) === 0) break;
+}
 await rnd2.goto(base + '/watch?v=3&t=Cat%20compilation'); await rnd2.bringToFront();
 await bubble(rnd2).waitFor({ state: 'attached', timeout: 14000 });
 await rnd2.evaluate(() => document.getElementById('bodi-root-7f3a').shadowRoot.querySelector('[data-id=ontask]').click());

@@ -25,8 +25,9 @@
     $('#wl-link').value=link;
     $('#sh-x').href='https://x.com/intent/post?text='+encodeURIComponent(msg)+'&url='+encodeURIComponent(link);
     $('#sh-wa').href='https://wa.me/?text='+encodeURIComponent(msg+' '+link);
-    $('#sh-more').onclick=async()=>{if(navigator.share){try{await navigator.share({title:'Bodi',text:msg,url:link});}catch(e){}}else $('#wl-copy').click();};
-    $('#wl-copy').onclick=async()=>{const i=$('#wl-link');try{await navigator.clipboard.writeText(i.value);}catch(e){i.select();document.execCommand&&document.execCommand('copy');}$('#wl-copy').textContent='Copied';setTimeout(()=>$('#wl-copy').textContent='Copy link',1800);};
+    $('#sh-x').onclick=()=>track('share_click',{channel:'post'});$('#sh-wa').onclick=()=>track('share_click',{channel:'whatsapp'});
+    $('#sh-more').onclick=async()=>{if(navigator.share)track('share_click',{channel:'native'});if(navigator.share){try{await navigator.share({title:'Bodi',text:msg,url:link});}catch(e){}}else $('#wl-copy').click();};
+    $('#wl-copy').onclick=async()=>{track('share_click',{channel:'copy'});const i=$('#wl-link');try{await navigator.clipboard.writeText(i.value);}catch(e){i.select();document.execCommand&&document.execCommand('copy');}$('#wl-copy').textContent='Copied';setTimeout(()=>$('#wl-copy').textContent='Copy link',1800);};
   }
 
   async function showJoined(){
@@ -62,7 +63,7 @@
     const r=await send({stage:'email',plan:'free',email:v,name:$('#wl-name').value.trim(),at:new Date().toISOString()});
     if(r&&r.error==='rate'){go.classList.remove('is-busy');go.innerHTML=label;err.textContent='Too many attempts. Wait a few minutes and try again.';err.hidden=false;return;}
     if(r&&r.ok===false){go.classList.remove('is-busy');go.innerHTML=label;err.textContent='Something went wrong. Check your connection and try again.';err.hidden=false;return;}
-    markJoined('free',v);
+    markJoined('free',v);track('waitlist_join',{via:'waitlist_page',existing:!!(r&&r.existing)});
     history.replaceState(null,'','?'+(r&&r.existing?'back=1':'welcome=1'));
     location.reload();
   });

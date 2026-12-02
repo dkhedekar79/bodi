@@ -33,3 +33,5 @@ textarea.field{resize:vertical;font-size:13px}
 .clock{position:relative}
 .timer-bodi{position:absolute;right:8px;top:8px}
 footer bodi-sprite{margin-bottom:-4px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ask{margin-top:10px;background:#FFF1E8;border-radius:12px;padding:10px 12px}.ask p{font-weight:600;font-size:12.5px;margin-bottom:8px}.ask .row{margin-top:0;flex-wrap:wrap}

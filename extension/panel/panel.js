@@ -9,8 +9,15 @@ function render() {
   const e = essay;
   $('sprite').setAttribute('moment', !e ? 'idle' : e.status === 'ready' ? 'recipe-saved' : e.status === 'error' ? 'error' : 'ai-thinking');
   $('sub').textContent = e ? e.task : '';
-  $('undo').hidden = !(e && e.closed && e.batch);
-  if (e && e.closed) $('closedline').textContent = `I closed ${e.closed} ${e.closed === 1 ? 'tab' : 'tabs'} that weren't for this.`;
+  $('undo').hidden = !(e && e.batch);
+  if (e && e.batch) {
+    const bits = [];
+    if (e.docId) bits.push('made your doc');
+    if (e.sources && e.sources.length) bits.push(`opened ${e.sources.length} ${e.sources.length === 1 ? 'source' : 'sources'}`);
+    if (e.closed) bits.push(`closed ${e.closed} ${e.closed === 1 ? 'tab' : 'tabs'}`);
+    if (e.blockStarted) bits.push('started a block');
+    $('closedline').textContent = `I ${bits.join(', ') || 'set things up'}. One click undoes all of it.`;
+  }
   if (!e) return show('empty');
   if (e.status === 'working') return show('working');
   if (e.status === 'error') { $('errline').textContent = e.line; return show('error'); }
@@ -40,7 +47,7 @@ $('copy').addEventListener('click', async () => {
 });
 $('undobtn').addEventListener('click', async () => {
   await chrome.runtime.sendMessage({ type: 'undo-batch', batch: essay.batch });
-  essay = { ...essay, closed: 0, batch: null };
+  essay = { ...essay, closed: 0, batch: null, docId: null };
   await chrome.storage.local.set({ essay });
 });
 

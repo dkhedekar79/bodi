@@ -17,6 +17,7 @@ export const DEFAULT_SETTINGS = {
   snoozeMinutes: 2,
   breakMinutes: 5,
   lockCooldownSeconds: 60,
+  shareUsage: true, // anonymous usage events. Never URLs or page text. Switch off in Settings.
   aiEnabled: false, // off until the user turns it on: it sends page text to Bodi's server
   allowlist: null, // null = use DEFAULT_ALLOWLIST
 };
@@ -232,4 +233,53 @@ export function shortTitle(s, n = 30) {
   const t = String(s || '').trim();
   if (t.length <= n) return t;
   return t.slice(0, n).replace(/\s+\S*$/, '').replace(/[\s,;:.-]+$/, '') + '…';
+}
+
+// ---------- anonymous usage tracking (PostHog) ----------
+
+// Coarse category only. The address itself is never sent.
+export function siteCategory(url) {
+  const h = hostOf(url);
+  const is = (...xs) => xs.some((x) => h === x || h.endsWith('.' + x));
+  if (is('youtube.com', 'youtu.be', 'netflix.com', 'twitch.tv', 'vimeo.com', 'tiktok.com', 'disneyplus.com', 'hulu.com', 'primevideo.com')) return 'video';
+  if (is('instagram.com', 'facebook.com', 'x.com', 'twitter.com', 'reddit.com', 'snapchat.com', 'discord.com', 'threads.net', 'linkedin.com', 'pinterest.com')) return 'social';
+  if (is('bbc.com', 'bbc.co.uk', 'cnn.com', 'nytimes.com', 'theguardian.com', 'washingtonpost.com', 'reuters.com', 'news.google.com', 'foxnews.com', 'bloomberg.com') || /^news\./.test(h)) return 'news';
+  return 'other';
+}
+
+// Every event Bodi may send, and the only properties each may carry. Anything else is dropped.
+// Values must be numbers, booleans or short plain words. A value that could be a URL or page text is dropped.
+export const TRACK_EVENTS = {
+  install: [],
+  onboarding_step: ['step', 'name'],
+  google_connected: [],
+  lock_in_start: ['length'],
+  block_complete: ['length', 'minutes_off'],
+  block_abandon: ['minutes_done', 'length'],
+  drift_detected: ['source', 'category'],
+  nudge_shown: ['kind', 'mode'],
+  nudge_action: ['action', 'seconds'],
+  redirect: ['seconds'],
+  lock: [],
+  unlock_early: [],
+  action_run: ['tool', 'success'],
+  undo: ['action'],
+  setup_run: ['recipe', 'success', 'error'],
+  chat_open: [],
+  chat_sent: ['local', 'deep', 'command'],
+  ai_call: ['endpoint', 'model', 'input_tokens', 'output_tokens', 'cost_usd'],
+};
+const SAFE_WORD = /^[A-Za-z0-9_\- ]{1,40}$/; // no dots, slashes or colons: so no URLs, paths or sentences of page text
+
+export function cleanTrack(event, props) {
+  const allowed = TRACK_EVENTS[event];
+  if (!allowed) return null;
+  const out = {};
+  for (const k of allowed) {
+    const v = (props || {})[k];
+    if (typeof v === 'number' && Number.isFinite(v)) out[k] = Math.round(v * 1e6) / 1e6;
+    else if (typeof v === 'boolean') out[k] = v;
+    else if (typeof v === 'string' && SAFE_WORD.test(v)) out[k] = v;
+  }
+  return out;
 }

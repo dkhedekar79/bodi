@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Blocked · Bodi</title>
+<link rel="stylesheet" href="../shared/ui.css">
+<style>
+body{min-height:100vh;display:grid;place-items:center;padding:24px}
+.card{max-width:420px;text-align:center;padding:30px 26px}
+#face{width:150px;margin:-6px auto 0}
+h1{font-size:26px;line-height:1.2;margin-bottom:8px}
+p{color:var(--sky-mute);margin-bottom:18px}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+</style></head>
+<body><main class="card">
+  <div id="face"><bodi-sprite moment="lock" size="150" loading="eager"></bodi-sprite></div>
+  <h1 class="serif" id="t"></h1>
+  <p id="s"></p>
+  <div class="row"><button class="btn pri" id="back">Ok ok, back</button><button class="btn" id="let">Let me in</button></div>
+</main>
+<script type="module" src="../bodi/bodi.js"></script>
+<script src="blocked.js"></script>
+</body></html>

@@ -45,6 +45,9 @@
     .m.u{align-self:flex-end;background:#F0612A;color:#fff;border-bottom-right-radius:4px}
     .m.b{align-self:flex-start;background:#E6F1FC;border-bottom-left-radius:4px}
     .m.wait{opacity:.6}
+    .ask{align-self:flex-start;display:flex;gap:6px;flex-wrap:wrap}
+    .ask button{padding:8px 12px}
+    .ask button.alt{background:#E6F1FC;color:#14407A}
     form{display:flex;gap:8px;padding:10px 12px 12px}
     input{flex:1;font:400 14.5px "Bodi Inter",Inter,system-ui,sans-serif;color:#14407A;border:1px solid rgba(20,64,122,.2);background:#fff;border-radius:999px;padding:11px 16px;outline:none}
     input:focus{border-color:#2A74D2;box-shadow:0 0 0 3px rgba(42,116,210,.18)}
@@ -109,8 +112,31 @@
       const reply = (res && res.reply) || 'I lost my train of thought. Try me again in a minute.';
       history.push({ role: 'assistant', content: reply });
       if (list && wait.isConnected) { wait.textContent = reply; wait.classList.remove('wait'); list.scrollTop = list.scrollHeight; }
+      if (res && res.confirm && list) askFirst(res.confirm);
       if (input) input.focus();
     });
+  }
+
+  // The first time Bodi does a kind of action, he asks. "Just do it from now on" remembers that kind.
+  function askFirst(c) {
+    add('bodi', c.text);
+    const row = document.createElement('div');
+    row.className = 'ask';
+    [['Yes', 'once', ''], ['Just do it from now on', 'always', 'alt'], ['No', 'no', 'alt']].forEach(([label, consent, cls]) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.textContent = label; if (cls) b.className = cls;
+      b.addEventListener('click', () => {
+        row.remove();
+        chrome.runtime.sendMessage({ type: 'run-action', name: c.name, args: c.args, consent }, (r) => {
+          const text = (r && r.reply) || 'That did not work. Nothing was changed.';
+          history.push({ role: 'assistant', content: text });
+          if (list) add('bodi', text);
+        });
+      });
+      row.appendChild(b);
+    });
+    list.appendChild(row);
+    list.scrollTop = list.scrollHeight;
   }
 
   chrome.runtime.onMessage.addListener((msg, _s, reply) => {

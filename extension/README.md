@@ -51,19 +51,35 @@ Built-in commands run locally with no AI call and no cost:
 
 If Chrome says the shortcut is taken (Alt+Space is the window menu on some Windows setups), set your own at `chrome://extensions/shortcuts`. The free plan has no chat; on the free plan Bodi says "I'm out of juice for today. Timer and blocking still work."
 
+## Actions: the model decides, the extension does
+
+Every action Bodi takes is a real API call, never a screen click: `tabs` and `tabGroups` to open, group and close tabs, `declarativeNetRequest` to block sites, Google's Drive and Docs APIs (through `chrome.identity`) for documents. There are eight tools, each with a strict JSON schema: `open_tabs`, `close_tabs_except`, `group_tabs`, `block_sites`, `create_doc`, `format_doc`, `insert_outline`, `start_block` (`worker/src/tools.js`, copied to `lib/tools.js`; a test fails if they drift).
+
+- The Worker gives the tools to Claude with tool use. Claude names a tool and its arguments. The Worker returns that. **The model never runs anything.**
+- The extension validates the arguments against the schema again, sanitises them (web links only, plain domains only), and then runs the API call.
+- **The first time Bodi does a new kind of action he asks** ("Want me to close the rest?"). **Just do it from now on** remembers that kind.
+- Every action goes in the action log with an undo: reopen closed tabs, unblock sites, ungroup, end the block, or trash the created doc.
+- Simple commands (`how long left`, `pause`, `close everything but Docs`) are parsed locally and never reach a model.
+
 ## Set me up for an essay
 
-One recipe, done well. In the popup, hit **Set me up for an essay**, paste the prompt or rubric, add source links (one per line), and go. Bodi:
+In the popup choose **Set me up for an essay**, fill in your name, style (MLA or APA), instructor and course, paste the prompt, add source links, and go. Bodi:
 
-1. Opens a new Google Doc (`docs.new`) and makes it your work tab.
-2. Opens every source in a **tab group named after the task**.
-3. Closes tabs that aren't for this, and logs each one so **Bring them all back** (or `undo` in chat) undoes it. Kept: pinned tabs, extension pages, the allowlist (Docs, Canvas, Notion, ...) and any site you gave as a source.
-4. Starts a 45 minute block on the Doc (untick to skip).
-5. Asks Sonnet for an outline and shows it in the Chrome side panel with **Copy outline**: a working thesis, 3 to 6 sections, which source each point should use, and one first step.
+1. Creates a Google Doc through the Drive API, named after the task.
+2. Formats it with the Docs API: MLA or APA header block and running head, Times New Roman 12, double spacing.
+3. Gets a Sonnet outline from the Worker as an `insert_outline` tool call and inserts it as headings and bullets.
+4. Opens the sources in a tab group named after the task, closes unrelated tabs (pinned tabs, the allowlist and your sources' sites stay), and starts a 45 minute block.
+5. Opens the doc **at its first heading** and shows the outline in the side panel with **Copy outline**.
 
-Steps 1 to 4 need no AI and work offline. If the outline can't be made (free plan, out of budget, no Worker), Bodi says so in one line and the rest still happens. Needs `tabGroups` and `sidePanel` permissions. The side panel is opened straight from your click in the popup, which is what Chrome requires.
+Everything is one batch in the action log: **Undo setup** (side panel) or **Undo it all** (popup) trashes the doc, closes the sources, brings the closed tabs back and ends the block.
 
-Test it: `npm run e2e-setup` runs the recipe 20 times with different clutter, sources and failures (results in the Task 5 PR).
+You need Google connected first (**Settings > Connect Google**): see `docs/google-oauth.md`. If Google fails the tabs are still set up and Bodi says why. The Docs API can't insert page-number fields, so the MLA running head is the last name only.
+
+## Anonymous usage (PostHog)
+
+On by default, switch off in **Settings > Privacy > Share anonymous usage**. Events like `lock_in_start` or `nudge_shown` go to PostHog tied to a random install ID. **Never URLs, page titles, task names or page content.** `lib/track.js` only sends events listed in `TRACK_EVENTS` (`lib/core.js`) with the properties listed there, and drops any value that isn't a number, a boolean or a plain word, so a URL can't slip through. `npm run e2e-track` checks all of this against a fake PostHog. The full event list and dashboard setup are in `docs/tracking.md`. Set `POSTHOG_KEY` in `lib/config.js` to turn it on; empty means nothing is sent.
+
+On first install Bodi opens `welcome.html` on the Bodi site with the install ID in the link. That page tells PostHog the site visitor and the install are the same person, so one funnel runs from landing to first block.
 
 ## How it's put together
 
@@ -87,7 +103,9 @@ Permissions: `tabs` and `<all_urls>` are needed to see the tab you're on, show t
 npm install
 npm test        # unit tests for lib/core.js
 npm run e2e-ai  # smart drift against a fake Worker: lecture passes, random video flagged, cache, budget
-npm run e2e-setup # the essay recipe, 20 runs
+npm run e2e-track # usage events: right properties, no URL or page text ever, toggle off sends nothing
+npm run e2e-api   # the essay recipe through Google's Drive and Docs APIs (a fake that checks every request), 20 runs
+npm run e2e-actions # tool calls: validated, asked about once, logged, undone
 npm run e2e-chat # chat box, local commands, close everything but Docs, undo
 npm run e2e     # drives a real Chromium with the extension loaded; add: -- --shots ./shots
 ```
