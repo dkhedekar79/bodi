@@ -2,3 +2,10 @@
 // Leave WORKER_URL empty and the AI check stays off. Everything else works without it.
 export const WORKER_URL = ''; // e.g. 'https://bodi-ai.yourname.workers.dev'
 export const SHARED_SECRET = ''; // the same value you set as SHARED_SECRET on the Worker
+
+// PostHog project key, from PostHog > Project settings. Empty means nothing is ever sent.
+// Use https://us.i.posthog.com instead if your project is on the US cloud.
+export const POSTHOG_KEY = ''; // e.g. 'phc_xxxxxxxx'
+export const POSTHOG_HOST = 'https://eu.i.posthog.com';
+// The Bodi site, for the "you're in" page that links a site visitor to their install.
+export const SITE_URL = 'https://daiwikkhedekar.me/bodi/';

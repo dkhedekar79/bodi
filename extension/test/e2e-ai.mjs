@@ -45,6 +45,9 @@ if (!sw) sw = await ctx.waitForEvent('serviceworker');
 sw.on('console', (m) => { if (m.type() === 'error') errors.push('sw: ' + m.text()); });
 const id = new URL(sw.url()).host;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+// On a fresh install Bodi opens his welcome page. Close it so it can't get in the way of the test.
+const closeWelcome = async () => { for (let i = 0; i < 20; i++) { const w = ctx.pages().find((p) => p.url().includes('welcome.html')); if (w) { await w.close(); return; } await sleep(250); } };
+await closeWelcome();
 const bubble = (p) => p.locator('#bodi-root-7f3a');
 const say = (p) => p.evaluate(() => document.getElementById('bodi-root-7f3a').shadowRoot.getElementById('t').textContent);
 const shot = async (p, n) => { await sleep(700); if (shotsDir) await p.screenshot({ path: `${shotsDir}/${n}.png` }); };

@@ -24,6 +24,13 @@ if site_path.exists():
     if m and m.group(1):
         endpoint = m.group(1)
 
+# PostHog (free tier). One project for the site and the extension. Steps: docs/tracking.md.
+# While the key is the placeholder, nothing is sent anywhere. EU cloud host shown; use https://us.i.posthog.com for the US cloud.
+POSTHOG_KEY = 'YOUR_POSTHOG_PROJECT_KEY'
+POSTHOG_HOST = 'https://eu.i.posthog.com'
+
+TRACK = (SRC / 'track.js').read_text(encoding='utf-8').replace('__PH_KEY__', POSTHOG_KEY).replace('__PH_HOST__', POSTHOG_HOST)
+
 COMMON = """const qp=new URLSearchParams(location.search);
   // Where this person came from. Saved in the browser so a signup later, or on the waitlist page, still has it.
   const SRC=(()=>{let o={};try{o=JSON.parse(localStorage.getItem('bodi-src')||'{}')||{};}catch(e){}
@@ -56,7 +63,7 @@ COMMON = """const qp=new URLSearchParams(location.search);
     try{const r=await fetch(CONFIG.ENDPOINT+'?action=status&code='+encodeURIComponent(code));const j=await r.json();return j.ok?j:null;}catch(e){return null;}
   }"""
 
-SAVE_ARTIFACT = "const CONFIG={ENDPOINT:'', GBP_USD:1.27};\n  " + COMMON + """
+SAVE_ARTIFACT = "const CONFIG={ENDPOINT:'', GBP_USD:1.27};\n  const track=()=>{};\n  " + COMMON + """
   async function send(data){
     if(data.stage!=='complete')return {ok:true};
     try{const [db,user]=await Promise.all([window.claude?.use?.('db'),window.claude?.use?.('user')]);
@@ -68,7 +75,7 @@ SAVE_SITE = """// ===== CONFIG: paste your Google Apps Script web app URL (or a 
   // GBP_USD: rate used to show USD prices. Update it now and then.
   const CONFIG={ENDPOINT:'%s', GBP_USD:1.27};
   // ======================================================================================
-  """ % endpoint + COMMON + """
+  """ % endpoint + COMMON + "\n" + TRACK + """
   async function send(data){
     if(!CONFIG.ENDPOINT){console.warn('[Bodi] CONFIG.ENDPOINT is empty, so this signup was not sent:',data);return false;}
     const flat={};Object.entries({...SRC,code:MYCODE,...data}).forEach(([k,v])=>flat[k]=Array.isArray(v)?v.join(', '):(v??''));
@@ -152,3 +159,15 @@ pv_body = pv_body.replace('{{CONTACT_EMAIL}}', contact).replace('{{OWNER_NAME}}'
 pv = site[:head_end].replace('<title>Bodi · The AI that keeps you locked in</title>', '<title>Privacy · Bodi</title>') + '</head>\n<body>\n' + pv_body + '\n</body>\n</html>\n'
 (ROOT / 'bodi-site' / 'privacy.html').write_text(pv, encoding='utf-8')
 print('built privacy.html')
+
+# ---- welcome page (opened by the extension on install): bodi-site/welcome.html ----
+wc_body = (SRC / 'welcome.html').read_text(encoding='utf-8')
+wc_js = """(function(){
+  /*@SAVE@*/
+  // Link this browser's site visitor to the extension's anonymous install ID. No personal data involved.
+  const x=qp.get('x')||'';
+  if(/^[0-9a-f-]{36}$/i.test(x)){track('$create_alias',{distinct_id:MYCODE,alias:x});track('install_landing');}
+})();"""
+wc = site[:head_end].replace('<title>Bodi · The AI that keeps you locked in</title>', '<title>You are in · Bodi</title>') + '</head>\n<body>\n' + wc_body + '\n<script>\n' + wc_js.replace('/*@SAVE@*/', SAVE_SITE) + '\n</script>\n</body>\n</html>\n'
+(ROOT / 'bodi-site' / 'welcome.html').write_text(wc, encoding='utf-8')
+print('built welcome.html')

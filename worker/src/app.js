@@ -79,7 +79,8 @@ export async function handle(req, env, deps = {}) {
     cache_read: result.usage.cache_read_input_tokens || 0, cache_write: result.usage.cache_creation_input_tokens || 0,
     cost_usd: callCost,
   }));
-  return json({ ok: true, ...result.data, quota: quota(plan, usage, kind) });
+  const meta = { model: result.model, input_tokens: result.usage.input_tokens || 0, output_tokens: result.usage.output_tokens || 0, cost_usd: callCost };
+  return json({ ok: true, ...result.data, quota: quota(plan, usage, kind), meta });
 }
 
 async function admin(req, env, url, path, now) {

@@ -93,3 +93,18 @@ test('outline copies as plain text', () => {
   const t = outlineToText({ thesis: 'T', sections: [{ heading: 'A', points: ['x', 'y'] }], first_step: 'Go.' }, 'Essay');
   assert.equal(t, 'Essay\n\nWorking thesis: T\n\n1. A\n   - x\n   - y\n\nFirst step: Go.\n');
 });
+
+import { cleanTrack, siteCategory, TRACK_EVENTS } from '../lib/core.js';
+test('tracking: only allowlisted events and plain-word values get through', () => {
+  assert.equal(cleanTrack('page_text', { a: 1 }), null);
+  assert.deepEqual(cleanTrack('lock_in_start', { length: 25, url: 'https://x.com' }), { length: 25 });
+  assert.deepEqual(cleanTrack('drift_detected', { source: 'local', category: 'https://youtube.com/shorts' }), { source: 'local' });
+  assert.deepEqual(cleanTrack('drift_detected', { source: 'ai', category: 'video' }), { source: 'ai', category: 'video' });
+  assert.deepEqual(cleanTrack('nudge_action', { action: 'the user is reading about a medical condition today' }), {});
+  assert.deepEqual(cleanTrack('ai_call', { endpoint: 'classify', model: 'claude-haiku-5-5', input_tokens: 800, output_tokens: 40, cost_usd: 0.0001 }), { endpoint: 'classify', model: 'claude-haiku-5-5', input_tokens: 800, output_tokens: 40, cost_usd: 0.0001 });
+  assert.deepEqual(cleanTrack('setup_run', { recipe: 'essay', success: false, error: 'no_prompt', title: 'Secret' }), { recipe: 'essay', success: false, error: 'no_prompt' });
+  for (const [e, keys] of Object.entries(TRACK_EVENTS)) for (const k of keys) assert.ok(!/url|title|text|task|page|email|name$/i.test(k) || k === 'name', `event ${e} has a risky key ${k}`);
+});
+test('site categories are coarse', () => {
+  assert.deepEqual(['https://www.youtube.com/shorts/1', 'https://old.reddit.com/r/x', 'https://www.bbc.co.uk/news', 'https://example.edu'].map(siteCategory), ['video', 'social', 'news', 'other']);
+});

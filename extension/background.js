@@ -3,10 +3,12 @@
 // and every handler runs through one queue so reads and writes never overlap.
 import {
   DEFAULT_SETTINGS, DEFAULT_ALLOWLIST, matchBlocklist, hostOf, siteName, pickDriftLine, LINES,
-  dayKey, streak, minLeft, msToMin, emptyDay, urlKey, isAllowlisted, neverSend, aiDriftLine, parseSources, deriveTask, shortTitle,
+  dayKey, streak, minLeft, msToMin, emptyDay, urlKey, isAllowlisted, neverSend, aiDriftLine, parseSources, deriveTask, shortTitle, siteCategory,
 } from './lib/core.js';
 import { classifyPage, chatReply, outlineRequest, installId } from './lib/ai.js';
 import { parseCommand, tabMatches, wantsDeep } from './lib/commands.js';
+import { track } from './lib/track.js';
+import { SITE_URL } from './lib/config.js';
 
 const store = chrome.storage.local;
 const sess = chrome.storage.session;
@@ -77,7 +79,7 @@ function account(st, now) {
     const onBreak = b && now < (b.breakUntil || 0);
     if (running && !onBreak) day.locked += dt;
     if (t.off) {
-      if (running && !onBreak) day.off += dt;
+      if (running && !onBreak) { day.off += dt; b.offMs = (b.offMs || 0) + dt; }
       else if (!b) { day.off += dt; t.offOutside = (t.offOutside || 0) + dt; }
     }
   }
@@ -143,7 +145,7 @@ async function intervene(st, tab, now, force = false) {
   const aiOff = !!(ver && ver.on_task === false);
 
   if ((!hit && !aiOff) || isWork) {
-    if (seen[tab.id]) { delete seen[tab.id]; await setShown(seen); hideOnTab(tab.id); }
+    if (seen[tab.id]) { if (seen[tab.id].kind === 'drift' && !seen[tab.id].acted) track('nudge_action', { action: 'ignore' }); delete seen[tab.id]; await setShown(seen); hideOnTab(tab.id); }
     if (b && !isWork && !hit && !ver) await maybeAskAi(st, tab, now);
     return;
   }
@@ -154,12 +156,16 @@ async function intervene(st, tab, now, force = false) {
   if ((b.unlocked || []).includes(entry)) return;
   if (!force && seen[tab.id] && seen[tab.id].url === tab.url) return;
 
-  seen[tab.id] = { url: tab.url, at: now };
+  seen[tab.id] = { url: tab.url, at: now, kind: st.settings.mode === 'lock' ? 'lock' : 'drift' };
   await setShown(seen);
 
   const site = siteName(tab.url);
   const left = minLeft(b, now);
   const mode = st.settings.mode;
+  // Only a coarse site category goes out, never the address.
+  track('drift_detected', { source: aiOff ? 'ai' : 'local', category: siteCategory(tab.url) });
+  track('nudge_shown', { kind: mode === 'lock' ? 'lock' : 'drift', mode });
+  if (mode === 'lock') track('lock');
   const line = aiOff ? aiDriftLine({ why: ver.why, minLeft: left, task: b.task }) : null;
   const onTaskBtn = aiOff ? [{ id: 'ontask', label: "It's for the task" }] : [];
 
@@ -323,6 +329,8 @@ async function startBlock(st, { task, workTabId, length }, now) {
   scheduleBlockAlarms(st.block);
   const day = st.stats[dayKey(now)] || (st.stats[dayKey(now)] = emptyDay());
   day.blocks += 1;
+  track('lock_in_start', { length: len });
+  track('action_run', { tool: 'start_block', success: true });
 }
 
 function scheduleBlockAlarms(b) {
@@ -340,6 +348,8 @@ async function finishBlock(st, now, completed) {
     const k = dayKey(now);
     if (!st.days.includes(k)) st.days.push(k);
   }
+  if (completed) track('block_complete', { length: b.length, minutes_off: msToMin(b.offMs || 0) });
+  else track('block_abandon', { minutes_done: msToMin(Math.max(0, now - b.startedAt)), length: b.length });
   st.block = null;
   st.track.offOutside = 0;
   clearBlockAlarms();
@@ -417,11 +427,11 @@ async function onTabEvent(_tabId, now = Date.now()) {
 // ---------- events ----------
 chrome.tabs.onActivated.addListener(() => serial(() => onTabEvent(null)));
 chrome.tabs.onUpdated.addListener((tabId, info) => {
-  if (info.status === 'loading') { serial(async () => { const s = await shown(); if (s[tabId]) { delete s[tabId]; await setShown(s); } }); }
+  if (info.status === 'loading') { serial(async () => { const s = await shown(); if (s[tabId]) { if (s[tabId].kind === 'drift' && !s[tabId].acted) track('nudge_action', { action: 'ignore' }); delete s[tabId]; await setShown(s); } }); }
   if (info.url || info.status === 'complete') serial(() => onTabEvent(tabId));
 });
 chrome.tabs.onRemoved.addListener((tabId) => serial(async () => {
-  const s = await shown(); if (s[tabId]) { delete s[tabId]; await setShown(s); }
+  const s = await shown(); if (s[tabId]) { if (s[tabId].kind === 'drift' && !s[tabId].acted) track('nudge_action', { action: 'ignore' }); delete s[tabId]; await setShown(s); }
 }));
 chrome.windows.onFocusChanged.addListener(() => serial(() => onTabEvent(null)));
 
@@ -448,7 +458,15 @@ function boot() {
     await tick();
   });
 }
-chrome.runtime.onInstalled.addListener(() => boot());
+chrome.runtime.onInstalled.addListener(async (d) => {
+  if (d.reason === 'install') {
+    track('install');
+    // The "you're in" page links this install to the visitor who came from the site, with no personal data.
+    const { dev } = await store.get('dev');
+    if (!(dev && dev.noWelcome)) chrome.tabs.create({ url: `${SITE_URL}welcome.html?x=${await installId()}` });
+  }
+  boot();
+});
 chrome.runtime.onStartup.addListener(() => boot());
 boot();
 
@@ -481,6 +499,7 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
         break;
       case 'undo-batch': {
         const group = st.log.filter((e) => e.batch === msg.batch && !e.undone);
+        if (group.length) track('undo', { action: 'close_tabs' });
         for (const e of group) { e.undone = true; await chrome.tabs.create({ url: e.url, active: false }).catch(() => {}); }
         break;
       }
@@ -491,6 +510,7 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
         const e = st.log.find((x) => x.id === msg.id);
         if (e && !e.undone) {
           e.undone = true;
+          track('undo', { action: e.type === 'closed' ? 'close_tabs' : 'unblock' });
           if (b && e.entry && !e.cmd && !b.unlocked.includes(e.entry)) b.unlocked.push(e.entry);
           if (e.type === 'closed') await chrome.tabs.create({ url: e.url, active: true }).catch(() => {});
           else if (e.tabId != null) { hideOnTab(e.tabId); chrome.tabs.reload(e.tabId).catch(() => {}); }
@@ -498,7 +518,7 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
         break;
       }
       case 'bubble-action':
-        await bubbleAction(st, msg.id, tabId, now);
+        await bubbleAction(st, msg.id, tabId, now, msg.auto);
         break;
       default:
         result = { ok: false };
@@ -510,14 +530,19 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
   return true;
 });
 
-async function bubbleAction(st, id, tabId, now) {
+async function bubbleAction(st, id, tabId, now, auto) {
   const b = st.block;
   const seen = await shown();
+  const secs = tabId != null && seen[tabId] ? Math.round((now - seen[tabId].at) / 1000) : undefined; // how long the nudge was on screen
+  if (tabId != null && seen[tabId] && ['back', 'snooze', 'ontask', 'unlockStart', 'unlockNow'].includes(id)) { seen[tabId].acted = true; await setShown(seen); }
   switch (id) {
     case 'back':
+      if (auto) track('redirect', { seconds: secs }); else track('nudge_action', { action: 'back', seconds: secs });
+      track('action_run', { tool: 'close_tabs_except', success: true });
       if (tabId != null) await closeAndReturn(st, tabId, now);
       break;
     case 'snooze':
+      track('nudge_action', { action: 'snooze', seconds: secs });
       if (b && !b.snoozeUsed) {
         b.snoozeUsed = true;
         b.snoozeUntil = now + st.settings.snoozeMinutes * MIN;
@@ -562,7 +587,8 @@ async function bubbleAction(st, id, tabId, now) {
       const rec = tabId != null ? seen[tabId] : null;
       if (b && rec && rec.unlockAt && now - rec.unlockAt >= cd - 2000) {
         const tab = await chrome.tabs.get(tabId).catch(() => null);
-        const entry = tab ? matchBlocklist(tab.url, st.settings.blocklist) : null;
+        const entry = tab ? entryFor(st, tab) : null;
+        track('unlock_early');
         if (entry && !b.unlocked.includes(entry)) b.unlocked.push(entry);
         const e = st.log.find((x) => x.type === 'blocked' && x.entry === entry && x.blockAt === b.startedAt && !x.undone);
         if (e) e.undone = true;
@@ -589,6 +615,7 @@ const CHAT_FILES = ['shared/bodi-face.js', 'content/chat.js'];
 async function openChat() {
   const tab = await activeTab();
   if (!tab) return;
+  track('chat_open');
   const send = () => chrome.tabs.sendMessage(tab.id, { type: 'chat-toggle' });
   try { await send(); return; } catch (e) { /* not injected yet */ }
   try {
@@ -654,6 +681,7 @@ async function closeAllBut(st, keyword, senderTab, now) {
   const active = tabs.find((t) => t.active);
   if (active && !keep.has(active.id)) await chrome.tabs.update(matches[0].id, { active: true }).catch(() => {});
   await chrome.tabs.remove(toClose.map((t) => t.id)).catch(() => {});
+  track('action_run', { tool: 'close_tabs_except', success: true });
   return `Closed ${toClose.length} ${toClose.length === 1 ? 'tab' : 'tabs'}. Say 'undo' and I'll bring them back.`;
 }
 
@@ -691,6 +719,7 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
   (async () => {
     const text = String(msg.text || '').slice(0, 800);
     const local = await serial(() => localCommand(text, sender.tab));
+    track('chat_sent', { local: !!local, deep: wantsDeep(text), command: local ? (parseCommand(text) || {}).type : undefined });
     reply(local || (await chatAi({ ...msg, text }, sender.tab)));
   })().catch(() => reply({ ok: false, reply: 'I lost my train of thought. Try me again in a minute.' }));
   return true;
@@ -703,7 +732,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function setupEssay(st, msg, now) {
   const prompt = String(msg.prompt || '').trim().slice(0, 6000);
-  if (prompt.length < 20) return { ok: false, line: 'Paste the prompt or rubric first. A sentence or two is enough.' };
+  if (prompt.length < 20) { track('setup_run', { recipe: 'essay', success: false, error: 'no_prompt' }); return { ok: false, line: 'Paste the prompt or rubric first. A sentence or two is enough.' }; }
   const task = String(msg.task || '').trim().slice(0, 60) || deriveTask(prompt);
   const sources = parseSources(msg.sources);
   const { dev } = await store.get('dev');
@@ -750,6 +779,7 @@ async function setupEssay(st, msg, now) {
   const closed = toClose.filter((t) => /^https?:/.test(t.url || '')).length;
   await store.set({ essay: { status: 'working', task, at: now, sources, closed, batch: closed ? batch : null, docTabId: doc.id, groupId, blockStarted } });
   // The outline takes a few seconds. Don't make the queue wait for it.
+  track('setup_run', { recipe: 'essay', success: true });
   runOutline({ task, prompt, sources, srcTabIds: srcTabs.map((t) => t.id), at: now }).catch((e) => console.error('[bodi]', e));
   return { ok: true, task, docTabId: doc.id, sources: sources.length, closed, groupId, blockStarted };
 }

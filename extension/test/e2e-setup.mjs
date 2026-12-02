@@ -52,6 +52,9 @@ const errors = [];
 sw.on('console', (m) => { if (m.type() === 'error') errors.push('sw: ' + m.text()); });
 const id = new URL(sw.url()).host;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+// On a fresh install Bodi opens his welcome page. Close it so it can't get in the way of the test.
+const closeWelcome = async () => { for (let i = 0; i < 20; i++) { const w = ctx.pages().find((p) => p.url().includes('welcome.html')); if (w) { await w.close(); return; } await sleep(250); } };
+await closeWelcome();
 const get = (k) => sw.evaluate((k) => chrome.storage.local.get(k).then((d) => d[k]), k);
 
 const ext = await ctx.newPage();
