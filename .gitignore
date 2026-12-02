@@ -9,3 +9,6 @@ src/demo_block.html
 node_modules/
 .wrangler/
 .dev.vars
+
+!scripts/*.py
+__pycache__/

@@ -9,11 +9,17 @@ import pathlib, re
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / 'src'
-css = (SRC / 'style.css').read_text(encoding='utf-8') + (SRC / 'extra.css').read_text(encoding='utf-8') + (SRC / 'v6.css').read_text(encoding='utf-8') + (SRC / 'v7.css').read_text(encoding='utf-8') + (SRC / 'v8.css').read_text(encoding='utf-8') + (SRC / 'v9.css').read_text(encoding='utf-8') + (SRC / 'v10.css').read_text(encoding='utf-8') + (SRC / 'v11.css').read_text(encoding='utf-8') + (SRC / 'v12.css').read_text(encoding='utf-8') + (SRC / 'v13.css').read_text(encoding='utf-8') + (SRC / 'v14.css').read_text(encoding='utf-8')
+css = (SRC / 'style.css').read_text(encoding='utf-8') + (SRC / 'extra.css').read_text(encoding='utf-8') + (SRC / 'v6.css').read_text(encoding='utf-8') + (SRC / 'v7.css').read_text(encoding='utf-8') + (SRC / 'v8.css').read_text(encoding='utf-8') + (SRC / 'v9.css').read_text(encoding='utf-8') + (SRC / 'v10.css').read_text(encoding='utf-8') + (SRC / 'v11.css').read_text(encoding='utf-8') + (SRC / 'v12.css').read_text(encoding='utf-8') + (SRC / 'v13.css').read_text(encoding='utf-8') + (SRC / 'v14.css').read_text(encoding='utf-8') + (SRC / 'v15.css').read_text(encoding='utf-8')
 body = (SRC / 'body.html').read_text(encoding='utf-8')
 js = (SRC / 'main.js').read_text(encoding='utf-8')
-b3d = (SRC / 'bodi3d.js').read_text(encoding='utf-8')
-THREE = '<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>'
+# The old 3D character (bodi3d.js + Three.js) is kept in src/legacy/ and no longer built in.
+# Bodi is now 2D sprites: assets/bodi/ -> bodi-site/bodi/ (and extension/bodi/) via scripts/sync-bodi.mjs.
+import subprocess
+subprocess.run(['node', str(ROOT / 'scripts' / 'sync-bodi.mjs')], check=True)
+BODI_HEAD = '''<script type="module" src="bodi/bodi.js"></script>
+<link rel="modulepreload" href="bodi/bodi.js">
+<link rel="preload" href="bodi/manifest.json" as="fetch" crossorigin>'''
+HERO_PRELOAD = '<link rel="preload" href="bodi/act/act-lean-window.webp" as="image" type="image/webp">'
 
 # Keep the standalone site's endpoint if one was already pasted in.
 site_path = ROOT / 'bodi-site' / 'index.html'
@@ -113,7 +119,9 @@ else:
 CONTACT_EMAIL = '[daiwik@pythe.app]'
 OWNER_NAME = '[Daiwik Khedekar]'
 
-FAV = ("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23FF8A4C'/%3E%3Cstop offset='1' stop-color='%23EC5A1E'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M32 4C50 4 60 16 60 33S49 60 31 60 4 50 4 33 14 4 32 4Z' fill='url(%23g)'/%3E%3Cellipse cx='24' cy='29' rx='4' ry='7' fill='%2324160E'/%3E%3Cellipse cx='40' cy='29' rx='4' ry='7' fill='%2324160E'/%3E%3C/svg%3E")
+FAV = '''<link rel="icon" href="favicon.ico" sizes="16x16 32x32">
+<link rel="icon" href="favicon.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">'''
 
 site = f"""<!doctype html>
 <html lang="en">
@@ -128,7 +136,9 @@ site = f"""<!doctype html>
 <meta property="og:image" content="og.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#FBFBFA">
-<link rel="icon" href="{FAV}">
+{FAV}
+{BODI_HEAD}
+{HERO_PRELOAD}
 {FONTS}
 {ANALYTICS}
 <style>{css}
@@ -148,7 +158,7 @@ site_path.write_text(site, encoding='utf-8')
 wl_body = (SRC / 'waitlist.html').read_text(encoding='utf-8')
 wl_js = (SRC / 'waitlist.js').read_text(encoding='utf-8')
 head_end = site.index('</head>')
-wl = site[:head_end].replace('<title>Bodi · The AI that keeps you locked in</title>', '<title>Join the Bodi waitlist</title>') + '</head>\n<body>\n' + wl_body + '\n<script>\n' + wl_js.replace('/*@SAVE@*/', SAVE_SITE) + '\n</script>\n</body>\n</html>\n'
+wl = site[:head_end].replace(HERO_PRELOAD, '').replace('<title>Bodi · The AI that keeps you locked in</title>', '<title>Join the Bodi waitlist</title>') + '</head>\n<body>\n' + wl_body + '\n<script>\n' + wl_js.replace('/*@SAVE@*/', SAVE_SITE) + '\n</script>\n</body>\n</html>\n'
 (ROOT / 'bodi-site' / 'waitlist.html').write_text(wl, encoding='utf-8')
 print('built', len(artifact), len(site), 'endpoint kept' if endpoint else 'no endpoint set')
 
@@ -156,7 +166,7 @@ print('built', len(artifact), len(site), 'endpoint kept' if endpoint else 'no en
 pv_body = (SRC / 'privacy.html').read_text(encoding='utf-8')
 contact = CONTACT_EMAIL if CONTACT_EMAIL.startswith('[') else '<a href="mailto:%s">%s</a>' % (CONTACT_EMAIL, CONTACT_EMAIL)
 pv_body = pv_body.replace('{{CONTACT_EMAIL}}', contact).replace('{{OWNER_NAME}}', OWNER_NAME)
-pv = site[:head_end].replace('<title>Bodi · The AI that keeps you locked in</title>', '<title>Privacy · Bodi</title>') + '</head>\n<body>\n' + pv_body + '\n</body>\n</html>\n'
+pv = site[:head_end].replace(HERO_PRELOAD, '').replace('<title>Bodi · The AI that keeps you locked in</title>', '<title>Privacy · Bodi</title>') + '</head>\n<body>\n' + pv_body + '\n</body>\n</html>\n'
 (ROOT / 'bodi-site' / 'privacy.html').write_text(pv, encoding='utf-8')
 print('built privacy.html')
 
@@ -168,6 +178,6 @@ wc_js = """(function(){
   const x=qp.get('x')||'';
   if(/^[0-9a-f-]{36}$/i.test(x)){track('$create_alias',{distinct_id:MYCODE,alias:x});track('install_landing');}
 })();"""
-wc = site[:head_end].replace('<title>Bodi · The AI that keeps you locked in</title>', '<title>You are in · Bodi</title>') + '</head>\n<body>\n' + wc_body + '\n<script>\n' + wc_js.replace('/*@SAVE@*/', SAVE_SITE) + '\n</script>\n</body>\n</html>\n'
+wc = site[:head_end].replace(HERO_PRELOAD, '').replace('<title>Bodi · The AI that keeps you locked in</title>', '<title>You are in · Bodi</title>') + '</head>\n<body>\n' + wc_body + '\n<script>\n' + wc_js.replace('/*@SAVE@*/', SAVE_SITE) + '\n</script>\n</body>\n</html>\n'
 (ROOT / 'bodi-site' / 'welcome.html').write_text(wc, encoding='utf-8')
 print('built welcome.html')

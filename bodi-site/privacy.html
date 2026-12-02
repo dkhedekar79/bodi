@@ -11,7 +11,13 @@
 <meta property="og:image" content="og.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#FBFBFA">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23FF8A4C'/%3E%3Cstop offset='1' stop-color='%23EC5A1E'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M32 4C50 4 60 16 60 33S49 60 31 60 4 50 4 33 14 4 32 4Z' fill='url(%23g)'/%3E%3Cellipse cx='24' cy='29' rx='4' ry='7' fill='%2324160E'/%3E%3Cellipse cx='40' cy='29' rx='4' ry='7' fill='%2324160E'/%3E%3C/svg%3E">
+<link rel="icon" href="favicon.ico" sizes="16x16 32x32">
+<link rel="icon" href="favicon.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script type="module" src="bodi/bodi.js"></script>
+<link rel="modulepreload" href="bodi/bodi.js">
+<link rel="preload" href="bodi/manifest.json" as="fetch" crossorigin>
+
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..750&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap">
 <!-- Cloudflare Web Analytics goes here once CF_ANALYTICS_TOKEN is set in src/build.py (see docs/analytics.md) -->
@@ -1552,13 +1558,27 @@ html,body{overflow-x:clip}
 .legal-card code{background:var(--sky-4,#E6F1FC);border-radius:5px;padding:1px 5px;font-size:.92em}
 .legal-lead{font-size:18px!important;color:#14407A!important}
 .legal-meta{font-size:13px!important;color:#6a7a90!important;margin-top:6px}
+/* Bodi sprites (v15): the 2D character replaces the CSS blob and the old 3D model. */
+bodi-sprite{--s:96px}
+.logo bodi-sprite{margin:-2px 0 -2px -4px}
+.foot11 .l bodi-sprite,.ob-brand bodi-sprite{margin:-2px 0}
+.foot11 .l{display:inline-flex;align-items:center;gap:6px}
+.ob-brand{display:inline-flex;align-items:center;gap:6px}
+.hero9{padding-top:104px}
+.hero-bodi{display:block;margin:18px auto -34px;position:relative}
+.vz-b{position:absolute;right:8px;bottom:4px;z-index:2;pointer-events:none}
+.t .viz .stk2~*,.t .viz .vz-b{z-index:2}
+.mw-say bodi-sprite{margin:0 -6px -10px 0}
+.sv-b bodi-sprite{margin-bottom:-4px}
+.end11 bodi-sprite{margin-bottom:-10px}
+.ob-saving bodi-sprite{margin-bottom:-6px}
 
 body{margin:0} img{max-width:100%} :root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}</style>
 </head>
 <body>
 <header class="nav">
   <div class="pill">
-    <a class="logo" href="./"><span class="blob" aria-hidden="true"></span>Bodi</a>
+    <a class="logo" href="./"><bodi-sprite moment="brand-avatar" size="30" alt="" loading="eager" still></bodi-sprite>Bodi</a>
     <a class="dark sm" href="waitlist.html">Join the waitlist</a>
   </div>
 </header>
@@ -1617,7 +1637,7 @@ body{margin:0} img{max-width:100%} :root{padding-top:env(safe-area-inset-top,0px
     <p>If we change this page in a way that matters, we'll update the date at the top and email people on the waitlist.</p>
   </article>
 
-  <footer class="foot11"><span class="l"><span class="blob" aria-hidden="true"></span>Bodi</span><nav><a href="./">Home</a><a href="./#pricing">Pricing</a><a href="./#faq">Questions</a><a href="privacy.html">Privacy</a></nav><span>© 2026 Bodi</span></footer>
+  <footer class="foot11"><span class="l"><bodi-sprite moment="brand-avatar" size="24" alt="" still></bodi-sprite>Bodi</span><nav><a href="./">Home</a><a href="./#pricing">Pricing</a><a href="./#faq">Questions</a><a href="privacy.html">Privacy</a></nav><span>© 2026 Bodi</span></footer>
 </main>
 
 </body>

@@ -1,3 +1,4 @@
+import '../bodi/bodi.js';
 import { outlineToText } from '../lib/core.js';
 const $ = (id) => document.getElementById(id);
 let essay = null;
@@ -6,7 +7,7 @@ function show(id) { ['empty', 'working', 'error', 'ready'].forEach((k) => ($(k).
 
 function render() {
   const e = essay;
-  $('face').innerHTML = BodiFace.svg(!e ? 'watch' : e.status === 'ready' ? 'proud' : e.status === 'error' ? 'nudge' : 'setup', { size: 56 });
+  $('sprite').setAttribute('moment', !e ? 'idle' : e.status === 'ready' ? 'recipe-saved' : e.status === 'error' ? 'error' : 'ai-thinking');
   $('sub').textContent = e ? e.task : '';
   $('undo').hidden = !(e && e.batch);
   if (e && e.batch) {

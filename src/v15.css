@@ -1,0 +1,14 @@
+/* Bodi sprites (v15): the 2D character replaces the CSS blob and the old 3D model. */
+bodi-sprite{--s:96px}
+.logo bodi-sprite{margin:-2px 0 -2px -4px}
+.foot11 .l bodi-sprite,.ob-brand bodi-sprite{margin:-2px 0}
+.foot11 .l{display:inline-flex;align-items:center;gap:6px}
+.ob-brand{display:inline-flex;align-items:center;gap:6px}
+.hero9{padding-top:104px}
+.hero-bodi{display:block;margin:18px auto -34px;position:relative}
+.vz-b{position:absolute;right:8px;bottom:4px;z-index:2;pointer-events:none}
+.t .viz .stk2~*,.t .viz .vz-b{z-index:2}
+.mw-say bodi-sprite{margin:0 -6px -10px 0}
+.sv-b bodi-sprite{margin-bottom:-4px}
+.end11 bodi-sprite{margin-bottom:-10px}
+.ob-saving bodi-sprite{margin-bottom:-6px}

@@ -11,7 +11,13 @@
 <meta property="og:image" content="og.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#FBFBFA">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23FF8A4C'/%3E%3Cstop offset='1' stop-color='%23EC5A1E'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M32 4C50 4 60 16 60 33S49 60 31 60 4 50 4 33 14 4 32 4Z' fill='url(%23g)'/%3E%3Cellipse cx='24' cy='29' rx='4' ry='7' fill='%2324160E'/%3E%3Cellipse cx='40' cy='29' rx='4' ry='7' fill='%2324160E'/%3E%3C/svg%3E">
+<link rel="icon" href="favicon.ico" sizes="16x16 32x32">
+<link rel="icon" href="favicon.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script type="module" src="bodi/bodi.js"></script>
+<link rel="modulepreload" href="bodi/bodi.js">
+<link rel="preload" href="bodi/manifest.json" as="fetch" crossorigin>
+<link rel="preload" href="bodi/act/act-lean-window.webp" as="image" type="image/webp">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..750&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap">
 <!-- Cloudflare Web Analytics goes here once CF_ANALYTICS_TOKEN is set in src/build.py (see docs/analytics.md) -->
@@ -1552,13 +1558,27 @@ html,body{overflow-x:clip}
 .legal-card code{background:var(--sky-4,#E6F1FC);border-radius:5px;padding:1px 5px;font-size:.92em}
 .legal-lead{font-size:18px!important;color:#14407A!important}
 .legal-meta{font-size:13px!important;color:#6a7a90!important;margin-top:6px}
+/* Bodi sprites (v15): the 2D character replaces the CSS blob and the old 3D model. */
+bodi-sprite{--s:96px}
+.logo bodi-sprite{margin:-2px 0 -2px -4px}
+.foot11 .l bodi-sprite,.ob-brand bodi-sprite{margin:-2px 0}
+.foot11 .l{display:inline-flex;align-items:center;gap:6px}
+.ob-brand{display:inline-flex;align-items:center;gap:6px}
+.hero9{padding-top:104px}
+.hero-bodi{display:block;margin:18px auto -34px;position:relative}
+.vz-b{position:absolute;right:8px;bottom:4px;z-index:2;pointer-events:none}
+.t .viz .stk2~*,.t .viz .vz-b{z-index:2}
+.mw-say bodi-sprite{margin:0 -6px -10px 0}
+.sv-b bodi-sprite{margin-bottom:-4px}
+.end11 bodi-sprite{margin-bottom:-10px}
+.ob-saving bodi-sprite{margin-bottom:-6px}
 
 body{margin:0} img{max-width:100%} :root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}</style>
 </head>
 <body>
 <header class="nav">
   <div class="pill">
-    <a class="logo" href="#top"><span class="blob" aria-hidden="true"></span>Bodi</a>
+    <a class="logo" href="#top"><bodi-sprite moment="brand-avatar" size="30" alt="" loading="eager" still></bodi-sprite>Bodi</a>
     <a class="dark sm js-cta" href="waitlist.html">Join the waitlist</a>
     <button class="burger" id="burger" aria-label="Menu" aria-expanded="false"><i></i></button>
     <nav class="menu" id="menu" hidden aria-label="Sections">
@@ -1578,6 +1598,7 @@ body{margin:0} img{max-width:100%} :root{padding-top:env(safe-area-inset-top,0px
       <button class="dark lg js-cta" data-join="free">Join the waitlist</button>
       <a class="link" href="#features">See features <span aria-hidden="true">→</span></a>
     </div>
+    <bodi-sprite class="hero-bodi" moment="hero" size="300" loading="eager"></bodi-sprite>
   </section>
 
   <section id="features" class="sec11">
@@ -1589,7 +1610,7 @@ body{margin:0} img{max-width:100%} :root{padding-top:env(safe-area-inset-top,0px
           <div class="mw">
             <div class="mw-bar"><span class="dots"><i></i><i></i><i></i></span><span class="mt"><i style="background:#4C8BF5"></i>ENGL 102 Essay</span><span class="mt yt on" id="yt"><i style="background:#E33"></i>youtube.com<span class="lk">🔒</span></span></div>
             <div class="mw-body"><b>The Cost of Convenience</b><i style="width:60%;justify-self:center"></i><i></i><i style="width:88%"></i><i style="width:72%"></i></div>
-            <div class="mw-say"><span class="bubx glass" id="say1">That’s YouTube. 18 minutes left on the intro.</span><span class="blob" aria-hidden="true"></span></div>
+            <div class="mw-say"><span class="bubx glass" id="say1">That’s YouTube. 18 minutes left on the intro.</span><bodi-sprite moment="nudge" size="76" alt=""></bodi-sprite></div>
           </div>
           <div class="seg glass" id="seg"><span class="pill-bg"></span><span class="on">Nudge</span><span>Redirect</span><span>Lock</span></div>
         </div>
@@ -1598,6 +1619,7 @@ body{margin:0} img{max-width:100%} :root{padding-top:env(safe-area-inset-top,0px
 
       <article class="t t5">
         <div class="viz sky sky-day">
+          <bodi-sprite class="vz-b" moment="timer" size="92" alt=""></bodi-sprite>
           <div class="timer"><div class="tring"><div><b>18:42</b><small>Lock-in · essay</small></div></div>
             <span class="blk glass">Blocking <span class="fv"><i style="background:#111">T</i><i style="background:#FF4500">R</i><i style="background:#E33">Y</i><i style="background:#C13584">I</i></span></span></div>
         </div>
@@ -1606,6 +1628,7 @@ body{margin:0} img{max-width:100%} :root{padding-top:env(safe-area-inset-top,0px
 
       <article class="t">
         <div class="viz sky sky-lilac">
+          <bodi-sprite class="vz-b" moment="setup" size="92" alt=""></bodi-sprite>
           <div class="doc"><span class="badge">Opened in 6s</span><div class="doc-h"><span class="gi"></span>ENGL 102 Essay</div><span class="ttl">The Cost of Convenience</span><div class="ol">1. Hook · 2. Thesis · 3. Body · 4. Conclusion</div><i></i><i style="width:80%"></i></div>
         </div>
         <div class="tx"><h3>Sets up your work</h3><p>He opens and formats what you need, then takes you straight there.</p></div>
@@ -1613,6 +1636,7 @@ body{margin:0} img{max-width:100%} :root{padding-top:env(safe-area-inset-top,0px
 
       <article class="t">
         <div class="viz sky sky-day">
+          <bodi-sprite class="vz-b" moment="off-task" size="72" alt=""></bodi-sprite>
           <div class="ins">
             <div class="in glass"><b>Essays take you ~2.5× longer</b><div class="cmp2"><div><span>Planned</span><em style="width:40%;background:#D6D6D3"></em><span>1h</span></div><div><span>Actual</span><em style="width:100%;background:#F0612A"></em><span>2.5h</span></div></div></div>
             <div class="in glass"><b>You drift about 20 min in</b><div class="tl2"><i style="left:44%"></i></div><small>So he checks in at 18 minutes</small></div>
@@ -1623,6 +1647,7 @@ body{margin:0} img{max-width:100%} :root{padding-top:env(safe-area-inset-top,0px
 
       <article class="t">
         <div class="viz sky sky-night">
+          <bodi-sprite class="vz-b" moment="lock" size="92" alt=""></bodi-sprite>
           <div class="stk2">
             <div class="sk glass"><i>🔥</i>Streak<small>Resets if you skip</small></div>
             <div class="sk glass on"><i>💬</i>A friend<small>Gets a text</small></div>
@@ -1635,6 +1660,7 @@ body{margin:0} img{max-width:100%} :root{padding-top:env(safe-area-inset-top,0px
 
       <article class="t t5">
         <div class="viz sky sky-peach">
+          <bodi-sprite class="vz-b" moment="speaking" size="92" alt=""></bodi-sprite>
           <div class="chat2"><div class="c2-b"><div class="bubu">I can’t start this intro</div><div class="bubb">Start with what annoys you about it. That’s your thesis.</div><div class="bubu">the drivers get rushed</div></div><div class="c2-in"><span>Ask Bodi anything…</span><kbd>⌥ Space</kbd></div></div>
         </div>
         <div class="tx"><h3>Talks like a person</h3><p>Ask anything. He already sees what you’re working on.</p></div>
@@ -1643,7 +1669,7 @@ body{margin:0} img{max-width:100%} :root{padding-top:env(safe-area-inset-top,0px
       <article class="t t7">
         <div class="viz sky sky-lilac">
           <div class="sv">
-            <div class="sv-b"><span class="blob" aria-hidden="true"></span><svg class="cur" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 2l13 7-6 1.6L7.4 17z" fill="#1D1D1F" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></svg></div>
+            <div class="sv-b"><bodi-sprite moment="idle" size="104" alt=""></bodi-sprite><svg class="cur" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 2l13 7-6 1.6L7.4 17z" fill="#1D1D1F" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></svg></div>
             <div class="sv-card glass"><div class="sv-h"><b>Today</b><span>Saturday</span></div>
               <div class="sv-g"><div><b>2h 10m</b><span>Locked in</span></div><div><b>24m</b><span>Off task</span></div><div><b>6m</b><span>On this tab</span></div><div><b>3 days</b><span>Streak</span></div></div>
               <div class="stack"><span style="flex:130;background:#F0612A"></span><span style="flex:40;background:#4C8BF5"></span><span style="flex:24;background:#E33"></span><span style="flex:30;background:#D6D6D3"></span></div></div>
@@ -1722,17 +1748,17 @@ body{margin:0} img{max-width:100%} :root{padding-top:env(safe-area-inset-top,0px
 
   <section class="end11">
     <div class="sky-band" aria-hidden="true"></div>
-    <span class="blob happy" style="--s:44px" aria-hidden="true"></span>
+    <bodi-sprite moment="block-done" size="132" alt=""></bodi-sprite>
     <h2>You don’t have to do it alone.</h2>
     <p>Get Bodi early and lock in with us.</p>
     <button class="dark lg js-cta" data-join="founding">Get early access</button>
   </section>
-  <footer class="foot11"><span class="l"><span class="blob" aria-hidden="true"></span>Bodi</span><nav><a href="#features">Features</a><a href="#pricing">Pricing</a><a href="#faq">Questions</a><a href="waitlist.html">Leaderboard</a><a href="privacy.html">Privacy</a></nav><button type="button" class="foot-secret" id="ob-preview" aria-label="© 2026 Bodi">© 2026 Bodi</button></footer>
+  <footer class="foot11"><span class="l"><bodi-sprite moment="brand-avatar" size="24" alt="" still></bodi-sprite>Bodi</span><nav><a href="#features">Features</a><a href="#pricing">Pricing</a><a href="#faq">Questions</a><a href="waitlist.html">Leaderboard</a><a href="privacy.html">Privacy</a></nav><button type="button" class="foot-secret" id="ob-preview" aria-label="© 2026 Bodi">© 2026 Bodi</button></footer>
 </main>
 
 <div class="ov ob" id="funnel" hidden role="dialog" aria-modal="true" aria-labelledby="f-title">
   <div class="modal ob-modal">
-    <div class="ob-top"><span class="ob-brand"><span class="blob" aria-hidden="true"></span>Bodi</span><span class="ob-step" id="f-step"></span><button class="ob-x" id="f-close" aria-label="Close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button></div>
+    <div class="ob-top"><span class="ob-brand"><bodi-sprite moment="brand-avatar" size="24" alt="" still></bodi-sprite>Bodi</span><span class="ob-step" id="f-step"></span><button class="ob-x" id="f-close" aria-label="Close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button></div>
     <div class="ob-prog" id="f-prog" aria-hidden="true"></div>
     <div class="ob-body" id="f-body"></div>
   </div>
@@ -1966,8 +1992,8 @@ body{margin:0} img{max-width:100%} :root{padding-top:env(safe-area-inset-top,0px
   function next(){if(step<all.length-1)obGo(step+1,1);else finish();}
   async function finish(){
     body.onkeydown=null;$('#f-prog').innerHTML=all.map(()=>'<i class="done"></i>').join('');$('#f-step').textContent='Done';
-    if(PREVIEW){body.innerHTML='<div class="ob-saving"><span class="blob happy" style="--s:56px" aria-hidden="true"></span><h3 id="f-title">Preview finished</h3><p style="color:var(--mut2);font-size:14px">Nothing was sent or saved. Real users go to the leaderboard here.</p><button class="ob-next" id="f-again" style="margin:6px auto 0">Run it again</button></div>';$('#f-again').onclick=()=>{st={plan:st.plan};obGo(0,1);};return;}
-    body.innerHTML='<div class="ob-saving"><span class="blob happy" style="--s:56px" aria-hidden="true"></span><h3 id="f-title">Building your spot on the board…</h3></div>';
+    if(PREVIEW){body.innerHTML='<div class="ob-saving"><bodi-sprite moment="waitlist-success" size="128" loading="eager"></bodi-sprite><h3 id="f-title">Preview finished</h3><p style="color:var(--mut2);font-size:14px">Nothing was sent or saved. Real users go to the leaderboard here.</p><button class="ob-next" id="f-again" style="margin:6px auto 0">Run it again</button></div>';$('#f-again').onclick=()=>{st={plan:st.plan};obGo(0,1);};return;}
+    body.innerHTML='<div class="ob-saving"><bodi-sprite moment="waitlist-success" size="128" loading="eager"></bodi-sprite><h3 id="f-title">Building your spot on the board…</h3></div>';
     const rec={stage:'complete',plan:st.plan,email:st.email,name:st.name||'',struggle:st.struggle,want:st.want,adhd:st.adhd[0],use:st.use[0],stake:st.stake[0],pilot:/^Yes/.test((st.pilot||[''])[0])?'yes':'no',at:new Date().toISOString()};
     await send(rec);markJoined(st.plan,st.email);FINISHED=true;track('signup_complete',{plan:st.plan,pilot:rec.pilot});
     setTimeout(()=>toBoard('?welcome=1'),500);}

@@ -32,7 +32,7 @@
 
   async function showJoined(){
     $('#wl-form').hidden=true;$('#wl-howto').hidden=true;$('#wl-status').hidden=false;$('#wl-share').hidden=false;share();
-    if(qp.get('welcome')){$('#wl-title').textContent='You’re in. Now climb.';$('#wl-lead').textContent='Your spot is saved. Share your link below. The more friends who join, the sooner you get Bodi.';}
+    if(qp.get('welcome')){if(!$('#wl-bodi'))$('#wl-title').insertAdjacentHTML('beforebegin','<bodi-sprite id="wl-bodi" moment="waitlist-success" size="132" loading="eager" style="display:block;margin:0 auto 6px"></bodi-sprite>');$('#wl-title').textContent='You’re in. Now climb.';$('#wl-lead').textContent='Your spot is saved. Share your link below. The more friends who join, the sooner you get Bodi.';}
     if(qp.get('back')){$('#wl-note').hidden=false;$('#wl-note').textContent='That email is already on the waitlist, so we’ve brought you back to your spot.';}
     if(JOINED&&JOINED.plan&&JOINED.plan!=='free'){$('#wl-note').hidden=false;$('#wl-note').textContent=({founding:'Founding spot held at '+money(7)+'/month for life. The price rises at launch. Nothing to pay today.',lifetime:'You’re down for Lifetime access. We’ll be in touch before launch. Nothing to pay today.',pro:'You’re down for Pro. Nothing to pay today.'})[JOINED.plan]+($('#wl-note').textContent&&qp.get('back')?' '+$('#wl-note').textContent:'');}
     me=await status(MYCODE);

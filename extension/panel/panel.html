@@ -4,9 +4,9 @@
 <link rel="stylesheet" href="../shared/ui.css"><link rel="stylesheet" href="panel.css">
 </head><body>
 <main>
-  <header><div id="face" class="bobbing"></div><div><h1 class="serif" id="title">Your outline</h1><p id="sub"></p></div></header>
+  <header><div id="face"><bodi-sprite id="sprite" moment="idle" size="64" loading="eager"></bodi-sprite></div><div><h1 class="serif" id="title">Your outline</h1><p id="sub"></p></div></header>
   <section id="empty" class="card"><p>Nothing yet. Open me from the toolbar and hit <b>Set me up for an essay</b>.</p></section>
-  <section id="working" class="card" hidden><p class="serif big">Setting you up…</p><p>Making your doc, opening your sources, drafting an outline.</p></section>
+  <section id="working" class="card" hidden><bodi-sprite moment="tab-groups" size="72"></bodi-sprite><p class="serif big">Setting you up…</p><p>Making your doc, opening your sources, drafting an outline.</p></section>
   <section id="error" class="card" hidden><p id="errline" class="serif big"></p><p>Your doc and tabs are ready. The outline is the only part that needs me to think.</p></section>
   <section id="ready" hidden>
     <div class="card"><h2 class="label">Working thesis</h2><p id="thesis" class="serif thesis"></p></div>
@@ -17,6 +17,5 @@
   </section>
   <section id="undo" class="card" hidden><p id="closedline"></p><button id="undobtn" class="btn sm">Undo setup</button></section>
 </main>
-<script src="../shared/bodi-face.js"></script>
 <script type="module" src="panel.js"></script>
 </body></html>

@@ -5,7 +5,7 @@ const root = new URL('../bodi-site', import.meta.url).pathname;
 const srv = http.createServer((req, res) => {
   const f = path.join(root, req.url.split('?')[0].replace(/^\/bodi\//, '/').replace(/\/$/, '/index.html'));
   if (!fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.statusCode = 404; return res.end(); }
-  const ext = path.extname(f); res.setHeader('content-type', { '.html': 'text/html', '.webp': 'image/webp', '.png': 'image/png' }[ext] || 'text/plain'); res.end(fs.readFileSync(f));
+  const ext = path.extname(f); res.setHeader('content-type', { '.html': 'text/html', '.webp': 'image/webp', '.png': 'image/png', '.js': 'text/javascript', '.json': 'application/json' }[ext] || 'text/plain'); res.end(fs.readFileSync(f));
 }).listen(0);
 const base = `http://localhost:${srv.address().port}`;
 const out = process.argv[2]; fs.mkdirSync(out, { recursive: true });

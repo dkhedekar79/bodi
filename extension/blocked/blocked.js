@@ -2,7 +2,6 @@ const q = new URLSearchParams(location.search);
 const site = (q.get('site') || 'that site').replace(/[^a-z0-9.-]/gi, '');
 const until = +q.get('until') || 0;
 const id = +q.get('id');
-document.getElementById('face').innerHTML = BodiFace.svg('lock', { size: 96 });
 const left = () => Math.max(1, Math.ceil((until - Date.now()) / 60000));
 document.getElementById('t').textContent = `${site} is blocked.`;
 document.getElementById('s').textContent = `You asked me to. ${left()} ${left() === 1 ? 'minute' : 'minutes'} to go.`;
