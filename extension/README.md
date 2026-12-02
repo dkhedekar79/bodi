@@ -1,6 +1,6 @@
 # Bodi, the Chrome extension
 
-Lock-in, drift and redirect. Local only: no accounts, no network calls, no AI yet. Everything lives in `chrome.storage.local`.
+Lock-in, drift and redirect. Everything lives in `chrome.storage.local`. No accounts. The only network call is the optional smart-drift check (below), which is off until you turn it on.
 
 ## Load it unpacked
 
@@ -27,23 +27,34 @@ After you change code, click the refresh arrow on Bodi's card in `chrome://exten
 
 Default blocklist: `youtube.com/shorts`, `tiktok.com`, `instagram.com`, `reddit.com`, `x.com`, `netflix.com`. Edit it in Settings. An entry with a path (`youtube.com/shorts`) only matches that path. Regular YouTube is untouched.
 
+## Smart drift (AI, optional)
+
+Local rules decide first: the blocklist, then the allowlist (your work tab's site, Google Docs and friends, Canvas, Notion, search engines). Only a page that neither list covers is a grey zone. Bodi then waits 4 seconds (so clicking around doesn't burn checks) and asks the Worker once, with your task name, the page address, its title and the first 500 characters of its text. The verdict is cached per page for the rest of the block, so the same page is never checked twice. A YouTube lecture on your subject passes; a random video gets the bubble, with the reason ("Unrelated entertainment video. 18 minutes left on the intro.") and an **It's for the task** button to overrule him.
+
+- Off by default. Turn it on in Settings, where you also see "AI checks used today: 7 of 20" and edit the allowlist.
+- Never sent: private windows, mail, banking and messaging sites.
+- If the AI is unreachable or out of budget, Bodi fails open. He treats the page as fine, says so once ("I'm out of juice for today. Timer and blocking still work."), and the timer and blocklist keep working.
+- No key in the extension. Set `WORKER_URL` and `SHARED_SECRET` in `lib/config.js` after you deploy `worker/` (see `worker/README.md`). To test against a local Worker without editing code, run this in the service worker console: `chrome.storage.local.set({dev:{workerUrl:'http://localhost:8787', secret:'x'}})`.
+
 ## How it's put together
 
 | File | Job |
 | --- | --- |
 | `background.js` | The brain. Tab events, alarms, blocks, stats, log. All state is in storage, so Chrome can stop the worker whenever it likes. One queue keeps handlers from overlapping. |
-| `lib/core.js` | Pure logic: blocklist matching, Bodi's lines, streaks. Unit tested. |
+| `lib/core.js` | Pure logic: blocklist and allowlist matching, Bodi's lines, streaks. Unit tested. |
+| `lib/ai.js`, `lib/config.js` | The one door to the Worker: anonymous install ID, `/classify`, `/usage`. |
 | `content/bubble.js` | The bubble and the Lock overlay, in a shadow root so page CSS can't touch them. Injected on demand. |
 | `shared/bodi-face.js` | Bodi in SVG, five face states matching `src/bodi3d.js`: watch, setup, nudge, lock, proud. |
 | `popup/`, `options/` | The popup and the settings page. |
 
-Permissions: `tabs` and `<all_urls>` are needed to see the tab you're on and show the bubble on it. Nothing is read or sent anywhere.
+Permissions: `tabs` and `<all_urls>` are needed to see the tab you're on, show the bubble on it, and (only with smart drift on) read a page's first 500 characters. Nothing leaves the browser unless you turn smart drift on.
 
 ## Tests
 
 ```bash
 npm install
 npm test        # unit tests for lib/core.js
+npm run e2e-ai  # smart drift against a fake Worker: lecture passes, random video flagged, cache, budget
 npm run e2e     # drives a real Chromium with the extension loaded; add: -- --shots ./shots
 ```
 

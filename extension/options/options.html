@@ -22,6 +22,17 @@
     <div class="actions"><button id="reset" class="btn sm ghost">Put the defaults back</button><span id="saved" aria-live="polite"></span></div>
   </section>
 
+  <section class="card" id="ai">
+    <h2 class="label">Smart drift</h2>
+    <label class="switch"><input type="checkbox" id="ai-on"> <span><b>Let Bodi check pages he's unsure about</b><br>
+      <small>If a page isn't on your blocklist or the allowlist, Bodi sends your task name, the page address, its title and the first 500 characters of its text to his server, once per page, to ask if it's on task. Nothing else. Never on private windows, and never on mail, banking or messaging sites.</small></span></label>
+    <p class="usage" id="ai-usage" aria-live="polite">AI checks used today: 0 of 20</p>
+    <h3 class="label" style="margin-top:14px">Pages I never ask about</h3>
+    <textarea id="allow" class="field" rows="6" spellcheck="false" aria-label="Allowlist, one site per line"></textarea>
+    <p class="hint">One per line. The site of your work tab is always allowed.</p>
+    <div class="actions"><button id="allow-reset" class="btn sm ghost">Put the defaults back</button></div>
+  </section>
+
   <section class="card">
     <h2 class="label">Check-ins</h2>
     <label class="inline">Ask about a block after <input id="checkin" class="field num" type="number" min="5" max="120"> minutes off task</label>

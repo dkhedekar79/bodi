@@ -10,3 +10,7 @@ textarea.field{font:13px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;resize:
 .hint{margin-top:8px;color:var(--sky-mute);font-size:12.5px}code{background:var(--sky-4);padding:1px 5px;border-radius:5px}
 .actions{display:flex;align-items:center;gap:12px;margin-top:8px}#saved{color:#2E8B57;font-weight:600;font-size:12.5px}
 .inline{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.num{width:76px;padding:7px 10px}
+.switch{display:grid;grid-template-columns:22px 1fr;gap:10px;align-items:start;cursor:pointer}
+.switch input{margin-top:3px;accent-color:var(--acc);width:18px;height:18px}
+.switch small{color:var(--sky-mute);font-size:12.5px;font-weight:400}
+.usage{margin:12px 0 0;font-weight:600;font-variant-numeric:tabular-nums}
