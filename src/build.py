@@ -5,7 +5,7 @@
 
 Run from the project folder:  python3 src/build.py
 """
-import pathlib, re
+import os, pathlib, re
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / 'src'
@@ -32,7 +32,7 @@ if site_path.exists():
 
 # PostHog (free tier). One project for the site and the extension. Steps: docs/tracking.md.
 # While the key is the placeholder, nothing is sent anywhere. EU cloud host shown; use https://us.i.posthog.com for the US cloud.
-POSTHOG_KEY = 'YOUR_POSTHOG_PROJECT_KEY'
+POSTHOG_KEY = os.environ.get('POSTHOG_KEY') or 'YOUR_POSTHOG_PROJECT_KEY'
 POSTHOG_HOST = 'https://eu.i.posthog.com'
 
 TRACK = (SRC / 'track.js').read_text(encoding='utf-8').replace('__PH_KEY__', POSTHOG_KEY).replace('__PH_HOST__', POSTHOG_HOST)
@@ -109,15 +109,15 @@ artifact = f"""<title>Bodi</title>
 
 # Cloudflare Web Analytics (free, no cookies). Paste your token from the Cloudflare dashboard, then rebuild.
 # Steps are in docs/analytics.md. While this is still the placeholder, no analytics script is added to the pages.
-CF_ANALYTICS_TOKEN = 'YOUR_CLOUDFLARE_ANALYTICS_TOKEN'
+CF_ANALYTICS_TOKEN = os.environ.get('CF_ANALYTICS_TOKEN') or 'YOUR_CLOUDFLARE_ANALYTICS_TOKEN'
 if CF_ANALYTICS_TOKEN.startswith('YOUR_'):
     ANALYTICS = '<!-- Cloudflare Web Analytics goes here once CF_ANALYTICS_TOKEN is set in src/build.py (see docs/analytics.md) -->'
 else:
     ANALYTICS = '<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon=\'{"token": "%s"}\'></script>' % CF_ANALYTICS_TOKEN
 
 # Shown on the privacy page. Replace with your real address, then rebuild.
-CONTACT_EMAIL = '[daiwik@pythe.app]'
-OWNER_NAME = '[Daiwik Khedekar]'
+CONTACT_EMAIL = os.environ.get('CONTACT_EMAIL') or '[daiwik@pythe.app]'
+OWNER_NAME = os.environ.get('OWNER_NAME') or '[Daiwik Khedekar]'
 
 FAV = '''<link rel="icon" href="favicon.ico" sizes="16x16 32x32">
 <link rel="icon" href="favicon.png" type="image/png" sizes="32x32">
