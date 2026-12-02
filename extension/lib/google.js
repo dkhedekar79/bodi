@@ -58,6 +58,18 @@ export async function createDoc(title) {
   const f = await call('POST', `${ep.drive}/files`, { name: title, mimeType: 'application/vnd.google-apps.document' });
   return f.id;
 }
+const MIME = { doc: 'application/vnd.google-apps.document', sheet: 'application/vnd.google-apps.spreadsheet', slides: 'application/vnd.google-apps.presentation' };
+const VIEW = { doc: 'document', sheet: 'spreadsheets', slides: 'presentation' };
+export async function createFile(kind, title) {
+  const ep = await endpoints();
+  const f = await call('POST', `${ep.drive}/files`, { name: title, mimeType: MIME[kind] });
+  return f.id;
+}
+export async function fileUrlFor(kind, id) {
+  const { dev } = await store.get('dev');
+  if (dev && dev.docViewBase) return `${dev.docViewBase}${id}/edit`; // tests
+  return `https://docs.google.com/${VIEW[kind]}/d/${id}/edit`;
+}
 export async function trashDoc(id) {
   const ep = await endpoints();
   return call('PATCH', `${ep.drive}/files/${encodeURIComponent(id)}`, { trashed: true });

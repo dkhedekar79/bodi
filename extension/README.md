@@ -51,6 +51,30 @@ Built-in commands run locally with no AI call and no cost:
 
 If Chrome says the shortcut is taken (Alt+Space is the window menu on some Windows setups), set your own at `chrome://extensions/shortcuts`. The free plan has no chat; on the free plan Bodi says "I'm out of juice for today. Timer and blocking still work."
 
+## Bodi on your screen
+
+A small Bodi sits on every page (turn him off in Settings). **Drag him anywhere**; he stays there on every page. **Hover** for today's numbers, to the second: locked in, off task, time on this tab, streak, the running block, your top sites and what's on today's list. **Click** to pin the card open.
+
+- **He speaks up on his own, even with nothing due.** The first time each day he asks "What do you need to get done by the end of today?" and turns your answer into today's list. After that, every so often (you choose: never, gently, normally, a lot), he checks in: "Can we do something more productive?" when you're drifting, "Still on the list: econ essay. Want me to set it up?" when you've got tasks, or "What needs to get done?" when you don't. He never interrupts you while you're actually working.
+- A green dot means he's watching your window. Orange means you're off task.
+- **Chat** opens from the card, or with the shortcut: **Ctrl+Command+B on a Mac**, Alt+Space elsewhere (change it at `chrome://extensions/shortcuts`).
+
+## The Bodi app
+
+Open it from the popup (**Open Bodi**) or from Bodi's card (**Stats**). **Today** (start a block, what needs to get done, where your time is going), **Stats**, **Set me up**, **Rules**, **Settings**.
+
+- **Stats** are counted to the second and tick live. Time on the web, time really working (you clicked, typed, scrolled or the tab played sound), locked in, off task, drifts, longest focus stretch, a 24-hour chart, every site with its time and clicks, time by kind of site, time per task, a 7 or 30 day trend, and "Bodi's notes on you" (your best hour, your drift hour, your biggest time sink, all cheap math, no AI). Export CSV or JSON, or delete everything.
+- **Set me up for anything**: type what you need to get done ("calc problem set 4, due tonight"). Bodi plans it with no questions: a Google Doc, Sheet or Slides file, the pages you'll need in a tab group, the clutter closed, distractions blocked, a block started. You see the plan, say yes (and "just do it from now on" if you like), and it all runs as one batch with **Undo all of it**. The essay recipe is still there for MLA and APA docs.
+- **Rules**: the intervention ladder, one-tap blocklists (Social, Video, Shopping, News, Games), your own lists.
+
+## Knowing what you're doing
+
+Bodi counts time per site (names only, on your device, nothing while you're idle) and how engaged you are (counts of clicks, key presses and scrolls, never what you typed or clicked). Drift is decided in three steps: **free local checks first** (blocklist, allowlist, and whether the page's title and address match your task or look like entertainment), then the AI for pages still unclear, then, if you allow it in Settings, **a small screenshot** (at most 5 a day) when even that isn't enough.
+
+- **Redirect goes to the right tab**, not the newest one: it scores your tabs by how well they fit the task, how long you really worked in them, and how recently you used them. A textbook you spent 25 minutes in beats an inbox you opened a second ago. It also closes **every** distraction in the window, each in the log with an undo.
+- **Lock mode really locks**: the blocklist is blocked at the network level (declarativeNetRequest) for the whole block, so closing the tab or opening a new one doesn't help. "Let me in" takes 60 seconds. The lock lifts when the block ends.
+- The whole window you locked in from is watched. There is no work tab.
+
 ## Actions: the model decides, the extension does
 
 Every action Bodi takes is a real API call, never a screen click: `tabs` and `tabGroups` to open, group and close tabs, `declarativeNetRequest` to block sites, Google's Drive and Docs APIs (through `chrome.identity`) for documents. There are eight tools, each with a strict JSON schema: `open_tabs`, `close_tabs_except`, `group_tabs`, `block_sites`, `create_doc`, `format_doc`, `insert_outline`, `start_block` (`worker/src/tools.js`, copied to `lib/tools.js`; a test fails if they drift).

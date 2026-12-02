@@ -70,26 +70,20 @@ await ext.evaluate(async (workTabId) => {
 }, workId);
 await ext.close();
 
-// 1. The lecture passes
+// 1. The lecture passes, decided for free by the local check (its title matches the task): no AI call at all
 const lecUrl = base + '/watch?v=1&t=Macroeconomics%20Lecture%2012%3A%20Inflation';
 const lec = await ctx.newPage();
 await lec.goto(lecUrl); await lec.bringToFront();
 await sleep(7000);
-assert.equal(classifyCalls.length, 1);
-const sent = classifyCalls[0];
-assert.equal(sent.body.task, 'econ essay on inflation');
-assert.match(sent.body.title, /Lecture/);
-assert.ok(sent.body.excerpt.length > 0 && sent.body.excerpt.length <= 500, 'excerpt <= 500 chars: ' + sent.body.excerpt.length);
-assert.equal(sent.headers['x-bodi-secret'], 'test-secret');
-assert.match(sent.headers['x-bodi-install'], /^[0-9a-f-]{36}$/);
+assert.equal(classifyCalls.length, 0, 'the lecture is judged locally');
 assert.equal(await bubble(lec).count(), 0);
-ok('lecture on the block\'s subject is classified once and left alone');
+ok('lecture on the block\'s subject is passed by the free local check, zero AI calls');
 
-// 2. Same page again: cached, no second call
+// 2. Same page again: still nothing to ask
 await lec.reload(); await sleep(6500);
 const lec2 = await ctx.newPage(); await lec2.goto(lecUrl); await lec2.bringToFront(); await sleep(6000);
-assert.equal(classifyCalls.length, 1);
-ok('same page never classified twice in a block');
+assert.equal(classifyCalls.length, 0);
+ok('same page is never checked twice in a block');
 await lec2.close();
 
 // 3. A random video is flagged, bubble explains, redirect closes it
@@ -100,7 +94,13 @@ await bubble(rnd).waitFor({ state: 'attached', timeout: 14000 });
 const line = await say(rnd);
 console.log('   bubble says:', line);
 assert.match(line, /^Unrelated entertainment video\. \d+ minutes? left on econ essay on inflation\.$/);
-assert.equal(classifyCalls.length, 2);
+assert.equal(classifyCalls.length, 1);
+const sent = classifyCalls[0];
+assert.equal(sent.body.task, 'econ essay on inflation');
+assert.match(sent.body.title, /survived/);
+assert.ok(sent.body.excerpt.length > 0 && sent.body.excerpt.length <= 500, 'excerpt <= 500 chars');
+assert.equal(sent.headers['x-bodi-secret'], 'test-secret');
+assert.match(sent.headers['x-bodi-install'], /^[0-9a-f-]{36}$/);
 const btns = await rnd.evaluate(() => [...document.getElementById('bodi-root-7f3a').shadowRoot.querySelectorAll('button')].map((b) => b.textContent));
 assert.deepEqual(btns, ['Ok ok, back', '2 more min', "It's for the task"]);
 await shot(rnd, 'ai-01-bubble');

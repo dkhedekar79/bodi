@@ -65,7 +65,7 @@ test('pilot plan: set via admin, chat 50 / outline 5 / classify 200', async () =
   const set = await run(req('/admin/plan', { id: ID, plan: 'pilot' }, { authorization: 'Bearer adm' }, 'PUT'), e, fakeClient({}));
   assert.equal(set.status, 200);
   const u = await (await run(req('/usage', null, {}, 'GET'), e, fakeClient({}))).json();
-  assert.equal(u.plan, 'pilot'); assert.equal(u.limits.chat, 50);
+  assert.equal(u.plan, 'pilot'); assert.equal(u.limits.chat, PLANS.pilot.chat);
   const r = await run(req('/chat', { messages: [{ role: 'user', content: 'hi' }] }), e, fakeClient(textRes('Hey. Got your back.')));
   assert.equal((await r.json()).ok, true);
 });
@@ -188,4 +188,35 @@ test('GroqClient sends the key and maps HTTP errors to a status', async () => {
   assert.equal(r.content[0].text, 'hey'); assert.equal(seen.o.headers.authorization, 'Bearer k'); assert.match(seen.u, /api\.groq\.com/);
   const bad = new GroqClient({ apiKey: 'k', fetchImpl: async () => ({ ok: false, status: 429 }) });
   await assert.rejects(() => bad.messages.create({ model: 'm', max_tokens: 5, messages: [] }), (e) => e.status === 429);
+});
+
+test('plan: several tool calls in order, parallel tools on, only planner tools allowed', async () => {
+  const e = env('pilot'); const calls = [];
+  const res = { stop_reason: 'tool_use', usage: USAGE, content: [
+    { type: 'text', text: 'Setting up your calc homework.' },
+    { type: 'tool_use', id: '1', name: 'create_file', input: { kind: 'doc', title: 'Calc problem set 4', starter: '- Do problem 1' } },
+    { type: 'tool_use', id: '2', name: 'open_tabs', input: { urls: ['https://www.desmos.com/calculator'], group_title: 'Calc' } },
+    { type: 'tool_use', id: '3', name: 'insert_outline', input: {} },
+    { type: 'tool_use', id: '4', name: 'start_block', input: { task: 'Calc problem set 4', minutes: 45 } }] };
+  const j = await (await run(req('/plan', { request: 'calc problem set 4', tabs: [{ title: 'Gmail', host: 'mail.google.com' }] }), e, fakeClient(res, calls))).json();
+  assert.deepEqual(j.steps.map((s) => s.name), ['create_file', 'open_tabs', 'start_block'], 'insert_outline is not a planner tool');
+  assert.equal(j.reply, 'Setting up your calc homework.');
+  assert.equal(calls[0].parallel_tools, true); assert.equal(calls[0].model, MODELS.smart);
+  assert.match(calls[0].messages[0].content, /Gmail \(mail\.google\.com\)/);
+  assert.equal((await run(req('/plan', { request: 'x' }), e, fakeClient(res))).status, 400);
+  const free = env('free');
+  assert.equal((await (await run(req('/plan', { request: 'calc homework' }), free, fakeClient(res))).json()).code, 'budget');
+});
+test('screenshots: own small allowance, then text only', async () => {
+  const e = env('pilot'); const calls = [];
+  const img = 'data:image/jpeg;base64,' + 'A'.repeat(100);
+  const out = textRes({ on_task: false, why: 'looks like a game', unsure: true });
+  const j = await (await run(req('/classify', { ...CL, image: img }), e, fakeClient(out, calls))).json();
+  assert.equal(calls[0].model, MODELS.vision); assert.equal(calls[0].messages[0].content[1].type, 'image_url');
+  assert.equal(j.unsure, false, 'a verdict from an image is final'); assert.deepEqual(j.quota, { used: 1, limit: PLANS.pilot.vision });
+  for (let i = 1; i < PLANS.pilot.vision + 1; i++) await run(req('/classify', { ...CL, image: img }), e, fakeClient(out, calls), NOW + i * 10000);
+  const last = calls[calls.length - 1];
+  assert.equal(last.model, MODELS.fast); assert.equal(typeof last.messages[0].content, 'string', 'over the allowance: text only');
+  const bad = await run(req('/classify', { ...CL, image: 'data:text/html;base64,AAAA' }), env('pilot'), fakeClient(out, calls));
+  assert.equal(calls[calls.length - 1].model, MODELS.fast, 'not a jpeg: ignored');
 });

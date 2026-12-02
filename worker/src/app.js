@@ -1,7 +1,7 @@
 import { GroqClient } from './groq.js';
 import { LINES, PLANS } from './config.js';
 import { dayKey, getPlan, getUsage, check, record, quota } from './budget.js';
-import { classify, chat, outline, AiFail } from './ai.js';
+import { classify, chat, outline, plan, AiFail } from './ai.js';
 
 const CORS = {
   'access-control-allow-origin': '*',
@@ -20,7 +20,7 @@ function same(a, b) {
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const KINDS = { '/classify': ['classify', classify], '/chat': ['chat', chat], '/outline': ['outline', outline] };
+const KINDS = { '/classify': ['classify', classify], '/chat': ['chat', chat], '/outline': ['outline', outline], '/plan': ['plan', plan] };
 
 export const defaultClient = (env) => new GroqClient({ apiKey: env.GROQ_API_KEY });
 
@@ -53,7 +53,12 @@ export async function handle(req, env, deps = {}) {
   try { body = await req.json(); } catch { return fail(400, 'bad_input', LINES.badInput); }
   if (!body || typeof body !== 'object') return fail(400, 'bad_input', LINES.badInput);
 
-  const [kind, fn] = KINDS[path];
+  let [kind, fn] = KINDS[path];
+  // A screenshot is its own, smaller allowance. Out of it, the call quietly goes ahead on text alone.
+  if (kind === 'classify' && body.image) {
+    const v = await check(kv, id, plan, 'vision', now, false);
+    if (v.reason === null) kind = 'vision'; else delete body.image;
+  }
   const gate = await check(kv, id, plan, kind, now, false);
   const deep = kind === 'chat' && !!body.deep && gate.deepOk;
   if (kind === 'chat') body.deep = deep;

@@ -4,9 +4,9 @@ import {
   MODELS, INPUT_CAPS, MAX_TOKENS, EFFORT, LINES,
 } from './config.js';
 import {
-  PERSONA, CLASSIFY_SYSTEM, CLASSIFY_SCHEMA, OUTLINE_SYSTEM,
+  PERSONA, CLASSIFY_SYSTEM, CLASSIFY_SCHEMA, OUTLINE_SYSTEM, PLAN_SYSTEM,
 } from './prompts.js';
-import { toolDefs, CHAT_TOOLS } from './tools.js';
+import { toolDefs, CHAT_TOOLS, PLAN_TOOLS } from './tools.js';
 
 export class AiFail extends Error {
   constructor(code, line) { super(code); this.code = code; this.line = line; }
@@ -37,16 +37,20 @@ export async function classify(client, input) {
   const title = clip(input.title, INPUT_CAPS.title);
   const excerpt = clip(input.excerpt, INPUT_CAPS.excerpt);
   if (!task || !url) throw new AiFail('bad_input', LINES.badInput);
+  const text = `Task: ${task}\nURL: ${url}\nTitle: ${title}\nPage text: ${excerpt}`;
+  // A small screenshot, only when the extension asked for one and the budget allowed it.
+  const image = typeof input.image === 'string' && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(input.image) && input.image.length <= 300000 ? input.image : '';
+  const model = image ? MODELS.vision : MODELS.fast;
   const res = await client.messages.create({
-    model: MODELS.fast,
+    model,
     max_tokens: MAX_TOKENS.classify,
     system: [{ type: 'text', text: CLASSIFY_SYSTEM, cache_control: cache }],
     output_config: { effort: EFFORT.classify, format: { type: 'json_schema', schema: CLASSIFY_SCHEMA } },
-    messages: [{ role: 'user', content: `Task: ${task}\nURL: ${url}\nTitle: ${title}\nPage text: ${excerpt}` }],
+    messages: [{ role: 'user', content: image ? [{ type: 'text', text }, { type: 'image_url', image_url: { url: image } }] : text }],
   });
   const j = readJson(res);
   if (typeof j.on_task !== 'boolean') throw new AiFail('bad_json', LINES.upstream);
-  return { data: { on_task: j.on_task, why: clip(j.why, 60) }, usage: res.usage, model: MODELS.fast };
+  return { data: { on_task: j.on_task, why: clip(j.why, 60), unsure: !!j.unsure && !image }, usage: res.usage, model };
 }
 
 export async function chat(client, input) {
@@ -109,4 +113,27 @@ export async function outline(client, input) {
   const o = call && call.input;
   if (!o || !o.thesis || !Array.isArray(o.sections) || !o.sections.length) throw new AiFail('bad_json', LINES.upstream);
   return { data: { ...o, action: { name: 'insert_outline', args: o } }, usage: res.usage, model: MODELS.smart };
+}
+
+// "Set me up for anything": the model picks several tools in order. The extension checks and runs them.
+export async function plan(client, input) {
+  const request = clip(input.request, 400);
+  if (request.length < 3) throw new AiFail('bad_input', LINES.badInput);
+  const tabs = (Array.isArray(input.tabs) ? input.tabs : []).slice(0, 15)
+    .map((t) => `- ${clip(t && t.title, 80)} (${clip(t && t.host, 60)})`).join('\n') || 'None';
+  const res = await client.messages.create({
+    model: MODELS.smart,
+    max_tokens: MAX_TOKENS.plan,
+    system: [{ type: 'text', text: PLAN_SYSTEM, cache_control: cache }],
+    tools: toolDefs(PLAN_TOOLS),
+    tool_choice: { type: 'auto' },
+    parallel_tools: true,
+    messages: [{ role: 'user', content: `What they need to get done: ${request}\n\nTabs they have open (titles and sites only):\n${tabs}\n\nToday is ${clip(input.today, 40) || 'today'}.` }],
+  });
+  if (res.stop_reason === 'refusal') throw new AiFail('refused', LINES.refused);
+  if (res.stop_reason === 'max_tokens') throw new AiFail('truncated', LINES.upstream);
+  const steps = (res.content || []).filter((b) => b.type === 'tool_use' && PLAN_TOOLS.includes(b.name)).slice(0, 8).map((b) => ({ name: b.name, args: b.input }));
+  const said = (res.content || []).find((b) => b.type === 'text');
+  if (!steps.length) throw new AiFail('empty', LINES.upstream);
+  return { data: { reply: ((said && said.text) || "Here's how I'd set it up.").trim(), steps }, usage: res.usage, model: MODELS.smart };
 }

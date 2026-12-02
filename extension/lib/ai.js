@@ -45,8 +45,8 @@ async function saveQuota(q) {
 }
 
 // One page, once. Returns {ok, on_task, why} or {ok:false, code, line}.
-export async function classifyPage({ task, url, title, excerpt }) {
-  const r = await call('/classify', { task, url, title, excerpt });
+export async function classifyPage({ task, url, title, excerpt, image }) {
+  const r = await call('/classify', { task, url, title, excerpt, image });
   if (r.ok) await saveQuota(r.quota);
   return r;
 }
@@ -70,5 +70,12 @@ async function saveQuotaFor(kind, q) { if (q) await store.set({ [`ai_${kind}`]: 
 export async function outlineRequest({ prompt, sources }) {
   const r = await call('/outline', { prompt, sources });
   if (r.ok) await saveQuotaFor('outline', r.quota);
+  return r;
+}
+
+// "Set me up for anything": the model returns an ordered list of tool calls. The extension checks and runs them.
+export async function planRequest({ request, tabs, today }) {
+  const r = await call('/plan', { request, tabs, today });
+  if (r.ok) await saveQuotaFor('plan', r.quota);
   return r;
 }

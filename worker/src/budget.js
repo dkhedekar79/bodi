@@ -17,7 +17,7 @@ export function costOf(model, u) {
   );
 }
 
-export const emptyUsage = () => ({ calls: { classify: 0, chat: 0, outline: 0, deep: 0 }, in: 0, out: 0, cr: 0, cw: 0, cost: 0 });
+export const emptyUsage = () => ({ calls: { classify: 0, chat: 0, outline: 0, deep: 0, plan: 0, vision: 0 }, in: 0, out: 0, cr: 0, cw: 0, cost: 0 });
 
 export async function getPlan(kv, id) {
   const p = await kv.get(`plan:${id}`);
