@@ -48,6 +48,16 @@
   // ---------- currency toggle ----------
   initCurrency();
 
+  // ---------- spots left. Hidden unless the server answers; never a made-up number ----------
+  (async()=>{
+    const j=await getJSON('action=counts');
+    if(!j||!Number.isFinite(j.founding)||!Number.isFinite(j.lifetime))return;
+    [['founding',500,j.founding],['lifetime',200,j.lifetime]].forEach(([k,cap,used])=>{
+      const el=$(`[data-left="${k}"]`);if(!el)return;
+      const left=Math.max(0,cap-used);
+      el.textContent=`${left} of ${cap} left`;el.classList.toggle('out',left===0);el.hidden=false;});
+  })();
+
   // ---------- already joined: send people to their leaderboard instead of signing up again ----------
   const toBoard=extra=>{location.href='waitlist.html'+(extra||'');};
   if(JOINED){
@@ -62,7 +72,7 @@
     free:{name:'Free',price:()=>money(0),per:'',tag:'Waitlist spot'},
     founding:{name:'Founding member',price:()=>money(7),per:'/month for life',tag:'Price rises at launch'},
     pro:{name:'Pro',price:()=>money(12),per:'/month',tag:''},
-    lifetime:{name:'Lifetime',price:()=>money(69.99),per:'one-time',tag:'Unlimited usage, forever'}};
+    lifetime:{name:'Lifetime',price:()=>money(69.99),per:'one-time',tag:'Unlimited usage, forever (fair use)'}};
   const ICO={
     check:'<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 8.4l2.6 2.6L12 5.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     lock:'<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3.5" y="7" width="9" height="6.5" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M5.5 7V5.2a2.5 2.5 0 015 0V7" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>',
@@ -81,7 +91,7 @@
         <input id="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="hp">
       </div>
       <p class="ob-err" id="f-err" role="alert" hidden></p>
-      <div class="ob-foot"><span class="ob-trust">${ICO.lock}We only email you about Bodi</span><button class="ob-next" id="f-next">Continue ${ICO.arrow}</button></div>`,
+      <div class="ob-foot"><span class="ob-trust">${ICO.lock}<span>We only email you about Bodi. Unsubscribe anytime. <a href="privacy.html" target="_blank" rel="noopener">Privacy</a>.</span></span><button class="ob-next" id="f-next">Continue ${ICO.arrow}</button></div>`,
     bind(){const e=$('#f-email'),n=$('#f-name'),err=$('#f-err');e.value=st.email||'';n.value=st.name||'';setTimeout(()=>e.focus(),60);
       const fail=m=>{err.textContent=m;err.hidden=false;};
       const sub=async()=>{if(busy)return;const v=e.value.trim();
@@ -96,9 +106,10 @@
   const qs=[
     {q:'What trips you up most?',sub:'Pick all that apply.',key:'struggle',multi:true,opts:['Starting tasks','Staying on task','Remembering deadlines','Time blindness','Getting back after a distraction']},
     {q:'Which part of Bodi do you want most?',sub:'Pick all that apply.',key:'want',multi:true,opts:['Setting up my work for me','Closing and blocking distractions','Planning my day','Learning how I work','Someone keeping me accountable']},
-    {q:'Is ADHD part of the picture?',sub:'This helps us tune Bodi. It stays private.',key:'adhd',opts:['Diagnosed','Pretty sure, not diagnosed','No, I just get distracted']},
+    {q:'Is ADHD part of the picture?',sub:'This helps us tune Bodi. It stays private.',key:'adhd',opts:['Diagnosed','Pretty sure, not diagnosed','No, I just get distracted','Prefer not to say']},
     {q:'What do you need backup with?',sub:'Pick the main one.',key:'use',opts:['School or exam prep','My job','Freelance or my own business','Creative projects']},
-    {q:'What would actually keep you honest?',sub:'Last one.',key:'stake',opts:['Losing my streak','A friend getting a text','An app locked for a day','Money on the line','None, just nudges']}];
+    {q:'What would actually keep you honest?',sub:'Pick the main one.',key:'stake',opts:['Losing my streak','A friend getting a text','An app locked for a day','Money on the line','None, just nudges']},
+    {q:'Want to test Bodi with a real person first?',sub:'A short call or chat with us while you try it. Totally optional.',key:'pilot',opts:['Yes, I’m in','Not now']}];
   const optStep=d=>({
     render:()=>`<div class="ob-head"><h3 id="f-title">${d.q}</h3><p>${d.sub}</p></div>
       <div class="ob-opts" role="${d.multi?'group':'radiogroup'}" aria-labelledby="f-title">${d.opts.map((o,i)=>`<button class="ob-opt" ${d.multi?'aria-pressed':'role="radio" aria-checked'}="${(st[d.key]||[]).includes(o)}" data-i="${i}"><kbd>${i+1}</kbd><span>${o}</span><i class="ob-tick">${ICO.check}</i></button>`).join('')}</div>
@@ -130,7 +141,7 @@
     body.onkeydown=null;$('#f-prog').innerHTML=all.map(()=>'<i class="done"></i>').join('');$('#f-step').textContent='Done';
     if(PREVIEW){body.innerHTML='<div class="ob-saving"><span class="blob happy" style="--s:56px" aria-hidden="true"></span><h3 id="f-title">Preview finished</h3><p style="color:var(--mut2);font-size:14px">Nothing was sent or saved. Real users go to the leaderboard here.</p><button class="ob-next" id="f-again" style="margin:6px auto 0">Run it again</button></div>';$('#f-again').onclick=()=>{st={plan:st.plan};obGo(0,1);};return;}
     body.innerHTML='<div class="ob-saving"><span class="blob happy" style="--s:56px" aria-hidden="true"></span><h3 id="f-title">Building your spot on the board…</h3></div>';
-    const rec={stage:'complete',plan:st.plan,email:st.email,name:st.name||'',struggle:st.struggle,want:st.want,adhd:st.adhd[0],use:st.use[0],stake:st.stake[0],at:new Date().toISOString()};
+    const rec={stage:'complete',plan:st.plan,email:st.email,name:st.name||'',struggle:st.struggle,want:st.want,adhd:st.adhd[0],use:st.use[0],stake:st.stake[0],pilot:/^Yes/.test((st.pilot||[''])[0])?'yes':'no',at:new Date().toISOString()};
     await send(rec);markJoined(st.plan,st.email);
     setTimeout(()=>toBoard('?welcome=1'),500);}
   function open(plan,preview){

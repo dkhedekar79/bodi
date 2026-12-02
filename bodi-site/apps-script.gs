@@ -11,18 +11,25 @@
  *   Users      one row per email: plan, survey answers, invite code, referrals
  *   Clicks     one row per pricing button click (no email needed), to weigh demand per plan
  *
+ * Script properties (Project Settings → Script properties):
+ *   ADMIN_TOKEN   a long random string. Required for ?action=pilot. Leave it unset and that action stays locked.
+ *   WORKER_KEY    optional, see "Rate limiting" below.
+ *
  * Endpoints:
  *   POST (form-encoded)     stage=email|complete, email, plan, ...  → upserts the user, returns {ok,code,existing}
  *   POST (form-encoded)     stage=click, plan, page, ...             → logs a pricing click
  *   GET  ?action=status&code=abc123                                → {position,total,referrals,plan}
  *   GET  ?action=leaderboard                                       → top 10 by referrals (first names only)
+ *   GET  ?action=counts                                            → {founding,lifetime}: how many people picked each limited plan
+ *   GET  ?action=pilot&token=SECRET                                → CSV of people who said "yes" to testing with a real person (admin only)
  *   GET  (no params)                                               → health check text
  */
 
 const EVENT_COLUMNS = [
   'received', 'stage', 'plan', 'email', 'name',
   'struggle', 'want', 'adhd', 'use', 'stake',
-  'code', 'ref', 'utm_source', 'utm_medium', 'utm_campaign', 'referrer', 'at'
+  'code', 'ref', 'utm_source', 'utm_medium', 'utm_campaign', 'referrer', 'at',
+  'pilot'
 ];
 
 const USER_COLUMNS = [
@@ -30,12 +37,16 @@ const USER_COLUMNS = [
   'struggle', 'want', 'adhd', 'use', 'stake',
   'utm_source', 'utm_medium', 'utm_campaign', 'referrer',
   'survey_done',
-  'created', 'updated'
+  'created', 'updated',
+  'pilot'
 ];
 
 const CLICK_COLUMNS = ['received', 'plan', 'page', 'cur', 'code', 'ref', 'utm_source', 'utm_medium', 'utm_campaign', 'referrer'];
 
 const PLANS = ['free', 'founding', 'pro', 'lifetime'];
+
+// Limited early-access plans. These match the numbers on the pricing page.
+const CAPS = { founding: 500, lifetime: 200 };
 
 // ---------- helpers ----------
 
@@ -50,8 +61,18 @@ function tab_(name, columns) {
   if (sh.getLastRow() === 0) {
     sh.appendRow(columns);
     sh.setFrozenRows(1);
+  } else {
+    // Sheets made by an older version: add any new columns to the end of the header row.
+    const head = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0];
+    columns.filter(c => head.indexOf(c) === -1).forEach(c => sh.getRange(1, sh.getLastColumn() + 1).setValue(c));
   }
   return sh;
+}
+
+// Appends a row using the sheet's real header order, so older sheets with fewer or reordered columns still line up.
+function appendByHeader_(sh, fn) {
+  const head = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0];
+  sh.appendRow(head.map(fn));
 }
 
 const clean_ = v => {
@@ -72,7 +93,7 @@ function readUsers_() {
   const head = values.shift();
   const idx = {};
   head.forEach((h, i) => idx[h] = i);
-  return { sh, values, idx };
+  return { sh, values, idx, width: head.length };
 }
 
 // ---------- write path ----------
@@ -86,7 +107,8 @@ const LIMITS = {
   ipClick:{ max: 60,  secs: 600 },  // pricing clicks from one IP in 10 minutes
   email:  { max: 6,   secs: 600 },  // posts for one email in 10 minutes
   device: { max: 8,   secs: 600 },  // signups from one browser in 10 minutes
-  global: { max: 400, secs: 60 }    // everything, per minute (flood guard)
+  global: { max: 400, secs: 60 },   // everything, per minute (flood guard)
+  adminFail: { max: 10, secs: 600 } // wrong admin tokens in 10 minutes
 };
 
 /** Returns true if this key is over its limit; counts the hit otherwise. */
@@ -99,6 +121,12 @@ function limited_(kind, id) {
   if (n >= rule.max) return true;
   cache.put(key, String(n + 1), rule.secs);
   return false;
+}
+
+/** Read-only check: has this key already hit its limit? Doesn't count a hit. */
+function overLimit_(kind, id) {
+  const n = Number(CacheService.getScriptCache().get('rl:' + kind + ':' + String(id).slice(0, 200)) || 0);
+  return n >= LIMITS[kind].max;
 }
 
 // If WORKER_KEY is set in Script properties, only requests that came through the Worker are accepted.
@@ -118,7 +146,7 @@ function doPost(e) {
 
   if (p.stage === 'click') {
     if (PLANS.indexOf(p.plan) === -1 || limited_('ipClick', gate.ip)) return json_({ ok: true });
-    tab_('Clicks', CLICK_COLUMNS).appendRow(CLICK_COLUMNS.map(c => c === 'received' ? new Date() : clean_(p[c])));
+    appendByHeader_(tab_('Clicks', CLICK_COLUMNS), c => c === 'received' ? new Date() : clean_(p[c]));
     return json_({ ok: true });
   }
   if (!validEmail_(p.email)) return json_({ ok: false, error: 'bad email' });
@@ -132,7 +160,7 @@ function doPost(e) {
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);
   try {
-    tab_('Events', EVENT_COLUMNS).appendRow(EVENT_COLUMNS.map(c => c === 'received' ? new Date() : clean_(p[c])));
+    appendByHeader_(tab_('Events', EVENT_COLUMNS), c => c === 'received' ? new Date() : clean_(p[c]));
     return json_(Object.assign({ ok: true }, upsertUser_(p)));
   } finally {
     lock.releaseLock();
@@ -140,12 +168,12 @@ function doPost(e) {
 }
 
 function upsertUser_(p) {
-  const { sh, values, idx } = readUsers_();
+  const { sh, values, idx, width } = readUsers_();
   const email = String(p.email).trim().toLowerCase();
   const now = new Date();
   let r = values.findIndex(row => String(row[idx.email]).toLowerCase() === email);
   const isNew = r === -1;
-  const row = isNew ? USER_COLUMNS.map(() => '') : values[r];
+  const row = isNew ? new Array(width).fill('') : values[r];
 
   const set = (k, v) => { if (v != null && v !== '') row[idx[k]] = clean_(v); };
   set('email', email);
@@ -159,6 +187,8 @@ function upsertUser_(p) {
     row[idx.created] = now;
   }
   ['struggle', 'want', 'adhd', 'use', 'stake'].forEach(k => set(k, p[k]));
+  // Pilot opt-in: only a clear "yes" is saved as yes. Anything else is left alone.
+  if (String(p.pilot || '').toLowerCase() === 'yes') row[idx.pilot] = 'yes';
   if (p.stage === 'complete') row[idx.survey_done] = true;
   row[idx.updated] = now;
 
@@ -181,9 +211,12 @@ function upsertUser_(p) {
 
 function doGet(e) {
   const p = (e && e.parameter) || {};
+  // Admin export has its own secret, so it works with or without the Cloudflare Worker in front.
+  if (p.action === 'pilot') return pilotCsv_(String(p.token || ''));
   if (p.action && !trustedIp_(p).ok) return json_({ ok: false, error: 'forbidden' });
   if (p.action === 'status') return json_(status_(String(p.code || '')));
   if (p.action === 'leaderboard') return json_(leaderboard_());
+  if (p.action === 'counts') return json_(counts_());
   if (p.action === 'count') return json_({ ok: true, total: Math.max(0, tab_('Users', USER_COLUMNS).getLastRow() - 1) });
   return ContentService.createTextOutput('Bodi waitlist is live');
 }
@@ -221,4 +254,44 @@ function status_(code) {
   // How many more invites to pass the person directly above.
   const toNext = k === 0 ? 0 : order[k - 1].refs - me.refs + 1;
   return { ok: true, position: k + 1, total: order.length, referrals: me.refs, plan: me.row[idx.plan] || 'free', name: display_(me.row, idx), toNext };
+}
+
+/**
+ * How many people picked each limited plan, for the "X of 500 left" labels. Nobody has paid yet, so this
+ * counts claims (plan chosen at signup). Cached for a minute so a busy page doesn't re-read the sheet.
+ */
+function counts_() {
+  const cache = CacheService.getScriptCache();
+  const hit = cache.get('counts');
+  if (hit) return JSON.parse(hit);
+  const { values, idx } = readUsers_();
+  let founding = 0, lifetime = 0;
+  values.forEach(row => {
+    const plan = String(row[idx.plan] || '');
+    if (plan === 'founding') founding++;
+    else if (plan === 'lifetime') lifetime++;
+  });
+  const out = { ok: true, founding: founding, lifetime: lifetime, foundingCap: CAPS.founding, lifetimeCap: CAPS.lifetime };
+  cache.put('counts', JSON.stringify(out), 60);
+  return out;
+}
+
+/**
+ * Admin only: everyone who said yes to "Want to test Bodi with a real person first?", as CSV.
+ * Open  https://script.google.com/macros/s/XXXX/exec?action=pilot&token=YOUR_ADMIN_TOKEN
+ * Needs the ADMIN_TOKEN Script property. Without it this action always says forbidden.
+ */
+function pilotCsv_(token) {
+  const secret = PropertiesService.getScriptProperties().getProperty('ADMIN_TOKEN');
+  if (!secret || overLimit_('adminFail', 'all')) return json_({ ok: false, error: 'forbidden' });
+  if (token !== secret) { limited_('adminFail', 'all'); return json_({ ok: false, error: 'forbidden' }); } // counts wrong guesses
+  const { values, idx } = readUsers_();
+  const cols = ['email', 'name', 'plan', 'adhd', 'use', 'created', 'ref', 'utm_source', 'utm_campaign'];
+  const cell = v => {
+    const x = v instanceof Date ? v.toISOString() : String(v == null ? '' : v);
+    return '"' + x.replace(/"/g, '""') + '"';
+  };
+  const rows = values.filter(r => String(r[idx.pilot] || '').toLowerCase() === 'yes')
+    .map(r => cols.map(c => cell(r[idx[c]])).join(','));
+  return ContentService.createTextOutput([cols.join(',')].concat(rows).join('\n') + '\n').setMimeType(ContentService.MimeType.CSV);
 }

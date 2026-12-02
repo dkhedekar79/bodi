@@ -1,0 +1,16 @@
+/* ===================== v14: spots left, privacy page ===================== */
+.p12-left{margin:-4px 0 0;font-size:13px;font-weight:650;color:var(--sky-ink);background:var(--sky-4);border-radius:999px;padding:4px 11px;width:max-content;font-variant-numeric:tabular-nums}
+.p12-left.out{color:#8A8A90;background:#EFEFEC}
+.p12.life .p12-left{background:rgba(255,255,255,.22);color:#fff;box-shadow:0 0 0 1px rgba(255,255,255,.45) inset}
+.ob-trust a,.wl3-fine a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+
+.legal{padding-top:96px;padding-bottom:40px}
+.legal-card{max-width:720px;margin:0 auto;background:rgba(255,255,255,.92);border-radius:28px;padding:clamp(24px,5vw,52px);box-shadow:0 0 0 .5px rgba(20,64,122,.12),0 24px 60px -28px rgba(20,64,122,.35)}
+.legal-card h1{font-family:var(--serif2,"Newsreader",Georgia,serif);font-weight:400;font-size:clamp(32px,6vw,48px);line-height:1.05;letter-spacing:-.03em;margin:10px 0 14px}
+.legal-card h2{font-size:17px;letter-spacing:-.01em;margin:30px 0 8px}
+.legal-card p,.legal-card li{font-size:15.5px;line-height:1.65;color:#2f3b4d}
+.legal-card ul{padding-left:20px;display:flex;flex-direction:column;gap:7px}
+.legal-card a{color:var(--sky-0,#2A74D2);text-underline-offset:2px}
+.legal-card code{background:var(--sky-4,#E6F1FC);border-radius:5px;padding:1px 5px;font-size:.92em}
+.legal-lead{font-size:18px!important;color:#14407A!important}
+.legal-meta{font-size:13px!important;color:#6a7a90!important;margin-top:6px}
