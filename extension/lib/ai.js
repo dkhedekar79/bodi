@@ -55,3 +55,11 @@ export async function refreshUsage() {
   if (r && r.ok) await saveQuota({ used: r.used.classify, limit: r.limits.classify });
   return r;
 }
+
+// Chat with Bodi. `messages` ends with the user's turn. `deep` asks for the smarter model.
+export async function chatReply({ task, minLeft, pageTitle, messages, deep }) {
+  const r = await call('/chat', { task, minLeft, pageTitle, messages, deep });
+  if (r.ok) await saveQuotaFor('chat', r.quota);
+  return r;
+}
+async function saveQuotaFor(kind, q) { if (q) await store.set({ [`ai_${kind}`]: { day: dayKey(Date.now()), used: q.used, limit: q.limit } }); }

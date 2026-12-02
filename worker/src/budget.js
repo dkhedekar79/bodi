@@ -40,9 +40,9 @@ export async function check(kv, id, plan, kind, now, deep) {
   const limits = PLANS[plan];
   const usage = await getUsage(kv, id, dayKey(now));
   if (usage.calls[kind] >= limits[kind]) return { reason: 'budget', usage };
-  if (deep && usage.calls.deep >= limits.deep) return { reason: 'budget', usage };
   if (usage.cost >= limits.maxCostUsd) return { reason: 'budget', usage };
-  return { reason: null, usage };
+  // Sonnet chat has its own, smaller allowance. When it's used up the call quietly drops to Haiku.
+  return { reason: null, usage, deepOk: usage.calls.deep < limits.deep };
 }
 
 // Record a finished call. Tokens are logged per install ID per day.

@@ -108,6 +108,8 @@ $('pause').addEventListener('click', async () => {
   await chrome.runtime.sendMessage({ type: state.block?.paused ? 'resume' : 'pause' });
 });
 $('end').addEventListener('click', async () => { await chrome.runtime.sendMessage({ type: 'end' }); });
+$('chatkey').textContent = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌥ Space' : 'Alt+Space';
+$('chat').addEventListener('click', async (e) => { e.preventDefault(); await chrome.runtime.sendMessage({ type: 'open-chat' }); window.close(); });
 $('settings').addEventListener('click', (e) => { e.preventDefault(); chrome.runtime.openOptionsPage(); });
 chrome.storage.onChanged.addListener(async () => { await read(); render(); });
 

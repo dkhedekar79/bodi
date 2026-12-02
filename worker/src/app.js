@@ -54,8 +54,9 @@ export async function handle(req, env, deps = {}) {
   if (!body || typeof body !== 'object') return fail(400, 'bad_input', LINES.badInput);
 
   const [kind, fn] = KINDS[path];
-  const deep = kind === 'chat' && !!body.deep;
-  const gate = await check(kv, id, plan, kind, now, deep);
+  const gate = await check(kv, id, plan, kind, now, false);
+  const deep = kind === 'chat' && !!body.deep && gate.deepOk;
+  if (kind === 'chat') body.deep = deep;
   if (gate.reason === 'rate') return fail(429, 'rate', LINES.rate);
   if (gate.reason === 'budget') return fail(429, 'budget', LINES.budget);
 

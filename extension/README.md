@@ -36,12 +36,29 @@ Local rules decide first: the blocklist, then the allowlist (your work tab's sit
 - If the AI is unreachable or out of budget, Bodi fails open. He treats the page as fine, says so once ("I'm out of juice for today. Timer and blocking still work."), and the timer and blocklist keep working.
 - No key in the extension. Set `WORKER_URL` and `SHARED_SECRET` in `lib/config.js` after you deploy `worker/` (see `worker/README.md`). To test against a local Worker without editing code, run this in the service worker console: `chrome.storage.local.set({dev:{workerUrl:'http://localhost:8787', secret:'x'}})`.
 
+## Chat with Bodi (⌥ Space)
+
+Press **⌥ Space** (Alt+Space on Windows and Linux) on any normal web page, or use **Talk to Bodi** in the popup. Esc closes it. Bodi knows your task, the time left and the page title, and nothing else. Replies are three sentences or fewer. Plain chat uses Haiku with Bodi's persona prompt cached; "check my thesis" style questions use Sonnet (a small daily allowance, then it quietly drops to Haiku).
+
+Built-in commands run locally with no AI call and no cost:
+
+| Say | Bodi does |
+| --- | --- |
+| `how long left` | Tells you the time left on the block |
+| `pause` / `resume` | Pauses or resumes the timer and drift checks |
+| `close everything but Docs` | Closes every tab in this window except ones matching "Docs" (by site or title), pinned tabs, your work tab and the tab you're typing in. Each closed tab goes in the action log. |
+| `undo` | Brings back the tabs from the last "close everything" |
+
+If Chrome says the shortcut is taken (Alt+Space is the window menu on some Windows setups), set your own at `chrome://extensions/shortcuts`. The free plan has no chat; on the free plan Bodi says "I'm out of juice for today. Timer and blocking still work."
+
 ## How it's put together
 
 | File | Job |
 | --- | --- |
 | `background.js` | The brain. Tab events, alarms, blocks, stats, log. All state is in storage, so Chrome can stop the worker whenever it likes. One queue keeps handlers from overlapping. |
 | `lib/core.js` | Pure logic: blocklist and allowlist matching, Bodi's lines, streaks. Unit tested. |
+| `lib/commands.js` | The local chat commands and tab matching. Unit tested. |
+| `content/chat.js` | The chat box. |
 | `lib/ai.js`, `lib/config.js` | The one door to the Worker: anonymous install ID, `/classify`, `/usage`. |
 | `content/bubble.js` | The bubble and the Lock overlay, in a shadow root so page CSS can't touch them. Injected on demand. |
 | `shared/bodi-face.js` | Bodi in SVG, five face states matching `src/bodi3d.js`: watch, setup, nudge, lock, proud. |
@@ -55,6 +72,7 @@ Permissions: `tabs` and `<all_urls>` are needed to see the tab you're on, show t
 npm install
 npm test        # unit tests for lib/core.js
 npm run e2e-ai  # smart drift against a fake Worker: lecture passes, random video flagged, cache, budget
+npm run e2e-chat # chat box, local commands, close everything but Docs, undo
 npm run e2e     # drives a real Chromium with the extension loaded; add: -- --shots ./shots
 ```
 

@@ -136,3 +136,13 @@ test('pricing math', () => {
   assert.ok(Math.abs(costOf('claude-haiku-5-5', { input_tokens: 1000, output_tokens: 100 }) - 0.00015) < 1e-12);
   assert.ok(Math.abs(costOf('claude-sonnet-5-5', { input_tokens: 1000, output_tokens: 1000, cache_read_input_tokens: 1000 }) - (0.002 + 0.01 + 0.0001)) < 1e-12);
 });
+
+test('deep chat drops to Haiku when the Sonnet allowance is used up', async () => {
+  const e = env(); const calls = [];
+  await run(req('/admin/plan', { id: ID, plan: 'pilot' }, { authorization: 'Bearer adm' }, 'PUT'), e, fakeClient({}));
+  const c = fakeClient(textRes('Ok.'), calls);
+  const body = { deep: true, messages: [{ role: 'user', content: 'check my thesis' }] };
+  for (let i = 0; i < PLANS.pilot.deep + 2; i++) await run(req('/chat', body), e, c, NOW + i * 10000);
+  assert.deepEqual(calls.slice(0, PLANS.pilot.deep).map((x) => x.model), Array(PLANS.pilot.deep).fill(MODELS.smart));
+  assert.deepEqual(calls.slice(PLANS.pilot.deep).map((x) => x.model), [MODELS.fast, MODELS.fast]);
+});
