@@ -75,3 +75,21 @@ test('tab matching and deep chat', () => {
   assert.ok(wantsDeep('check my thesis: x'));
   assert.ok(!wantsDeep("I can't start"));
 });
+
+import { parseSources, deriveTask as dt, outlineToText, shortTitle as st2 } from '../lib/core.js';
+test('parseSources takes links, bare domains, trailing junk; ignores the rest', () => {
+  assert.deepEqual(parseSources('https://a.com/x#frag\nb.org/path, (https://c.net/y).\nnot a link\nhttps://a.com/x'), ['https://a.com/x', 'https://b.org/path', 'https://c.net/y']);
+  assert.deepEqual(parseSources('javascript:alert(1) ftp://x.com chrome://settings'), []);
+  assert.equal(parseSources(Array.from({ length: 20 }, (_, i) => `https://s${i}.com`).join(' ')).length, 8);
+});
+test('task names and group titles', () => {
+  assert.equal(dt('Discuss the causes of inflation. 1200 words.'), 'Discuss the causes of inflation');
+  assert.equal(dt(''), 'my essay');
+  assert.ok(dt('x'.repeat(10) + ' ' + 'word '.repeat(30)).length <= 49);
+  assert.equal(st2('Discuss the main causes of inflation in the 2020s'), 'Discuss the main causes of…');
+  assert.equal(st2('Econ essay'), 'Econ essay');
+});
+test('outline copies as plain text', () => {
+  const t = outlineToText({ thesis: 'T', sections: [{ heading: 'A', points: ['x', 'y'] }], first_step: 'Go.' }, 'Essay');
+  assert.equal(t, 'Essay\n\nWorking thesis: T\n\n1. A\n   - x\n   - y\n\nFirst step: Go.\n');
+});

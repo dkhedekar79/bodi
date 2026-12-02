@@ -185,3 +185,51 @@ export function aiDriftLine({ why, minLeft, task }) {
   return `${reason}. ${min} ${plural(min)} left${task ? ` on ${task}` : ''}.`;
 }
 
+
+// ---------- essay setup recipe (Task 5) ----------
+
+// Source links, one per line (or separated by spaces/commas). Bare domains get https://.
+export function parseSources(text, max = 8) {
+  const out = [];
+  for (const raw of String(text || '').split(/[\s,]+/)) {
+    let s = raw.trim().replace(/^[(\[<"']+/, '').replace(/[)\]>.,;"']+$/, '');
+    if (!s) continue;
+    if (!/^https?:\/\//i.test(s)) { if (!/^[a-z0-9-]+(\.[a-z0-9-]+)+(\/|$|\?)/i.test(s)) continue; s = 'https://' + s; }
+    try {
+      const u = new URL(s);
+      if (!/^https?:$/.test(u.protocol)) continue;
+      u.hash = '';
+      if (!out.includes(u.href)) out.push(u.href);
+    } catch { /* not a link */ }
+    if (out.length >= max) break;
+  }
+  return out;
+}
+
+// "Discuss the causes of inflation in the 2020s. 1200 words." -> "Discuss the causes of inflation in the 2020s"
+export function deriveTask(prompt, max = 48) {
+  const first = String(prompt || '').trim().split(/\n|(?<=[.?!])\s/)[0].replace(/^[#*\-\d.)\s]+/, '').replace(/[.?!:]+$/, '').trim();
+  if (!first) return 'my essay';
+  return first.length <= max ? first : first.slice(0, max).replace(/\s+\S*$/, '') + '…';
+}
+
+export function outlineToText(o, task) {
+  if (!o) return '';
+  const lines = [];
+  if (task) lines.push(task, '');
+  lines.push(`Working thesis: ${o.thesis}`, '');
+  (o.sections || []).forEach((s, i) => {
+    lines.push(`${i + 1}. ${s.heading}`);
+    (s.points || []).forEach((p) => lines.push(`   - ${p}`));
+    lines.push('');
+  });
+  if (o.first_step) lines.push(`First step: ${o.first_step}`);
+  return lines.join('\n').trim() + '\n';
+}
+
+// Tab group titles are tiny, so cut at a word boundary: "Discuss the main causes of…"
+export function shortTitle(s, n = 30) {
+  const t = String(s || '').trim();
+  if (t.length <= n) return t;
+  return t.slice(0, n).replace(/\s+\S*$/, '').replace(/[\s,;:.-]+$/, '') + '…';
+}

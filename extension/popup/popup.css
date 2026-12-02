@@ -26,3 +26,7 @@ body{width:340px;min-height:200px}
 #log li.undone{opacity:.55}
 footer{text-align:center}footer a{color:var(--sky-mute);font-size:12px;font-weight:600;text-decoration:none}footer a:hover{color:var(--sky-ink)}
 kbd{font:600 11px var(--f);background:var(--glass);border:1px solid var(--glass-b);border-radius:6px;padding:1px 5px;color:var(--sky-ink)}
+.opt{text-transform:none;letter-spacing:0;font-weight:400}
+textarea.field{resize:vertical;font-size:13px}
+.check{display:flex;gap:8px;align-items:center;margin-top:12px;font-weight:600;font-size:12.5px}.check input{accent-color:var(--acc)}
+.err{color:#B3261E;font-weight:600;min-height:1.1em;margin-top:8px;font-size:12.5px}

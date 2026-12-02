@@ -8,6 +8,7 @@
     "e2e": "node test/e2e.mjs",
     "e2e-ai": "node test/e2e-ai.mjs",
     "e2e-chat": "node test/e2e-chat.mjs",
+    "e2e-setup": "node test/e2e-setup.mjs --runs 20",
     "icons": "node tools/make-icons.mjs"
   },
   "devDependencies": { "playwright": "^1.50.0" }
