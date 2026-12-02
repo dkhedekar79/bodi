@@ -1,0 +1,147 @@
+// Pure logic for Bodi. No chrome.* calls in here, so it can be unit tested in Node.
+
+export const DEFAULT_BLOCKLIST = [
+  'youtube.com/shorts',
+  'tiktok.com',
+  'instagram.com',
+  'reddit.com',
+  'x.com',
+  'netflix.com',
+];
+
+export const DEFAULT_SETTINGS = {
+  mode: 'redirect', // 'nudge' | 'redirect' | 'lock'
+  blocklist: DEFAULT_BLOCKLIST,
+  redirectSeconds: 5, // how long the bubble waits before Redirect closes the tab
+  checkinMinutes: 25, // off-task minutes (outside a block) before Bodi offers a block
+  snoozeMinutes: 2,
+  breakMinutes: 5,
+  lockCooldownSeconds: 60,
+};
+
+export const LENGTHS = [25, 45, 90];
+
+const SITE_NAMES = {
+  'youtube.com': 'YouTube',
+  'tiktok.com': 'TikTok',
+  'instagram.com': 'Instagram',
+  'reddit.com': 'Reddit',
+  'x.com': 'X',
+  'twitter.com': 'X',
+  'netflix.com': 'Netflix',
+  'facebook.com': 'Facebook',
+  'twitch.tv': 'Twitch',
+};
+
+export function hostOf(url) {
+  try { return new URL(url).hostname.replace(/^www\./, '').toLowerCase(); } catch { return ''; }
+}
+
+// "youtube.com/shorts" -> {host:'youtube.com', path:'/shorts'}
+export function parseEntry(raw) {
+  let s = String(raw || '').trim().toLowerCase();
+  if (!s) return null;
+  s = s.replace(/^[a-z]+:\/\//, '').replace(/^www\./, '').replace(/[?#].*$/, '');
+  const i = s.indexOf('/');
+  const host = i === -1 ? s : s.slice(0, i);
+  let path = i === -1 ? '' : s.slice(i).replace(/\/+$/, '');
+  if (!host || !/^[a-z0-9.-]+$/.test(host)) return null;
+  return { host, path };
+}
+
+export function cleanList(list) {
+  const seen = new Set();
+  const out = [];
+  for (const raw of list || []) {
+    const e = parseEntry(raw);
+    if (!e) continue;
+    const key = e.host + e.path;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(key);
+  }
+  return out;
+}
+
+// Returns the blocklist entry that matches this URL, or null.
+export function matchBlocklist(url, list) {
+  let u;
+  try { u = new URL(url); } catch { return null; }
+  if (u.protocol !== 'http:' && u.protocol !== 'https:') return null;
+  const host = u.hostname.replace(/^www\./, '').toLowerCase();
+  const path = u.pathname.toLowerCase();
+  for (const raw of list || []) {
+    const e = parseEntry(raw);
+    if (!e) continue;
+    if (host !== e.host && !host.endsWith('.' + e.host)) continue;
+    if (e.path && !(path === e.path || path.startsWith(e.path + '/'))) continue;
+    return e.host + e.path;
+  }
+  return null;
+}
+
+export function siteName(url) {
+  const host = hostOf(url);
+  for (const k of Object.keys(SITE_NAMES)) {
+    if (host === k || host.endsWith('.' + k)) return SITE_NAMES[k];
+  }
+  const base = host.split('.').slice(-2, -1)[0] || host || 'that site';
+  return base.charAt(0).toUpperCase() + base.slice(1);
+}
+
+const plural = (n) => (n === 1 ? 'minute' : 'minutes');
+
+// Bodi's drift lines. `on` is "on the intro" or "" when there's no task name.
+const DRIFT_LINES = [
+  ({ site, min, on }) => `That's ${site}. ${min} ${plural(min)} left${on}.`,
+  () => 'Nice try. Back to it.',
+  ({ site }) => `${site}? Really?`,
+  ({ min, task }) => `${min} ${plural(min)} left. ${task || 'Your work'} is waiting.`,
+  () => "That tab can wait. I've got your back.",
+  ({ site }) => `${site} will still be there later. Promise.`,
+];
+
+export function pickDriftLine({ site, minLeft, task }, rnd = Math.random) {
+  const min = Math.max(1, Math.round(minLeft));
+  const on = task ? ` on ${task}` : '';
+  const fn = DRIFT_LINES[Math.floor(rnd() * DRIFT_LINES.length)];
+  return fn({ site, min, on, task });
+}
+export const DRIFT_LINE_COUNT = DRIFT_LINES.length;
+
+export const LINES = {
+  half: "Halfway. Take 5, I'll call you back.",
+  done: 'Block done. Proud of you.',
+  back: 'Back to it. I\'m here.',
+  checkin: (min) => `You've been off task for ${min} minutes. Quick 20-minute block?`,
+  lock: ({ site, minLeft }) => `That's ${site}. Locked until the block's done. ${Math.max(1, Math.round(minLeft))} ${plural(Math.max(1, Math.round(minLeft)))} left.`,
+  idle: 'Got your back.',
+};
+
+export function dayKey(ts = Date.now()) {
+  const d = new Date(ts);
+  const p = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
+
+// Days in a row with at least one finished block. Today may still be empty; the streak
+// then counts back from yesterday so it doesn't read 0 first thing in the morning.
+export function streak(days, now = Date.now()) {
+  const set = new Set(days || []);
+  const step = (ts, back) => { const d = new Date(ts); d.setDate(d.getDate() - back); return dayKey(d.getTime()); };
+  let start = set.has(dayKey(now)) ? 0 : 1;
+  if (!set.has(step(now, start))) return 0;
+  let n = 0;
+  while (set.has(step(now, start + n))) n++;
+  return n;
+}
+
+export function minLeft(block, now = Date.now()) {
+  if (!block) return 0;
+  const ms = block.paused ? block.remainingMs : block.endsAt - now;
+  return Math.max(0, Math.ceil(ms / 60000));
+}
+
+export function msToMin(ms) { return Math.round((ms || 0) / 60000); }
+
+export function emptyDay() { return { locked: 0, off: 0, blocks: 0, finished: 0 }; }

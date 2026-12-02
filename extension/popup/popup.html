@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Bodi</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../shared/ui.css"><link rel="stylesheet" href="popup.css">
+</head><body>
+<main id="app">
+  <header class="top">
+    <div id="face" class="bobbing"></div>
+    <p id="say" class="serif"></p>
+  </header>
+
+  <section id="idle" hidden>
+    <div class="card">
+      <label class="label" for="task">What are you getting done?</label>
+      <input id="task" class="field" maxlength="60" placeholder="the intro" autocomplete="off">
+      <label class="label" for="tab" style="margin-top:12px">Work tab</label>
+      <select id="tab" class="field"></select>
+      <label class="label" style="margin-top:12px">How long</label>
+      <div class="chips" id="lens" role="radiogroup" aria-label="Block length">
+        <button class="chip" data-len="25" role="radio">25 min</button>
+        <button class="chip" data-len="45" role="radio">45 min</button>
+        <button class="chip" data-len="90" role="radio">90 min</button>
+      </div>
+      <button id="go" class="btn pri wide">Lock in</button>
+    </div>
+  </section>
+
+  <section id="active" hidden>
+    <div class="card clock">
+      <div id="left" class="big serif">0:00</div>
+      <div id="what" class="what"></div>
+      <div class="bar"><i id="barfill"></i></div>
+      <div class="row">
+        <button id="pause" class="btn sm">Pause</button>
+        <button id="end" class="btn sm ghost">End block</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="stats" aria-label="Today">
+    <div><b id="s-locked">0</b><span>min locked in</span></div>
+    <div><b id="s-off">0</b><span>min off task</span></div>
+    <div><b id="s-streak">0</b><span id="s-streak-l">day streak</span></div>
+  </section>
+
+  <section id="logsec" hidden>
+    <h2 class="label">What I closed</h2>
+    <ul id="log"></ul>
+  </section>
+
+  <footer><a href="#" id="settings">Settings</a></footer>
+</main>
+<script src="../shared/bodi-face.js"></script>
+<script type="module" src="popup.js"></script>
+</body></html>
