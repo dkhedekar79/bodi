@@ -1,0 +1,39 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { matchBlocklist, DEFAULT_BLOCKLIST, streak, dayKey, siteName, pickDriftLine, DRIFT_LINE_COUNT, cleanList } from '../lib/core.js';
+
+test('blocklist: Shorts blocked, normal YouTube is not', () => {
+  assert.equal(matchBlocklist('https://www.youtube.com/shorts/abc', DEFAULT_BLOCKLIST), 'youtube.com/shorts');
+  assert.equal(matchBlocklist('https://youtube.com/watch?v=1', DEFAULT_BLOCKLIST), null);
+  assert.equal(matchBlocklist('https://m.youtube.com/shorts', DEFAULT_BLOCKLIST), 'youtube.com/shorts');
+  assert.equal(matchBlocklist('https://youtube.com/shortsfoo', DEFAULT_BLOCKLIST), null);
+});
+test('blocklist: subdomains match, lookalikes do not', () => {
+  assert.equal(matchBlocklist('https://old.reddit.com/r/adhd', DEFAULT_BLOCKLIST), 'reddit.com');
+  assert.equal(matchBlocklist('https://x.com/home', DEFAULT_BLOCKLIST), 'x.com');
+  assert.equal(matchBlocklist('https://netflix.com', DEFAULT_BLOCKLIST), 'netflix.com');
+  assert.equal(matchBlocklist('https://box.com', DEFAULT_BLOCKLIST), null);
+  assert.equal(matchBlocklist('https://notreddit.com', DEFAULT_BLOCKLIST), null);
+  assert.equal(matchBlocklist('chrome://newtab', DEFAULT_BLOCKLIST), null);
+});
+test('cleanList normalises and dedupes', () => {
+  assert.deepEqual(cleanList(['https://www.Reddit.com/', 'reddit.com', ' ', 'bad host!']), ['reddit.com']);
+});
+test('streak counts days in a row, forgiving an empty today', () => {
+  const now = new Date(2026, 11, 10, 9).getTime();
+  const d = (n) => dayKey(new Date(2026, 11, 10 - n, 12).getTime());
+  assert.equal(streak([], now), 0);
+  assert.equal(streak([d(0)], now), 1);
+  assert.equal(streak([d(1), d(2), d(3)], now), 3);
+  assert.equal(streak([d(0), d(1), d(3)], now), 2);
+  assert.equal(streak([d(2)], now), 0);
+});
+test('Bodi speaks plainly', () => {
+  assert.equal(siteName('https://www.youtube.com/shorts/x'), 'YouTube');
+  const banned = /optimi[sz]e|productiv|leverage|session|\blowkey\b|\bngl\b|\bfr\b/i;
+  for (let i = 0; i < DRIFT_LINE_COUNT; i++) {
+    const line = pickDriftLine({ site: 'YouTube', minLeft: 18, task: 'the intro' }, () => i / DRIFT_LINE_COUNT);
+    assert.ok(!banned.test(line), line);
+  }
+  assert.equal(pickDriftLine({ site: 'YouTube', minLeft: 18, task: 'the intro' }, () => 0), "That's YouTube. 18 minutes left on the intro.");
+});

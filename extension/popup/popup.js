@@ -1,0 +1,122 @@
+import { streak, minLeft, msToMin, dayKey, emptyDay, LINES, LENGTHS } from '../lib/core.js';
+
+const $ = (id) => document.getElementById(id);
+let state = { block: null, stats: {}, days: [], log: [] };
+let len = 25;
+let faceState = '';
+
+function setFace(s) {
+  if (s === faceState) return;
+  faceState = s;
+  $('face').innerHTML = BodiFace.svg(s, { size: 72 });
+}
+
+const fmt = (ms) => {
+  const s = Math.max(0, Math.ceil(ms / 1000));
+  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = s % 60;
+  return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(r).padStart(2, '0');
+};
+
+async function read() {
+  const d = await chrome.storage.local.get(['block', 'stats', 'days', 'log']);
+  state = { block: d.block || null, stats: d.stats || {}, days: d.days || [], log: d.log || [] };
+}
+
+function render() {
+  const now = Date.now();
+  const b = state.block;
+  $('idle').hidden = !!b;
+  $('active').hidden = !b;
+  const today = state.stats[dayKey(now)] || emptyDay();
+  // include the live block time that the background hasn't booked yet
+  $('s-locked').textContent = msToMin(today.locked);
+  $('s-off').textContent = msToMin(today.off);
+  const st = streak(state.days, now);
+  $('s-streak').textContent = st;
+  $('s-streak-l').textContent = st === 1 ? 'day streak' : 'days streak';
+
+  if (b) {
+    const msLeft = b.paused ? b.remainingMs : b.endsAt - now;
+    $('left').textContent = fmt(msLeft);
+    $('what').textContent = b.paused ? `Paused. ${b.task}` : b.task;
+    const total = b.length * 60000;
+    $('barfill').style.width = Math.min(100, Math.max(0, 100 - (msLeft / total) * 100)) + '%';
+    $('pause').textContent = b.paused ? 'Resume' : 'Pause';
+    const onBreak = now < (b.breakUntil || 0);
+    setFace(onBreak ? 'proud' : 'watch');
+    $('say').textContent = b.paused ? 'Paused. Say when.' : onBreak ? 'Break. I\'ll call you back.' : `${minLeft(b, now)} min left. I've got you.`;
+  } else {
+    setFace('watch');
+    $('say').textContent = LINES.idle;
+  }
+  renderLog();
+}
+
+function renderLog() {
+  const rows = state.log.slice(0, 6);
+  $('logsec').hidden = rows.length === 0;
+  const ul = $('log');
+  ul.innerHTML = '';
+  for (const e of rows) {
+    const li = document.createElement('li');
+    if (e.undone) li.className = 'undone';
+    const t = document.createElement('div'); t.className = 't';
+    const b = document.createElement('b'); b.textContent = e.title || e.host;
+    const sm = document.createElement('small');
+    const when = new Date(e.ts).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+    sm.textContent = `${e.type === 'closed' ? 'Closed' : 'Blocked'} ${e.host} · ${when}`;
+    t.append(b, sm);
+    li.append(t);
+    if (!e.undone) {
+      const u = document.createElement('button');
+      u.className = 'btn sm'; u.textContent = 'Undo';
+      u.addEventListener('click', () => chrome.runtime.sendMessage({ type: 'undo', id: e.id }));
+      li.append(u);
+    }
+    ul.append(li);
+  }
+}
+
+async function fillTabs() {
+  const tabs = await chrome.tabs.query({ currentWindow: true });
+  const cur = tabs.find((t) => t.active);
+  const sel = $('tab');
+  sel.innerHTML = '';
+  for (const t of tabs) {
+    const o = document.createElement('option');
+    o.value = t.id;
+    o.textContent = (t.id === cur?.id ? 'This tab: ' : '') + (t.title || t.url || 'New tab').slice(0, 46);
+    sel.append(o);
+  }
+  if (cur) sel.value = cur.id;
+}
+
+function setLen(n) {
+  len = n;
+  document.querySelectorAll('.chip').forEach((c) => c.setAttribute('aria-checked', String(+c.dataset.len === n)));
+}
+
+document.querySelectorAll('.chip').forEach((c) => c.addEventListener('click', () => setLen(+c.dataset.len)));
+$('go').addEventListener('click', async () => {
+  const task = $('task').value.trim();
+  try { await chrome.storage.local.set({ lastTask: task, lastLen: len }); } catch (e) {}
+  await chrome.runtime.sendMessage({ type: 'start', task, workTabId: +$('tab').value, length: len });
+  await read(); render();
+});
+$('task').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('go').click(); });
+$('pause').addEventListener('click', async () => {
+  await chrome.runtime.sendMessage({ type: state.block?.paused ? 'resume' : 'pause' });
+});
+$('end').addEventListener('click', async () => { await chrome.runtime.sendMessage({ type: 'end' }); });
+$('settings').addEventListener('click', (e) => { e.preventDefault(); chrome.runtime.openOptionsPage(); });
+chrome.storage.onChanged.addListener(async () => { await read(); render(); });
+
+(async () => {
+  const saved = await chrome.storage.local.get(['lastTask', 'lastLen']);
+  if (saved.lastTask) $('task').value = saved.lastTask;
+  setLen(LENGTHS.includes(saved.lastLen) ? saved.lastLen : 25);
+  await fillTabs();
+  await read(); render();
+  setInterval(render, 1000);
+  if (!state.block) $('task').focus();
+})();

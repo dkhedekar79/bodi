@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Bodi settings</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../shared/ui.css"><link rel="stylesheet" href="options.css">
+</head><body>
+<main>
+  <header><div id="face" class="bobbing"></div><div><h1 class="serif">Settings</h1><p>How hard should I push? Got your back either way.</p></div></header>
+
+  <section class="card">
+    <h2 class="label">When you drift</h2>
+    <div class="modes" id="modes" role="radiogroup">
+      <label class="mode"><input type="radio" name="mode" value="nudge"><b>Nudge</b><span>A bubble. You decide.</span></label>
+      <label class="mode"><input type="radio" name="mode" value="redirect"><b>Redirect</b><span>I close the tab and take you back to work. Default.</span></label>
+      <label class="mode"><input type="radio" name="mode" value="lock"><b>Lock</b><span>The site stays blocked until the block ends. Letting yourself in takes 60 seconds.</span></label>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2 class="label">Sites I keep you off</h2>
+    <textarea id="list" class="field" rows="9" spellcheck="false" aria-label="Blocklist, one site per line"></textarea>
+    <p class="hint">One per line. <code>youtube.com/shorts</code> blocks only Shorts. <code>reddit.com</code> blocks the whole site.</p>
+    <div class="actions"><button id="reset" class="btn sm ghost">Put the defaults back</button><span id="saved" aria-live="polite"></span></div>
+  </section>
+
+  <section class="card">
+    <h2 class="label">Check-ins</h2>
+    <label class="inline">Ask about a block after <input id="checkin" class="field num" type="number" min="5" max="120"> minutes off task</label>
+  </section>
+</main>
+<script src="../shared/bodi-face.js"></script>
+<script type="module" src="options.js"></script>
+</body></html>
