@@ -22,6 +22,18 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      # Build the site from src/ every time, so nobody has to run it by hand.
+      # Settings come from GitHub: repo Settings > Secrets and variables > Actions > Variables.
+      - name: Build site
+        env:
+          OWNER_NAME: ${{ vars.OWNER_NAME }}
+          CONTACT_EMAIL: ${{ vars.CONTACT_EMAIL }}
+          POSTHOG_KEY: ${{ vars.POSTHOG_KEY }}
+          CF_ANALYTICS_TOKEN: ${{ vars.CF_ANALYTICS_TOKEN }}
+        run: python3 src/build.py
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
