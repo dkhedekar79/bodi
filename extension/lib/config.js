@@ -1,7 +1,7 @@
 // Fill these in after you deploy the Worker (see worker/README.md), before you build for the Web Store.
 // Leave WORKER_URL empty and the AI check stays off. Everything else works without it.
-export const WORKER_URL = ''; // e.g. 'https://bodi-ai.yourname.workers.dev'
-export const SHARED_SECRET = ''; // the same value you set as SHARED_SECRET on the Worker
+export const WORKER_URL = 'https://bodi-ai.dskhedekar7.workers.dev'; // e.g. 'https://bodi-ai.yourname.workers.dev'
+export const SHARED_SECRET = 'blahblahblah67'; // the same value you set as SHARED_SECRET on the Worker
 
 // PostHog project key, from PostHog > Project settings. Empty means nothing is ever sent.
 // Use https://us.i.posthog.com instead if your project is on the US cloud.
