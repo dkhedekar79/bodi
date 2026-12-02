@@ -1,18 +1,17 @@
 // Everything you'd want to tune lives here: models, prices, budgets, limits.
 
 export const MODELS = {
-  fast: 'claude-haiku-5-5', // default. Classify and chat.
-  smart: 'claude-sonnet-5-5', // setup outlines and "check my thesis" chat only. Never Opus.
+  fast: 'llama-3.1-8b-instant', // default. Page checks and chat.
+  smart: 'llama-3.3-70b-versatile', // setup outlines and "check my thesis" chat only.
 };
 
-// USD per million tokens. Haiku 5.5 prices are for prompts up to 100K tokens (ours are tiny).
-// Cache reads are 0.1x input, 5-minute cache writes 1.25x input.
+// USD per million tokens, from Groq's price list (check console.groq.com/pricing and update if it changes).
 export const PRICES = {
-  'claude-haiku-5-5': { input: 0.10, output: 0.50, cacheRead: 0.01, cacheWrite: 0.125 },
-  'claude-sonnet-5-5': { input: 2.0, output: 10.0, cacheRead: 0.10, cacheWrite: 2.5 },
+  'llama-3.1-8b-instant': { input: 0.05, output: 0.08, cacheRead: 0.05, cacheWrite: 0.05 },
+  'llama-3.3-70b-versatile': { input: 0.59, output: 0.79, cacheRead: 0.59, cacheWrite: 0.59 },
 };
 
-// Daily budget per install ID. `deep` is chat answered by Sonnet (it also counts as a chat).
+// Daily budget per install ID. `deep` is chat answered by the larger model (it also counts as a chat).
 // maxCostUsd is a second brake: a day's spend can't pass it, whatever the call counts say.
 // 0.033 x 30 days is about $1, which is the most one active user can ever cost in a month.
 export const PLANS = {

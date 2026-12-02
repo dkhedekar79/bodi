@@ -9,6 +9,5 @@
     "test": "node --test test/worker.test.mjs",
     "measure": "node scripts/measure.mjs"
   },
-  "dependencies": { "@anthropic-ai/sdk": "^1.16.0" },
   "devDependencies": { "wrangler": "^4.0.0" }
 }

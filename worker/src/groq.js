@@ -1,0 +1,57 @@
+// A small client for Groq (OpenAI-compatible chat completions). It takes the request shape the rest of the Worker
+// uses (system blocks, tools, tool_choice, output_config.format) and returns the same shape back, so ai.js
+// doesn't care which provider is behind it. The API key comes from the GROQ_API_KEY secret and never leaves the Worker.
+const BASE = 'https://api.groq.com/openai/v1/chat/completions';
+
+export function toGroqRequest(p) {
+  const system = (Array.isArray(p.system) ? p.system.map((b) => b.text).join('\n\n') : p.system) || '';
+  const messages = [];
+  let sys = system;
+  const schema = p.output_config && p.output_config.format && p.output_config.format.schema;
+  // JSON mode: Groq guarantees valid JSON, so the schema goes in the prompt. ai.js still validates the fields.
+  if (schema) sys += `\n\nReply with a single JSON object that matches this JSON Schema, and nothing else:\n${JSON.stringify(schema)}`;
+  if (sys) messages.push({ role: 'system', content: sys });
+  for (const m of p.messages) messages.push({ role: m.role, content: m.content });
+  const body = { model: p.model, messages, max_tokens: p.max_tokens, temperature: 0.3 };
+  if (schema) body.response_format = { type: 'json_object' };
+  if (p.tools && p.tools.length) {
+    body.tools = p.tools.map((t) => ({ type: 'function', function: { name: t.name, description: t.description, parameters: t.input_schema } }));
+    const tc = p.tool_choice;
+    body.tool_choice = tc && tc.type === 'tool' ? { type: 'function', function: { name: tc.name } } : 'auto';
+    body.parallel_tool_calls = false;
+  }
+  return body;
+}
+
+export function fromGroqResponse(r) {
+  const c = r.choices && r.choices[0];
+  const msg = (c && c.message) || {};
+  const content = [];
+  if (msg.content) content.push({ type: 'text', text: msg.content });
+  for (const tc of msg.tool_calls || []) {
+    let input = null;
+    try { input = JSON.parse(tc.function.arguments); } catch { input = null; }
+    if (input && typeof input === 'object') content.push({ type: 'tool_use', id: tc.id, name: tc.function.name, input });
+  }
+  const fr = c && c.finish_reason;
+  const stop_reason = fr === 'length' ? 'max_tokens' : fr === 'content_filter' ? 'refusal' : content.some((b) => b.type === 'tool_use') ? 'tool_use' : 'end_turn';
+  const u = r.usage || {};
+  return { stop_reason, content, usage: { input_tokens: u.prompt_tokens || 0, output_tokens: u.completion_tokens || 0 } };
+}
+
+export class GroqClient {
+  constructor({ apiKey, fetchImpl = fetch, timeoutMs = 25000 }) { this.apiKey = apiKey; this.fetch = fetchImpl; this.timeoutMs = timeoutMs; this.messages = { create: (p) => this.create(p) }; }
+  async create(params) {
+    const ctl = new AbortController();
+    const t = setTimeout(() => ctl.abort(), this.timeoutMs);
+    try {
+      const res = await this.fetch(BASE, {
+        method: 'POST', signal: ctl.signal,
+        headers: { authorization: `Bearer ${this.apiKey}`, 'content-type': 'application/json' },
+        body: JSON.stringify(toGroqRequest(params)),
+      });
+      if (!res.ok) { const e = new Error(`groq ${res.status}`); e.status = res.status; throw e; }
+      return fromGroqResponse(await res.json());
+    } finally { clearTimeout(t); }
+  }
+}
