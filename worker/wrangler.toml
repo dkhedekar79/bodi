@@ -1,0 +1,15 @@
+name = "bodi-ai"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+
+# One KV namespace holds budgets, rate limits, plans and the cost log.
+# Create it with:  npx wrangler kv namespace create BODI_KV
+# then paste the id it prints below.
+[[kv_namespaces]]
+binding = "BODI_KV"
+id = "REPLACE_WITH_KV_NAMESPACE_ID"
+
+# Secrets (never put these in this file). Set with `npx wrangler secret put NAME`:
+#   ANTHROPIC_API_KEY   your Anthropic API key
+#   SHARED_SECRET       a long random string; the extension sends it in X-Bodi-Secret
+#   ADMIN_TOKEN         a long random string; protects GET /costs and PUT /admin/plan

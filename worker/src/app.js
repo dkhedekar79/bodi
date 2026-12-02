@@ -1,0 +1,122 @@
+import Anthropic from '@anthropic-ai/sdk';
+import { LINES, PLANS } from './config.js';
+import { dayKey, getPlan, getUsage, check, record, quota } from './budget.js';
+import { classify, chat, outline, AiFail } from './ai.js';
+
+const CORS = {
+  'access-control-allow-origin': '*',
+  'access-control-allow-methods': 'GET,POST,PUT,OPTIONS',
+  'access-control-allow-headers': 'content-type,x-bodi-install,x-bodi-secret,authorization',
+};
+const json = (obj, status = 200) => new Response(JSON.stringify(obj), { status, headers: { 'content-type': 'application/json', ...CORS } });
+const fail = (status, code, line) => json({ ok: false, code, line }, status);
+
+// Constant-time string compare.
+function same(a, b) {
+  a = String(a || ''); b = String(b || '');
+  let d = a.length ^ b.length;
+  for (let i = 0; i < Math.max(a.length, b.length); i++) d |= (a.charCodeAt(i) || 0) ^ (b.charCodeAt(i) || 0);
+  return d === 0;
+}
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const KINDS = { '/classify': ['classify', classify], '/chat': ['chat', chat], '/outline': ['outline', outline] };
+
+export const defaultClient = (env) => new Anthropic({ apiKey: env.ANTHROPIC_API_KEY, maxRetries: 1, timeout: 25000 });
+
+export async function handle(req, env, deps = {}) {
+  const now = (deps.now || Date.now)();
+  const url = new URL(req.url);
+  const path = url.pathname.replace(/\/+$/, '') || '/';
+  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
+  if (path === '/' || path === '/health') return json({ ok: true, name: 'bodi-ai' });
+
+  if (path === '/costs' || path === '/admin/plan') return admin(req, env, url, path, now);
+
+  if (!KINDS[path] && path !== '/usage') return fail(404, 'not_found', LINES.badInput);
+
+  // --- auth: anonymous install ID + shared secret ---
+  const id = req.headers.get('x-bodi-install') || '';
+  if (!env.SHARED_SECRET || !same(req.headers.get('x-bodi-secret'), env.SHARED_SECRET) || !UUID.test(id)) {
+    return fail(401, 'auth', LINES.auth);
+  }
+  const kv = env.BODI_KV;
+  const plan = await getPlan(kv, id);
+
+  if (path === '/usage') {
+    const u = await getUsage(kv, id, dayKey(now));
+    return json({ ok: true, plan, limits: PLANS[plan], used: u.calls });
+  }
+  if (req.method !== 'POST') return fail(405, 'method', LINES.badInput);
+
+  let body;
+  try { body = await req.json(); } catch { return fail(400, 'bad_input', LINES.badInput); }
+  if (!body || typeof body !== 'object') return fail(400, 'bad_input', LINES.badInput);
+
+  const [kind, fn] = KINDS[path];
+  const deep = kind === 'chat' && !!body.deep;
+  const gate = await check(kv, id, plan, kind, now, deep);
+  if (gate.reason === 'rate') return fail(429, 'rate', LINES.rate);
+  if (gate.reason === 'budget') return fail(429, 'budget', LINES.budget);
+
+  let result;
+  try {
+    const client = (deps.makeClient || defaultClient)(env);
+    result = await fn(client, body);
+  } catch (e) {
+    if (e instanceof AiFail) return fail(e.code === 'bad_input' ? 400 : 502, e.code, e.line);
+    const status = e && e.status;
+    console.error(JSON.stringify({ evt: 'ai_error', kind, status, msg: String(e && e.message).slice(0, 200) }));
+    if (status === 429 || status === 529) return fail(503, 'busy', LINES.busy);
+    return fail(502, 'upstream', LINES.upstream);
+  }
+
+  const { usage, callCost } = await record(kv, id, plan, kind, result.model, result.usage, now, deep);
+  console.log(JSON.stringify({
+    evt: 'ai', id, plan, kind, model: result.model,
+    in: result.usage.input_tokens, out: result.usage.output_tokens,
+    cache_read: result.usage.cache_read_input_tokens || 0, cache_write: result.usage.cache_creation_input_tokens || 0,
+    cost_usd: callCost,
+  }));
+  return json({ ok: true, ...result.data, quota: quota(plan, usage, kind) });
+}
+
+async function admin(req, env, url, path, now) {
+  const auth = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
+  if (!env.ADMIN_TOKEN || !same(auth, env.ADMIN_TOKEN)) return fail(401, 'auth', LINES.auth);
+  const kv = env.BODI_KV;
+
+  if (path === '/admin/plan') {
+    if (req.method !== 'PUT') return fail(405, 'method', LINES.badInput);
+    const b = await req.json().catch(() => ({}));
+    if (!UUID.test(b.id || '') || !PLANS[b.plan]) return fail(400, 'bad_input', LINES.badInput);
+    await kv.put(`plan:${b.id}`, b.plan);
+    return json({ ok: true, id: b.id, plan: b.plan });
+  }
+
+  // GET /costs?days=7  (default 1). Cost per user per day, from the per-call token log.
+  const days = Math.min(31, Math.max(1, Number(url.searchParams.get('days')) || 1));
+  const out = [];
+  for (let i = 0; i < days; i++) {
+    const day = dayKey(now - i * 86400000);
+    const users = [];
+    let cursor;
+    do {
+      const page = await kv.list({ prefix: `u:${day}:`, cursor });
+      for (const k of page.keys) {
+        const m = k.metadata || {};
+        users.push({ install: k.name.slice(`u:${day}:`.length), plan: m.plan, calls: m.calls, in: m.in, out: m.out, cache_read: m.cr, cache_write: m.cw, cost_usd: m.cost });
+      }
+      cursor = page.list_complete ? undefined : page.cursor;
+    } while (cursor);
+    users.sort((a, b) => b.cost_usd - a.cost_usd);
+    const total = users.reduce((s, u) => s + (u.cost_usd || 0), 0);
+    out.push({
+      day, active_users: users.length,
+      total_cost_usd: +total.toFixed(6),
+      avg_cost_per_active_user_usd: users.length ? +(total / users.length).toFixed(6) : 0,
+      users,
+    });
+  }
+  return json({ ok: true, days: out });
+}

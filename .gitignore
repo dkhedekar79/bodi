@@ -6,3 +6,6 @@ wilby.html
 !src/build.py
 src/body_v7_backup.html
 src/demo_block.html
+node_modules/
+.wrangler/
+.dev.vars
