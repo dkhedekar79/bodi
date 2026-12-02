@@ -65,6 +65,12 @@ Steps 1 to 4 need no AI and work offline. If the outline can't be made (free pla
 
 Test it: `npm run e2e-setup` runs the recipe 20 times with different clutter, sources and failures (results in the Task 5 PR).
 
+## Anonymous usage (PostHog)
+
+On by default, switch off in **Settings > Privacy > Share anonymous usage**. Events like `lock_in_start` or `nudge_shown` go to PostHog tied to a random install ID. **Never URLs, page titles, task names or page content.** `lib/track.js` only sends events listed in `TRACK_EVENTS` (`lib/core.js`) with the properties listed there, and drops any value that isn't a number, a boolean or a plain word, so a URL can't slip through. `npm run e2e-track` checks all of this against a fake PostHog. The full event list and dashboard setup are in `docs/tracking.md`. Set `POSTHOG_KEY` in `lib/config.js` to turn it on; empty means nothing is sent.
+
+On first install Bodi opens `welcome.html` on the Bodi site with the install ID in the link. That page tells PostHog the site visitor and the install are the same person, so one funnel runs from landing to first block.
+
 ## How it's put together
 
 | File | Job |
@@ -87,6 +93,7 @@ Permissions: `tabs` and `<all_urls>` are needed to see the tab you're on, show t
 npm install
 npm test        # unit tests for lib/core.js
 npm run e2e-ai  # smart drift against a fake Worker: lecture passes, random video flagged, cache, budget
+npm run e2e-track # usage events: right properties, no URL or page text ever, toggle off sends nothing
 npm run e2e-setup # the essay recipe, 20 runs
 npm run e2e-chat # chat box, local commands, close everything but Docs, undo
 npm run e2e     # drives a real Chromium with the extension loaded; add: -- --shots ./shots

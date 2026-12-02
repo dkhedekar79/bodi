@@ -73,8 +73,8 @@
     document.querySelectorAll('[data-bodi-paused]').forEach((m) => delete m.dataset.bodiPaused);
   }
 
-  function send(id, payload) {
-    try { chrome.runtime.sendMessage({ type: 'bubble-action', id, kind: payload.kind }); } catch (e) {}
+  function send(id, payload, auto) {
+    try { chrome.runtime.sendMessage({ type: 'bubble-action', id, kind: payload.kind, auto: !!auto }); } catch (e) {}
   }
 
   function show(p) {
@@ -99,7 +99,7 @@
     }));
 
     if (p.auto) {
-      timers.push(setTimeout(() => { send(p.auto.id, p); hide(); }, p.auto.seconds * 1000));
+      timers.push(setTimeout(() => { send(p.auto.id, p, true); hide(); }, p.auto.seconds * 1000));
     }
     if (p.ttl) timers.push(setTimeout(hide, p.ttl * 1000));
   }

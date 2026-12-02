@@ -1,6 +1,7 @@
 // The extension's only door to AI: the Bodi Worker. No API key lives here.
 import { WORKER_URL, SHARED_SECRET } from './config.js';
 import { dayKey } from './core.js';
+import { track } from './track.js';
 
 const store = chrome.storage.local;
 
@@ -32,6 +33,7 @@ async function call(path, body) {
       signal: ctl.signal,
     });
     const j = await res.json().catch(() => null);
+    if (j && j.ok && j.meta) track('ai_call', { endpoint: path.slice(1), model: j.meta.model, input_tokens: j.meta.input_tokens, output_tokens: j.meta.output_tokens, cost_usd: j.meta.cost_usd });
     return j || { ok: false, code: 'upstream' };
   } catch (e) {
     return { ok: false, code: 'network' };
