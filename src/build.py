@@ -110,8 +110,8 @@ else:
     ANALYTICS = '<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon=\'{"token": "%s"}\'></script>' % CF_ANALYTICS_TOKEN
 
 # Shown on the privacy page. Replace with your real address, then rebuild.
-CONTACT_EMAIL = '[your email address]'
-OWNER_NAME = '[your name]'
+CONTACT_EMAIL = '[daiwik@pythe.app]'
+OWNER_NAME = '[Daiwik Khedekar]'
 
 FAV = ("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23FF8A4C'/%3E%3Cstop offset='1' stop-color='%23EC5A1E'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M32 4C50 4 60 16 60 33S49 60 31 60 4 50 4 33 14 4 32 4Z' fill='url(%23g)'/%3E%3Cellipse cx='24' cy='29' rx='4' ry='7' fill='%2324160E'/%3E%3Cellipse cx='40' cy='29' rx='4' ry='7' fill='%2324160E'/%3E%3C/svg%3E")
 
