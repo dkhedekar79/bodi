@@ -1,0 +1,48 @@
+import { outlineToText } from '../lib/core.js';
+const $ = (id) => document.getElementById(id);
+let essay = null;
+
+function show(id) { ['empty', 'working', 'error', 'ready'].forEach((k) => ($(k).hidden = k !== id)); }
+
+function render() {
+  const e = essay;
+  $('face').innerHTML = BodiFace.svg(!e ? 'watch' : e.status === 'ready' ? 'proud' : e.status === 'error' ? 'nudge' : 'setup', { size: 56 });
+  $('sub').textContent = e ? e.task : '';
+  $('undo').hidden = !(e && e.closed && e.batch);
+  if (e && e.closed) $('closedline').textContent = `I closed ${e.closed} ${e.closed === 1 ? 'tab' : 'tabs'} that weren't for this.`;
+  if (!e) return show('empty');
+  if (e.status === 'working') return show('working');
+  if (e.status === 'error') { $('errline').textContent = e.line; return show('error'); }
+  const o = e.outline;
+  $('thesis').textContent = o.thesis;
+  $('step').textContent = o.first_step;
+  const ol = $('sections');
+  ol.innerHTML = '';
+  for (const s of o.sections) {
+    const li = document.createElement('li');
+    const h = document.createElement('h3'); h.textContent = s.heading;
+    const ul = document.createElement('ul');
+    for (const p of s.points) { const x = document.createElement('li'); x.textContent = p; x.style.counterIncrement = 'none'; ul.append(x); }
+    li.append(h, ul); ol.append(li);
+  }
+  show('ready');
+}
+
+$('copy').addEventListener('click', async () => {
+  const text = outlineToText(essay.outline, essay.task);
+  try { await navigator.clipboard.writeText(text); $('copied').textContent = 'Copied. Paste it in your doc.'; }
+  catch (e) {
+    const ta = document.createElement('textarea'); ta.value = text; document.body.append(ta); ta.select();
+    document.execCommand('copy'); ta.remove(); $('copied').textContent = 'Copied. Paste it in your doc.';
+  }
+  setTimeout(() => ($('copied').textContent = ''), 3000);
+});
+$('undobtn').addEventListener('click', async () => {
+  await chrome.runtime.sendMessage({ type: 'undo-batch', batch: essay.batch });
+  essay = { ...essay, closed: 0, batch: null };
+  await chrome.storage.local.set({ essay });
+});
+
+async function read() { essay = (await chrome.storage.local.get('essay')).essay || null; render(); }
+chrome.storage.onChanged.addListener((c, a) => { if (a === 'local' && c.essay) read(); });
+read();

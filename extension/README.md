@@ -51,6 +51,20 @@ Built-in commands run locally with no AI call and no cost:
 
 If Chrome says the shortcut is taken (Alt+Space is the window menu on some Windows setups), set your own at `chrome://extensions/shortcuts`. The free plan has no chat; on the free plan Bodi says "I'm out of juice for today. Timer and blocking still work."
 
+## Set me up for an essay
+
+One recipe, done well. In the popup, hit **Set me up for an essay**, paste the prompt or rubric, add source links (one per line), and go. Bodi:
+
+1. Opens a new Google Doc (`docs.new`) and makes it your work tab.
+2. Opens every source in a **tab group named after the task**.
+3. Closes tabs that aren't for this, and logs each one so **Bring them all back** (or `undo` in chat) undoes it. Kept: pinned tabs, extension pages, the allowlist (Docs, Canvas, Notion, ...) and any site you gave as a source.
+4. Starts a 45 minute block on the Doc (untick to skip).
+5. Asks Sonnet for an outline and shows it in the Chrome side panel with **Copy outline**: a working thesis, 3 to 6 sections, which source each point should use, and one first step.
+
+Steps 1 to 4 need no AI and work offline. If the outline can't be made (free plan, out of budget, no Worker), Bodi says so in one line and the rest still happens. Needs `tabGroups` and `sidePanel` permissions. The side panel is opened straight from your click in the popup, which is what Chrome requires.
+
+Test it: `npm run e2e-setup` runs the recipe 20 times with different clutter, sources and failures (results in the Task 5 PR).
+
 ## How it's put together
 
 | File | Job |
@@ -59,6 +73,7 @@ If Chrome says the shortcut is taken (Alt+Space is the window menu on some Windo
 | `lib/core.js` | Pure logic: blocklist and allowlist matching, Bodi's lines, streaks. Unit tested. |
 | `lib/commands.js` | The local chat commands and tab matching. Unit tested. |
 | `content/chat.js` | The chat box. |
+| `panel/` | The side panel that shows the outline. |
 | `lib/ai.js`, `lib/config.js` | The one door to the Worker: anonymous install ID, `/classify`, `/usage`. |
 | `content/bubble.js` | The bubble and the Lock overlay, in a shadow root so page CSS can't touch them. Injected on demand. |
 | `shared/bodi-face.js` | Bodi in SVG, five face states matching `src/bodi3d.js`: watch, setup, nudge, lock, proud. |
@@ -72,6 +87,7 @@ Permissions: `tabs` and `<all_urls>` are needed to see the tab you're on, show t
 npm install
 npm test        # unit tests for lib/core.js
 npm run e2e-ai  # smart drift against a fake Worker: lecture passes, random video flagged, cache, budget
+npm run e2e-setup # the essay recipe, 20 runs
 npm run e2e-chat # chat box, local commands, close everything but Docs, undo
 npm run e2e     # drives a real Chromium with the extension loaded; add: -- --shots ./shots
 ```

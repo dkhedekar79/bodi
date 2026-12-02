@@ -63,3 +63,10 @@ export async function chatReply({ task, minLeft, pageTitle, messages, deep }) {
   return r;
 }
 async function saveQuotaFor(kind, q) { if (q) await store.set({ [`ai_${kind}`]: { day: dayKey(Date.now()), used: q.used, limit: q.limit } }); }
+
+// Essay setup outline (Sonnet, on the Worker). Returns {ok, thesis, sections[], first_step} or {ok:false, code, line}.
+export async function outlineRequest({ prompt, sources }) {
+  const r = await call('/outline', { prompt, sources });
+  if (r.ok) await saveQuotaFor('outline', r.quota);
+  return r;
+}

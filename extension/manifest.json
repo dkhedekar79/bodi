@@ -17,7 +17,8 @@
   },
   "options_ui": {"page": "options/options.html", "open_in_tab": true},
   "background": {"service_worker": "background.js", "type": "module"},
-  "permissions": ["storage", "tabs", "alarms", "scripting", "notifications"],
+  "permissions": ["storage", "tabs", "tabGroups", "alarms", "scripting", "notifications", "sidePanel"],
+  "side_panel": {"default_path": "panel/panel.html"},
   "host_permissions": ["<all_urls>"],
   "web_accessible_resources": [
     {"resources": ["fonts/*"], "matches": ["<all_urls>"]}

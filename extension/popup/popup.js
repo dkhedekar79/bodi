@@ -4,6 +4,8 @@ const $ = (id) => document.getElementById(id);
 let state = { block: null, stats: {}, days: [], log: [] };
 let len = 25;
 let faceState = '';
+let setupOpen = false;
+let myWindowId = null;
 
 function setFace(s) {
   if (s === faceState) return;
@@ -25,7 +27,8 @@ async function read() {
 function render() {
   const now = Date.now();
   const b = state.block;
-  $('idle').hidden = !!b;
+  $('idle').hidden = !!b || setupOpen;
+  $('setup').hidden = !!b || !setupOpen;
   $('active').hidden = !b;
   const today = state.stats[dayKey(now)] || emptyDay();
   // include the live block time that the background hasn't booked yet
@@ -55,6 +58,10 @@ function render() {
 function renderLog() {
   const rows = state.log.slice(0, 6);
   $('logsec').hidden = rows.length === 0;
+  const first = rows[0];
+  const batchN = first && first.batch && !first.undone ? state.log.filter((x) => x.batch === first.batch && !x.undone).length : 0;
+  $('undo-all').hidden = batchN < 2;
+  $('undo-all').dataset.batch = batchN ? first.batch : '';
   const ul = $('log');
   ul.innerHTML = '';
   for (const e of rows) {
@@ -97,6 +104,17 @@ function setLen(n) {
 }
 
 document.querySelectorAll('.chip').forEach((c) => c.addEventListener('click', () => setLen(+c.dataset.len)));
+$('undo-all').addEventListener('click', () => chrome.runtime.sendMessage({ type: 'undo-batch', batch: $('undo-all').dataset.batch }));
+$('to-setup').addEventListener('click', () => { setupOpen = true; $('e-prompt').focus(); render(); $('e-prompt').focus(); });
+$('e-back').addEventListener('click', () => { setupOpen = false; render(); });
+$('e-go').addEventListener('click', () => {
+  const prompt = $('e-prompt').value.trim();
+  if (prompt.length < 20) { $('e-err').textContent = 'Paste the prompt or rubric first. A sentence or two is enough.'; return; }
+  // Open the side panel first, straight from the click, so Chrome counts it as the user's own action.
+  try { if (myWindowId != null) chrome.sidePanel.open({ windowId: myWindowId }).catch(() => {}); } catch (e) {}
+  chrome.runtime.sendMessage({ type: 'setup-essay', task: $('e-task').value.trim(), prompt, sources: $('e-src').value, startBlock: $('e-block').checked, length: 45 });
+  setTimeout(() => window.close(), 150);
+});
 $('go').addEventListener('click', async () => {
   const task = $('task').value.trim();
   try { await chrome.storage.local.set({ lastTask: task, lastLen: len }); } catch (e) {}
@@ -117,6 +135,7 @@ chrome.storage.onChanged.addListener(async () => { await read(); render(); });
   const saved = await chrome.storage.local.get(['lastTask', 'lastLen']);
   if (saved.lastTask) $('task').value = saved.lastTask;
   setLen(LENGTHS.includes(saved.lastLen) ? saved.lastLen : 25);
+  try { myWindowId = (await chrome.windows.getCurrent()).id; } catch (e) {}
   await fillTabs();
   await read(); render();
   setInterval(render, 1000);

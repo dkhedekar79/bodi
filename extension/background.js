@@ -3,9 +3,9 @@
 // and every handler runs through one queue so reads and writes never overlap.
 import {
   DEFAULT_SETTINGS, DEFAULT_ALLOWLIST, matchBlocklist, hostOf, siteName, pickDriftLine, LINES,
-  dayKey, streak, minLeft, msToMin, emptyDay, urlKey, isAllowlisted, neverSend, aiDriftLine,
+  dayKey, streak, minLeft, msToMin, emptyDay, urlKey, isAllowlisted, neverSend, aiDriftLine, parseSources, deriveTask, shortTitle,
 } from './lib/core.js';
-import { classifyPage, chatReply, installId } from './lib/ai.js';
+import { classifyPage, chatReply, outlineRequest, installId } from './lib/ai.js';
 import { parseCommand, tabMatches, wantsDeep } from './lib/commands.js';
 
 const store = chrome.storage.local;
@@ -476,6 +476,14 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
       case 'open-chat':
         await openChat();
         break;
+      case 'setup-essay':
+        result = await setupEssay(st, msg, now);
+        break;
+      case 'undo-batch': {
+        const group = st.log.filter((e) => e.batch === msg.batch && !e.undone);
+        for (const e of group) { e.undone = true; await chrome.tabs.create({ url: e.url, active: false }).catch(() => {}); }
+        break;
+      }
       case 'end':
         await finishBlock(st, now, false);
         break;
@@ -687,3 +695,83 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
   })().catch(() => reply({ ok: false, reply: 'I lost my train of thought. Try me again in a minute.' }));
   return true;
 });
+
+// ---------- essay setup recipe ----------
+// One recipe, done well: new Doc, sources in a tab group named after the task, unrelated tabs
+// closed (with undo), an outline in the side panel. The tab work needs no AI at all.
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function setupEssay(st, msg, now) {
+  const prompt = String(msg.prompt || '').trim().slice(0, 6000);
+  if (prompt.length < 20) return { ok: false, line: 'Paste the prompt or rubric first. A sentence or two is enough.' };
+  const task = String(msg.task || '').trim().slice(0, 60) || deriveTask(prompt);
+  const sources = parseSources(msg.sources);
+  const { dev } = await store.get('dev');
+  const docsUrl = (dev && dev.docsUrl) || 'https://docs.new';
+
+  const before = await chrome.tabs.query({ lastFocusedWindow: true });
+  const doc = await chrome.tabs.create({ url: docsUrl, active: true });
+  const srcTabs = [];
+  for (const u of sources) srcTabs.push(await chrome.tabs.create({ url: u, active: false, windowId: doc.windowId }));
+
+  let groupId = null;
+  if (srcTabs.length) {
+    try {
+      groupId = await chrome.tabs.group({ tabIds: srcTabs.map((t) => t.id), createProperties: { windowId: doc.windowId } });
+      await chrome.tabGroups.update(groupId, { title: shortTitle(task), color: 'orange' });
+    } catch (e) { groupId = null; }
+  }
+
+  // Unrelated = not pinned, not an extension page, not allowlisted (Docs, Canvas, ...), not a site you gave as a source.
+  const allow = st.settings.allowlist || DEFAULT_ALLOWLIST;
+  const srcHosts = sources.map((u) => hostOf(u));
+  const related = (t) => {
+    const url = t.url || t.pendingUrl || '';
+    if (t.pinned || url.startsWith('chrome-extension://')) return true;
+    if (!/^https?:/.test(url)) return !/^chrome:\/\/newtab/.test(url); // keep settings pages, close the empty new tab
+    const h = hostOf(url);
+    return isAllowlisted(url, 'https://docs.google.com/', allow) || srcHosts.some((s) => h === s || h.endsWith('.' + s));
+  };
+  const toClose = before.filter((t) => !related(t));
+  const batch = newId();
+  for (const t of toClose) {
+    const host = hostOf(t.url);
+    if (!/^https?:/.test(t.url || '')) continue; // an empty new tab isn't worth an undo entry
+    st.log.unshift({ id: newId(), ts: now, type: 'closed', cmd: true, batch, url: t.url, title: t.title || host, host, entry: host, tabId: t.id, blockAt: st.block ? st.block.startedAt : 0 });
+  }
+  if (toClose.length) await chrome.tabs.remove(toClose.map((t) => t.id)).catch(() => {});
+
+  let blockStarted = false;
+  if (msg.startBlock !== false && !st.block) {
+    await startBlock(st, { task, workTabId: doc.id, length: msg.length || 45 }, now);
+    blockStarted = true;
+  }
+
+  const closed = toClose.filter((t) => /^https?:/.test(t.url || '')).length;
+  await store.set({ essay: { status: 'working', task, at: now, sources, closed, batch: closed ? batch : null, docTabId: doc.id, groupId, blockStarted } });
+  // The outline takes a few seconds. Don't make the queue wait for it.
+  runOutline({ task, prompt, sources, srcTabIds: srcTabs.map((t) => t.id), at: now }).catch((e) => console.error('[bodi]', e));
+  return { ok: true, task, docTabId: doc.id, sources: sources.length, closed, groupId, blockStarted };
+}
+
+async function runOutline({ task, prompt, sources, srcTabIds, at }) {
+  // give the source tabs a moment to load, so the outline can use their real titles
+  const deadline = Date.now() + 3000;
+  let tabs = [];
+  while (Date.now() < deadline) {
+    tabs = await Promise.all(srcTabIds.map((id) => chrome.tabs.get(id).catch(() => null)));
+    if (tabs.every((t) => !t || t.status === 'complete')) break;
+    await sleep(250);
+  }
+  const withTitles = sources.map((url, i) => ({ url, title: (tabs[i] && tabs[i].title && tabs[i].title !== url ? tabs[i].title : hostOf(url)) }));
+  const r = await outlineRequest({ prompt, sources: withTitles });
+  const cur = (await store.get('essay')).essay;
+  if (!cur || cur.at !== at) return; // they started another setup meanwhile
+  if (r.ok && r.thesis && Array.isArray(r.sections) && r.sections.length) {
+    await store.set({ essay: { ...cur, status: 'ready', outline: { thesis: r.thesis, sections: r.sections, first_step: r.first_step }, sources: withTitles, doneAt: Date.now() } });
+    notify('Bodi', 'Outline is ready. Check the side panel.');
+  } else {
+    const line = r.code === 'unconfigured' ? "I can't reach my brain yet, so no outline. Your doc and tabs are ready." : (!r.ok && r.line) || 'I lost my train of thought. Try me again in a minute.';
+    await store.set({ essay: { ...cur, status: 'error', line, code: r.code, doneAt: Date.now() } });
+  }
+}
