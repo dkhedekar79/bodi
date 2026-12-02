@@ -18,7 +18,7 @@ export function toGroqRequest(p) {
     body.tools = p.tools.map((t) => ({ type: 'function', function: { name: t.name, description: t.description, parameters: t.input_schema } }));
     const tc = p.tool_choice;
     body.tool_choice = tc && tc.type === 'tool' ? { type: 'function', function: { name: tc.name } } : 'auto';
-    body.parallel_tool_calls = false;
+    body.parallel_tool_calls = !!p.parallel_tools;
   }
   return body;
 }

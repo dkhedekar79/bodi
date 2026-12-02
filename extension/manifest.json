@@ -22,20 +22,44 @@
   "commands": {
     "open-chat": {
       "suggested_key": {
-        "default": "Alt+Space"
+        "default": "Alt+Space",
+        "mac": "MacCtrl+Command+B"
       },
       "description": "Talk to Bodi"
     }
   },
-  "options_ui": {"page": "options/options.html", "open_in_tab": true},
-  "background": {"service_worker": "background.js", "type": "module"},
-  "permissions": ["storage", "tabs", "tabGroups", "alarms", "scripting", "notifications", "sidePanel", "identity", "declarativeNetRequest", "idle"],
+  "options_ui": {
+    "page": "options/options.html",
+    "open_in_tab": true
+  },
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "permissions": [
+    "storage",
+    "tabs",
+    "tabGroups",
+    "alarms",
+    "scripting",
+    "notifications",
+    "sidePanel",
+    "identity",
+    "declarativeNetRequest",
+    "idle"
+  ],
   "oauth2": {
     "client_id": "YOUR_OAUTH_CLIENT_ID.apps.googleusercontent.com",
-    "scopes": ["https://www.googleapis.com/auth/drive.file"]
+    "scopes": [
+      "https://www.googleapis.com/auth/drive.file"
+    ]
   },
-  "side_panel": {"default_path": "panel/panel.html"},
-  "host_permissions": ["<all_urls>"],
+  "side_panel": {
+    "default_path": "panel/panel.html"
+  },
+  "host_permissions": [
+    "<all_urls>"
+  ],
   "web_accessible_resources": [
     {
       "resources": [
@@ -45,6 +69,19 @@
       "matches": [
         "<all_urls>"
       ]
+    }
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ],
+      "js": [
+        "content/companion.js"
+      ],
+      "run_at": "document_idle",
+      "all_frames": false
     }
   ]
 }

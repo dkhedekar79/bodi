@@ -114,7 +114,7 @@ import { paragraphs, bodyRequests, headerText, firstHeadingId, lastName } from '
 import { readFileSync } from 'node:fs';
 test('tool schemas: extension copy matches the Worker copy byte for byte', () => {
   assert.equal(readFileSync(new URL('../lib/tools.js', import.meta.url), 'utf8'), readFileSync(new URL('../../worker/src/tools.js', import.meta.url), 'utf8'), 'run: npm run sync-tools');
-  assert.deepEqual(Object.keys(TOOLS), ['open_tabs', 'close_tabs_except', 'group_tabs', 'block_sites', 'create_doc', 'format_doc', 'insert_outline', 'start_block']);
+  assert.deepEqual(Object.keys(TOOLS), ['open_tabs', 'close_tabs_except', 'group_tabs', 'block_sites', 'create_doc', 'format_doc', 'insert_outline', 'create_file', 'start_block']);
 });
 test('actions are validated against their strict schemas', () => {
   assert.ok(validate('close_tabs_except', { keep: ['docs'] }).ok);

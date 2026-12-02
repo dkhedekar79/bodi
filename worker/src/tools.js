@@ -63,6 +63,17 @@ export const TOOLS = {
       },
     },
   },
+  create_file: {
+    description: 'Create a new Google Doc, Sheet or Slides file in the user\'s Drive for this task and open it. Optionally start it with a few lines of notes (docs only).',
+    input_schema: {
+      type: 'object', additionalProperties: false, required: ['kind', 'title', 'starter'],
+      properties: {
+        kind: { type: 'string', enum: ['doc', 'sheet', 'slides'] },
+        title: str('File name', 80),
+        starter: str('A few lines to put at the top of a doc, like a checklist, or an empty string', 1200),
+      },
+    },
+  },
   start_block: {
     description: 'Start a focus block.',
     input_schema: {
@@ -75,6 +86,8 @@ export const TOOLS = {
 // Strict tool definitions in the shape the Messages API wants.
 export const toolDefs = (names) => names.map((n) => ({ name: n, description: TOOLS[n].description, input_schema: forWire(TOOLS[n].input_schema), strict: true }));
 export const CHAT_TOOLS = ['open_tabs', 'close_tabs_except', 'group_tabs', 'block_sites', 'start_block'];
+// What the planner may use to set up anything: files, tabs, groups, blocks, a focus block.
+export const PLAN_TOOLS = ['create_file', 'open_tabs', 'group_tabs', 'close_tabs_except', 'block_sites', 'start_block'];
 
 // Strict mode rejects length and range keywords, so they stay out of what we send. The extension checks them anyway.
 const UNSUPPORTED = ['maxLength', 'minLength', 'maxItems', 'minItems', 'minimum', 'maximum'];

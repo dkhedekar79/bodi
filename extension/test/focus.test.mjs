@@ -1,0 +1,43 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { tokens, relevance, localVerdict, pickReturnTab, blocklistToRules, fmtHMS, casualLine, parseTaskList, NUDGE_EVERY_MIN } from '../lib/focus.js';
+import { matchBlocklist, DEFAULT_BLOCKLIST, urlKey } from '../lib/core.js';
+
+test('relevance: task words found in the title or address', () => {
+  assert.ok(relevance('econ essay on inflation', { title: 'Inflation explained | Macroeconomics', url: 'https://youtube.com/watch?v=1' }) >= 0.34);
+  assert.equal(relevance('econ essay on inflation', { title: 'I survived 24 hours in a mall', url: 'https://youtube.com/watch?v=2' }), 0);
+  assert.ok(relevance('calculus problem set 4', { title: 'Calculus Early Transcendentals', url: 'https://example.edu/textbook/calculus.pdf' }) > 0);
+  assert.deepEqual(tokens('The essay on the causes of inflation'), ['causes', 'inflation']);
+});
+test('local verdicts: free and fast, null when unsure', () => {
+  assert.equal(localVerdict('econ essay on inflation', { title: 'Why inflation happens', url: 'https://youtube.com/watch?v=1' }).on_task, true);
+  assert.equal(localVerdict('econ essay on inflation', { title: 'FUNNY cat compilation', url: 'https://youtube.com/watch?v=2' }).on_task, false);
+  assert.equal(localVerdict('econ essay on inflation', { title: 'Chapter 5 lecture notes: inflation and money', url: 'https://x.edu/a' }).on_task, true);
+  assert.equal(localVerdict('econ essay on inflation', { title: 'Some page', url: 'https://example.com/x' }), null);
+});
+test('return tab: the one that fits the task and where you worked, not just the latest', () => {
+  const now = 1_000_000_000;
+  const tabs = [
+    { id: 1, title: 'Calculus textbook, chapter 4', url: 'https://example.edu/calc.pdf', lastAccessed: now - 20 * 60000 },
+    { id: 2, title: 'Gmail', url: 'https://mail.google.com/', lastAccessed: now - 10_000 },
+    { id: 3, title: 'Weather', url: 'https://weather.com/', lastAccessed: now - 60_000 },
+    { id: 4, title: 'Cats', url: 'https://www.reddit.com/r/cats', lastAccessed: now - 1000 },
+  ];
+  const opts = { task: 'calculus problem set 4', blocklist: DEFAULT_BLOCKLIST, now, urlKey, matchBlocklist, engaged: { 1: 25 * 60000 } };
+  assert.equal(pickReturnTab(tabs, opts).id, 1, 'textbook wins over the newest tab');
+  assert.equal(pickReturnTab(tabs.filter((t) => t.id !== 1), { ...opts, engaged: {} }).id, 2 /* newest of the rest */ );
+  assert.equal(pickReturnTab([tabs[3]], opts), null, 'never a blocklisted tab');
+});
+test('lock rules: one per entry, whole sites and paths', () => {
+  const rules = blocklistToRules(['reddit.com', 'youtube.com/shorts'], 1000, (h, id) => `/blocked/blocked.html?id=${id}&site=${h}`);
+  assert.equal(rules.length, 2);
+  assert.deepEqual(rules[0].condition.requestDomains, ['reddit.com']); assert.equal(rules[1].condition.urlFilter, '||youtube.com/shorts');
+  assert.deepEqual(rules.map((r) => r.id), [1000, 1001]);
+});
+test('durations to the second, and Bodi\'s casual lines', () => {
+  assert.equal(fmtHMS(9000), '9s'); assert.equal(fmtHMS(247000), '4m 07s'); assert.equal(fmtHMS(3729000), '1h 02m 09s');
+  const banned = /optimi[sz]e|productivity|leverage|session|\blowkey\b|\bngl\b/i;
+  for (const k of ['off', 'list', 'none']) for (let i = 0; i < 5; i++) assert.ok(!banned.test(casualLine(k, { site: 'YouTube', minutes: 12, task: 'the essay', left: 2 }, () => i / 5)));
+  assert.deepEqual(parseTaskList('econ essay; calc problem set 4\n- email prof'), ['econ essay', 'calc problem set 4', 'email prof']);
+  assert.ok(NUDGE_EVERY_MIN.pushy < NUDGE_EVERY_MIN.normal && NUDGE_EVERY_MIN.normal < NUDGE_EVERY_MIN.gentle);
+});

@@ -17,6 +17,10 @@ export const DEFAULT_SETTINGS = {
   snoozeMinutes: 2,
   breakMinutes: 5,
   lockCooldownSeconds: 60,
+  nudgeLevel: 'normal', // how often Bodi speaks up on his own when nothing is due: off, gentle, normal, pushy
+  companion: true, // the floating Bodi on every page
+  redirectClosesAll: true, // Redirect closes every distraction in the window, not just the one you opened
+  visionOn: false, // when a page is a toss-up, send a small screenshot (a few a day) instead of guessing
   chatActivity: true, // lets Bodi's chat know which sites you've spent time on today (site names only)
   shareUsage: true, // anonymous usage events. Never URLs or page text. Switch off in Settings.
   aiEnabled: false, // off until the user turns it on: it sends page text to Bodi's server
@@ -148,7 +152,7 @@ export function minLeft(block, now = Date.now()) {
 
 export function msToMin(ms) { return Math.round((ms || 0) / 60000); }
 
-export function emptyDay() { return { locked: 0, off: 0, blocks: 0, finished: 0 }; }
+export function emptyDay() { return { locked: 0, off: 0, blocks: 0, finished: 0, drifts: 0, longest: 0 }; }
 
 // ---------- smart drift (Task 3) ----------
 

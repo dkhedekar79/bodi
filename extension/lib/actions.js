@@ -66,7 +66,7 @@ export function sanitize(name, args) {
 // Each kind of action is asked about the first time. "Just do it from now on" remembers it, per kind.
 export const KINDS = {
   open_tabs: 'open', group_tabs: 'group', close_tabs_except: 'close_tabs', block_sites: 'block',
-  create_doc: 'create_doc', format_doc: 'create_doc', insert_outline: 'create_doc', start_block: 'start',
+  create_doc: 'create_doc', format_doc: 'create_doc', insert_outline: 'create_doc', create_file: 'create_doc', start_block: 'start',
 };
 export const ASK = {
   open: 'Want me to open those tabs?',

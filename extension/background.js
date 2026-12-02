@@ -3,15 +3,16 @@
 // and every handler runs through one queue so reads and writes never overlap.
 import {
   DEFAULT_SETTINGS, DEFAULT_ALLOWLIST, matchBlocklist, hostOf, siteName, pickDriftLine, LINES,
-  dayKey, streak, minLeft, msToMin, emptyDay, addActivity, activitySummary, urlKey, isAllowlisted, neverSend, aiDriftLine, parseSources, deriveTask, shortTitle, siteCategory,
+  dayKey, streak, minLeft, msToMin, emptyDay, addActivity, activitySummary, urlKey, isAllowlisted, topSites, neverSend, aiDriftLine, parseSources, deriveTask, shortTitle, siteCategory,
 } from './lib/core.js';
 import { ready as bodiReady, bodiAsset } from './bodi/bodi.js';
-import { classifyPage, chatReply, outlineRequest, installId } from './lib/ai.js';
+import { classifyPage, chatReply, outlineRequest, planRequest, installId } from './lib/ai.js';
 import { parseCommand, tabMatches, wantsDeep } from './lib/commands.js';
 import { track } from './lib/track.js';
+import { localVerdict, pickReturnTab, blocklistToRules, fmtHMS, casualLine, parseTaskList, NUDGE_EVERY_MIN, relevance } from './lib/focus.js';
 import { SITE_URL } from './lib/config.js';
 import { validate, sanitize, KINDS, ASK, consented, remember } from './lib/actions.js';
-import { createDoc, trashDoc, batchUpdate, getDoc, docUrlFor, GoogleError } from './lib/google.js';
+import { createDoc, createFile, fileUrlFor, trashDoc, batchUpdate, getDoc, docUrlFor, GoogleError } from './lib/google.js';
 import { paragraphs, bodyRequests, headerText, headerRequests, firstHeadingId, dateText } from './lib/docformat.js';
 
 const store = chrome.storage.local;
@@ -84,6 +85,7 @@ try { chrome.idle.setDetectionInterval(60); chrome.idle.onStateChanged.addListen
 function setTrackTab(st, tab, now) {
   const t = st.track;
   t.off = isOffTask(st, tab);
+  t.audible = !!(tab && tab.audible);
   const host = tab && tab.url && /^https?:/.test(tab.url) && !tab.incognito ? hostOf(tab.url) : '';
   if (!tab || tab.id !== t.tabId || host !== t.host) { t.tabSince = now; if (t.tabId != null && tab && tab.id !== t.tabId) t.switches = (t.switches || 0) + 1; }
   t.tabId = tab ? tab.id : null;
@@ -100,12 +102,34 @@ function account(st, now) {
     const running = b && !b.paused && now <= b.endsAt + 5000;
     const onBreak = b && now < (b.breakUntil || 0);
     if (running && !onBreak) day.locked += dt;
-    if (t.host && idleState === 'active') addActivity(st.activity, dayKey(now), t.host, t.cat, dt, running && !onBreak ? b.task : null);
+    if (t.host && idleState === 'active') {
+      addActivity(st.activity, dayKey(now), t.host, t.cat, dt, running && !onBreak ? b.task : null);
+      // "Engaged" means you clicked, typed or scrolled in the last 20 seconds, or the tab is playing sound.
+      const engaged = now - (t.engagedAt || 0) <= 20000 || t.audible;
+      const a = st.activity[dayKey(now)];
+      const site = a.sites[t.host];
+      if (engaged) site.active = (site.active || 0) + dt;
+      if (t.audible) site.aud = (site.aud || 0) + dt;
+      const hr = new Date(now).getHours();
+      const h = (a.hours || (a.hours = {}))[hr] || (a.hours[hr] = { ms: 0, active: 0, locked: 0, off: 0 });
+      h.ms += dt;
+      if (engaged) h.active += dt;
+      if (running && !onBreak) h.locked += dt;
+      if (t.off) h.off += dt;
+      // longest unbroken stretch of real work
+      if (!t.off && engaged && running && !onBreak) {
+        t.stretch = (t.stretch || 0) + dt;
+        if (t.stretch > (day.longest || 0)) day.longest = t.stretch;
+        if (t.tabId != null) { b.engaged = b.engaged || {}; b.engaged[t.tabId] = (b.engaged[t.tabId] || 0) + dt; }
+      } else if (t.off || idleState !== 'active') t.stretch = 0;
+    } else t.stretch = 0;
     if (t.off) {
+      if (!t.offSince) t.offSince = now;
       if (running && !onBreak) { day.off += dt; b.offMs = (b.offMs || 0) + dt; }
       else if (!b) { day.off += dt; t.offOutside = (t.offOutside || 0) + dt; }
     }
   }
+  if (!t.off) t.offSince = 0;
   t.at = now;
 }
 
@@ -137,7 +161,8 @@ function entryFor(st, tab) {
 
 // ---------- talking to pages ----------
 async function showOnTab(tabId, payload) {
-  const send = () => chrome.tabs.sendMessage(tabId, { type: 'show', payload });
+  // The companion script also listens on every page, so a missing reply means "not injected yet", not success.
+  const send = async () => { const r = await chrome.tabs.sendMessage(tabId, { type: 'show', payload }); if (!r || !r.ok) throw new Error('no bubble script'); };
   try { await send(); return true; } catch (e) { /* content script not there yet */ }
   try {
     await chrome.scripting.executeScript({ target: { tabId }, files: ['content/bubble.js'] });
@@ -168,6 +193,11 @@ async function intervene(st, tab, now, force = false) {
   const isWork = false; // there is no work tab: the whole shared window is watched
   const otherWindow = !!(b && b.windowId != null && tab.windowId !== b.windowId);
   const hit = tab.url ? matchBlocklist(tab.url, st.settings.blocklist) : null;
+  if (!hit && b && !otherWindow && tab.url && /^https?:/.test(tab.url) && !verdictFor(st, tab)) {
+    // A free check first: does the page's title and address match the task, or look like entertainment?
+    const lv = localVerdict(b.task, { title: tab.title, url: tab.url });
+    if (lv) { b.verdicts = b.verdicts || {}; b.verdicts[urlKey(tab.url)] = { ...lv, at: now }; }
+  }
   const ver = !hit && !isWork ? verdictFor(st, tab) : null;
   const aiOff = !!(ver && ver.on_task === false);
 
@@ -184,6 +214,7 @@ async function intervene(st, tab, now, force = false) {
   if (!force && seen[tab.id] && seen[tab.id].url === tab.url) return;
 
   seen[tab.id] = { url: tab.url, at: now, kind: st.settings.mode === 'lock' ? 'lock' : 'drift' };
+  (st.stats[dayKey(now)] || (st.stats[dayKey(now)] = emptyDay())).drifts = ((st.stats[dayKey(now)] || {}).drifts || 0) + 1;
   await setShown(seen);
 
   const site = siteName(tab.url);
@@ -259,7 +290,15 @@ async function askAi(tabId, key) {
     const [r] = await chrome.scripting.executeScript({ target: { tabId }, func: () => (document.body ? document.body.innerText : '').replace(/\s+/g, ' ').trim().slice(0, 500) });
     excerpt = (r && r.result) || '';
   } catch (e) { /* page won't let us read it: title and URL are still enough */ }
-  const r = await classifyPage({ task: pre.task, url: key, title: pre.title, excerpt });
+  let r = await classifyPage({ task: pre.task, url: key, title: pre.title, excerpt });
+  if (r.ok && r.unsure) {
+    // Text wasn't enough. If the user allowed it, take one small screenshot of this tab and look again.
+    const { settings: cfg } = await store.get('settings');
+    if (cfg && cfg.visionOn) {
+      const image = await grabShot(tabId);
+      if (image) { const r2 = await classifyPage({ task: pre.task, url: key, title: pre.title, excerpt, image }); if (r2.ok) r = r2; }
+    }
+  }
 
   await serial(async () => {
     const now = Date.now();
@@ -294,11 +333,12 @@ async function closeAndReturn(st, tabId, now) {
   const entry = entryFor(st, tab);
   st.log.unshift({ id: newId(), ts: now, type: 'closed', url: tab.url, title: tab.title || host, host, entry, tabId, blockAt: b ? b.startedAt : 0 });
 
-  // Back to what you were doing: the most recently used tab in this window that isn't a distraction.
+  // Back to the right tab: the one that fits the task and where you were really working, never a distraction.
   const others = (await chrome.tabs.query({ windowId: tab.windowId })).filter((t) => t.id !== tabId);
-  const calm = others.filter((t) => !matchBlocklist(t.url || '', st.settings.blocklist) && (((b && b.verdicts) || {})[urlKey(t.url || '')] || {}).on_task !== false);
-  const byUse = (xs) => xs.sort((x, y) => (y.lastAccessed || 0) - (x.lastAccessed || 0))[0] || null;
-  const work = byUse(calm.filter((t) => /^https?:/.test(t.url || ''))) || byUse(calm) || others[0] || null;
+  const work = pickReturnTab(others, {
+    task: b ? b.task : '', engaged: (b && b.engaged) || {}, blocklist: st.settings.blocklist, verdicts: (b && b.verdicts) || {},
+    now, urlKey, matchBlocklist, isAllowlisted: (u) => isAllowlisted(u, null, st.settings.allowlist || DEFAULT_ALLOWLIST),
+  }) || others.find((t) => /^https?:/.test(t.url || '') && !matchBlocklist(t.url, st.settings.blocklist)) || others[0] || null;
   if (work) {
     await chrome.windows.update(work.windowId, { focused: true }).catch(() => {});
     await chrome.tabs.update(work.id, { active: true }).catch(() => {});
@@ -306,6 +346,14 @@ async function closeAndReturn(st, tabId, now) {
     await chrome.tabs.create({ url: 'chrome://newtab', windowId: tab.windowId }).catch(() => {});
   }
   await chrome.tabs.remove(tabId).catch(() => {});
+  // Redirect clears every distraction in the window, so you don't just find the next one.
+  if (st.settings.redirectClosesAll) {
+    const batch = newId();
+    const rest = others.filter((t) => t.id !== (work && work.id) && /^https?:/.test(t.url || '') && !t.pinned
+      && (matchBlocklist(t.url, st.settings.blocklist) || (((b && b.verdicts) || {})[urlKey(t.url)] || {}).on_task === false));
+    for (const t of rest) st.log.unshift({ id: newId(), ts: now, type: 'closed', cmd: true, batch, url: t.url, title: t.title || hostOf(t.url), host: hostOf(t.url), entry: entryFor(st, t), tabId: t.id, blockAt: b ? b.startedAt : 0 });
+    if (rest.length) await chrome.tabs.remove(rest.map((t) => t.id)).catch(() => {});
+  }
 }
 
 // ---------- blocks ----------
@@ -326,6 +374,29 @@ function resumeBlock(st, now) {
   b.endsAt += shift; b.halfAt += shift; b.paused = false; delete b.remainingMs; delete b.pausedAt;
   scheduleBlockAlarms(b);
   return true;
+}
+
+// Lock mode blocks the sites at the network level until the block ends. Closing the tab or opening a new one doesn't get around it.
+const LOCK_FIRST_ID = 5000;
+async function installLock(st, b) {
+  const until = b.endsAt;
+  const rules = blocklistToRules(st.settings.blocklist, LOCK_FIRST_ID, (host, id) => `/blocked/blocked.html?id=${id}&site=${encodeURIComponent(host)}&until=${until}&lock=1`);
+  if (!rules.length) return;
+  await removeLock();
+  await chrome.declarativeNetRequest.updateDynamicRules({ addRules: rules });
+  b.lockRuleIds = rules.map((r) => r.id);
+  // tabs that are already on a blocked site go to the lock page too
+  for (const t of await chrome.tabs.query({ windowId: b.windowId ?? undefined })) {
+    if (t.url && matchBlocklist(t.url, st.settings.blocklist)) chrome.tabs.reload(t.id).catch(() => {});
+  }
+  track('lock');
+}
+async function removeLock() {
+  try {
+    const rules = await chrome.declarativeNetRequest.getDynamicRules();
+    const ids = rules.filter((r) => r.id >= LOCK_FIRST_ID).map((r) => r.id);
+    if (ids.length) await chrome.declarativeNetRequest.updateDynamicRules({ removeRuleIds: ids });
+  } catch (e) { /* nothing to remove */ }
 }
 
 async function startBlock(st, { task, length, windowId }, now) {
@@ -351,6 +422,7 @@ async function startBlock(st, { task, length, windowId }, now) {
   st.track.at = now;
   await setShown({});
   scheduleBlockAlarms(st.block);
+  if (st.settings.mode === 'lock') await installLock(st, st.block);
   const day = st.stats[dayKey(now)] || (st.stats[dayKey(now)] = emptyDay());
   day.blocks += 1;
   track('lock_in_start', { length: len });
@@ -377,6 +449,7 @@ async function finishBlock(st, now, completed) {
   st.block = null;
   st.track.offOutside = 0;
   clearBlockAlarms();
+  await removeLock();
   const tab = await activeTab();
   if (completed) {
     notify('Bodi', LINES.done, 'block-done');
@@ -408,6 +481,7 @@ async function tick(now = Date.now()) {
   setTrackTab(st, tab, now);
   if (tab && st.block) await intervene(st, tab, now);
   await maybeCheckin(st, tab, now);
+  await maybeCasual(st, tab, now);
   await commit(st);
 }
 
@@ -473,12 +547,15 @@ chrome.alarms.onAlarm.addListener((a) => serial(async () => {
   }
 }));
 
+const OWN_LISTENER = new Set(['chat-send', 'setup-essay', 'run-action', 'unblock-rule', 'snapshot', 'companion-stats', 'engagement', 'today-add', 'today-toggle', 'today-remove', 'today-get', 'today-asked', 'companion-action', 'plan-request', 'plan-run']);
+
 function boot() {
   chrome.alarms.create('tick', { periodInMinutes: 0.5 });
   installId(); // make the anonymous install ID now, once
   return serial(async () => {
     const st = await load();
     if (st.block && !st.block.paused) scheduleBlockAlarms(st.block);
+    if (!st.block) await removeLock(); // a lock never outlives its block
     await tick();
   });
 }
@@ -496,7 +573,7 @@ boot();
 
 // ---------- messages from the popup and from pages ----------
 chrome.runtime.onMessage.addListener((msg, sender, reply) => {
-  if (!msg || !msg.type || ['chat-send', 'setup-essay', 'run-action', 'unblock-rule'].includes(msg.type)) return; // these have their own listeners below
+  if (!msg || !msg.type || OWN_LISTENER.has(msg.type)) return; // these have their own listeners below
   serial(async () => {
     const now = Date.now();
     const st = await load();
@@ -639,7 +716,7 @@ async function openChat() {
   const tab = await activeTab();
   if (!tab) return;
   track('chat_open');
-  const send = () => chrome.tabs.sendMessage(tab.id, { type: 'chat-toggle' });
+  const send = async () => { const r = await chrome.tabs.sendMessage(tab.id, { type: 'chat-toggle' }); if (!r || !r.ok) throw new Error('no chat script'); };
   try { await send(); return; } catch (e) { /* not injected yet */ }
   try {
     await chrome.scripting.executeScript({ target: { tabId: tab.id }, files: CHAT_FILES });
@@ -827,8 +904,16 @@ async function runAction(name, rawArgs, ctx = {}) {
   await serial(async () => {
     const st = await load();
     account(st, now);
-    const batch = newId();
-    if (name === 'open_tabs') {
+    const batch = ctx.batch || newId();
+    if (name === 'create_file') {
+      try {
+        const fileId = await createFile(args.kind, args.title);
+        if (args.kind === 'doc' && args.starter) await batchUpdate(fileId, [{ insertText: { location: { index: 1 }, text: args.starter + '\n' } }]);
+        const tab = await chrome.tabs.create({ url: await fileUrlFor(args.kind, fileId), active: true });
+        logAction(st, now, batch, name, `${({ doc: 'Doc', sheet: 'Sheet', slides: 'Slides' })[args.kind]}: ${shortTitle(args.title, 36)}`, { kind: 'trash_doc', fileId, tabId: tab.id });
+        reply = `Made your ${({ doc: 'doc', sheet: 'sheet', slides: 'slides' })[args.kind]}, "${shortTitle(args.title, 36)}".`;
+      } catch (e) { reply = e instanceof GoogleError && e.code === 'google_auth' ? 'I need you to connect Google first. Open Settings and tap Connect Google.' : "I couldn't make that file. Nothing was changed."; }
+    } else if (name === 'open_tabs') {
       const tabs = [];
       for (const u of args.urls) tabs.push(await chrome.tabs.create({ url: u, active: false }));
       if (args.group_title && tabs.length) {
@@ -1037,3 +1122,223 @@ function googleMessage(e) {
     google_busy: 'Google is busy right now. Try again in a minute.',
   })[c] || "I couldn't make the doc just now. Your tabs are set up.";
 }
+
+// A small, low-quality picture of the visible tab. Sent only when a page is a real toss-up, a few times a day at most,
+// and never kept. The Worker discards it after the answer.
+async function grabShot(tabId) {
+  try {
+    const tab = await chrome.tabs.get(tabId);
+    if (!tab.active || tab.incognito) return '';
+    const full = await chrome.tabs.captureVisibleTab(tab.windowId, { format: 'jpeg', quality: 50 });
+    const bmp = await createImageBitmap(await (await fetch(full)).blob());
+    for (const [w, q] of [[768, 0.5], [512, 0.4], [384, 0.35]]) {
+      const width = Math.min(w, bmp.width), height = Math.round((bmp.height * width) / bmp.width);
+      const c = new OffscreenCanvas(width, height);
+      c.getContext('2d').drawImage(bmp, 0, 0, width, height);
+      const buf = new Uint8Array(await (await c.convertToBlob({ type: 'image/jpeg', quality: q })).arrayBuffer());
+      let bin = '';
+      for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode.apply(null, buf.subarray(i, i + 0x8000));
+      const url = 'data:image/jpeg;base64,' + btoa(bin);
+      if (url.length <= 250000) return url;
+    }
+  } catch (e) { /* no permission or page can't be captured: fall back to text */ }
+  return '';
+}
+
+// ---------- the companion: Bodi on your screen ----------
+// A small Bodi sits on every page. You can drag him. Hover and he shows today's numbers, to the second.
+// He speaks up on his own, even when nothing is due. All of it is a message to the page's companion script.
+const sendCompanion = async (tabId, msg) => { try { return await chrome.tabs.sendMessage(tabId, { target: 'companion', ...msg }); } catch (e) { return null; } };
+
+function liveTotals(st, now) {
+  const t = st.track, day = st.stats[dayKey(now)] || emptyDay();
+  const dt = t.at ? Math.max(0, Math.min(now - t.at, 90000)) : 0;
+  const b = st.block;
+  const running = !!(b && !b.paused && now <= b.endsAt + 5000 && now >= (b.breakUntil || 0));
+  const live = idleState === 'active' ? dt : 0;
+  const a = st.activity[dayKey(now)] || { sites: {}, hours: {} };
+  let open = 0, active = 0;
+  for (const v of Object.values(a.sites)) { open += v.ms; active += v.active || 0; }
+  const engaged = now - (t.engagedAt || 0) <= 20000 || t.audible;
+  return {
+    locked: day.locked + (running ? dt : 0), off: day.off + (t.off ? dt : 0),
+    open: open + live, active: active + (engaged ? live : 0),
+    tab: t.host ? Math.max(0, now - (t.tabSince || now)) : 0,
+  };
+}
+
+function snapshot(st, now, today) {
+  const L = liveTotals(st, now), t = st.track, day = st.stats[dayKey(now)] || emptyDay(), b = st.block;
+  const a = st.activity[dayKey(now)];
+  return {
+    asOf: now, host: t.host || '', cat: t.cat || '', off: !!t.off, idle: idleState !== 'active',
+    lockedMs: L.locked, offMs: L.off, openMs: L.open, activeMs: L.active, tabMs: L.tab,
+    longestMs: day.longest || 0, drifts: day.drifts || 0, blocksDone: day.finished || 0,
+    streak: streak(st.days, now),
+    block: b ? { task: b.task, leftMs: b.paused ? b.remainingMs : Math.max(0, b.endsAt - now), paused: !!b.paused, mode: st.settings.mode } : null,
+    top: topSites(a, 3),
+    tasks: (today && today.tasks) || [],
+    companion: st.settings.companion !== false,
+  };
+}
+
+async function getToday(now = Date.now()) {
+  const { today } = await store.get('today');
+  const key = dayKey(now);
+  return today && today.date === key ? today : { date: key, tasks: [], asked: false };
+}
+async function saveToday(t) { await store.set({ today: t }); }
+
+// read-only: hover cards and the app's stats page poll this, so it never writes
+chrome.runtime.onMessage.addListener((msg, sender, reply) => {
+  if (!msg || (msg.type !== 'snapshot' && msg.type !== 'companion-stats')) return;
+  (async () => {
+    const st = await load(); const now = Date.now();
+    reply({ ok: true, snap: snapshot(st, now, await getToday(now)), activity: msg.full ? st.activity : undefined, stats: msg.full ? st.stats : undefined, days: msg.full ? st.days : undefined, log: msg.full ? st.log.slice(0, 30) : undefined });
+  })().catch(() => reply({ ok: false }));
+  return true;
+});
+
+// clicks, keys and scrolls (counts only, never what you typed or clicked) tell Bodi if you're really working on a page
+chrome.runtime.onMessage.addListener((msg, sender, reply) => {
+  if (!msg || msg.type !== 'engagement') return;
+  serial(async () => {
+    const st = await load(); const now = Date.now();
+    account(st, now);
+    st.track.engagedAt = now;
+    const host = sender.tab && sender.tab.url ? hostOf(sender.tab.url) : '';
+    const site = host && st.activity[dayKey(now)] && st.activity[dayKey(now)].sites[host];
+    if (site && !(sender.tab && sender.tab.incognito)) {
+      site.clicks = (site.clicks || 0) + (msg.clicks | 0); site.keys = (site.keys || 0) + (msg.keys | 0); site.scrolls = (site.scrolls || 0) + (msg.scrolls | 0);
+    }
+    await commit(st);
+    reply({ ok: true });
+  });
+  return true;
+});
+
+// today's list
+chrome.runtime.onMessage.addListener((msg, sender, reply) => {
+  if (!msg || !['today-add', 'today-toggle', 'today-remove', 'today-get', 'today-asked'].includes(msg.type)) return;
+  serial(async () => {
+    const t = await getToday();
+    if (msg.type === 'today-add') {
+      for (const text of parseTaskList(msg.text)) if (!t.tasks.some((x) => x.text.toLowerCase() === text.toLowerCase())) t.tasks.push({ id: newId(), text, done: false });
+      t.asked = true;
+    }
+    if (msg.type === 'today-toggle') { const x = t.tasks.find((k) => k.id === msg.id); if (x) x.done = !x.done; }
+    if (msg.type === 'today-remove') t.tasks = t.tasks.filter((k) => k.id !== msg.id);
+    if (msg.type === 'today-asked') t.asked = true;
+    await saveToday(t);
+    reply({ ok: true, today: t });
+  });
+  return true;
+});
+
+// what a click on Bodi's buttons does
+chrome.runtime.onMessage.addListener((msg, sender, reply) => {
+  if (!msg || msg.type !== 'companion-action') return;
+  (async () => {
+    const tab = sender.tab || (await activeTab());
+    const open = (hash) => chrome.tabs.create({ url: chrome.runtime.getURL('app/app.html') + (hash || '') });
+    if (msg.id === 'chat') await openChat();
+    else if (msg.id === 'app') await open(msg.hash || '#today');
+    else if (msg.id === 'setup') await open('#setup' + (msg.task ? '?task=' + encodeURIComponent(msg.task) : ''));
+    else if (msg.id === 'block') {
+      await serial(async () => {
+        const st = await load(); const now = Date.now();
+        if (!st.block) {
+          const t = await getToday(now);
+          const first = t.tasks.find((x) => !x.done);
+          await startBlock(st, { task: msg.task || (first && first.text) || '', length: msg.minutes || 25, windowId: tab && tab.windowId }, now);
+          await commit(st);
+        }
+      });
+    } else if (msg.id === 'snooze-nudges') {
+      await store.set({ nudgeState: { ...((await store.get('nudgeState')).nudgeState || {}), lastAt: Date.now() + 60 * MIN } });
+    }
+    reply({ ok: true });
+  })().catch(() => reply({ ok: false }));
+  return true;
+});
+
+// ---- speaking up on his own ----
+async function maybeCasual(st, tab, now) {
+  const set = st.settings;
+  const every = NUDGE_EVERY_MIN[set.nudgeLevel ?? 'normal'];
+  if (!every || set.companion === false || st.block || !tab || !/^https?:/.test(tab.url || '') || tab.incognito || idleState !== 'active') return;
+  const { nudgeState } = await store.get('nudgeState');
+  const ns = nudgeState || { lastAt: 0 };
+  const today = await getToday(now);
+  const openToday = Object.values((st.activity[dayKey(now)] || { sites: {} }).sites).reduce((n, v) => n + v.ms, 0);
+  const engagedNow = now - (st.track.engagedAt || 0) <= 20000;
+
+  // First time today: ask what needs to get done. No setup by hand: tell him and he takes it from there.
+  if (!today.asked && openToday >= 2 * MIN) {
+    await saveToday({ ...today, asked: true });
+    await sendCompanion(tab.id, { type: 'ask', text: 'What do you need to get done by the end of today?', placeholder: 'econ essay, calc problem set 4, email prof', moment: 'hello' });
+    track('nudge_shown', { kind: 'daily_ask', mode: 'casual' });
+    return;
+  }
+  if (now - (ns.lastAt || 0) < every * MIN) return;
+  const left = today.tasks.filter((x) => !x.done);
+  let kind = st.track.off && (st.track.tabSince ? now - st.track.tabSince >= 2 * MIN : true) ? 'off' : left.length ? 'list' : 'none';
+  if (kind !== 'off' && engagedNow) return; // never interrupt real work with small talk
+  let msg;
+  if (kind === 'off') {
+    msg = { text: casualLine('off', { site: siteName(tab.url), minutes: Math.max(1, Math.round((now - (st.track.tabSince || now)) / MIN)) }), moment: 'nudge',
+      buttons: [{ id: 'block', label: "I'm in", primary: true, task: left[0] && left[0].text }, { id: 'dismiss', label: 'Not now' }] };
+  } else if (kind === 'list') {
+    msg = { text: casualLine('list', { task: left[0].text, left: left.length }), moment: 'speaking',
+      buttons: [{ id: 'setup', label: 'Set me up', primary: true, task: left[0].text }, { id: 'dismiss', label: 'Later' }] };
+  } else {
+    msg = { type: 'ask', text: casualLine('none'), placeholder: 'what needs to get done?', moment: 'speaking' };
+  }
+  await store.set({ nudgeState: { ...ns, lastAt: now } });
+  const sent = await sendCompanion(tab.id, { type: msg.type || 'say', ...msg });
+  if (!sent && kind === 'off') await showOnTab(tab.id, { kind: 'checkin', moment: 'nudge', text: msg.text, ttl: 30, buttons: [{ id: 'start20', label: "I'm in", primary: true }, { id: 'dismiss', label: 'Not now' }] });
+  track('nudge_shown', { kind: 'casual', mode: kind });
+}
+
+// ---------- set up anything ----------
+chrome.runtime.onMessage.addListener((msg, sender, reply) => {
+  if (!msg || msg.type !== 'plan-request') return;
+  (async () => {
+    const tabs = (await chrome.tabs.query({ lastFocusedWindow: true })).filter((t) => /^https?:/.test(t.url || '') && !t.incognito).slice(0, 15).map((t) => ({ title: t.title || '', host: hostOf(t.url) }));
+    const r = await planRequest({ request: String(msg.text || '').slice(0, 400), tabs, today: new Date().toDateString() });
+    if (!r.ok) return reply({ ok: false, line: r.code === 'unconfigured' ? "I can't reach my brain yet, so I can't plan this. Try again once I'm connected." : r.line || 'I lost my train of thought. Try me again in a minute.' });
+    const steps = [];
+    for (const s of r.steps || []) {
+      const v = validate(s.name, s.args);
+      if (!v.ok) continue;
+      const sn = sanitize(s.name, v.args);
+      if (sn.ok) steps.push({ name: s.name, args: sn.args });
+    }
+    if (!steps.length) return reply({ ok: false, line: "I couldn't come up with a safe setup for that. Try saying it a different way." });
+    const unasked = [];
+    for (const s of steps) { const k = KINDS[s.name]; if (k && !unasked.includes(k) && !(await consented(k))) unasked.push(k); }
+    reply({ ok: true, reply: r.reply, steps, unasked });
+  })().catch(() => reply({ ok: false, line: 'Something broke. Nothing was changed.' }));
+  return true;
+});
+
+chrome.runtime.onMessage.addListener((msg, sender, reply) => {
+  if (!msg || msg.type !== 'plan-run') return;
+  (async () => {
+    if (!['once', 'always'].includes(msg.consent)) {
+      // a kind Bodi has done before can go ahead without a fresh yes
+      for (const s of msg.steps || []) { const k = KINDS[s.name]; if (k && !(await consented(k))) return reply({ ok: false, line: 'I need a yes first.' }); }
+    }
+    if (msg.consent === 'always') await remember([...new Set((msg.steps || []).map((s) => KINDS[s.name]).filter(Boolean))]);
+    const batch = newId(); const results = [];
+    for (const s of (msg.steps || []).slice(0, 8)) {
+      const r = await runAction(s.name, s.args, { batch, senderTab: sender.tab });
+      results.push(r.reply);
+      if (s.name === 'start_block' && msg.task) await serial(async () => { const st = await load(); if (st.block) { st.block.task = String(msg.task).slice(0, 60); await commit(st); } });
+    }
+    track('setup_run', { recipe: 'plan', success: results.every((x) => !/did not work|safely|skipped|connect Google/.test(x)) });
+    await store.set({ lastPlanBatch: batch });
+    reply({ ok: true, results, batch });
+  })().catch(() => reply({ ok: false, line: 'Something broke. Use Undo if tabs look wrong.' }));
+  return true;
+});
