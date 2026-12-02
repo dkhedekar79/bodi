@@ -1,0 +1,96 @@
+// The three AI calls. Each takes already-validated input and returns {data, usage, model}
+// or throws AiFail with a friendly line for the user.
+import {
+  MODELS, INPUT_CAPS, MAX_TOKENS, EFFORT, LINES,
+} from './config.js';
+import {
+  PERSONA, CLASSIFY_SYSTEM, CLASSIFY_SCHEMA, OUTLINE_SYSTEM, OUTLINE_SCHEMA,
+} from './prompts.js';
+
+export class AiFail extends Error {
+  constructor(code, line) { super(code); this.code = code; this.line = line; }
+}
+
+const cache = { type: 'ephemeral' };
+const clip = (s, n) => String(s ?? '').replace(/\s+/g, ' ').trim().slice(0, n);
+
+// Always check stop_reason before reading content.
+function readText(res) {
+  if (res.stop_reason === 'refusal') throw new AiFail('refused', LINES.refused);
+  if (res.stop_reason === 'max_tokens') throw new AiFail('truncated', LINES.upstream);
+  const t = (res.content || []).find((b) => b.type === 'text');
+  if (!t || !t.text) throw new AiFail('empty', LINES.upstream);
+  return t.text;
+}
+
+function readJson(res) {
+  try { return JSON.parse(readText(res)); } catch (e) {
+    if (e instanceof AiFail) throw e;
+    throw new AiFail('bad_json', LINES.upstream);
+  }
+}
+
+export async function classify(client, input) {
+  const task = clip(input.task, INPUT_CAPS.task);
+  const url = clip(input.url, INPUT_CAPS.url);
+  const title = clip(input.title, INPUT_CAPS.title);
+  const excerpt = clip(input.excerpt, INPUT_CAPS.excerpt);
+  if (!task || !url) throw new AiFail('bad_input', LINES.badInput);
+  const res = await client.messages.create({
+    model: MODELS.fast,
+    max_tokens: MAX_TOKENS.classify,
+    system: [{ type: 'text', text: CLASSIFY_SYSTEM, cache_control: cache }],
+    output_config: { effort: EFFORT.classify, format: { type: 'json_schema', schema: CLASSIFY_SCHEMA } },
+    messages: [{ role: 'user', content: `Task: ${task}\nURL: ${url}\nTitle: ${title}\nPage text: ${excerpt}` }],
+  });
+  const j = readJson(res);
+  if (typeof j.on_task !== 'boolean') throw new AiFail('bad_json', LINES.upstream);
+  return { data: { on_task: j.on_task, why: clip(j.why, 60) }, usage: res.usage, model: MODELS.fast };
+}
+
+export async function chat(client, input) {
+  const deep = !!input.deep;
+  const turns = (Array.isArray(input.messages) ? input.messages : [])
+    .filter((m) => m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string')
+    .slice(-INPUT_CAPS.chatTurns)
+    .map((m) => ({ role: m.role, content: clip(m.content, INPUT_CAPS.chatTurn) }));
+  while (turns.length && turns[0].role !== 'user') turns.shift();
+  if (!turns.length || turns[turns.length - 1].role !== 'user') throw new AiFail('bad_input', LINES.badInput);
+
+  // Volatile context goes in the last user turn, after every cache breakpoint.
+  const left = Number.isFinite(+input.minLeft) ? `${Math.max(0, Math.round(+input.minLeft))} minutes left` : 'no block running';
+  const ctx = `<context>\nTask: ${clip(input.task, INPUT_CAPS.task) || 'not set'}\nTime: ${left}\nPage title: ${clip(input.pageTitle, INPUT_CAPS.pageTitle) || 'unknown'}\n</context>\n\n`;
+  const last = turns[turns.length - 1];
+  turns[turns.length - 1] = { role: 'user', content: ctx + last.content };
+
+  const system = [{ type: 'text', text: PERSONA, cache_control: cache }];
+  const memory = clip(input.memory, INPUT_CAPS.memory);
+  if (memory) system.push({ type: 'text', text: `What you remember about this user:\n${memory}`, cache_control: cache });
+
+  const model = deep ? MODELS.smart : MODELS.fast;
+  const res = await client.messages.create({
+    model,
+    max_tokens: MAX_TOKENS.chat,
+    system,
+    output_config: { effort: deep ? EFFORT.deepChat : EFFORT.chat },
+    messages: turns,
+  });
+  return { data: { reply: readText(res).trim() }, usage: res.usage, model };
+}
+
+export async function outline(client, input) {
+  const prompt = clip(input.prompt, INPUT_CAPS.outlinePrompt);
+  if (prompt.length < 20) throw new AiFail('bad_input', LINES.badInput);
+  const sources = (Array.isArray(input.sources) ? input.sources : []).slice(0, INPUT_CAPS.sources)
+    .map((s, i) => `${i + 1}. ${clip(s && s.title, INPUT_CAPS.sourceTitle) || 'Untitled'} (${clip(s && s.url, INPUT_CAPS.sourceUrl)})`);
+  const res = await client.messages.create({
+    model: MODELS.smart,
+    max_tokens: MAX_TOKENS.outline,
+    system: [{ type: 'text', text: OUTLINE_SYSTEM, cache_control: cache }],
+    output_config: { effort: EFFORT.outline, format: { type: 'json_schema', schema: OUTLINE_SCHEMA } },
+    messages: [{ role: 'user', content: `Assignment prompt or rubric:\n${prompt}\n\nSources:\n${sources.join('\n') || 'None given.'}` }],
+  });
+  const j = readJson(res);
+  if (!j.thesis || !Array.isArray(j.sections)) throw new AiFail('bad_json', LINES.upstream);
+  return { data: j, usage: res.usage, model: MODELS.smart };
+}
