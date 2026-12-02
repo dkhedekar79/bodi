@@ -1,3 +1,4 @@
+import '../bodi/bodi.js';
 import { streak, minLeft, msToMin, dayKey, emptyDay, LINES, LENGTHS } from '../lib/core.js';
 
 const $ = (id) => document.getElementById(id);
@@ -10,7 +11,7 @@ let myWindowId = null;
 function setFace(s) {
   if (s === faceState) return;
   faceState = s;
-  $('face').innerHTML = BodiFace.svg(s, { size: 72 });
+  $('sprite').setAttribute('moment', s);
 }
 
 const fmt = (ms) => {
@@ -46,10 +47,10 @@ function render() {
     $('barfill').style.width = Math.min(100, Math.max(0, 100 - (msLeft / total) * 100)) + '%';
     $('pause').textContent = b.paused ? 'Resume' : 'Pause';
     const onBreak = now < (b.breakUntil || 0);
-    setFace(onBreak ? 'proud' : 'watch');
+    setFace(onBreak ? 'break' : 'block-running');
     $('say').textContent = b.paused ? 'Paused. Say when.' : onBreak ? 'Break. I\'ll call you back.' : `${minLeft(b, now)} min left. I've got you.`;
   } else {
-    setFace('watch');
+    setFace(setupOpen ? 'setup' : [3, 7, 14, 30, 50, 100, 365].includes(st) ? 'streak' : 'idle');
     $('say').textContent = LINES.idle;
   }
   renderLog();

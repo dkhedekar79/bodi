@@ -76,7 +76,7 @@ Test it: `npm run e2e-setup` runs the recipe 20 times with different clutter, so
 | `panel/` | The side panel that shows the outline. |
 | `lib/ai.js`, `lib/config.js` | The one door to the Worker: anonymous install ID, `/classify`, `/usage`. |
 | `content/bubble.js` | The bubble and the Lock overlay, in a shadow root so page CSS can't touch them. Injected on demand. |
-| `shared/bodi-face.js` | Bodi in SVG, five face states matching `src/bodi3d.js`: watch, setup, nudge, lock, proud. |
+| `bodi/` | Generated copy of `assets/bodi/` (sprites, `manifest.json`, `bodi.js`). Refresh with `npm run bodi:sync`. Pages use `<bodi-sprite moment="nudge">`; content scripts use `bodiHTML()`. Icons come from `npm run icons`. |
 | `popup/`, `options/` | The popup and the settings page. |
 
 Permissions: `tabs` and `<all_urls>` are needed to see the tab you're on, show the bubble on it, and (only with smart drift on) read a page's first 500 characters. Nothing leaves the browser unless you turn smart drift on.

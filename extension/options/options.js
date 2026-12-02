@@ -1,3 +1,4 @@
+import '../bodi/bodi.js';
 import { DEFAULT_SETTINGS, DEFAULT_ALLOWLIST, cleanList, dayKey } from '../lib/core.js';
 import { refreshUsage } from '../lib/ai.js';
 const $ = (id) => document.getElementById(id);
@@ -28,7 +29,6 @@ async function paintUsage() {
 }
 
 (async () => {
-  $('face').innerHTML = BodiFace.svg('watch', { size: 64 });
   const d = await chrome.storage.local.get('settings');
   settings = { ...DEFAULT_SETTINGS, ...(d.settings || {}) };
   paint();

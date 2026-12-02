@@ -6,6 +6,13 @@
   const HOST_ID = 'bodi-chat-5c1d';
   let host = null, shadow = null, input = null, list = null;
   const history = []; // {role, content}, kept while the page lives
+  const bodiP = import(chrome.runtime.getURL('bodi/bodi.js')).then(async (m) => { await m.ready; return m; }).catch(() => null);
+  let bodi = null;
+  bodiP.then((m) => { bodi = m; });
+  function setFace(moment) {
+    const f = shadow && shadow.querySelector('.f');
+    if (f && bodi) f.innerHTML = bodi.bodiHTML(moment, { size: 44 });
+  }
 
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -30,7 +37,7 @@
     @keyframes in{from{opacity:0;transform:translateX(-50%) translateY(-10px) scale(.97)}}
     @keyframes bob{50%{transform:translateY(-2px)}}
     header{display:flex;align-items:center;gap:10px;padding:12px 16px 4px}
-    header .f{width:34px;height:34px;animation:bob 3s ease-in-out infinite}header .f svg{width:34px;height:34px;display:block}
+    header .f{width:44px;height:44px;margin:-4px 0}.bodi-img{display:block;width:100%;height:100%;object-fit:contain;transform-origin:50% 100%;animation:bob 3.2s ease-in-out infinite}
     header b{font-family:"Bodi Newsreader",Georgia,serif;font-weight:400;font-size:20px;letter-spacing:-.01em}
     header small{margin-left:auto;color:#5C7FA8;font-size:11.5px}
     .msgs{max-height:260px;overflow:auto;padding:4px 16px;display:flex;flex-direction:column;gap:8px}
@@ -67,13 +74,14 @@
     host.id = HOST_ID;
     (document.body || document.documentElement).appendChild(host);
     shadow = host.attachShadow({ mode: 'open' });
-    const face = (window.BodiFace && BodiFace.svg('watch')) || '';
+    const face = bodi ? bodi.bodiHTML('idle', { size: 44 }) : '';
     shadow.innerHTML = `<style>${CSS}</style><div class="wrap" role="dialog" aria-label="Chat with Bodi">
       <header><div class="f">${face}</div><b>Bodi</b><small>Esc to close</small></header>
       <div class="msgs" id="list" aria-live="polite"></div>
       <form id="f" autocomplete="off"><input id="q" placeholder="Ask me anything. Or: how long left" maxlength="800" aria-label="Message Bodi"><button type="submit">Send</button></form></div>`;
     list = shadow.getElementById('list');
     input = shadow.getElementById('q');
+    if (!bodi) bodiP.then(() => setFace('idle'));
     if (!history.length) add('bodi', 'Hey. What do you need?');
     else history.forEach((m) => add(m.role === 'user' ? 'user' : 'bodi', m.content));
     shadow.getElementById('f').addEventListener('submit', (e) => { e.preventDefault(); send(); });
@@ -94,8 +102,10 @@
     add('user', text);
     history.push({ role: 'user', content: text });
     const wait = add('bodi', '…', 'wait');
+    setFace('chat-thinking');
     chrome.runtime.sendMessage({ type: 'chat-send', text, history: history.slice(-8) }, (res) => {
       busy = false;
+      setFace(res && res.reply ? 'idle' : 'error');
       const reply = (res && res.reply) || 'I lost my train of thought. Try me again in a minute.';
       history.push({ role: 'assistant', content: reply });
       if (list && wait.isConnected) { wait.textContent = reply; wait.classList.remove('wait'); list.scrollTop = list.scrollHeight; }

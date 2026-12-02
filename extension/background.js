@@ -5,6 +5,7 @@ import {
   DEFAULT_SETTINGS, DEFAULT_ALLOWLIST, matchBlocklist, hostOf, siteName, pickDriftLine, LINES,
   dayKey, streak, minLeft, msToMin, emptyDay, urlKey, isAllowlisted, neverSend, aiDriftLine, parseSources, deriveTask, shortTitle,
 } from './lib/core.js';
+import { ready as bodiReady, bodiAsset } from './bodi/bodi.js';
 import { classifyPage, chatReply, outlineRequest, installId } from './lib/ai.js';
 import { parseCommand, tabMatches, wantsDeep } from './lib/commands.js';
 
@@ -115,7 +116,7 @@ async function showOnTab(tabId, payload) {
   const send = () => chrome.tabs.sendMessage(tabId, { type: 'show', payload });
   try { await send(); return true; } catch (e) { /* content script not there yet */ }
   try {
-    await chrome.scripting.executeScript({ target: { tabId }, files: ['shared/bodi-face.js', 'content/bubble.js'] });
+    await chrome.scripting.executeScript({ target: { tabId }, files: ['content/bubble.js'] });
     await send();
     return true;
   } catch (e) {
@@ -124,11 +125,14 @@ async function showOnTab(tabId, payload) {
 }
 async function hideOnTab(tabId) { try { await chrome.tabs.sendMessage(tabId, { type: 'hide' }); } catch (e) {} }
 
-function notify(title, message) {
+async function notify(title, message, moment = 'idle') {
   try {
-    chrome.notifications.create('', { type: 'basic', iconUrl: 'icons/icon128.png', title, message, priority: 1 });
+    await bodiReady;
+    const iconUrl = bodiAsset(moment, { size: 128, format: 'png' }) || 'icons/icon128.png';
+    chrome.notifications.create('', { type: 'basic', iconUrl, title, message, priority: 1 });
   } catch (e) {}
 }
+const VIDEO_HOST = /(^|\.)(youtube\.com|youtu\.be|netflix\.com|twitch\.tv|vimeo\.com|tiktok\.com|primevideo\.com|disneyplus\.com|hulu\.com)$/;
 
 function newId() { return Math.random().toString(36).slice(2, 10); }
 
@@ -169,7 +173,7 @@ async function intervene(st, tab, now, force = false) {
       st.log.unshift({ id: newId(), ts: now, type: 'blocked', url: tab.url, title: tab.title || host, host, entry, tabId: tab.id, blockAt: b.startedAt });
     }
     await showOnTab(tab.id, {
-      kind: 'lock', layout: 'lock', state: 'lock', text: line || LINES.lock({ site, minLeft: left }),
+      kind: 'lock', layout: 'lock', moment: 'lock', text: line || LINES.lock({ site, minLeft: left }),
       cooldown: st.settings.lockCooldownSeconds,
       buttons: [{ id: 'back', label: 'Ok ok, back', primary: true }, { id: 'unlockStart', label: 'Let me in' }, ...onTaskBtn],
     });
@@ -180,7 +184,7 @@ async function intervene(st, tab, now, force = false) {
   if (!b.snoozeUsed) buttons.push({ id: 'snooze', label: '2 more min' });
   buttons.push(...onTaskBtn);
   await showOnTab(tab.id, {
-    kind: 'drift', state: 'nudge',
+    kind: 'drift', moment: mode === 'redirect' ? (VIDEO_HOST.test(host) ? 'push-video' : 'redirect') : 'nudge',
     text: line || pickDriftLine({ site, minLeft: left, task: b.task }),
     buttons,
     auto: mode === 'redirect' ? { id: 'back', seconds: st.settings.redirectSeconds } : null,
@@ -247,7 +251,7 @@ async function askAi(tabId, key) {
     // Fail open: if the AI can't help, Bodi treats the page as fine. Timer and blocking still work.
     if (r.code === 'budget') {
       await store.set({ aiOffDay: dayKey(now) });
-      await showOnTab(tabId, { kind: 'info', state: 'watch', text: r.line, ttl: 9, buttons: [{ id: 'dismiss', label: 'Ok' }] });
+      await showOnTab(tabId, { kind: 'info', moment: 'budget-out', text: r.line, ttl: 9, buttons: [{ id: 'dismiss', label: 'Ok' }] });
     } else if (r.code === 'rate') aiBackoffUntil = now + 60000;
     else if (r.code !== 'unconfigured') aiBackoffUntil = now + 5 * 60000;
     else aiBackoffUntil = now + 10 * 60000;
@@ -345,10 +349,10 @@ async function finishBlock(st, now, completed) {
   clearBlockAlarms();
   const tab = await activeTab();
   if (completed) {
-    notify('Bodi', LINES.done);
+    notify('Bodi', LINES.done, 'block-done');
     if (tab) {
       await showOnTab(tab.id, {
-        kind: 'done', state: 'proud', text: LINES.done, ttl: 12,
+        kind: 'done', moment: 'block-done', text: LINES.done, ttl: 12,
         buttons: [{ id: 'another', label: 'One more', primary: true }, { id: 'dismiss', label: 'Thanks, Bodi' }],
         task: b.task, length: b.length,
       });
@@ -381,11 +385,11 @@ async function showHalfway(st, now) {
   const b = st.block;
   b.halfShown = true;
   chrome.alarms.clear('half');
-  notify('Bodi', LINES.half);
+  notify('Bodi', LINES.half, 'break');
   const tab = await activeTab();
   if (tab) {
     await showOnTab(tab.id, {
-      kind: 'half', state: 'setup', text: LINES.half, ttl: 25,
+      kind: 'half', moment: 'break', text: LINES.half, ttl: 25,
       buttons: [{ id: 'break', label: 'Take 5', primary: true }, { id: 'dismiss', label: 'Keep going' }],
     });
   }
@@ -398,7 +402,7 @@ async function maybeCheckin(st, tab, now) {
   const mins = st.settings.checkinMinutes;
   st.track.offOutside = 0;
   await showOnTab(tab.id, {
-    kind: 'checkin', state: 'nudge', text: LINES.checkin(mins), ttl: 40,
+    kind: 'checkin', moment: 'off-task', text: LINES.checkin(mins), ttl: 40,
     buttons: [{ id: 'start20', label: "I'm in", primary: true }, { id: 'dismiss', label: 'Not now' }],
   });
 }
@@ -429,7 +433,7 @@ chrome.alarms.onAlarm.addListener((a) => serial(async () => {
   const now = Date.now();
   if (a.name === 'tick' || a.name === 'end' || a.name === 'half') return tick(now);
   if (a.name === 'snoozeEnd' || a.name === 'breakEnd') {
-    if (a.name === 'breakEnd') notify('Bodi', LINES.back);
+    if (a.name === 'breakEnd') notify('Bodi', LINES.back, 'idle');
     const st = await load();
     account(st, now);
     const tab = await activeTab();
@@ -584,7 +588,7 @@ chrome.storage.onChanged.addListener((ch, area) => {
 });
 
 // ---------- chat with Bodi (Alt+Space) ----------
-const CHAT_FILES = ['shared/bodi-face.js', 'content/chat.js'];
+const CHAT_FILES = ['content/chat.js'];
 
 async function openChat() {
   const tab = await activeTab();
@@ -595,7 +599,7 @@ async function openChat() {
     await chrome.scripting.executeScript({ target: { tabId: tab.id }, files: CHAT_FILES });
     await send();
   } catch (e) {
-    notify('Bodi', "I can't open here. Try a normal web page.");
+    notify('Bodi', "I can't open here. Try a normal web page.", 'error');
   }
 }
 chrome.commands.onCommand.addListener((cmd) => { if (cmd === 'open-chat') serial(openChat); });
@@ -769,7 +773,7 @@ async function runOutline({ task, prompt, sources, srcTabIds, at }) {
   if (!cur || cur.at !== at) return; // they started another setup meanwhile
   if (r.ok && r.thesis && Array.isArray(r.sections) && r.sections.length) {
     await store.set({ essay: { ...cur, status: 'ready', outline: { thesis: r.thesis, sections: r.sections, first_step: r.first_step }, sources: withTitles, doneAt: Date.now() } });
-    notify('Bodi', 'Outline is ready. Check the side panel.');
+    notify('Bodi', 'Outline is ready. Check the side panel.', 'agreed');
   } else {
     const line = r.code === 'unconfigured' ? "I can't reach my brain yet, so no outline. Your doc and tabs are ready." : (!r.ok && r.line) || 'I lost my train of thought. Try me again in a minute.';
     await store.set({ essay: { ...cur, status: 'error', line, code: r.code, doneAt: Date.now() } });
