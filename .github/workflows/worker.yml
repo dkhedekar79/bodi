@@ -13,6 +13,21 @@ jobs:
       - uses: actions/checkout@v4
       - name: Test
         run: node --test worker/test/worker.test.mjs
+      - name: Check the secrets are set
+        env:
+          A: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          B: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          C: ${{ secrets.GROQ_API_KEY }}
+          D: ${{ secrets.SHARED_SECRET }}
+          E: ${{ secrets.ADMIN_TOKEN }}
+        run: |
+          miss=""
+          [ -z "$A" ] && miss="$miss CLOUDFLARE_API_TOKEN"
+          [ -z "$B" ] && miss="$miss CLOUDFLARE_ACCOUNT_ID"
+          [ -z "$C" ] && miss="$miss GROQ_API_KEY"
+          [ -z "$D" ] && miss="$miss SHARED_SECRET"
+          [ -z "$E" ] && miss="$miss ADMIN_TOKEN"
+          if [ -n "$miss" ]; then echo "::error::These GitHub secrets are empty or missing:$miss. Add them under Settings > Secrets and variables > Actions > Secrets (not Variables)."; exit 1; fi
       - name: Find or create the KV storage
         env:
           CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
