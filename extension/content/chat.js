@@ -1,0 +1,109 @@
+// Bodi's chat box. Alt+Space (Option+Space on a Mac) opens it, Esc closes it.
+(function () {
+  if (window.__bodiChatLoaded) return;
+  window.__bodiChatLoaded = true;
+
+  const HOST_ID = 'bodi-chat-5c1d';
+  let host = null, shadow = null, input = null, list = null;
+  const history = []; // {role, content}, kept while the page lives
+
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  function fonts() {
+    if (document.getElementById('bodi-fonts')) return;
+    const u = (f) => chrome.runtime.getURL('fonts/' + f);
+    const st = document.createElement('style');
+    st.id = 'bodi-fonts';
+    st.textContent =
+      `@font-face{font-family:"Bodi Inter";font-weight:400;src:url(${u('inter-400.ttf')}) format("truetype")}` +
+      `@font-face{font-family:"Bodi Inter";font-weight:600;src:url(${u('inter-600.ttf')}) format("truetype")}` +
+      `@font-face{font-family:"Bodi Newsreader";font-weight:400;src:url(${u('newsreader-400.ttf')}) format("truetype")}`;
+    (document.head || document.documentElement).appendChild(st);
+  }
+
+  const CSS = `
+    :host{all:initial}*{box-sizing:border-box;margin:0}
+    .wrap{position:fixed;z-index:2147483647;left:50%;top:14vh;transform:translateX(-50%);width:min(460px,calc(100vw - 24px));
+      font-family:"Bodi Inter",Inter,-apple-system,"Segoe UI",system-ui,sans-serif;color:#14407A;-webkit-font-smoothing:antialiased;
+      background:rgba(255,255,255,.95);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-radius:22px;
+      box-shadow:0 0 0 .5px rgba(20,64,122,.2),0 28px 70px -16px rgba(20,64,122,.55);animation:in .24s cubic-bezier(.2,.9,.3,1.2);overflow:hidden}
+    @keyframes in{from{opacity:0;transform:translateX(-50%) translateY(-10px) scale(.97)}}
+    @keyframes bob{50%{transform:translateY(-2px)}}
+    header{display:flex;align-items:center;gap:10px;padding:12px 16px 4px}
+    header .f{width:34px;height:34px;animation:bob 3s ease-in-out infinite}header .f svg{width:34px;height:34px;display:block}
+    header b{font-family:"Bodi Newsreader",Georgia,serif;font-weight:400;font-size:20px;letter-spacing:-.01em}
+    header small{margin-left:auto;color:#5C7FA8;font-size:11.5px}
+    .msgs{max-height:260px;overflow:auto;padding:4px 16px;display:flex;flex-direction:column;gap:8px}
+    .m{font-size:14px;line-height:1.45;padding:9px 12px;border-radius:14px;max-width:90%;white-space:pre-wrap;overflow-wrap:anywhere}
+    .m.u{align-self:flex-end;background:#F0612A;color:#fff;border-bottom-right-radius:4px}
+    .m.b{align-self:flex-start;background:#E6F1FC;border-bottom-left-radius:4px}
+    .m.wait{opacity:.6}
+    form{display:flex;gap:8px;padding:10px 12px 12px}
+    input{flex:1;font:400 14.5px "Bodi Inter",Inter,system-ui,sans-serif;color:#14407A;border:1px solid rgba(20,64,122,.2);background:#fff;border-radius:999px;padding:11px 16px;outline:none}
+    input:focus{border-color:#2A74D2;box-shadow:0 0 0 3px rgba(42,116,210,.18)}
+    input::placeholder{color:#8FA7C4}
+    button{font:600 13px/1 "Bodi Inter",Inter,system-ui,sans-serif;border:0;border-radius:999px;padding:0 16px;background:#F0612A;color:#fff;cursor:pointer}
+    button:disabled{opacity:.5;cursor:default}
+    @media (prefers-reduced-motion:reduce){*{animation:none!important}}
+  `;
+
+  function add(role, text, cls) {
+    const d = document.createElement('div');
+    d.className = 'm ' + (role === 'user' ? 'u' : 'b') + (cls ? ' ' + cls : '');
+    d.textContent = text;
+    list.appendChild(d);
+    list.scrollTop = list.scrollHeight;
+    return d;
+  }
+
+  function close() {
+    if (host) host.remove();
+    host = shadow = input = list = null;
+  }
+
+  function open() {
+    fonts();
+    host = document.createElement('div');
+    host.id = HOST_ID;
+    (document.body || document.documentElement).appendChild(host);
+    shadow = host.attachShadow({ mode: 'open' });
+    const face = (window.BodiFace && BodiFace.svg('watch')) || '';
+    shadow.innerHTML = `<style>${CSS}</style><div class="wrap" role="dialog" aria-label="Chat with Bodi">
+      <header><div class="f">${face}</div><b>Bodi</b><small>Esc to close</small></header>
+      <div class="msgs" id="list" aria-live="polite"></div>
+      <form id="f" autocomplete="off"><input id="q" placeholder="Ask me anything. Or: how long left" maxlength="800" aria-label="Message Bodi"><button type="submit">Send</button></form></div>`;
+    list = shadow.getElementById('list');
+    input = shadow.getElementById('q');
+    if (!history.length) add('bodi', 'Hey. What do you need?');
+    else history.forEach((m) => add(m.role === 'user' ? 'user' : 'bodi', m.content));
+    shadow.getElementById('f').addEventListener('submit', (e) => { e.preventDefault(); send(); });
+    // keep the page's keyboard shortcuts (YouTube's "k", Docs' hotkeys) from firing while typing
+    ['keydown', 'keyup', 'keypress'].forEach((t) => host.addEventListener(t, (e) => {
+      e.stopPropagation();
+      if (t === 'keydown' && e.key === 'Escape') close();
+    }));
+    input.focus();
+  }
+
+  let busy = false;
+  function send() {
+    const text = input.value.trim();
+    if (!text || busy) return;
+    input.value = '';
+    busy = true;
+    add('user', text);
+    history.push({ role: 'user', content: text });
+    const wait = add('bodi', '…', 'wait');
+    chrome.runtime.sendMessage({ type: 'chat-send', text, history: history.slice(-8) }, (res) => {
+      busy = false;
+      const reply = (res && res.reply) || 'I lost my train of thought. Try me again in a minute.';
+      history.push({ role: 'assistant', content: reply });
+      if (list && wait.isConnected) { wait.textContent = reply; wait.classList.remove('wait'); list.scrollTop = list.scrollHeight; }
+      if (input) input.focus();
+    });
+  }
+
+  chrome.runtime.onMessage.addListener((msg, _s, reply) => {
+    if (msg && msg.type === 'chat-toggle') { if (host && host.isConnected) close(); else open(); reply({ ok: true }); }
+  });
+})();

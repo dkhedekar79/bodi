@@ -58,3 +58,20 @@ test('never send mail, banking, messaging; URL key drops the hash', () => {
 test('AI drift line is plain and short', () => {
   assert.equal(aiDriftLine({ why: 'unrelated entertainment video', minLeft: 18, task: 'the intro' }), 'Unrelated entertainment video. 18 minutes left on the intro.');
 });
+
+import { parseCommand, tabMatches, wantsDeep } from '../lib/commands.js';
+test('chat commands parse', () => {
+  assert.deepEqual(parseCommand('How long left?'), { type: 'time' });
+  assert.deepEqual(parseCommand('pause'), { type: 'pause' });
+  assert.deepEqual(parseCommand('Close everything but Docs'), { type: 'close_but', arg: 'docs' });
+  assert.deepEqual(parseCommand('close everything except my google docs tabs'), { type: 'close_but', arg: 'google docs' });
+  assert.equal(parseCommand("what's a good thesis for my essay"), null);
+  assert.equal(parseCommand('pause my music recommendations'), null);
+});
+test('tab matching and deep chat', () => {
+  assert.ok(tabMatches('docs', { url: 'https://docs.google.com/document/d/1', title: 'x' }));
+  assert.ok(tabMatches('docs', { url: 'https://example.com', title: 'Docs: notes' }));
+  assert.ok(!tabMatches('docs', { url: 'https://youtube.com', title: 'cats' }));
+  assert.ok(wantsDeep('check my thesis: x'));
+  assert.ok(!wantsDeep("I can't start"));
+});

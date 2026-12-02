@@ -5,7 +5,8 @@ import {
   DEFAULT_SETTINGS, DEFAULT_ALLOWLIST, matchBlocklist, hostOf, siteName, pickDriftLine, LINES,
   dayKey, streak, minLeft, msToMin, emptyDay, urlKey, isAllowlisted, neverSend, aiDriftLine,
 } from './lib/core.js';
-import { classifyPage, installId } from './lib/ai.js';
+import { classifyPage, chatReply, installId } from './lib/ai.js';
+import { parseCommand, tabMatches, wantsDeep } from './lib/commands.js';
 
 const store = chrome.storage.local;
 const sess = chrome.storage.session;
@@ -205,41 +206,52 @@ async function maybeAskAi(st, tab, now) {
   if (aiOffDay === dayKey(now)) return; // out of checks for today
 
   pendingAi.add(key);
-  setTimeout(() => serial(() => askAi(tab.id, key)).catch(() => {}).finally(() => pendingAi.delete(key)), GREY_DELAY_MS);
+  setTimeout(() => askAi(tab.id, key).catch((e) => console.error('[bodi]', e)).finally(() => pendingAi.delete(key)), GREY_DELAY_MS);
 }
 
 async function askAi(tabId, key) {
-  const now = Date.now();
-  const st = await load();
-  const b = st.block;
-  const tab = await chrome.tabs.get(tabId).catch(() => null);
-  if (!b || b.paused || !tab || urlKey(tab.url) !== key || !tab.active) return; // they moved on
-  b.verdicts = b.verdicts || {};
-  if (b.verdicts[key]) return;
+  // Three steps. The slow network call in the middle runs outside the queue, so a click on
+  // "Ok ok, back" is never stuck waiting behind a classification.
+  const pre = await serial(async () => {
+    const st = await load();
+    const b = st.block;
+    const tab = await chrome.tabs.get(tabId).catch(() => null);
+    if (!b || b.paused || !tab || urlKey(tab.url) !== key || !tab.active) return null; // they moved on
+    if ((b.verdicts || {})[key]) return null;
+    return { task: b.task, title: tab.title || '' };
+  });
+  if (!pre) return;
 
   let excerpt = '';
   try {
     const [r] = await chrome.scripting.executeScript({ target: { tabId }, func: () => (document.body ? document.body.innerText : '').replace(/\s+/g, ' ').trim().slice(0, 500) });
     excerpt = (r && r.result) || '';
   } catch (e) { /* page won't let us read it: title and URL are still enough */ }
+  const r = await classifyPage({ task: pre.task, url: key, title: pre.title, excerpt });
 
-  const r = await classifyPage({ task: b.task, url: key, title: tab.title || '', excerpt });
-  if (r.ok) {
-    b.verdicts[key] = { on_task: r.on_task, why: r.why, at: now };
-    const keys = Object.keys(b.verdicts);
-    if (keys.length > 300) for (const k of keys.slice(0, keys.length - 300)) delete b.verdicts[k];
-    account(st, now);
-    await commit(st);
-    if (!r.on_task) { st.track.off = true; await intervene(st, tab, now); await commit(st); }
-    return;
-  }
-  // Fail open: if the AI can't help, Bodi treats the page as fine. Timer and blocking still work.
-  if (r.code === 'budget') {
-    await store.set({ aiOffDay: dayKey(now) });
-    await showOnTab(tabId, { kind: 'info', state: 'watch', text: r.line, ttl: 9, buttons: [{ id: 'dismiss', label: 'Ok' }] });
-  } else if (r.code === 'rate') aiBackoffUntil = now + 60000;
-  else if (r.code !== 'unconfigured') aiBackoffUntil = now + 5 * 60000;
-  else aiBackoffUntil = now + 10 * 60000;
+  await serial(async () => {
+    const now = Date.now();
+    const st = await load();
+    const b = st.block;
+    const tab = await chrome.tabs.get(tabId).catch(() => null);
+    if (r.ok && b) {
+      b.verdicts = b.verdicts || {};
+      b.verdicts[key] = { on_task: r.on_task, why: r.why, at: now };
+      const keys = Object.keys(b.verdicts);
+      if (keys.length > 300) for (const k of keys.slice(0, keys.length - 300)) delete b.verdicts[k];
+      account(st, now);
+      if (!r.on_task && tab && urlKey(tab.url) === key) { st.track.off = true; await intervene(st, tab, now); }
+      await commit(st);
+      return;
+    }
+    // Fail open: if the AI can't help, Bodi treats the page as fine. Timer and blocking still work.
+    if (r.code === 'budget') {
+      await store.set({ aiOffDay: dayKey(now) });
+      await showOnTab(tabId, { kind: 'info', state: 'watch', text: r.line, ttl: 9, buttons: [{ id: 'dismiss', label: 'Ok' }] });
+    } else if (r.code === 'rate') aiBackoffUntil = now + 60000;
+    else if (r.code !== 'unconfigured') aiBackoffUntil = now + 5 * 60000;
+    else aiBackoffUntil = now + 10 * 60000;
+  });
 }
 
 async function closeAndReturn(st, tabId, now) {
@@ -268,6 +280,25 @@ async function closeAndReturn(st, tabId, now) {
 }
 
 // ---------- blocks ----------
+async function pauseBlock(st, now) {
+  const b = st.block;
+  if (!b || b.paused) return false;
+  b.paused = true; b.remainingMs = Math.max(0, b.endsAt - now); b.pausedAt = now;
+  clearBlockAlarms();
+  for (const id of Object.keys(await shown())) hideOnTab(+id);
+  await setShown({});
+  return true;
+}
+
+function resumeBlock(st, now) {
+  const b = st.block;
+  if (!b || !b.paused) return false;
+  const shift = now - b.pausedAt;
+  b.endsAt += shift; b.halfAt += shift; b.paused = false; delete b.remainingMs; delete b.pausedAt;
+  scheduleBlockAlarms(b);
+  return true;
+}
+
 async function startBlock(st, { task, workTabId, length }, now) {
   if (st.block) return;
   const len = Math.max(1, Math.round(length || 25));
@@ -423,7 +454,7 @@ boot();
 
 // ---------- messages from the popup and from pages ----------
 chrome.runtime.onMessage.addListener((msg, sender, reply) => {
-  if (!msg || !msg.type) return;
+  if (!msg || !msg.type || msg.type === 'chat-send') return; // chat has its own listener below
   serial(async () => {
     const now = Date.now();
     const st = await load();
@@ -437,19 +468,13 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
         await startBlock(st, msg, now);
         break;
       case 'pause':
-        if (b && !b.paused) {
-          b.paused = true; b.remainingMs = Math.max(0, b.endsAt - now); b.pausedAt = now;
-          clearBlockAlarms();
-          for (const id of Object.keys(await shown())) hideOnTab(+id);
-          await setShown({});
-        }
+        await pauseBlock(st, now);
         break;
       case 'resume':
-        if (b && b.paused) {
-          const shift = now - b.pausedAt;
-          b.endsAt += shift; b.halfAt += shift; b.paused = false; delete b.remainingMs; delete b.pausedAt;
-          scheduleBlockAlarms(b);
-        }
+        resumeBlock(st, now);
+        break;
+      case 'open-chat':
+        await openChat();
         break;
       case 'end':
         await finishBlock(st, now, false);
@@ -458,7 +483,7 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
         const e = st.log.find((x) => x.id === msg.id);
         if (e && !e.undone) {
           e.undone = true;
-          if (b && !b.unlocked.includes(e.entry)) b.unlocked.push(e.entry);
+          if (b && e.entry && !e.cmd && !b.unlocked.includes(e.entry)) b.unlocked.push(e.entry);
           if (e.type === 'closed') await chrome.tabs.create({ url: e.url, active: true }).catch(() => {});
           else if (e.tabId != null) { hideOnTab(e.tabId); chrome.tabs.reload(e.tabId).catch(() => {}); }
         }
@@ -548,4 +573,117 @@ chrome.storage.onChanged.addListener((ch, area) => {
     const v = ch.block.newValue;
     store.set({ lastBlock: { task: v.task === 'your work' ? '' : v.task, length: v.length } });
   }
+});
+
+// ---------- chat with Bodi (Alt+Space) ----------
+const CHAT_FILES = ['shared/bodi-face.js', 'content/chat.js'];
+
+async function openChat() {
+  const tab = await activeTab();
+  if (!tab) return;
+  const send = () => chrome.tabs.sendMessage(tab.id, { type: 'chat-toggle' });
+  try { await send(); return; } catch (e) { /* not injected yet */ }
+  try {
+    await chrome.scripting.executeScript({ target: { tabId: tab.id }, files: CHAT_FILES });
+    await send();
+  } catch (e) {
+    notify('Bodi', "I can't open here. Try a normal web page.");
+  }
+}
+chrome.commands.onCommand.addListener((cmd) => { if (cmd === 'open-chat') serial(openChat); });
+
+const plural = (n) => (n === 1 ? 'minute' : 'minutes');
+
+// Built-in commands. They never touch the network.
+async function localCommand(text, senderTab) {
+  const cmd = parseCommand(text);
+  if (!cmd) return null;
+  const now = Date.now();
+  const st = await load();
+  account(st, now);
+  const b = st.block;
+  let reply;
+  switch (cmd.type) {
+    case 'time':
+      reply = !b ? 'No block running. Open me from the toolbar and say what you are getting done.'
+        : `${b.paused ? 'Paused. ' : ''}${minLeft(b, now)} ${plural(minLeft(b, now))} left on ${b.task}.`;
+      break;
+    case 'pause':
+      reply = !b ? 'Nothing to pause. No block running.'
+        : b.paused ? "Already paused. Say 'resume' when you're ready."
+        : (await pauseBlock(st, now), "Paused. Say 'resume' when you're ready.");
+      break;
+    case 'resume':
+      reply = !b ? 'No block running.' : !b.paused ? `Already going. ${minLeft(b, now)} ${plural(minLeft(b, now))} left.`
+        : (resumeBlock(st, now), `Back at it. ${minLeft(b, now)} ${plural(minLeft(b, now))} left.`);
+      break;
+    case 'close_but':
+      reply = await closeAllBut(st, cmd.arg, senderTab, now);
+      break;
+    case 'undo':
+      reply = await undoLastBatch(st);
+      break;
+  }
+  await commit(st);
+  return { ok: true, reply, local: true };
+}
+
+async function closeAllBut(st, keyword, senderTab, now) {
+  const tabs = await chrome.tabs.query({ lastFocusedWindow: true });
+  const b = st.block;
+  const matches = tabs.filter((t) => tabMatches(keyword, t));
+  if (!matches.length) return `I don't see any ${keyword} tabs, so I closed nothing.`;
+  const keep = new Set(matches.map((t) => t.id));
+  tabs.filter((t) => t.pinned || (senderTab && t.id === senderTab.id) || (b && t.id === b.workTabId)).forEach((t) => keep.add(t.id));
+  const toClose = tabs.filter((t) => !keep.has(t.id));
+  if (!toClose.length) return `Nothing else is open besides ${keyword}.`;
+  const batch = newId();
+  for (const t of toClose) {
+    const host = hostOf(t.url);
+    st.log.unshift({ id: newId(), ts: now, type: 'closed', cmd: true, batch, url: t.url, title: t.title || host, host, entry: host, tabId: t.id, blockAt: b ? b.startedAt : 0 });
+  }
+  // make sure they land somewhere sensible
+  const active = tabs.find((t) => t.active);
+  if (active && !keep.has(active.id)) await chrome.tabs.update(matches[0].id, { active: true }).catch(() => {});
+  await chrome.tabs.remove(toClose.map((t) => t.id)).catch(() => {});
+  return `Closed ${toClose.length} ${toClose.length === 1 ? 'tab' : 'tabs'}. Say 'undo' and I'll bring them back.`;
+}
+
+async function undoLastBatch(st) {
+  const last = st.log.find((e) => e.cmd && !e.undone);
+  if (!last) return 'Nothing to undo.';
+  const group = st.log.filter((e) => e.batch === last.batch && !e.undone);
+  for (const e of group) {
+    e.undone = true;
+    await chrome.tabs.create({ url: e.url, active: false }).catch(() => {});
+  }
+  return `Brought back ${group.length} ${group.length === 1 ? 'tab' : 'tabs'}.`;
+}
+
+// Everything else goes to the Worker, outside the queue because it's slow.
+async function chatAi(msg, senderTab) {
+  const st = await load();
+  const b = st.block;
+  const messages = (Array.isArray(msg.history) ? msg.history : []).slice(-8);
+  const last = messages[messages.length - 1];
+  const r = await chatReply({
+    task: b ? b.task : '',
+    minLeft: b ? minLeft(b, Date.now()) : null,
+    pageTitle: senderTab ? senderTab.title : '',
+    messages,
+    deep: !!(last && wantsDeep(last.content)),
+  });
+  if (r.ok) return { ok: true, reply: r.reply };
+  const line = r.code === 'unconfigured' ? "I can't reach my brain yet. The timer and blocking work fine." : r.line || 'I lost my train of thought. Try me again in a minute.';
+  return { ok: false, reply: line };
+}
+
+chrome.runtime.onMessage.addListener((msg, sender, reply) => {
+  if (!msg || msg.type !== 'chat-send') return;
+  (async () => {
+    const text = String(msg.text || '').slice(0, 800);
+    const local = await serial(() => localCommand(text, sender.tab));
+    reply(local || (await chatAi({ ...msg, text }, sender.tab)));
+  })().catch(() => reply({ ok: false, reply: 'I lost my train of thought. Try me again in a minute.' }));
+  return true;
 });
