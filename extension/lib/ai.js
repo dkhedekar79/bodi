@@ -60,7 +60,7 @@ export async function refreshUsage() {
 
 // Chat with Bodi. `messages` ends with the user's turn. `deep` asks for the smarter model.
 export async function chatReply({ task, minLeft, pageTitle, messages, deep }) {
-  const r = await call('/chat', { task, minLeft, pageTitle, messages, deep });
+  const r = await call('/chat', { task, minLeft, pageTitle, messages, deep, actions: true });
   if (r.ok) await saveQuotaFor('chat', r.quota);
   return r;
 }

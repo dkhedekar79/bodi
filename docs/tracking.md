@@ -50,7 +50,7 @@ Anonymous install ID only. **Never browsing history, URLs, page titles, task nam
 |---|---|---|
 | `install` | First install | |
 | `onboarding_step` | *Ships with the onboarding screens* | `step`, `name` |
-| `google_connected` | *Ships with Google sign-in* | |
+| `google_connected` | The user connected Google in Settings | |
 | `lock_in_start` | A block starts | `length` (minutes) |
 | `block_complete` | A block finishes | `length`, `minutes_off` (time on off-task pages in this block) |
 | `block_abandon` | A block is ended early | `minutes_done`, `length` |
@@ -60,8 +60,8 @@ Anonymous install ID only. **Never browsing history, URLs, page titles, task nam
 | `redirect` | Redirect closed the tab by itself | `seconds` |
 | `lock` | The Lock overlay appeared | |
 | `unlock_early` | "Let me in" cooldown finished | |
-| `action_run` | An action ran | `tool`, `success` |
-| `undo` | The user undid something | `action`: close_tabs or unblock |
+| `action_run` | An action ran | `tool` (open_tabs, close_tabs_except, group_tabs, block_sites, create_doc, insert_outline, start_block), `success` |
+| `undo` | The user undid something | `action`: close_tabs, unblock, or the tool name of the action undone |
 | `setup_run` | Essay setup ran | `recipe`, `success`, `error` |
 | `chat_open` | The chat box opened | |
 | `chat_sent` | A chat message was sent | `local` (handled without AI), `deep`, `command` (time, pause, resume, close_but, undo) |

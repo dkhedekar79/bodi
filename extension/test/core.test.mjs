@@ -108,3 +108,46 @@ test('tracking: only allowlisted events and plain-word values get through', () =
 test('site categories are coarse', () => {
   assert.deepEqual(['https://www.youtube.com/shorts/1', 'https://old.reddit.com/r/x', 'https://www.bbc.co.uk/news', 'https://example.edu'].map(siteCategory), ['video', 'social', 'news', 'other']);
 });
+
+import { validate, sanitize, TOOLS } from '../lib/actions.js';
+import { paragraphs, bodyRequests, headerText, firstHeadingId, lastName } from '../lib/docformat.js';
+import { readFileSync } from 'node:fs';
+test('tool schemas: extension copy matches the Worker copy byte for byte', () => {
+  assert.equal(readFileSync(new URL('../lib/tools.js', import.meta.url), 'utf8'), readFileSync(new URL('../../worker/src/tools.js', import.meta.url), 'utf8'), 'run: npm run sync-tools');
+  assert.deepEqual(Object.keys(TOOLS), ['open_tabs', 'close_tabs_except', 'group_tabs', 'block_sites', 'create_doc', 'format_doc', 'insert_outline', 'start_block']);
+});
+test('actions are validated against their strict schemas', () => {
+  assert.ok(validate('close_tabs_except', { keep: ['docs'] }).ok);
+  assert.ok(!validate('close_tabs_except', { keep: ['docs'], extra: 1 }).ok, 'extra property');
+  assert.ok(!validate('close_tabs_except', {}).ok, 'missing keep');
+  assert.ok(!validate('block_sites', { sites: ['a.com'], minutes: 100000 }).ok, 'range');
+  assert.ok(!validate('start_block', { task: 'x', minutes: 30 }).ok, 'enum');
+  assert.ok(!validate('rm_rf', {}).ok);
+  assert.ok(!validate('open_tabs', { urls: 'https://a.com', group_title: '' }).ok, 'urls must be a list');
+  assert.ok(validate('insert_outline', { thesis: 't', sections: [{ heading: 'h', points: ['p'] }], first_step: 's' }).ok);
+  assert.ok(!validate('insert_outline', { thesis: 't', sections: [], first_step: 's' }).ok, 'needs a section');
+});
+test('sanitize keeps only web links and plain domains', () => {
+  assert.deepEqual(sanitize('open_tabs', { urls: ['https://a.com', 'javascript:alert(1)', 'chrome://settings'], group_title: '' }).args.urls, ['https://a.com']);
+  assert.ok(!sanitize('open_tabs', { urls: ['file:///etc/passwd'], group_title: '' }).ok);
+  assert.deepEqual(sanitize('block_sites', { sites: ['https://www.YouTube.com/shorts', 'not a domain'], minutes: 30 }).args.sites, ['youtube.com']);
+});
+test('doc requests: MLA and APA headers, Times New Roman 12, double spacing, headings, bullets', () => {
+  const outline = { thesis: 'T', sections: [{ heading: 'A', points: ['a1', 'a2'] }, { heading: 'B', points: ['b1'] }], first_step: 's' };
+  const mla = paragraphs({ style: 'MLA', title: 'Essay', author: 'Maya Chen', instructor: 'Prof X', course: 'ENGL 102', date: '2 December 2026', outline });
+  assert.deepEqual(mla.slice(0, 5).map((p) => p.text), ['Maya Chen', 'Prof X', 'ENGL 102', '2 December 2026', 'Essay']);
+  const apa = paragraphs({ style: 'APA', title: 'Essay', author: 'Maya Chen', instructor: 'Prof X', course: 'ENGL 102', date: 'd' });
+  assert.deepEqual(apa.map((p) => p.text), ['Essay', 'Maya Chen', 'ENGL 102', 'Prof X', 'd']);
+  const { requests, text } = bodyRequests(mla);
+  assert.equal(requests[0].insertText.location.index, 1);
+  const end = text.length + 1;
+  assert.ok(requests.some((r) => r.updateParagraphStyle && r.updateParagraphStyle.paragraphStyle.lineSpacing === 200 && r.updateParagraphStyle.range.endIndex === end));
+  const font = requests.filter((r) => r.updateTextStyle).find((r) => r.updateTextStyle.textStyle.weightedFontFamily);
+  assert.equal(font.updateTextStyle.textStyle.weightedFontFamily.fontFamily, 'Times New Roman'); assert.equal(font.updateTextStyle.textStyle.fontSize.magnitude, 12);
+  // font comes after the heading styles so it isn't overridden
+  assert.ok(requests.indexOf(font) > requests.findIndex((r) => r.updateParagraphStyle && r.updateParagraphStyle.paragraphStyle.namedStyleType === 'HEADING_2'));
+  assert.equal(requests.filter((r) => r.createParagraphBullets).length, 2, 'one bullet run per section');
+  assert.equal(headerText({ style: 'MLA', title: 'T', author: 'Maya Chen' }), 'Chen'); assert.equal(lastName(''), '');
+  assert.equal(headerText({ style: 'APA', title: 'A short title', author: 'x' }), 'A SHORT TITLE');
+  assert.equal(firstHeadingId({ body: { content: [{ paragraph: { paragraphStyle: { namedStyleType: 'NORMAL_TEXT' } } }, { paragraph: { paragraphStyle: { namedStyleType: 'HEADING_2', headingId: 'h.9' } } }] } }), 'h.9');
+});

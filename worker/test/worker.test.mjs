@@ -19,6 +19,7 @@ const USAGE = { input_tokens: 700, output_tokens: 30, cache_read_input_tokens: 0
 function fakeClient(reply, calls = []) {
   return () => ({ messages: { create: async (p) => { calls.push(p); return typeof reply === 'function' ? reply(p) : reply; } } });
 }
+const toolRes = (name, input) => ({ stop_reason: 'tool_use', content: [{ type: 'tool_use', id: 't1', name, input }], usage: USAGE });
 const textRes = (obj, stop = 'end_turn') => ({ stop_reason: stop, content: [{ type: 'text', text: typeof obj === 'string' ? obj : JSON.stringify(obj) }], usage: USAGE });
 const req = (path, body, headers = {}, method = 'POST') => new Request('https://w.test' + path, {
   method, headers: { 'x-bodi-install': ID, 'x-bodi-secret': 's3cret', 'content-type': 'application/json', ...headers }, body: body ? JSON.stringify(body) : undefined,
@@ -98,8 +99,12 @@ test('outline: Sonnet, structured, sources numbered', async () => {
   const e = env(); const calls = [];
   await run(req('/admin/plan', { id: ID, plan: 'pilot' }, { authorization: 'Bearer adm' }, 'PUT'), e, fakeClient({}));
   const out = { thesis: 'T', sections: [{ heading: 'A', points: ['b'] }], first_step: 'Open the doc.' };
-  const r = await run(req('/outline', { prompt: 'Discuss the causes of inflation, 1200 words.', sources: [{ title: 'IMF', url: 'https://imf.org/x' }] }), e, fakeClient(textRes(out), calls));
-  assert.equal((await r.json()).thesis, 'T');
+  const r = await run(req('/outline', { prompt: 'Discuss the causes of inflation, 1200 words.', sources: [{ title: 'IMF', url: 'https://imf.org/x' }] }), e, fakeClient(toolRes('insert_outline', out), calls));
+  const oj = await r.json();
+  assert.equal(oj.thesis, 'T'); assert.equal(oj.action.name, 'insert_outline'); assert.deepEqual(oj.action.args, out);
+  assert.equal(calls[0].tools[0].name, 'insert_outline'); assert.equal(calls[0].tools[0].strict, true);
+  assert.equal(calls[0].tool_choice.type, 'auto');
+  assert.ok(!JSON.stringify(calls[0].tools).match(/maxLength|maxItems|minimum|maximum|minItems/), 'unsupported strict keywords are not sent');
   assert.equal(calls[0].model, MODELS.smart);
   assert.match(calls[0].messages[0].content, /1\. IMF/);
 });
@@ -145,4 +150,21 @@ test('deep chat drops to Haiku when the Sonnet allowance is used up', async () =
   for (let i = 0; i < PLANS.pilot.deep + 2; i++) await run(req('/chat', body), e, c, NOW + i * 10000);
   assert.deepEqual(calls.slice(0, PLANS.pilot.deep).map((x) => x.model), Array(PLANS.pilot.deep).fill(MODELS.smart));
   assert.deepEqual(calls.slice(PLANS.pilot.deep).map((x) => x.model), [MODELS.fast, MODELS.fast]);
+});
+
+test('chat can return an action: a validated-by-the-extension tool call, never run by the Worker', async () => {
+  const e = env(); const calls = [];
+  await run(req('/admin/plan', { id: ID, plan: 'pilot' }, { authorization: 'Bearer adm' }, 'PUT'), e, fakeClient({}));
+  const res = { stop_reason: 'tool_use', usage: USAGE, content: [{ type: 'text', text: 'I can close the rest, if you say so.' }, { type: 'tool_use', id: 'x', name: 'close_tabs_except', input: { keep: ['docs'] } }] };
+  const j = await (await run(req('/chat', { actions: true, messages: [{ role: 'user', content: 'clear out my tabs but keep the doc' }] }), e, fakeClient(res, calls))).json();
+  assert.deepEqual(j.action, { name: 'close_tabs_except', args: { keep: ['docs'] } });
+  assert.equal(j.reply, 'I can close the rest, if you say so.');
+  assert.deepEqual(calls[0].tools.map((t) => t.name), ['open_tabs', 'close_tabs_except', 'group_tabs', 'block_sites', 'start_block']);
+  assert.ok(!calls[0].tools.some((t) => ['create_doc', 'insert_outline', 'format_doc'].includes(t.name)), 'doc tools are not offered in chat');
+  // a tool outside the chat set is refused
+  const bad = { ...res, content: [{ type: 'tool_use', id: 'x', name: 'create_doc', input: { title: 'x', style: 'MLA' } }] };
+  assert.equal((await run(req('/chat', { actions: true, messages: [{ role: 'user', content: 'hi' }] }), e, fakeClient(bad))).status, 502);
+  // without actions: no tools are sent
+  await run(req('/chat', { messages: [{ role: 'user', content: 'hi' }] }), e, fakeClient(textRes('Hey.'), calls));
+  assert.equal(calls[1].tools, undefined);
 });

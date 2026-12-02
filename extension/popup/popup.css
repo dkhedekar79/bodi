@@ -30,3 +30,5 @@ kbd{font:600 11px var(--f);background:var(--glass);border:1px solid var(--glass-
 textarea.field{resize:vertical;font-size:13px}
 .check{display:flex;gap:8px;align-items:center;margin-top:12px;font-weight:600;font-size:12.5px}.check input{accent-color:var(--acc)}
 .err{color:#B3261E;font-weight:600;min-height:1.1em;margin-top:8px;font-size:12.5px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ask{margin-top:10px;background:#FFF1E8;border-radius:12px;padding:10px 12px}.ask p{font-weight:600;font-size:12.5px;margin-bottom:8px}.ask .row{margin-top:0;flex-wrap:wrap}
