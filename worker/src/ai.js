@@ -99,7 +99,7 @@ export async function outline(client, input) {
     max_tokens: MAX_TOKENS.outline,
     system: [{ type: 'text', text: OUTLINE_SYSTEM, cache_control: cache }],
     tools: toolDefs(['insert_outline']),
-    tool_choice: { type: 'auto' }, // forced tool choice is rejected on this model; the prompt tells it to call the tool
+    tool_choice: { type: 'tool', name: 'insert_outline' }, // Groq honours forced tool choice
     output_config: { effort: EFFORT.outline },
     messages: [{ role: 'user', content: `Assignment prompt or rubric:\n${prompt}\n\nSources:\n${sources.join('\n') || 'None given.'}` }],
   });

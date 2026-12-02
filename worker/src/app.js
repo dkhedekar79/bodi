@@ -1,4 +1,4 @@
-import Anthropic from '@anthropic-ai/sdk';
+import { GroqClient } from './groq.js';
 import { LINES, PLANS } from './config.js';
 import { dayKey, getPlan, getUsage, check, record, quota } from './budget.js';
 import { classify, chat, outline, AiFail } from './ai.js';
@@ -22,7 +22,7 @@ function same(a, b) {
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const KINDS = { '/classify': ['classify', classify], '/chat': ['chat', chat], '/outline': ['outline', outline] };
 
-export const defaultClient = (env) => new Anthropic({ apiKey: env.ANTHROPIC_API_KEY, maxRetries: 1, timeout: 25000 });
+export const defaultClient = (env) => new GroqClient({ apiKey: env.GROQ_API_KEY });
 
 export async function handle(req, env, deps = {}) {
   const now = (deps.now || Date.now)();

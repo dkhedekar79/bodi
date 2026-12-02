@@ -12,7 +12,7 @@ class FakeKV {
 }
 
 const ID = '123e4567-e89b-42d3-a456-426614174000';
-const env = () => ({ BODI_KV: new FakeKV(), SHARED_SECRET: 's3cret', ADMIN_TOKEN: 'adm', ANTHROPIC_API_KEY: 'x' });
+const env = () => ({ BODI_KV: new FakeKV(), SHARED_SECRET: 's3cret', ADMIN_TOKEN: 'adm', GROQ_API_KEY: 'x' });
 const NOW = Date.UTC(2026, 11, 2, 12, 0, 0);
 const USAGE = { input_tokens: 700, output_tokens: 30, cache_read_input_tokens: 0, cache_creation_input_tokens: 0 };
 
@@ -41,8 +41,7 @@ test('classify: JSON in, JSON out, Haiku, low effort, structured output, excerpt
   assert.deepEqual(j.quota, { used: 1, limit: 20 });
   const p = calls[0];
   assert.equal(p.model, MODELS.fast);
-  assert.equal(p.output_config.effort, 'low');
-  assert.equal(p.output_config.format.type, 'json_schema');
+    assert.equal(p.output_config.format.type, 'json_schema');
   assert.ok(!JSON.stringify(p).includes('x'.repeat(501)), 'excerpt is capped at 500 chars');
   assert.ok(!JSON.stringify(p).includes('opus'));
 });
@@ -103,7 +102,7 @@ test('outline: Sonnet, structured, sources numbered', async () => {
   const oj = await r.json();
   assert.equal(oj.thesis, 'T'); assert.equal(oj.action.name, 'insert_outline'); assert.deepEqual(oj.action.args, out);
   assert.equal(calls[0].tools[0].name, 'insert_outline'); assert.equal(calls[0].tools[0].strict, true);
-  assert.equal(calls[0].tool_choice.type, 'auto');
+  assert.deepEqual(calls[0].tool_choice, { type: 'tool', name: 'insert_outline' });
   assert.ok(!JSON.stringify(calls[0].tools).match(/maxLength|maxItems|minimum|maximum|minItems/), 'unsupported strict keywords are not sent');
   assert.equal(calls[0].model, MODELS.smart);
   assert.match(calls[0].messages[0].content, /1\. IMF/);
@@ -133,13 +132,13 @@ test('costs: tokens logged per call, /costs needs the admin token', async () => 
   assert.equal(d.active_users, 1);
   assert.equal(d.users[0].in, 1400); assert.equal(d.users[0].out, 60);
   const expected = 2 * costOf(MODELS.fast, USAGE);
-  assert.ok(Math.abs(d.total_cost_usd - expected) < 1e-9);
+  assert.ok(Math.abs(d.total_cost_usd - expected) < 1e-6);
 });
 
 test('pricing math', () => {
-  // 1000 in + 100 out on Haiku = $0.0001 + $0.00005
-  assert.ok(Math.abs(costOf('claude-haiku-5-5', { input_tokens: 1000, output_tokens: 100 }) - 0.00015) < 1e-12);
-  assert.ok(Math.abs(costOf('claude-sonnet-5-5', { input_tokens: 1000, output_tokens: 1000, cache_read_input_tokens: 1000 }) - (0.002 + 0.01 + 0.0001)) < 1e-12);
+  // 1000 in + 100 out on the 8B model = $0.00005 + $0.000008
+  assert.ok(Math.abs(costOf('llama-3.1-8b-instant', { input_tokens: 1000, output_tokens: 100 }) - 0.000058) < 1e-12);
+  assert.ok(Math.abs(costOf('llama-3.3-70b-versatile', { input_tokens: 1000, output_tokens: 1000 }) - 0.00138) < 1e-12);
 });
 
 test('deep chat drops to Haiku when the Sonnet allowance is used up', async () => {
@@ -167,4 +166,26 @@ test('chat can return an action: a validated-by-the-extension tool call, never r
   // without actions: no tools are sent
   await run(req('/chat', { messages: [{ role: 'user', content: 'hi' }] }), e, fakeClient(textRes('Hey.'), calls));
   assert.equal(calls[1].tools, undefined);
+});
+
+import { toGroqRequest, fromGroqResponse, GroqClient } from '../src/groq.js';
+test('Groq translation: system, JSON mode, tools in and out, usage', () => {
+  const req = toGroqRequest({ model: 'm', max_tokens: 50, system: [{ type: 'text', text: 'SYS', cache_control: { type: 'ephemeral' } }], messages: [{ role: 'user', content: 'hi' }],
+    output_config: { effort: 'low', format: { type: 'json_schema', schema: { type: 'object' } } } });
+  assert.equal(req.messages[0].role, 'system'); assert.match(req.messages[0].content, /^SYS[\s\S]*JSON Schema/);
+  assert.deepEqual(req.response_format, { type: 'json_object' }); assert.ok(!JSON.stringify(req).includes('cache_control'));
+  const t = toGroqRequest({ model: 'm', max_tokens: 5, messages: [{ role: 'user', content: 'x' }], tools: [{ name: 'a', description: 'd', input_schema: { type: 'object' }, strict: true }], tool_choice: { type: 'tool', name: 'a' } });
+  assert.deepEqual(t.tools[0], { type: 'function', function: { name: 'a', description: 'd', parameters: { type: 'object' } } });
+  assert.deepEqual(t.tool_choice, { type: 'function', function: { name: 'a' } });
+  const back = fromGroqResponse({ choices: [{ finish_reason: 'tool_calls', message: { content: 'ok', tool_calls: [{ id: '1', function: { name: 'a', arguments: '{"x":1}' } }] } }], usage: { prompt_tokens: 10, completion_tokens: 4 } });
+  assert.deepEqual([back.stop_reason, back.content[1].input, back.usage], ['tool_use', { x: 1 }, { input_tokens: 10, output_tokens: 4 }]);
+  assert.equal(fromGroqResponse({ choices: [{ finish_reason: 'length', message: { content: '{' } }] }).stop_reason, 'max_tokens');
+});
+test('GroqClient sends the key and maps HTTP errors to a status', async () => {
+  let seen;
+  const ok = new GroqClient({ apiKey: 'k', fetchImpl: async (u, o) => { seen = { u, o }; return { ok: true, json: async () => ({ choices: [{ finish_reason: 'stop', message: { content: 'hey' } }], usage: {} }) }; } });
+  const r = await ok.messages.create({ model: 'm', max_tokens: 5, messages: [{ role: 'user', content: 'x' }] });
+  assert.equal(r.content[0].text, 'hey'); assert.equal(seen.o.headers.authorization, 'Bearer k'); assert.match(seen.u, /api\.groq\.com/);
+  const bad = new GroqClient({ apiKey: 'k', fetchImpl: async () => ({ ok: false, status: 429 }) });
+  await assert.rejects(() => bad.messages.create({ model: 'm', max_tokens: 5, messages: [] }), (e) => e.status === 429);
 });

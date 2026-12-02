@@ -1,17 +1,26 @@
 # Bodi AI Worker
 
-The only path from the extension to a model. The Anthropic key lives here as a secret and never ships in the extension.
+The only path from the extension to a model. The model is **Groq** (open Llama models). The key is a Worker secret and never ships in the extension.
 
 | Endpoint | Does | Model |
 | --- | --- | --- |
-| `POST /classify` | Is this page on task? Returns `{on_task, why}` | `claude-haiku-5-5`, low effort, structured output |
-| `POST /chat` | Talk to Bodi. Persona and memory are prompt-cached. | `claude-haiku-5-5`; `claude-sonnet-5-5` when `deep: true` |
-| `POST /outline` | Essay setup outline. Returns `{thesis, sections[], first_step}` | `claude-sonnet-5-5`, structured output |
+| `POST /classify` | Is this page on task? Returns `{on_task, why}` | `llama-3.1-8b-instant`, JSON mode |
+| `POST /chat` | Talk to Bodi. May return one tool call as `action` | `llama-3.1-8b-instant`; `llama-3.3-70b-versatile` when `deep: true` |
+| `POST /outline` | Essay outline as an `insert_outline` tool call | `llama-3.3-70b-versatile` |
 | `GET /usage` | Today's calls and limits for this install | none |
 | `GET /costs?days=7` | Cost per user per day. Admin token. | none |
 | `PUT /admin/plan` | Put an install on `free` or `pilot`. Admin token. | none |
 
-Opus is never used. Models, prices, budgets and limits all live in `src/config.js`.
+Models, prices, budgets and limits all live in `src/config.js`. `src/groq.js` is the only file that knows about Groq.
+
+## Deploy without a terminal (GitHub does it)
+
+1. Cloudflare account (free) at dash.cloudflare.com. Create an API token from the **Edit Cloudflare Workers** template, and copy your **Account ID** (Workers overview, right side).
+2. Groq key from console.groq.com > API Keys.
+3. GitHub repo > Settings > Secrets and variables > Actions > **Secrets**, add: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `GROQ_API_KEY`, `SHARED_SECRET` and `ADMIN_TOKEN` (the last two: any long random strings you make up; keep `SHARED_SECRET`, the extension needs the same one).
+4. Actions > **Deploy AI worker** > Run workflow. It tests, deploys, creates the storage, and sets the secrets. The run log shows the Worker URL (`https://bodi-ai.<you>.workers.dev`).
+
+It redeploys itself whenever `worker/` changes on `main`.
 
 ## How it works
 
@@ -19,49 +28,9 @@ Opus is never used. Models, prices, budgets and limits all live in `src/config.j
 - **Rate limits.** 12 calls per install per minute, then a daily budget per plan.
 - **Daily budgets (UTC day).** Free: 20 classify, 0 chat, 0 outline. Pilot: 200 classify, 50 chat, 5 outline (5 deep chats). New installs are `free`. Each plan also has a daily dollar ceiling (`maxCostUsd`), so one day can't pass about $1/month pace.
 - **Over budget** returns HTTP 429 with `{"ok":false,"code":"budget","line":"I'm out of juice for today. Timer and blocking still work."}`. The extension shows `line`. Other failures (rate limit, model refusal, API error) also return a friendly `line`. Failed calls aren't charged to the user's budget.
-- **Caching.** Bodi's persona and the user's memory are system blocks with `cache_control`. Task, time left and page title go in the last user turn, after the breakpoint. Check `cache_read` in the logs to confirm it hits.
+- **No prompt caching** on Groq. The persona is sent each call; at about 800 tokens on the 8B model that costs a fraction of a cent per thousand calls.
 - **Logging.** Every call writes input, output, cache read and cache write tokens plus dollars to Workers logs and to KV (`u:<day>:<install>`). `GET /costs` reads that back.
-- **Errors.** `stop_reason` is checked before content is read. Refusals and truncation become a friendly line. Rate limits (429/529) from Anthropic become "I'm swamped for a sec."
-
-## Deploy (about 10 minutes)
-
-You need a free Cloudflare account and an Anthropic API key.
-
-```bash
-cd worker
-npm install
-npx wrangler login
-```
-
-Create the KV namespace and paste the printed id into `wrangler.toml` where it says `REPLACE_WITH_KV_NAMESPACE_ID`:
-
-```bash
-npx wrangler kv namespace create BODI_KV
-```
-
-Set the three secrets. Each command asks you to paste the value:
-
-```bash
-npx wrangler secret put ANTHROPIC_API_KEY
-npx wrangler secret put SHARED_SECRET
-npx wrangler secret put ADMIN_TOKEN
-```
-
-For `SHARED_SECRET` and `ADMIN_TOKEN`, use long random strings. `openssl rand -hex 32` makes one.
-
-Deploy:
-
-```bash
-npx wrangler deploy
-```
-
-Wrangler prints the Worker URL (like `https://bodi-ai.<you>.workers.dev`). Check it:
-
-```bash
-curl https://bodi-ai.<you>.workers.dev/health
-```
-
-Use a **separate Anthropic key just for Bodi** and set a monthly spend limit on it in the Anthropic Console.
+- **Errors.** `stop_reason` is checked before content is read. Refusals and truncation become a friendly line. Rate limits (429/529) from Groq become "I'm swamped for a sec."
 
 ## Day-to-day
 
@@ -83,7 +52,7 @@ curl -X PUT -H "Authorization: Bearer $ADMIN_TOKEN" -H "content-type: applicatio
 ## Measure real cost
 
 ```bash
-ANTHROPIC_API_KEY=sk-ant-... npm run measure
+GROQ_API_KEY=gsk_... npm run measure
 ```
 
 Runs each call type a few times through the same code the Worker uses and prints tokens and dollars per call plus a monthly estimate for a heavy user. It spends a few cents.
@@ -94,4 +63,4 @@ Runs each call type a few times through the same code the Worker uses and prints
 npm test
 ```
 
-Fake KV and fake Anthropic client. Covers auth, budgets, rate limit, caching placement, model choice, refusal and error fallbacks, and the cost log.
+Fake KV and fake model client. Covers auth, budgets, rate limit, model choice, refusal and error fallbacks, and the cost log.

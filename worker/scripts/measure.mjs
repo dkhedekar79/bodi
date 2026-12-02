@@ -1,10 +1,10 @@
 // Measures real tokens and dollars per call using the same code the Worker runs.
-// Spends a few cents. Run:  ANTHROPIC_API_KEY=sk-ant-... npm run measure
-import Anthropic from '@anthropic-ai/sdk';
+// Spends a few cents. Run:  GROQ_API_KEY=gsk_... npm run measure
+import { GroqClient } from '../src/groq.js';
 import { classify, chat, outline } from '../src/ai.js';
 import { costOf } from '../src/budget.js';
 
-const client = new Anthropic({ maxRetries: 1 });
+const client = new GroqClient({ apiKey: process.env.GROQ_API_KEY });
 const lecture = { task: 'econ essay on inflation', url: 'https://www.youtube.com/watch?v=abc', title: 'Why does inflation happen? | Macroeconomics Lecture 12', excerpt: 'In this lecture we cover demand-pull and cost-push inflation, the role of central banks, and how money supply affects prices over time. '.repeat(4) };
 const random = { ...lecture, title: 'I survived 24 hours in a mall', excerpt: 'Hey guys welcome back to the channel, today we are spending a full day inside the biggest mall. '.repeat(5) };
 

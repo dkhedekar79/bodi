@@ -41,7 +41,7 @@ export async function check(kv, id, plan, kind, now, deep) {
   const usage = await getUsage(kv, id, dayKey(now));
   if (usage.calls[kind] >= limits[kind]) return { reason: 'budget', usage };
   if (usage.cost >= limits.maxCostUsd) return { reason: 'budget', usage };
-  // Sonnet chat has its own, smaller allowance. When it's used up the call quietly drops to Haiku.
+  // Sonnet chat has its own, smaller allowance. When it's used up the call quietly drops to the small model.
   return { reason: null, usage, deepOk: usage.calls.deep < limits.deep };
 }
 
