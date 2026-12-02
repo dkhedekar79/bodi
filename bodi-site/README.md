@@ -42,6 +42,14 @@ Then run `python3 src/build.py`. It copies `ENDPOINT` into both `index.html` and
 
 Apps Script can't see visitors' IP addresses. For per-IP limits, put `cloudflare-worker.js` in front of it (free Cloudflare account, about 10 minutes, steps at the top of the file). Then set `WORKER_KEY` in Script properties and point `CONFIG.ENDPOINT` at the Worker URL. Once `WORKER_KEY` is set, the script rejects requests that skip the Worker.
 
+## 2d. Spots left, pilot list and privacy
+
+- **Spots left.** The pricing cards show "X of 500 left" (Founding) and "X of 200 left" (Lifetime) from `?action=counts`, which counts people who picked each plan. If the request fails, the labels stay hidden. No number is ever made up. Caps live in `CAPS` in `apps-script.gs` and in `src/main.js`.
+- **Pilot list.** The last survey question ("Want to test Bodi with a real person first?") is saved as `pilot = yes`. To export the yes answers as CSV: in Apps Script go to **Project Settings → Script properties**, add `ADMIN_TOKEN` with a long random value, redeploy, then open `https://script.google.com/macros/s/XXXX/exec?action=pilot&token=YOUR_TOKEN`. Without `ADMIN_TOKEN` the export stays locked, and 10 wrong guesses lock it for 10 minutes.
+- **Old sheets.** After you redeploy, the first signup adds the new `pilot` column to the end of your existing `Users` and `Events` header rows. Nothing is lost.
+- **Privacy page.** `privacy.html` is built from `src/privacy.html`. Put your real name and email in `OWNER_NAME` and `CONTACT_EMAIL` at the top of `src/build.py`, then rebuild. Have someone check it before you launch.
+- **Analytics.** See `docs/analytics.md`.
+
 ## 3. Deploy (5 min)
 
 **Option A: Vercel (recommended, free).** Gives you page-view analytics.

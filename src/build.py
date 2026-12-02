@@ -9,7 +9,7 @@ import pathlib, re
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / 'src'
-css = (SRC / 'style.css').read_text(encoding='utf-8') + (SRC / 'extra.css').read_text(encoding='utf-8') + (SRC / 'v6.css').read_text(encoding='utf-8') + (SRC / 'v7.css').read_text(encoding='utf-8') + (SRC / 'v8.css').read_text(encoding='utf-8') + (SRC / 'v9.css').read_text(encoding='utf-8') + (SRC / 'v10.css').read_text(encoding='utf-8') + (SRC / 'v11.css').read_text(encoding='utf-8') + (SRC / 'v12.css').read_text(encoding='utf-8') + (SRC / 'v13.css').read_text(encoding='utf-8')
+css = (SRC / 'style.css').read_text(encoding='utf-8') + (SRC / 'extra.css').read_text(encoding='utf-8') + (SRC / 'v6.css').read_text(encoding='utf-8') + (SRC / 'v7.css').read_text(encoding='utf-8') + (SRC / 'v8.css').read_text(encoding='utf-8') + (SRC / 'v9.css').read_text(encoding='utf-8') + (SRC / 'v10.css').read_text(encoding='utf-8') + (SRC / 'v11.css').read_text(encoding='utf-8') + (SRC / 'v12.css').read_text(encoding='utf-8') + (SRC / 'v13.css').read_text(encoding='utf-8') + (SRC / 'v14.css').read_text(encoding='utf-8')
 body = (SRC / 'body.html').read_text(encoding='utf-8')
 js = (SRC / 'main.js').read_text(encoding='utf-8')
 b3d = (SRC / 'bodi3d.js').read_text(encoding='utf-8')
@@ -25,7 +25,12 @@ if site_path.exists():
         endpoint = m.group(1)
 
 COMMON = """const qp=new URLSearchParams(location.search);
-  const SRC={ref:qp.get('ref')||'',utm_source:qp.get('utm_source')||'',utm_medium:qp.get('utm_medium')||'',utm_campaign:qp.get('utm_campaign')||'',referrer:document.referrer||''};
+  // Where this person came from. Saved in the browser so a signup later, or on the waitlist page, still has it.
+  const SRC=(()=>{let o={};try{o=JSON.parse(localStorage.getItem('bodi-src')||'{}')||{};}catch(e){}
+    ['ref','utm_source','utm_medium','utm_campaign'].forEach(k=>{const v=(qp.get(k)||'').slice(0,100);if(v)o[k]=v;});
+    try{const r=document.referrer;if(r&&!o.referrer&&new URL(r).origin!==location.origin)o.referrer=r.slice(0,200);}catch(e){}
+    try{localStorage.setItem('bodi-src',JSON.stringify(o));}catch(e){}
+    return {ref:o.ref||'',utm_source:o.utm_source||'',utm_medium:o.utm_medium||'',utm_campaign:o.utm_campaign||'',referrer:o.referrer||''};})();
   let MYCODE='';try{MYCODE=localStorage.getItem('bodi-code')||'';}catch(e){}
   if(!MYCODE){MYCODE=Math.random().toString(36).slice(2,8);try{localStorage.setItem('bodi-code',MYCODE);}catch(e){}}
   const setCode=c=>{if(/^[a-z0-9]{4,12}$/.test(c||'')){MYCODE=c;try{localStorage.setItem('bodi-code',c);}catch(e){}}};
@@ -89,6 +94,18 @@ artifact = f"""<title>Bodi</title>
 """
 (ROOT / 'bodi.html').write_text(artifact, encoding='utf-8')
 
+# Cloudflare Web Analytics (free, no cookies). Paste your token from the Cloudflare dashboard, then rebuild.
+# Steps are in docs/analytics.md. While this is still the placeholder, no analytics script is added to the pages.
+CF_ANALYTICS_TOKEN = 'YOUR_CLOUDFLARE_ANALYTICS_TOKEN'
+if CF_ANALYTICS_TOKEN.startswith('YOUR_'):
+    ANALYTICS = '<!-- Cloudflare Web Analytics goes here once CF_ANALYTICS_TOKEN is set in src/build.py (see docs/analytics.md) -->'
+else:
+    ANALYTICS = '<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon=\'{"token": "%s"}\'></script>' % CF_ANALYTICS_TOKEN
+
+# Shown on the privacy page. Replace with your real address, then rebuild.
+CONTACT_EMAIL = '[your email address]'
+OWNER_NAME = '[your name]'
+
 FAV = ("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23FF8A4C'/%3E%3Cstop offset='1' stop-color='%23EC5A1E'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M32 4C50 4 60 16 60 33S49 60 31 60 4 50 4 33 14 4 32 4Z' fill='url(%23g)'/%3E%3Cellipse cx='24' cy='29' rx='4' ry='7' fill='%2324160E'/%3E%3Cellipse cx='40' cy='29' rx='4' ry='7' fill='%2324160E'/%3E%3C/svg%3E")
 
 site = f"""<!doctype html>
@@ -97,15 +114,16 @@ site = f"""<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Bodi · The AI that keeps you locked in</title>
-<meta name="description" content="Bodi is a Chrome extension that keeps you on task. He sets up your work, times your focus and pulls you back when you drift.">
+<meta name="description" content="Bodi is a Chrome extension for ADHD brains, and anyone who struggles to start. He sets up your work, times your focus and pulls you back when you drift.">
 <meta property="og:title" content="Bodi · The AI that keeps you locked in">
-<meta property="og:description" content="Times your focus. Closes the noise. Learns how you work. Talks like your big brother.">
+<meta property="og:description" content="A Chrome extension for ADHD brains, and anyone who struggles to start. Times your focus. Closes the noise. Talks like your big brother.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="og.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#FBFBFA">
 <link rel="icon" href="{FAV}">
 {FONTS}
+{ANALYTICS}
 <style>{css}
 body{{margin:0}} img{{max-width:100%}} :root{{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}}</style>
 </head>
@@ -126,3 +144,11 @@ head_end = site.index('</head>')
 wl = site[:head_end].replace('<title>Bodi · The AI that keeps you locked in</title>', '<title>Join the Bodi waitlist</title>') + '</head>\n<body>\n' + wl_body + '\n<script>\n' + wl_js.replace('/*@SAVE@*/', SAVE_SITE) + '\n</script>\n</body>\n</html>\n'
 (ROOT / 'bodi-site' / 'waitlist.html').write_text(wl, encoding='utf-8')
 print('built', len(artifact), len(site), 'endpoint kept' if endpoint else 'no endpoint set')
+
+# ---- privacy page: bodi-site/privacy.html ----
+pv_body = (SRC / 'privacy.html').read_text(encoding='utf-8')
+contact = CONTACT_EMAIL if CONTACT_EMAIL.startswith('[') else '<a href="mailto:%s">%s</a>' % (CONTACT_EMAIL, CONTACT_EMAIL)
+pv_body = pv_body.replace('{{CONTACT_EMAIL}}', contact).replace('{{OWNER_NAME}}', OWNER_NAME)
+pv = site[:head_end].replace('<title>Bodi · The AI that keeps you locked in</title>', '<title>Privacy · Bodi</title>') + '</head>\n<body>\n' + pv_body + '\n</body>\n</html>\n'
+(ROOT / 'bodi-site' / 'privacy.html').write_text(pv, encoding='utf-8')
+print('built privacy.html')
