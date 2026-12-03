@@ -124,19 +124,32 @@ export async function plan(client, input) {
   if (request.length < 3) throw new AiFail('bad_input', LINES.badInput);
   const tabs = (Array.isArray(input.tabs) ? input.tabs : []).slice(0, 15)
     .map((t) => `- ${clip(t && t.title, 80)} (${clip(t && t.host, 60)})`).join('\n') || 'None';
-  const res = await client.messages.create({
+  const ask = (tool_choice) => client.messages.create({
     model: MODELS.smart,
     max_tokens: MAX_TOKENS.plan,
     system: [{ type: 'text', text: PLAN_SYSTEM, cache_control: cache }],
     tools: toolDefs(PLAN_TOOLS),
-    tool_choice: { type: 'auto' },
+    tool_choice,
     parallel_tools: true,
     messages: [{ role: 'user', content: `What they need to get done: ${request}\n\nTabs they have open (titles and sites only):\n${tabs}\n\nToday is ${clip(input.today, 40) || 'today'}.` }],
   });
+  const pick = (r) => (r.content || []).filter((b) => b.type === 'tool_use' && PLAN_TOOLS.includes(b.name)).slice(0, 8).map((b) => ({ name: b.name, args: b.input }));
+  let res = await ask({ type: 'auto' });
   if (res.stop_reason === 'refusal') throw new AiFail('refused', LINES.refused);
-  if (res.stop_reason === 'max_tokens') throw new AiFail('truncated', LINES.upstream);
-  const steps = (res.content || []).filter((b) => b.type === 'tool_use' && PLAN_TOOLS.includes(b.name)).slice(0, 8).map((b) => ({ name: b.name, args: b.input }));
-  const said = (res.content || []).find((b) => b.type === 'text');
-  if (!steps.length) throw new AiFail('empty', LINES.upstream);
+  if (res.stop_reason === 'max_tokens') throw new AiFail('truncated', LINES.upstream, `hit max_tokens: ${snip(res)}`);
+  let steps = pick(res);
+  // The model sometimes answers in words and calls nothing. Ask once more and make it call a tool.
+  if (!steps.length) {
+    const first = res;
+    res = await ask({ type: 'any' });
+    if (res.stop_reason === 'refusal') throw new AiFail('refused', LINES.refused);
+    steps = pick(res);
+    res = { ...res, usage: { input_tokens: (first.usage.input_tokens || 0) + (res.usage.input_tokens || 0), output_tokens: (first.usage.output_tokens || 0) + (res.usage.output_tokens || 0) }, _first: first };
+  }
+  const said = (res.content || []).find((b) => b.type === 'text') || ((res._first && res._first.content) || []).find((b) => b.type === 'text');
+  if (!steps.length) {
+    const seen = (r) => (r.content || []).map((b) => (b.type === 'tool_use' ? `call:${b.name}` : b.type === 'tool_error' ? `badargs:${b.name}:${b.raw}` : `text:${clip(b.text, 80)}`)).join(' | ');
+    throw new AiFail('empty', LINES.upstream, `no usable tool calls, stop=${res.stop_reason}. try1: ${seen(res._first || res)}. try2: ${seen(res)}`);
+  }
   return { data: { reply: ((said && said.text) || "Here's how I'd set it up.").trim(), steps }, usage: res.usage, model: MODELS.smart };
 }

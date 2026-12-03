@@ -19,7 +19,7 @@ export function toGroqRequest(p) {
   if (p.tools && p.tools.length) {
     body.tools = p.tools.map((t) => ({ type: 'function', function: { name: t.name, description: t.description, parameters: t.input_schema } }));
     const tc = p.tool_choice;
-    body.tool_choice = tc && tc.type === 'tool' ? { type: 'function', function: { name: tc.name } } : 'auto';
+    body.tool_choice = tc && tc.type === 'tool' ? { type: 'function', function: { name: tc.name } } : tc && tc.type === 'any' ? 'required' : 'auto';
     body.parallel_tool_calls = !!p.parallel_tools;
   }
   return body;
@@ -34,6 +34,7 @@ export function fromGroqResponse(r) {
     let input = null;
     try { input = JSON.parse(tc.function.arguments); } catch { input = null; }
     if (input && typeof input === 'object') content.push({ type: 'tool_use', id: tc.id, name: tc.function.name, input });
+    else content.push({ type: 'tool_error', name: tc.function && tc.function.name, raw: String((tc.function && tc.function.arguments) || '').slice(0, 150) }); // kept so the error log can show it
   }
   const fr = c && c.finish_reason;
   const stop_reason = fr === 'length' ? 'max_tokens' : fr === 'content_filter' ? 'refusal' : content.some((b) => b.type === 'tool_use') ? 'tool_use' : 'end_turn';

@@ -241,3 +241,18 @@ test('GroqClient default fetch works when called through the client (Workers thr
     assert.equal(r.content[0].text, 'hi');
   } finally { globalThis.fetch = real; }
 });
+
+test('plan: if the model calls no tool, ask once more and force one; log what it said if still nothing', async () => {
+  const words = { stop_reason: 'end_turn', usage: USAGE, content: [{ type: 'text', text: 'Setting you up.' }] };
+  const tool = { stop_reason: 'tool_use', usage: USAGE, content: [{ type: 'tool_use', id: '1', name: 'open_tabs', input: { urls: ['https://www.desmos.com/calculator'], group_title: 'Calc' } }] };
+  const e = env('pilot'); const calls = [];
+  let n = 0;
+  const j = await (await run(req('/plan', { request: 'calc homework' }), e, fakeClient(() => (n++ ? tool : words), calls))).json();
+  assert.equal(j.ok, true); assert.equal(j.steps.length, 1); assert.equal(calls.length, 2);
+  assert.deepEqual(calls[1].tool_choice, { type: 'any' }); assert.equal(j.reply, 'Setting you up.');
+  assert.equal(toGroqRequest({ model: 'm', max_tokens: 5, messages: [], tools: [{ name: 'a', description: 'd', input_schema: {} }], tool_choice: { type: 'any' } }).tool_choice, 'required');
+  const e2 = env('pilot');
+  assert.equal((await run(req('/plan', { request: 'calc homework' }), e2, fakeClient(words))).status, 502);
+  const errs = await (await run(req('/admin/errors', null, { authorization: 'Bearer adm' }, 'GET'), e2, fakeClient({}))).json();
+  assert.equal(errs.errors[0].code, 'empty'); assert.match(errs.errors[0].detail, /try1: text:Setting you up/);
+});
