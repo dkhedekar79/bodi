@@ -1,16 +1,15 @@
 // Everything you'd want to tune lives here: models, prices, budgets, limits.
 
 export const MODELS = {
-  fast: 'llama-3.1-8b-instant', // default. Page checks and chat.
-  smart: 'llama-3.3-70b-versatile', // setup outlines, planning and "check my thesis" chat only.
-  vision: 'meta-llama/llama-4-scout-17b-16e-instruct', // looks at a small screenshot when a page is a toss-up (a few a day)
+  fast: 'openai/gpt-oss-20b', // default. Page checks and chat.
+  smart: 'openai/gpt-oss-120b', // setup outlines, planning and "check my thesis" chat only.
+  vision: 'openai/gpt-oss-120b', // placeholder: Groq retired Llama 4 Scout and has no vision model wired in, so the pilot vision allowance is 0 and screenshots are dropped.
 };
 
 // USD per million tokens, from Groq's price list (check console.groq.com/pricing and update if it changes).
 export const PRICES = {
-  'llama-3.1-8b-instant': { input: 0.05, output: 0.08, cacheRead: 0.05, cacheWrite: 0.05 },
-  'llama-3.3-70b-versatile': { input: 0.59, output: 0.79, cacheRead: 0.59, cacheWrite: 0.59 },
-  'meta-llama/llama-4-scout-17b-16e-instruct': { input: 0.11, output: 0.34, cacheRead: 0.11, cacheWrite: 0.11 },
+  'openai/gpt-oss-20b': { input: 0.075, output: 0.3, cacheRead: 0.075, cacheWrite: 0.075 },
+  'openai/gpt-oss-120b': { input: 0.15, output: 0.6, cacheRead: 0.15, cacheWrite: 0.15 },
 };
 
 // Daily budget per install ID. `deep` is chat answered by the larger model (it also counts as a chat).
@@ -18,7 +17,7 @@ export const PRICES = {
 // 0.033 x 30 days is about $1, which is the most one active user can ever cost in a month.
 export const PLANS = {
   free: { classify: 20, chat: 0, outline: 0, deep: 0, plan: 0, vision: 0, maxCostUsd: 0.004 },
-  pilot: { classify: 300, chat: 80, outline: 8, deep: 8, plan: 20, vision: 5, maxCostUsd: 0.06 },
+  pilot: { classify: 300, chat: 80, outline: 8, deep: 8, plan: 20, vision: 0, maxCostUsd: 0.06 },
 };
 // While Bodi is in testing, everyone gets the pilot allowance. Groq is cheap, and the per-day dollar cap still applies.
 // Switch back to 'free' at launch.
@@ -33,7 +32,7 @@ export const INPUT_CAPS = {
   outlinePrompt: 6000, sources: 8, sourceTitle: 120, sourceUrl: 300,
 };
 
-export const MAX_TOKENS = { classify: 400, chat: 700, outline: 2500, plan: 1500 };
+export const MAX_TOKENS = { classify: 1200, chat: 1500, outline: 4000, plan: 2500 };
 export const EFFORT = { classify: 'low', chat: 'low', deepChat: 'medium', outline: 'medium' };
 
 // Bodi's fallback lines when the AI can't help. The timer and blocking never depend on the AI.

@@ -13,6 +13,8 @@ export function toGroqRequest(p) {
   if (sys) messages.push({ role: 'system', content: sys });
   for (const m of p.messages) messages.push({ role: m.role, content: m.content });
   const body = { model: p.model, messages, max_tokens: p.max_tokens, temperature: 0.3 };
+  // gpt-oss models think before answering. Keep that short and out of the reply so max_tokens isn't eaten.
+  if (/^openai\/gpt-oss/.test(p.model)) { body.reasoning_effort = 'low'; body.include_reasoning = false; }
   if (schema) body.response_format = { type: 'json_object' };
   if (p.tools && p.tools.length) {
     body.tools = p.tools.map((t) => ({ type: 'function', function: { name: t.name, description: t.description, parameters: t.input_schema } }));
