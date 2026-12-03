@@ -42,7 +42,8 @@ export function fromGroqResponse(r) {
 }
 
 export class GroqClient {
-  constructor({ apiKey, fetchImpl = fetch, timeoutMs = 25000 }) { this.apiKey = apiKey; this.fetch = fetchImpl; this.timeoutMs = timeoutMs; this.messages = { create: (p) => this.create(p) }; }
+  // fetch must be called as a plain function: a bare `fetch` stored on `this` throws "Illegal invocation" in Workers.
+  constructor({ apiKey, fetchImpl = (...a) => fetch(...a), timeoutMs = 25000 }) { this.apiKey = apiKey; this.fetch = fetchImpl; this.timeoutMs = timeoutMs; this.messages = { create: (p) => this.create(p) }; }
   async create(params) {
     const ctl = new AbortController();
     const t = setTimeout(() => ctl.abort(), this.timeoutMs);

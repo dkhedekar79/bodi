@@ -232,3 +232,12 @@ test('failures are logged with the real cause and listed at /admin/errors', asyn
   assert.equal(list.errors[0].code, 'bad_json'); assert.match(list.errors[0].detail, /not json/);
   assert.equal(list.errors[1].status, 404); assert.match(list.errors[1].detail, /model_decommissioned/);
 });
+
+test('GroqClient default fetch works when called through the client (Workers throws Illegal invocation otherwise)', async () => {
+  const real = globalThis.fetch;
+  globalThis.fetch = function (u) { if (this !== undefined && this !== globalThis) throw new TypeError('Illegal invocation'); return Promise.resolve({ ok: true, json: async () => ({ choices: [{ finish_reason: 'stop', message: { content: 'hi' } }], usage: {} }) }); };
+  try {
+    const r = await new GroqClient({ apiKey: 'k' }).messages.create({ model: 'm', max_tokens: 5, messages: [{ role: 'user', content: 'x' }] });
+    assert.equal(r.content[0].text, 'hi');
+  } finally { globalThis.fetch = real; }
+});
