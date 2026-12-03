@@ -17,6 +17,13 @@ const server = http.createServer((req, res) => {
     const json = (o, code = 200) => { res.statusCode = code; res.setHeader('content-type', 'application/json'); res.end(JSON.stringify(o)); };
     if (req.url === '/plan') {
       planCalls.push(body);
+      const U = (p, t) => `http://127.0.0.7:${port}/${p}?t=${t}`;
+      const known = (body.habits || []).find((h) => h.title === 'Revise a subject');
+      if (/revise/.test(body.request)) {
+        if (body.feedback) return json({ ok: true, reply: 'Spec and Maths Genie it is.', title: 'Revise a subject', matched: '', ask: '', steps: [{ name: 'open_tabs', args: { urls: [U('spec', 'AQA%20spec'), U('mathsgenie', 'Maths%20Genie')], group_title: 'Revision' } }, { name: 'start_block', args: { task: 'Revision', minutes: 45 } }] });
+        if (known) return json({ ok: true, reply: 'Same as your physics setup.', title: 'Revise a subject', matched: known.id, ask: '', steps: [{ name: 'open_tabs', args: { urls: [U('chem-spec', 'Chem%20spec'), U('mathsgenie', 'Maths%20Genie')], group_title: 'Revision' } }, { name: 'start_block', args: { task: 'Revision', minutes: 45 } }] });
+        return json({ ok: true, reply: "Physics revision. I'll open a past paper search and start a 45.", title: 'Revise a subject', matched: '', ask: 'Which exam board, and which pages do you want open?', steps: [{ name: 'open_tabs', args: { urls: [U('papers', 'Past%20papers')], group_title: 'Revision' } }, { name: 'start_block', args: { task: 'Revision', minutes: 45 } }] });
+      }
       return json({ ok: true, reply: "Calc homework. I'll make a scratch doc, open Desmos, and start a 45.", steps: [
         { name: 'create_file', args: { kind: 'doc', title: 'Calc problem set 4: scratch', starter: '- Problem 1\n- Problem 2' } },
         { name: 'open_tabs', args: { urls: [`http://127.0.0.7:${port}/desmos?t=Desmos`, `http://127.0.0.7:${port}/textbook?t=Textbook`], group_title: 'Calc' } },
@@ -100,6 +107,42 @@ ok('plan ran: doc created in Drive, 2 tabs grouped as "Calc", 45 minute block st
 await app.click('#plan-undo'); await sleep(1500);
 assert.equal(trashed.length, 1); assert.ok(!(await get('block'))); assert.ok(!(await sw.evaluate(async () => (await chrome.tabs.query({})).some((t) => t.url.includes('127.0.0.7')))));
 ok('Undo all of it: doc trashed, tabs closed, block ended');
+
+// 3b. Learning: a first time asks how you'd want it, remembers the answer, and the next subject comes out your way
+await app.goto(`chrome-extension://${id}/app/app.html#setup`); await sleep(800);
+await app.fill('#p-text', 'revise physics'); await app.click('#p-go'); await app.waitForSelector('#plan-card:not([hidden])', { timeout: 6000 });
+assert.equal(await app.textContent('#plan-badge'), 'First time'); assert.match(await app.textContent('#plan-head'), /first time setting you up/);
+assert.equal(await app.locator('#plan-q').isVisible(), true); assert.match(await app.textContent('#plan-q-text'), /exam board/);
+await shot(app, 'app-04-first-time');
+await app.fill('#plan-how', 'open my AQA spec and mathsgenie.co.uk'); await app.click('#plan-redo');
+await app.waitForFunction(() => /with your changes/.test(document.getElementById('plan-head').textContent), null, { timeout: 6000 });
+const fb = planCalls[planCalls.length - 1]; assert.equal(fb.feedback, 'open my AQA spec and mathsgenie.co.uk'); assert.equal(fb.previous.length, 2, 'the plan being changed goes back with the feedback');
+assert.equal((await app.locator('#plan-steps li').allTextContents()).length, 2); assert.match((await app.locator('#plan-steps li').allTextContents())[0], /Open 2 pages/);
+await app.click('#plan-yes'); await app.waitForSelector('#plan-undo', { timeout: 8000 }); await sleep(500);
+assert.match(await app.textContent('#plan-out'), /remember how you like "Revise a subject"/);
+const saved = (await get('setups')).find((x) => x.title === 'Revise a subject');
+assert.ok(saved && /mathsgenie/.test(saved.how) && saved.steps.length === 2 && saved.uses === 1);
+ok('first time: Bodi said so, asked how you want it, rebuilt the plan from your answer, and saved it');
+await app.click('#plan-undo'); await sleep(1000);
+await app.fill('#p-text', 'revise chemistry'); await app.click('#p-go'); await app.waitForFunction(() => document.getElementById('plan-badge').textContent === 'Your usual', null, { timeout: 6000 });
+const next = planCalls[planCalls.length - 1];
+assert.ok(next.habits.some((h) => h.id === saved.id && /AQA spec/.test(h.how)), 'what you taught it travels with the next request');
+assert.equal(await app.locator('#plan-q').isVisible(), false); assert.equal(await app.locator('#plan-change').isVisible(), true);
+assert.match(await app.textContent('#plan-head'), /set you up for "Revise a subject" before/);
+await shot(app, 'app-05-known');
+ok('next subject: Bodi recognises the kind of job and does it your usual way, with no questions');
+await app.click('#plan-yes'); await app.waitForSelector('#plan-undo', { timeout: 8000 }); await sleep(500);
+assert.equal((await get('setups')).find((x) => x.id === saved.id).uses, 2); assert.match(await app.textContent('#plan-out'), /updated how I do/);
+await app.click('#plan-undo'); await sleep(800);
+// the card that lists what it has learned
+await app.reload(); await sleep(800);
+assert.ok((await app.locator('#setups li[data-id]').count()) >= 2); assert.equal(await app.locator('#p-chips .preset').first().isVisible(), true);
+const li = app.locator(`#setups li[data-id="${saved.id}"]`); await li.locator('[data-edit]').click(); await li.locator('textarea').fill('just the spec'); await li.locator('[data-save]').click(); await sleep(300);
+assert.equal((await get('setups')).find((x) => x.id === saved.id).how, 'just the spec');
+app.once('dialog', (d) => d.accept()); await app.locator(`#setups li[data-id="${saved.id}"] [data-del]`).click(); await sleep(400);
+assert.ok(!(await get('setups')).some((x) => x.id === saved.id));
+await shot(app, 'app-06-learned');
+ok('"How I set you up": edit what it learned, forget it');
 
 // 4. Rules and settings
 await app.goto(`chrome-extension://${id}/app/app.html#rules`); await sleep(900);

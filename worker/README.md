@@ -7,6 +7,8 @@ The only path from the extension to a model. The model is **Groq** (open gpt-oss
 | `POST /classify` | Is this page on task? Returns `{on_task, why}` | `openai/gpt-oss-20b`, JSON mode |
 | `POST /chat` | Talk to Bodi. May return one tool call as `action` | `openai/gpt-oss-20b`; `openai/gpt-oss-120b` when `deep: true` |
 | `POST /outline` | Essay outline as an `insert_outline` tool call | `openai/gpt-oss-120b` |
+| `POST /plan` | "Set me up". Returns `{title, matched, reply, ask, steps}` as JSON. Takes the person's saved setups (`habits`) so it can reuse how they like a kind of job done, or say it's a first time and ask. `feedback` + `previous` change a plan. | `openai/gpt-oss-120b`, JSON mode |
+| `GET /admin/errors` | The last 50 AI failures with the real cause (3 days). Admin token. | none |
 | `GET /usage` | Today's calls and limits for this install | none |
 | `GET /costs?days=7` | Cost per user per day. Admin token. | none |
 | `PUT /admin/plan` | Put an install on `free` or `pilot`. Admin token. | none |

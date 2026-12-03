@@ -73,16 +73,29 @@
       <header class="vh"><div><h1 class="serif">Set me up</h1><p>Tell me what you need to get done. I'll get it ready, so you can just start.</p></div></header>
       <div class="card">
         <h2 class="label">What are you getting done?</h2>
-        <textarea id="p-text" class="field" rows="3" maxlength="400" placeholder="calc problem set 4, due tonight&#10;econ essay on inflation&#10;prep for the bio exam"></textarea>
+        <textarea id="p-text" class="field" rows="3" maxlength="400" placeholder="calc problem set 4, due tonight&#10;revise chemistry&#10;econ essay on inflation"></textarea>
+        <div id="p-chips" class="presets" style="margin-top:10px" hidden></div>
         <div class="row" style="justify-content:flex-start"><button id="p-go" class="btn pri">Plan it</button><span id="p-state" class="hint" aria-live="polite"></span></div>
       </div>
       <div class="card" id="plan-card" hidden>
-        <h2 class="label">Here's what I'll do</h2>
+        <div class="plan-top"><span id="plan-badge" class="badge"></span><h2 class="serif plan-title" id="plan-head">Here's what I'll do</h2></div>
+        <p id="plan-note" class="plan-note"></p>
         <p id="plan-say" class="serif plan-say"></p>
         <ol id="plan-steps" class="steps"></ol>
+        <div id="plan-q" class="teach" hidden>
+          <label id="plan-q-text" for="plan-how"></label>
+          <textarea id="plan-how" class="field" rows="2" maxlength="500" placeholder="e.g. open my AQA spec and mathsgenie.co.uk"></textarea>
+          <div class="row" style="justify-content:flex-start"><button id="plan-redo" class="btn">Change the plan</button><span id="plan-redo-state" class="hint" aria-live="polite"></span></div>
+        </div>
         <div id="plan-ask" class="ask" hidden><p id="plan-ask-text"></p></div>
-        <div class="row" style="justify-content:flex-start"><button id="plan-yes" class="btn pri">Do it</button><button id="plan-always" class="btn">Just do it from now on</button><button id="plan-no" class="btn ghost">Not now</button></div>
+        <div class="row" style="justify-content:flex-start"><button id="plan-yes" class="btn pri">Do it</button><button id="plan-change" class="btn" hidden>Change something</button><button id="plan-always" class="btn">Just do it from now on</button><button id="plan-no" class="btn ghost">Not now</button></div>
         <p id="plan-out" class="hint" aria-live="polite"></p>
+      </div>
+      <div class="card" id="setups-card">
+        <h2 class="label">How I set you up</h2>
+        <p class="hint" style="margin:0 0 10px">Each time you set me up for something new, I remember how you wanted it. Next time I do it your way, even for a different subject or course. This lives in your browser, and only the few most relevant are sent when I plan.</p>
+        <ul id="setups" class="learned"></ul>
+        <div class="row" style="justify-content:flex-start"><button id="setups-wipe" class="btn sm ghost" hidden>Forget everything I've learned</button></div>
       </div>
       <div class="card">
         <h2 class="label">Essay, done properly</h2>

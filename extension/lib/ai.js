@@ -20,11 +20,11 @@ export async function installId() {
   return fresh;
 }
 
-async function call(path, body) {
+async function call(path, body, timeoutMs = 9000) {
   const c = await cfg();
   if (!c.url) return { ok: false, code: 'unconfigured' };
   const ctl = new AbortController();
-  const t = setTimeout(() => ctl.abort(), 9000);
+  const t = setTimeout(() => ctl.abort(), timeoutMs);
   try {
     const res = await fetch(c.url.replace(/\/+$/, '') + path, {
       method: body ? 'POST' : 'GET',
@@ -74,8 +74,10 @@ export async function outlineRequest({ prompt, sources }) {
 }
 
 // "Set me up for anything": the model returns an ordered list of tool calls. The extension checks and runs them.
-export async function planRequest({ request, tabs, today }) {
-  const r = await call('/plan', { request, tabs, today });
+// `habits` are the saved setups most like this job, `feedback` is what the person said they want different, and
+// `previous` is the plan that feedback is about.
+export async function planRequest({ request, tabs, today, habits, feedback, previous }) {
+  const r = await call('/plan', { request, tabs, today, habits, feedback, previous }, 25000);
   if (r.ok) await saveQuotaFor('plan', r.quota);
   return r;
 }

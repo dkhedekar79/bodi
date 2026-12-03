@@ -17,7 +17,7 @@ export const PRICES = {
 // 0.033 x 30 days is about $1, which is the most one active user can ever cost in a month.
 export const PLANS = {
   free: { classify: 20, chat: 0, outline: 0, deep: 0, plan: 0, vision: 0, maxCostUsd: 0.004 },
-  pilot: { classify: 300, chat: 80, outline: 8, deep: 8, plan: 20, vision: 0, maxCostUsd: 0.06 },
+  pilot: { classify: 300, chat: 80, outline: 8, deep: 8, plan: 30, vision: 0, maxCostUsd: 0.06 },
 };
 // While Bodi is in testing, everyone gets the pilot allowance. Groq is cheap, and the per-day dollar cap still applies.
 // Switch back to 'free' at launch.
@@ -30,6 +30,7 @@ export const INPUT_CAPS = {
   task: 100, url: 300, title: 150, excerpt: 500,
   memory: 2000, chatTurn: 800, chatTurns: 8, pageTitle: 150,
   outlinePrompt: 6000, sources: 8, sourceTitle: 120, sourceUrl: 300,
+  habits: 6, habitId: 40, habitTitle: 60, habitRequest: 200, habitHow: 400, habitSteps: 800, feedback: 500, previous: 1500,
 };
 
 export const MAX_TOKENS = { classify: 1200, chat: 1500, outline: 4000, plan: 2500 };

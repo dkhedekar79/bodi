@@ -192,23 +192,6 @@ test('GroqClient sends the key and maps HTTP errors to a status', async () => {
   await assert.rejects(() => why.messages.create({ model: 'm', max_tokens: 5, messages: [] }), (e) => e.status === 404 && /model_decommissioned/.test(e.detail));
 });
 
-test('plan: several tool calls in order, parallel tools on, only planner tools allowed', async () => {
-  const e = env('pilot'); const calls = [];
-  const res = { stop_reason: 'tool_use', usage: USAGE, content: [
-    { type: 'text', text: 'Setting up your calc homework.' },
-    { type: 'tool_use', id: '1', name: 'create_file', input: { kind: 'doc', title: 'Calc problem set 4', starter: '- Do problem 1' } },
-    { type: 'tool_use', id: '2', name: 'open_tabs', input: { urls: ['https://www.desmos.com/calculator'], group_title: 'Calc' } },
-    { type: 'tool_use', id: '3', name: 'insert_outline', input: {} },
-    { type: 'tool_use', id: '4', name: 'start_block', input: { task: 'Calc problem set 4', minutes: 45 } }] };
-  const j = await (await run(req('/plan', { request: 'calc problem set 4', tabs: [{ title: 'Gmail', host: 'mail.google.com' }] }), e, fakeClient(res, calls))).json();
-  assert.deepEqual(j.steps.map((s) => s.name), ['create_file', 'open_tabs', 'start_block'], 'insert_outline is not a planner tool');
-  assert.equal(j.reply, 'Setting up your calc homework.');
-  assert.equal(calls[0].parallel_tools, true); assert.equal(calls[0].model, MODELS.smart);
-  assert.match(calls[0].messages[0].content, /Gmail \(mail\.google\.com\)/);
-  assert.equal((await run(req('/plan', { request: 'x' }), e, fakeClient(res))).status, 400);
-  const free = env('free');
-  assert.equal((await (await run(req('/plan', { request: 'calc homework' }), free, fakeClient(res))).json()).code, 'budget');
-});
 test('screenshots: no vision model on Groq right now, so the call goes ahead on text alone', async () => {
   const e = env('pilot'); const calls = [];
   const img = 'data:image/jpeg;base64,' + 'A'.repeat(100);
@@ -242,22 +225,47 @@ test('GroqClient default fetch works when called through the client (Workers thr
   } finally { globalThis.fetch = real; }
 });
 
-test('plan: if the model calls no tool (or Groq says tool_use_failed), fall back to a JSON plan; log what happened if still nothing', async () => {
-  const words = { stop_reason: 'end_turn', usage: USAGE, content: [{ type: 'text', text: 'Setting you up.' }] };
-  const planJson = textRes({ reply: 'On it.', steps: [{ name: 'open_tabs', args: { urls: ['https://www.desmos.com/calculator'], group_title: 'Calc' } }, { name: 'nope', args: {} }] });
-  // 1) model answers in words, then the JSON fallback works
-  let e = env('pilot'); let calls = []; let n = 0;
-  let j = await (await run(req('/plan', { request: 'calc homework' }), e, fakeClient(() => (n++ ? planJson : words), calls))).json();
-  assert.equal(j.ok, true); assert.equal(j.reply, 'On it.'); assert.deepEqual(j.steps.map((x) => x.name), ['open_tabs']);
-  assert.equal(calls.length, 2); assert.ok(!calls[1].tools, 'fallback does not use tool calling'); assert.ok(calls[1].output_config.format.schema);
-  // 2) Groq rejects with tool_use_failed, then the JSON fallback works
-  n = 0;
-  const failing = () => ({ messages: { create: async () => { if (!n++) { const x = new Error('groq 400'); x.status = 400; x.detail = '{"error":{"code":"tool_use_failed"}}'; throw x; } return planJson; } } });
-  j = await (await run(req('/plan', { request: 'calc homework' }), env('pilot'), failing)).json();
-  assert.equal(j.ok, true); assert.equal(j.steps.length, 1);
-  // 3) other errors are not swallowed; nothing usable anywhere is logged with both attempts
-  const e3 = env('pilot');
-  assert.equal((await run(req('/plan', { request: 'calc homework' }), e3, fakeClient(words))).status, 502);
-  const errs = await (await run(req('/admin/errors', null, { authorization: 'Bearer adm' }, 'GET'), e3, fakeClient({}))).json();
-  assert.equal(errs.errors[0].code, 'empty'); assert.match(errs.errors[0].detail, /tools: .*text:Setting you up/);
+const PLAN_OK = { title: 'Revise a subject', matched: '', reply: 'Setting up your revision.', ask: 'Which exam board and which pages do you want open?',
+  steps: [{ name: 'create_file', args: { kind: 'doc', title: 'Physics revision', starter: '- Past paper' } }, { name: 'open_tabs', args: { urls: ['https://www.google.com/search?q=aqa+gcse+physics+specification'], group_title: 'Physics' } }, { name: 'nope', args: {} }, { name: 'start_block', args: { task: 'Physics', minutes: 45 } }] };
+const HABIT = { id: 'h1', title: 'Revise a subject', request: 'revise physics', how: 'open my AQA spec and mathsgenie.co.uk', steps: [{ name: 'open_tabs', args: { urls: ['https://mathsgenie.co.uk'], group_title: 'Revision' } }] };
+
+test('plan: first time. JSON in, steps + a question out, bad steps dropped, saved setups are sent', async () => {
+  const e = env('pilot'); const calls = [];
+  const j = await (await run(req('/plan', { request: 'revise physics', tabs: [{ title: 'Inbox', host: 'mail.google.com' }] }), e, fakeClient(textRes(PLAN_OK), calls))).json();
+  assert.equal(j.ok, true); assert.equal(j.matched, ''); assert.equal(j.title, 'Revise a subject');
+  assert.match(j.ask, /exam board/); assert.deepEqual(j.steps.map((x) => x.name), ['create_file', 'open_tabs', 'start_block']);
+  assert.ok(!calls[0].tools, 'plain JSON, no tool calling'); assert.equal(calls[0].model, MODELS.smart); assert.match(calls[0].messages[0].content, /None yet/);
+  assert.deepEqual(j.quota, { used: 1, limit: PLANS.pilot.plan });
+  assert.equal((await run(req('/plan', { request: 'x' }), e, fakeClient({}))).status, 400);
+});
+
+test('plan: a saved setup is passed along, and matching it drops the question', async () => {
+  const e = env('pilot'); const calls = [];
+  const out = textRes({ ...PLAN_OK, matched: 'h1', ask: 'should be ignored', title: 'whatever' });
+  const j = await (await run(req('/plan', { request: 'revise chemistry', habits: [HABIT, { id: 'bad id!', title: 'x' }, { ...HABIT, id: 'h1' }] }), e, fakeClient(out, calls))).json();
+  const sent = calls[0].messages[0].content;
+  assert.match(sent, /id: h1/); assert.match(sent, /mathsgenie\.co\.uk/); assert.match(sent, /open my AQA spec/); assert.ok(!/bad id/.test(sent)); assert.equal((sent.match(/id: h1/g) || []).length, 1, 'duplicates dropped');
+  assert.equal(j.matched, 'h1'); assert.equal(j.ask, ''); assert.equal(j.title, 'Revise a subject', 'a matched setup keeps its own title');
+  const unknown = await (await run(req('/plan', { request: 'revise chemistry', habits: [HABIT] }), env('pilot'), fakeClient(textRes({ ...PLAN_OK, matched: 'made-up' })))).json();
+  assert.equal(unknown.matched, '', 'an id that was not sent is ignored');
+});
+
+test('plan: feedback sends the previous steps back so the model can change them', async () => {
+  const e = env('pilot'); const calls = [];
+  await run(req('/plan', { request: 'revise physics', feedback: 'open my AQA spec and mathsgenie.co.uk', previous: PLAN_OK.steps }), e, fakeClient(textRes({ ...PLAN_OK, ask: '' }), calls));
+  const sent = calls[0].messages[0].content;
+  assert.match(sent, /PREVIOUS PLAN: \[\{"name":"create_file"/); assert.match(sent, /FEEDBACK[^\n]*open my AQA spec/); assert.ok(!/"nope"/.test(sent));
+  assert.match(calls[0].system[0].text, /first time for this kind of job/);
+});
+
+test('plan: retries once on bad JSON or no steps, then logs both reasons', async () => {
+  const e = env('pilot'); const calls = []; let n = 0;
+  const j = await (await run(req('/plan', { request: 'calc homework' }), e, fakeClient(() => (n++ ? textRes(PLAN_OK) : textRes('sorry, no json')), calls))).json();
+  assert.equal(j.ok, true); assert.equal(calls.length, 2);
+  const e2 = env('pilot');
+  assert.equal((await run(req('/plan', { request: 'calc homework' }), e2, fakeClient(textRes({ ...PLAN_OK, steps: [] })))).status, 502);
+  const errs = await (await run(req('/admin/errors', null, { authorization: 'Bearer adm' }, 'GET'), e2, fakeClient({}))).json();
+  assert.equal(errs.errors[0].code, 'empty'); assert.match(errs.errors[0].detail, /failed twice.*no usable steps/);
+  const free = env('free');
+  assert.equal((await (await run(req('/plan', { request: 'calc homework' }), free, fakeClient(textRes(PLAN_OK)))).json()).code, 'budget');
 });

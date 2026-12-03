@@ -4,7 +4,7 @@
   "type": "module",
   "version": "0.1.0",
   "scripts": {
-    "test": "node --test test/core.test.mjs test/focus.test.mjs",
+    "test": "node --test test/core.test.mjs test/focus.test.mjs test/setups.test.mjs",
     "e2e": "node test/e2e.mjs",
     "e2e-ai": "node test/e2e-ai.mjs",
     "e2e-chat": "node test/e2e-chat.mjs",

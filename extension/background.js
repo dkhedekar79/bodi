@@ -9,6 +9,7 @@ import { ready as bodiReady, bodiAsset } from './bodi/bodi.js';
 import { classifyPage, chatReply, outlineRequest, planRequest, installId } from './lib/ai.js';
 import { parseCommand, tabMatches, wantsDeep } from './lib/commands.js';
 import { track } from './lib/track.js';
+import { loadSetups, saveSetups, relevant, forWire, learn } from './lib/setups.js';
 import { localVerdict, pickReturnTab, blocklistToRules, fmtHMS, casualLine, parseTaskList, NUDGE_EVERY_MIN, relevance } from './lib/focus.js';
 import { SITE_URL } from './lib/config.js';
 import { validate, sanitize, KINDS, ASK, consented, remember } from './lib/actions.js';
@@ -1305,7 +1306,11 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
   if (!msg || msg.type !== 'plan-request') return;
   (async () => {
     const tabs = (await chrome.tabs.query({ lastFocusedWindow: true })).filter((t) => /^https?:/.test(t.url || '') && !t.incognito).slice(0, 15).map((t) => ({ title: t.title || '', host: hostOf(t.url) }));
-    const r = await planRequest({ request: String(msg.text || '').slice(0, 400), tabs, today: new Date().toDateString() });
+    const request = String(msg.text || '').slice(0, 400);
+    const feedback = String(msg.feedback || '').slice(0, 500);
+    // What Bodi has learned about how this person likes things set up: the most related saved setups go with the request.
+    const habits = relevant(await loadSetups(store), request).map(forWire);
+    const r = await planRequest({ request, tabs, today: new Date().toDateString(), habits, feedback, previous: feedback && Array.isArray(msg.previous) ? msg.previous.slice(0, 8) : undefined });
     if (!r.ok) return reply({ ok: false, line: r.code === 'unconfigured' ? "I can't reach my brain yet, so I can't plan this. Try again once I'm connected." : r.line || 'I lost my train of thought. Try me again in a minute.' });
     const steps = [];
     for (const s of r.steps || []) {
@@ -1317,7 +1322,7 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
     if (!steps.length) return reply({ ok: false, line: "I couldn't come up with a safe setup for that. Try saying it a different way." });
     const unasked = [];
     for (const s of steps) { const k = KINDS[s.name]; if (k && !unasked.includes(k) && !(await consented(k))) unasked.push(k); }
-    reply({ ok: true, reply: r.reply, steps, unasked });
+    reply({ ok: true, reply: r.reply, steps, unasked, title: r.title || '', matched: r.matched || '', ask: r.ask || '' });
   })().catch(() => reply({ ok: false, line: 'Something broke. Nothing was changed.' }));
   return true;
 });
@@ -1336,9 +1341,17 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
       results.push(r.reply);
       if (s.name === 'start_block' && msg.task) await serial(async () => { const st = await load(); if (st.block) { st.block.task = String(msg.task).slice(0, 60); await commit(st); } });
     }
-    track('setup_run', { recipe: 'plan', success: results.every((x) => !/did not work|safely|skipped|connect Google/.test(x)) });
+    const success = results.every((x) => !/did not work|safely|skipped|connect Google/.test(x));
+    track('setup_run', { recipe: 'plan', success });
     await store.set({ lastPlanBatch: batch });
-    reply({ ok: true, results, batch });
+    // Learn from it: a setup that ran cleanly becomes (or updates) how Bodi sets you up for this kind of job.
+    let learned = null;
+    if (success && msg.learn && (msg.steps || []).length) {
+      const l = learn(await loadSetups(store), { matchId: String(msg.learn.matchId || ''), title: msg.learn.title, request: msg.learn.request, how: msg.learn.how, steps: (msg.steps || []).slice(0, 8) });
+      await saveSetups(store, l.list);
+      learned = { title: l.setup.title, isNew: l.isNew };
+    }
+    reply({ ok: true, results, batch, learned });
   })().catch(() => reply({ ok: false, line: 'Something broke. Use Undo if tabs look wrong.' }));
   return true;
 });

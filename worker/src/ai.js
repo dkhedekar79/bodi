@@ -118,70 +118,89 @@ export async function outline(client, input) {
   return { data: { ...o, action: { name: 'insert_outline', args: o } }, usage: res.usage, model: MODELS.smart };
 }
 
+const STEP_SCHEMA = { type: 'object', required: ['name', 'args'], properties: { name: { type: 'string', enum: PLAN_TOOLS }, args: { type: 'object' } } };
 const PLAN_JSON_SCHEMA = {
-  type: 'object', required: ['reply', 'steps'],
+  type: 'object', required: ['title', 'matched', 'reply', 'ask', 'steps'],
   properties: {
-    reply: { type: 'string' },
-    steps: { type: 'array', items: { type: 'object', required: ['name', 'args'], properties: { name: { type: 'string', enum: PLAN_TOOLS }, args: { type: 'object' } } } },
+    title: { type: 'string' }, matched: { type: 'string' }, reply: { type: 'string' }, ask: { type: 'string' },
+    steps: { type: 'array', items: STEP_SCHEMA },
   },
 };
-const planJsonSystem = () => `${PLAN_SYSTEM}
+const planSystem = () => `${PLAN_SYSTEM}
 
-Do not call tools. Reply with one JSON object: {"reply": your one or two short sentences in Bodi's voice, "steps": [{"name": a tool name, "args": that tool's arguments}]}, with the steps in the order they should happen. The tools and the arguments each takes (JSON Schema):
+Answer with one JSON object and nothing else: {"title": ..., "matched": ..., "reply": ..., "ask": ..., "steps": [{"name": a step name, "args": that step's arguments}]}.
+The steps and the arguments each takes (JSON Schema):
 ${JSON.stringify(toolDefs(PLAN_TOOLS).map((t) => ({ name: t.name, description: t.description, args: t.input_schema })))}`;
 
-// "Set me up for anything": the model picks several tools in order. The extension checks and runs them.
+// Steps from the outside (saved setups, the previous plan): keep only known steps, as short compact JSON.
+function cleanSteps(list, max) {
+  const out = [];
+  for (const x of Array.isArray(list) ? list.slice(0, 8) : []) {
+    if (!x || !PLAN_TOOLS.includes(x.name) || !x.args || typeof x.args !== 'object' || Array.isArray(x.args)) continue;
+    out.push({ name: x.name, args: x.args });
+    if (JSON.stringify(out).length > max) { out.pop(); break; }
+  }
+  return out;
+}
+function cleanHabits(list) {
+  const seen = new Set();
+  const out = [];
+  for (const h of Array.isArray(list) ? list : []) {
+    const id = clip(h && h.id, INPUT_CAPS.habitId);
+    if (!/^[\w-]+$/.test(id) || seen.has(id)) continue;
+    seen.add(id);
+    out.push({ id, title: clip(h.title, INPUT_CAPS.habitTitle), request: clip(h.request, INPUT_CAPS.habitRequest), how: clip(h.how, INPUT_CAPS.habitHow), steps: cleanSteps(h.steps, INPUT_CAPS.habitSteps) });
+    if (out.length >= INPUT_CAPS.habits) break;
+  }
+  return out;
+}
+
+// "Set me up for anything", with memory. The model gets the person's saved setups (how they like things done), and either
+// reuses the pattern for this kind of job (matched = a saved id) or says it's the first time and asks how they'd like it.
+// Feedback + previous steps let them correct a plan; the extension saves the result as a new saved setup.
 export async function plan(client, input) {
   const request = clip(input.request, 400);
   if (request.length < 3) throw new AiFail('bad_input', LINES.badInput);
   const tabs = (Array.isArray(input.tabs) ? input.tabs : []).slice(0, 15)
     .map((t) => `- ${clip(t && t.title, 80)} (${clip(t && t.host, 60)})`).join('\n') || 'None';
-  const userMsg = `What they need to get done: ${request}\n\nTabs they have open (titles and sites only):\n${tabs}\n\nToday is ${clip(input.today, 40) || 'today'}.`;
-  const ask = (tool_choice) => client.messages.create({
-    model: MODELS.smart,
-    max_tokens: MAX_TOKENS.plan,
-    system: [{ type: 'text', text: PLAN_SYSTEM, cache_control: cache }],
-    tools: toolDefs(PLAN_TOOLS),
-    tool_choice,
-    parallel_tools: true,
-    messages: [{ role: 'user', content: userMsg }],
-  });
-  const pick = (r) => (r.content || []).filter((b) => b.type === 'tool_use' && PLAN_TOOLS.includes(b.name)).slice(0, 8).map((b) => ({ name: b.name, args: b.input }));
+  const habits = cleanHabits(input.habits);
+  const feedback = clip(input.feedback, INPUT_CAPS.feedback);
+  const previous = cleanSteps(input.previous, INPUT_CAPS.previous);
+  const saved = habits.length
+    ? habits.map((h) => `- id: ${h.id}\n  title: ${h.title}\n  they asked: ${h.request}\n  how they want it: ${h.how || '(they accepted the suggestion as it was)'}\n  steps: ${JSON.stringify(h.steps)}`).join('\n')
+    : 'None yet. This is their first setup.';
+  const userMsg = `What they need to get done: ${request}\n\nTabs they have open (titles and sites only):\n${tabs}\n\nToday is ${clip(input.today, 40) || 'today'}.\n\nSAVED SETUPS:\n${saved}`
+    + (feedback ? `\n\nPREVIOUS PLAN: ${JSON.stringify(previous)}\n\nFEEDBACK (what they want changed, and how they want this kind of job done): ${feedback}` : '');
   const usage = { input_tokens: 0, output_tokens: 0 };
-  const add = (r) => { usage.input_tokens += (r.usage && r.usage.input_tokens) || 0; usage.output_tokens += (r.usage && r.usage.output_tokens) || 0; };
-  const seen = (r) => (r.content || []).map((b) => (b.type === 'tool_use' ? `call:${b.name}` : b.type === 'tool_error' ? `badargs:${b.name}:${b.raw}` : `text:${clip(b.text, 80)}`)).join(' | ');
-  let steps = []; let said = null; let why = '';
-  // Try 1: real tool calls. gpt-oss often describes the setup in words and never calls anything (Groq then says tool_use_failed).
-  try {
-    const res = await ask({ type: 'auto' });
-    add(res);
-    if (res.stop_reason === 'refusal') throw new AiFail('refused', LINES.refused);
-    steps = pick(res); said = (res.content || []).find((b) => b.type === 'text');
-    if (!steps.length) why = `tools: stop=${res.stop_reason} ${seen(res)}`;
-  } catch (e) {
-    if (e instanceof AiFail) throw e;
-    if (!(e && e.status === 400 && /tool_use_failed/.test(e.detail || ''))) throw e;
-    why = `tools: tool_use_failed ${String(e.detail).slice(0, 200)}`;
-  }
-  // Try 2: no tool calling. Ask for the same plan as JSON, which this model does reliably.
-  if (!steps.length) {
+  const whys = [];
+  for (let attempt = 0; attempt < 2; attempt++) {
     const res = await client.messages.create({
       model: MODELS.smart,
       max_tokens: MAX_TOKENS.plan,
-      system: [{ type: 'text', text: planJsonSystem() }],
+      system: [{ type: 'text', text: planSystem() }],
       output_config: { effort: EFFORT.outline, format: { type: 'json_schema', schema: PLAN_JSON_SCHEMA } },
       messages: [{ role: 'user', content: userMsg }],
     });
-    add(res);
+    usage.input_tokens += (res.usage && res.usage.input_tokens) || 0;
+    usage.output_tokens += (res.usage && res.usage.output_tokens) || 0;
     if (res.stop_reason === 'refusal') throw new AiFail('refused', LINES.refused);
-    if (res.stop_reason === 'max_tokens') throw new AiFail('truncated', LINES.upstream, `json plan hit max_tokens. ${why}`);
+    if (res.stop_reason === 'max_tokens') throw new AiFail('truncated', LINES.upstream, `plan hit max_tokens: ${snip(res)}`);
     let j = null;
-    try { j = JSON.parse(readText(res)); } catch { j = null; }
-    steps = ((j && Array.isArray(j.steps)) ? j.steps : [])
-      .filter((x) => x && PLAN_TOOLS.includes(x.name) && x.args && typeof x.args === 'object' && !Array.isArray(x.args))
-      .slice(0, 8).map((x) => ({ name: x.name, args: x.args }));
-    said = j && typeof j.reply === 'string' ? { text: j.reply } : null;
-    if (!steps.length) throw new AiFail('empty', LINES.upstream, `no usable plan. ${why}. json: ${clip(JSON.stringify(j), 200)}`);
+    try { j = JSON.parse(readText(res)); } catch (e) { whys.push(e instanceof AiFail ? e.detail || e.code : `not JSON: ${snip(res)}`); continue; }
+    const steps = cleanSteps(j && j.steps, 6000);
+    if (!steps.length) { whys.push(`no usable steps: ${clip(JSON.stringify(j), 200)}`); continue; }
+    const matched = habits.some((h) => h.id === j.matched) ? j.matched : '';
+    const found = habits.find((h) => h.id === matched);
+    return {
+      data: {
+        reply: clip(j.reply, 300) || "Here's how I'd set it up.",
+        steps,
+        title: clip(found ? found.title : j.title, 40) || 'This kind of job',
+        matched,
+        ask: matched ? '' : clip(j.ask, 240),
+      },
+      usage, model: MODELS.smart,
+    };
   }
-  return { data: { reply: ((said && said.text) || "Here's how I'd set it up.").trim(), steps }, usage, model: MODELS.smart };
+  throw new AiFail('empty', LINES.upstream, `plan failed twice. ${whys.join(' || ')}`);
 }

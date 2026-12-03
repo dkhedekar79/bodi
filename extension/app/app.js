@@ -1,5 +1,6 @@
 import { DEFAULT_SETTINGS, DEFAULT_ALLOWLIST, cleanList, dayKey, streak, emptyDay } from '../lib/core.js';
 import { fmtHMS } from '../lib/focus.js';
+import { loadSetups, saveSetups, forget, edit } from '../lib/setups.js';
 
 const $ = (id) => document.getElementById(id);
 const store = chrome.storage.local;
@@ -164,32 +165,99 @@ const STEP_LABEL = {
 };
 const ASK_TEXT = { create_doc: 'making files in your Drive', open: 'opening tabs', group: 'grouping tabs', close_tabs: 'closing tabs', block: 'blocking sites', start: 'starting a block' };
 
-async function doPlan() {
-  const text = $('p-text').value.trim(); if (text.length < 3) { $('p-state').textContent = 'Tell me what you need to get done first.'; return; }
-  $('p-go').disabled = true; $('p-state').textContent = 'Thinking…'; $('plan-card').hidden = true; $('plan-out').textContent = '';
-  const r = await send({ type: 'plan-request', text });
-  $('p-go').disabled = false;
-  if (!r || !r.ok) { $('p-state').textContent = (r && r.line) || 'I could not reach my brain. Try again in a minute.'; return; }
-  $('p-state').textContent = '';
-  plan = { text, steps: r.steps, unasked: r.unasked || [] };
-  $('plan-say').textContent = r.reply;
-  $('plan-steps').innerHTML = r.steps.map((s) => { const [a, b] = STEP_LABEL[s.name](s.args); return `<li><div>${esc(a)}${b ? `<small>${esc(b)}</small>` : ''}</div></li>`; }).join('');
-  $('plan-ask').hidden = !plan.unasked.length;
-  if (plan.unasked.length) $('plan-ask-text').textContent = `First time I'd be ${plan.unasked.map((k) => ASK_TEXT[k] || k).join(', ')}. Okay?`;
-  $('plan-always').hidden = !plan.unasked.length;
-  $('plan-yes').textContent = plan.unasked.length ? 'Yes, do it' : 'Do it';
+const stepSummary = (steps) => (steps || []).map((s) => (STEP_LABEL[s.name] ? STEP_LABEL[s.name](s.args || {})[0] : s.name)).join(' · ');
+
+// First time for this kind of job: Bodi says so, shows what it would do, and asks how you'd want it. A job it has done
+// before: Bodi does it your usual way. Either way, what you say you want is remembered when the plan runs.
+function showPlan(opts = {}) {
+  const p = plan;
+  $('plan-steps').innerHTML = p.steps.map((s) => { const [a, b] = STEP_LABEL[s.name](s.args); return `<li><div>${esc(a)}${b ? `<small>${esc(b)}</small>` : ''}</div></li>`; }).join('');
+  $('plan-say').textContent = p.say;
+  const changed = p.feedbacks.length > 0;
+  if (p.firstTime) {
+    $('plan-badge').textContent = 'First time'; $('plan-badge').className = 'badge new';
+    $('plan-head').textContent = changed ? 'Here it is with your changes' : "This is my first time setting you up for something like this";
+    $('plan-note').textContent = changed ? "I'll remember this, so next time you won't have to say it again." : "Here's how I'd do it. Tell me how you'd want it, and I'll remember for next time.";
+  } else {
+    $('plan-badge').textContent = 'Your usual'; $('plan-badge').className = 'badge known';
+    $('plan-head').textContent = changed ? `Updated: ${p.title}` : `I've set you up for "${p.title}" before`;
+    $('plan-note').textContent = changed ? "I'll do it this way from now on." : 'So this is your usual way, with the details swapped for this one.';
+  }
+  const asking = !!p.ask || !!opts.open || p.firstTime; // a first time always invites you to say how you'd want it
+  $('plan-q').hidden = !asking;
+  $('plan-q-text').textContent = p.ask || (p.firstTime ? 'Anything you want different?' : 'What should be different? I will remember it.');
+  $('plan-how').value = '';
+  $('plan-change').hidden = asking;
+  $('plan-ask').hidden = !p.unasked.length;
+  if (p.unasked.length) $('plan-ask-text').textContent = `First time I'd be ${p.unasked.map((k) => ASK_TEXT[k] || k).join(', ')}. Okay?`;
+  $('plan-always').hidden = !p.unasked.length;
+  $('plan-yes').textContent = p.unasked.length ? 'Yes, do it' : (p.firstTime && !changed ? 'Do it as suggested' : 'Do it');
+  $('plan-out').textContent = '';
   $('plan-card').hidden = false; $('plan-card').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+async function doPlan(feedback = '') {
+  const again = !!(feedback && plan);
+  const text = again ? plan.text : $('p-text').value.trim();
+  if (text.length < 3) { $('p-state').textContent = 'Tell me what you need to get done first.'; return; }
+  const stateEl = again ? $('plan-redo-state') : $('p-state');
+  $('p-go').disabled = true; $('plan-redo').disabled = true; stateEl.textContent = 'Thinking…';
+  if (!again) { $('plan-card').hidden = true; $('plan-out').textContent = ''; }
+  const r = await send({ type: 'plan-request', text, feedback, previous: again ? plan.steps : undefined });
+  $('p-go').disabled = false; $('plan-redo').disabled = false;
+  if (!r || !r.ok) { stateEl.textContent = (r && r.line) || 'I could not reach my brain. Try again in a minute.'; return; }
+  stateEl.textContent = '';
+  const prev = again ? plan : null;
+  plan = {
+    text, steps: r.steps, unasked: r.unasked || [], say: r.reply, ask: r.ask || '',
+    title: r.title || (prev && prev.title) || 'This kind of job',
+    matchId: r.matched || (prev && prev.matchId) || '',
+    firstTime: prev ? prev.firstTime : !r.matched,
+    feedbacks: prev ? [...prev.feedbacks, feedback] : [],
+  };
+  showPlan();
 }
 async function runPlan(consent) {
   if (!plan) return;
   $('plan-yes').disabled = true; $('plan-out').textContent = 'On it…';
-  const r = await send({ type: 'plan-run', steps: plan.steps, consent, task: plan.text.split('\n')[0].slice(0, 60) });
+  const learn = { matchId: plan.matchId, title: plan.title, request: plan.text, how: plan.feedbacks.join('. ') };
+  const r = await send({ type: 'plan-run', steps: plan.steps, consent, task: plan.text.split('\n')[0].slice(0, 60), learn });
   $('plan-yes').disabled = false;
   if (!r || !r.ok) { $('plan-out').textContent = (r && r.line) || 'That did not work. Nothing was changed.'; return; }
-  $('plan-out').innerHTML = esc(r.results.join(' ')) + ` <button class="btn sm" id="plan-undo">Undo all of it</button>`;
+  const memo = r.learned ? (r.learned.isNew ? ` I'll remember how you like "${r.learned.title}".` : ` I've updated how I do "${r.learned.title}".`) : '';
+  $('plan-out').innerHTML = esc(r.results.join(' ') + memo) + ` <button class="btn sm" id="plan-undo">Undo all of it</button>`;
   $('plan-undo').addEventListener('click', async () => { await send({ type: 'undo-batch', batch: r.batch }); $('plan-out').textContent = 'Undone.'; await loadAll(); render(true); });
-  plan = null; await loadAll(); render(true);
+  plan = null; $('plan-q').hidden = true; $('plan-change').hidden = true; await loadAll(); await renderSetups(); render(true);
 }
+
+// What Bodi has learned, with the power to fix it or forget it.
+async function renderSetups() {
+  const list = await loadSetups(store);
+  $('p-chips').hidden = !list.length;
+  $('p-chips').innerHTML = list.slice(0, 6).map((s) => `<button class="preset" data-title="${esc(s.title)}">${esc(s.title)}</button>`).join('');
+  $('p-chips').querySelectorAll('[data-title]').forEach((b) => b.addEventListener('click', () => { const t = $('p-text'); if (!t.value.trim()) t.value = b.dataset.title + ' '; t.focus(); }));
+  $('setups-wipe').hidden = !list.length;
+  $('setups').innerHTML = list.map((s) => `<li data-id="${esc(s.id)}"><div><b>${esc(s.title)}</b><small>Done ${s.uses || 1} ${(s.uses || 1) === 1 ? 'time' : 'times'}, last ${new Date(s.updatedAt || s.createdAt || Date.now()).toLocaleDateString([], { month: 'short', day: 'numeric' })}</small></div><div class="acts"><button class="btn sm" data-edit>Edit</button><button class="btn sm ghost" data-del>Forget</button></div><p class="how${s.how ? '' : ' empty'}">${s.how ? esc(s.how) : 'You had no special instructions. I use my own judgement.'}</p><small style="grid-column:1/-1">${esc(stepSummary(s.steps))}</small></li>`).join('')
+    || '<li class="empty-state"><span class="hint" style="margin:0">Nothing yet. Set me up for something and I\'ll learn how you like it.</span></li>';
+}
+$('setups').addEventListener('click', async (e) => {
+  const li = e.target.closest('li[data-id]'); if (!li) return;
+  const id = li.dataset.id;
+  if (e.target.closest('[data-del]')) {
+    if (!confirm('Forget how I set you up for this?')) return;
+    await saveSetups(store, forget(await loadSetups(store), id)); await renderSetups(); return;
+  }
+  if (e.target.closest('[data-edit]')) {
+    const s = (await loadSetups(store)).find((x) => x.id === id); if (!s) return;
+    const how = li.querySelector('.how');
+    const ta = document.createElement('textarea'); ta.className = 'field'; ta.rows = 2; ta.maxLength = 400; ta.value = s.how || ''; ta.placeholder = 'How you want this kind of job set up';
+    how.replaceWith(ta);
+    li.querySelector('.acts').innerHTML = '<button class="btn sm pri" data-save>Save</button><button class="btn sm ghost" data-cancel>Cancel</button>'; ta.focus();
+    return;
+  }
+  if (e.target.closest('[data-save]')) { await saveSetups(store, edit(await loadSetups(store), id, { how: li.querySelector('textarea').value })); await renderSetups(); return; }
+  if (e.target.closest('[data-cancel]')) await renderSetups();
+});
+$('setups-wipe').addEventListener('click', async () => { if (!confirm('Forget everything I have learned about how you like things set up?')) return; await saveSetups(store, []); await renderSetups(); });
 
 async function doEssay() {
   const msg = { type: 'setup-essay', task: $('e-task').value.trim(), prompt: $('e-prompt').value.trim(), sources: $('e-src').value, author: $('e-author').value.trim(), style: $('e-style').value, instructor: $('e-instr').value.trim(), course: $('e-course').value.trim(), startBlock: true };
@@ -239,7 +307,7 @@ function render(full) {
   sideNow();
   if (view === 'today') renderToday(full);
   else if (view === 'stats') renderStats();
-  else if (view === 'setup' && full) recent();
+  else if (view === 'setup' && full) { recent(); renderSetups(); }
   else if (view === 'rules' && full) renderRules();
   else if (view === 'settings' && full) renderSettings();
 }
@@ -251,7 +319,9 @@ $('r-pause').addEventListener('click', async () => { await send({ type: D.snap.b
 $('r-end').addEventListener('click', async () => { await send({ type: 'end' }); await loadAll(); render(true); });
 $('t-form').addEventListener('submit', async (e) => { e.preventDefault(); const t = $('t-in').value.trim(); if (!t) return; await send({ type: 'today-add', text: t }); $('t-in').value = ''; await tickSnap(); render(true); });
 document.querySelectorAll('#range button').forEach((b) => b.addEventListener('click', () => { range = +b.dataset.r; document.querySelectorAll('#range button').forEach((x) => x.setAttribute('aria-selected', String(x === b))); renderStats(); }));
-$('p-go').addEventListener('click', doPlan);
+$('p-go').addEventListener('click', () => doPlan());
+$('plan-redo').addEventListener('click', () => { const t = $('plan-how').value.trim(); if (!t) { $('plan-redo-state').textContent = 'Tell me what you would want first.'; return; } doPlan(t); });
+$('plan-change').addEventListener('click', () => { showPlan({ open: true }); $('plan-how').focus(); });
 $('plan-yes').addEventListener('click', () => runPlan('once'));
 $('plan-always').addEventListener('click', () => runPlan('always'));
 $('plan-no').addEventListener('click', () => { $('plan-card').hidden = true; plan = null; });
