@@ -242,17 +242,22 @@ test('GroqClient default fetch works when called through the client (Workers thr
   } finally { globalThis.fetch = real; }
 });
 
-test('plan: if the model calls no tool, ask once more and force one; log what it said if still nothing', async () => {
+test('plan: if the model calls no tool (or Groq says tool_use_failed), fall back to a JSON plan; log what happened if still nothing', async () => {
   const words = { stop_reason: 'end_turn', usage: USAGE, content: [{ type: 'text', text: 'Setting you up.' }] };
-  const tool = { stop_reason: 'tool_use', usage: USAGE, content: [{ type: 'tool_use', id: '1', name: 'open_tabs', input: { urls: ['https://www.desmos.com/calculator'], group_title: 'Calc' } }] };
-  const e = env('pilot'); const calls = [];
-  let n = 0;
-  const j = await (await run(req('/plan', { request: 'calc homework' }), e, fakeClient(() => (n++ ? tool : words), calls))).json();
-  assert.equal(j.ok, true); assert.equal(j.steps.length, 1); assert.equal(calls.length, 2);
-  assert.deepEqual(calls[1].tool_choice, { type: 'any' }); assert.equal(j.reply, 'Setting you up.');
-  assert.equal(toGroqRequest({ model: 'm', max_tokens: 5, messages: [], tools: [{ name: 'a', description: 'd', input_schema: {} }], tool_choice: { type: 'any' } }).tool_choice, 'required');
-  const e2 = env('pilot');
-  assert.equal((await run(req('/plan', { request: 'calc homework' }), e2, fakeClient(words))).status, 502);
-  const errs = await (await run(req('/admin/errors', null, { authorization: 'Bearer adm' }, 'GET'), e2, fakeClient({}))).json();
-  assert.equal(errs.errors[0].code, 'empty'); assert.match(errs.errors[0].detail, /try1: text:Setting you up/);
+  const planJson = textRes({ reply: 'On it.', steps: [{ name: 'open_tabs', args: { urls: ['https://www.desmos.com/calculator'], group_title: 'Calc' } }, { name: 'nope', args: {} }] });
+  // 1) model answers in words, then the JSON fallback works
+  let e = env('pilot'); let calls = []; let n = 0;
+  let j = await (await run(req('/plan', { request: 'calc homework' }), e, fakeClient(() => (n++ ? planJson : words), calls))).json();
+  assert.equal(j.ok, true); assert.equal(j.reply, 'On it.'); assert.deepEqual(j.steps.map((x) => x.name), ['open_tabs']);
+  assert.equal(calls.length, 2); assert.ok(!calls[1].tools, 'fallback does not use tool calling'); assert.ok(calls[1].output_config.format.schema);
+  // 2) Groq rejects with tool_use_failed, then the JSON fallback works
+  n = 0;
+  const failing = () => ({ messages: { create: async () => { if (!n++) { const x = new Error('groq 400'); x.status = 400; x.detail = '{"error":{"code":"tool_use_failed"}}'; throw x; } return planJson; } } });
+  j = await (await run(req('/plan', { request: 'calc homework' }), env('pilot'), failing)).json();
+  assert.equal(j.ok, true); assert.equal(j.steps.length, 1);
+  // 3) other errors are not swallowed; nothing usable anywhere is logged with both attempts
+  const e3 = env('pilot');
+  assert.equal((await run(req('/plan', { request: 'calc homework' }), e3, fakeClient(words))).status, 502);
+  const errs = await (await run(req('/admin/errors', null, { authorization: 'Bearer adm' }, 'GET'), e3, fakeClient({}))).json();
+  assert.equal(errs.errors[0].code, 'empty'); assert.match(errs.errors[0].detail, /tools: .*text:Setting you up/);
 });

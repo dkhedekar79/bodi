@@ -118,12 +118,25 @@ export async function outline(client, input) {
   return { data: { ...o, action: { name: 'insert_outline', args: o } }, usage: res.usage, model: MODELS.smart };
 }
 
+const PLAN_JSON_SCHEMA = {
+  type: 'object', required: ['reply', 'steps'],
+  properties: {
+    reply: { type: 'string' },
+    steps: { type: 'array', items: { type: 'object', required: ['name', 'args'], properties: { name: { type: 'string', enum: PLAN_TOOLS }, args: { type: 'object' } } } },
+  },
+};
+const planJsonSystem = () => `${PLAN_SYSTEM}
+
+Do not call tools. Reply with one JSON object: {"reply": your one or two short sentences in Bodi's voice, "steps": [{"name": a tool name, "args": that tool's arguments}]}, with the steps in the order they should happen. The tools and the arguments each takes (JSON Schema):
+${JSON.stringify(toolDefs(PLAN_TOOLS).map((t) => ({ name: t.name, description: t.description, args: t.input_schema })))}`;
+
 // "Set me up for anything": the model picks several tools in order. The extension checks and runs them.
 export async function plan(client, input) {
   const request = clip(input.request, 400);
   if (request.length < 3) throw new AiFail('bad_input', LINES.badInput);
   const tabs = (Array.isArray(input.tabs) ? input.tabs : []).slice(0, 15)
     .map((t) => `- ${clip(t && t.title, 80)} (${clip(t && t.host, 60)})`).join('\n') || 'None';
+  const userMsg = `What they need to get done: ${request}\n\nTabs they have open (titles and sites only):\n${tabs}\n\nToday is ${clip(input.today, 40) || 'today'}.`;
   const ask = (tool_choice) => client.messages.create({
     model: MODELS.smart,
     max_tokens: MAX_TOKENS.plan,
@@ -131,25 +144,44 @@ export async function plan(client, input) {
     tools: toolDefs(PLAN_TOOLS),
     tool_choice,
     parallel_tools: true,
-    messages: [{ role: 'user', content: `What they need to get done: ${request}\n\nTabs they have open (titles and sites only):\n${tabs}\n\nToday is ${clip(input.today, 40) || 'today'}.` }],
+    messages: [{ role: 'user', content: userMsg }],
   });
   const pick = (r) => (r.content || []).filter((b) => b.type === 'tool_use' && PLAN_TOOLS.includes(b.name)).slice(0, 8).map((b) => ({ name: b.name, args: b.input }));
-  let res = await ask({ type: 'auto' });
-  if (res.stop_reason === 'refusal') throw new AiFail('refused', LINES.refused);
-  if (res.stop_reason === 'max_tokens') throw new AiFail('truncated', LINES.upstream, `hit max_tokens: ${snip(res)}`);
-  let steps = pick(res);
-  // The model sometimes answers in words and calls nothing. Ask once more and make it call a tool.
-  if (!steps.length) {
-    const first = res;
-    res = await ask({ type: 'any' });
+  const usage = { input_tokens: 0, output_tokens: 0 };
+  const add = (r) => { usage.input_tokens += (r.usage && r.usage.input_tokens) || 0; usage.output_tokens += (r.usage && r.usage.output_tokens) || 0; };
+  const seen = (r) => (r.content || []).map((b) => (b.type === 'tool_use' ? `call:${b.name}` : b.type === 'tool_error' ? `badargs:${b.name}:${b.raw}` : `text:${clip(b.text, 80)}`)).join(' | ');
+  let steps = []; let said = null; let why = '';
+  // Try 1: real tool calls. gpt-oss often describes the setup in words and never calls anything (Groq then says tool_use_failed).
+  try {
+    const res = await ask({ type: 'auto' });
+    add(res);
     if (res.stop_reason === 'refusal') throw new AiFail('refused', LINES.refused);
-    steps = pick(res);
-    res = { ...res, usage: { input_tokens: (first.usage.input_tokens || 0) + (res.usage.input_tokens || 0), output_tokens: (first.usage.output_tokens || 0) + (res.usage.output_tokens || 0) }, _first: first };
+    steps = pick(res); said = (res.content || []).find((b) => b.type === 'text');
+    if (!steps.length) why = `tools: stop=${res.stop_reason} ${seen(res)}`;
+  } catch (e) {
+    if (e instanceof AiFail) throw e;
+    if (!(e && e.status === 400 && /tool_use_failed/.test(e.detail || ''))) throw e;
+    why = `tools: tool_use_failed ${String(e.detail).slice(0, 200)}`;
   }
-  const said = (res.content || []).find((b) => b.type === 'text') || ((res._first && res._first.content) || []).find((b) => b.type === 'text');
+  // Try 2: no tool calling. Ask for the same plan as JSON, which this model does reliably.
   if (!steps.length) {
-    const seen = (r) => (r.content || []).map((b) => (b.type === 'tool_use' ? `call:${b.name}` : b.type === 'tool_error' ? `badargs:${b.name}:${b.raw}` : `text:${clip(b.text, 80)}`)).join(' | ');
-    throw new AiFail('empty', LINES.upstream, `no usable tool calls, stop=${res.stop_reason}. try1: ${seen(res._first || res)}. try2: ${seen(res)}`);
+    const res = await client.messages.create({
+      model: MODELS.smart,
+      max_tokens: MAX_TOKENS.plan,
+      system: [{ type: 'text', text: planJsonSystem() }],
+      output_config: { effort: EFFORT.outline, format: { type: 'json_schema', schema: PLAN_JSON_SCHEMA } },
+      messages: [{ role: 'user', content: userMsg }],
+    });
+    add(res);
+    if (res.stop_reason === 'refusal') throw new AiFail('refused', LINES.refused);
+    if (res.stop_reason === 'max_tokens') throw new AiFail('truncated', LINES.upstream, `json plan hit max_tokens. ${why}`);
+    let j = null;
+    try { j = JSON.parse(readText(res)); } catch { j = null; }
+    steps = ((j && Array.isArray(j.steps)) ? j.steps : [])
+      .filter((x) => x && PLAN_TOOLS.includes(x.name) && x.args && typeof x.args === 'object' && !Array.isArray(x.args))
+      .slice(0, 8).map((x) => ({ name: x.name, args: x.args }));
+    said = j && typeof j.reply === 'string' ? { text: j.reply } : null;
+    if (!steps.length) throw new AiFail('empty', LINES.upstream, `no usable plan. ${why}. json: ${clip(JSON.stringify(j), 200)}`);
   }
-  return { data: { reply: ((said && said.text) || "Here's how I'd set it up.").trim(), steps }, usage: res.usage, model: MODELS.smart };
+  return { data: { reply: ((said && said.text) || "Here's how I'd set it up.").trim(), steps }, usage, model: MODELS.smart };
 }
