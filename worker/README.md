@@ -1,12 +1,12 @@
 # Bodi AI Worker
 
-The only path from the extension to a model. The model is **Groq** (open Llama models). The key is a Worker secret and never ships in the extension.
+The only path from the extension to a model. The model is **Groq** (open gpt-oss models). The key is a Worker secret and never ships in the extension.
 
 | Endpoint | Does | Model |
 | --- | --- | --- |
-| `POST /classify` | Is this page on task? Returns `{on_task, why}` | `llama-3.1-8b-instant`, JSON mode |
-| `POST /chat` | Talk to Bodi. May return one tool call as `action` | `llama-3.1-8b-instant`; `llama-3.3-70b-versatile` when `deep: true` |
-| `POST /outline` | Essay outline as an `insert_outline` tool call | `llama-3.3-70b-versatile` |
+| `POST /classify` | Is this page on task? Returns `{on_task, why}` | `openai/gpt-oss-20b`, JSON mode |
+| `POST /chat` | Talk to Bodi. May return one tool call as `action` | `openai/gpt-oss-20b`; `openai/gpt-oss-120b` when `deep: true` |
+| `POST /outline` | Essay outline as an `insert_outline` tool call | `openai/gpt-oss-120b` |
 | `GET /usage` | Today's calls and limits for this install | none |
 | `GET /costs?days=7` | Cost per user per day. Admin token. | none |
 | `PUT /admin/plan` | Put an install on `free` or `pilot`. Admin token. | none |

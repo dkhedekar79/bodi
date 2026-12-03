@@ -136,9 +136,9 @@ test('costs: tokens logged per call, /costs needs the admin token', async () => 
 });
 
 test('pricing math', () => {
-  // 1000 in + 100 out on the 8B model = $0.00005 + $0.000008
-  assert.ok(Math.abs(costOf('llama-3.1-8b-instant', { input_tokens: 1000, output_tokens: 100 }) - 0.000058) < 1e-12);
-  assert.ok(Math.abs(costOf('llama-3.3-70b-versatile', { input_tokens: 1000, output_tokens: 1000 }) - 0.00138) < 1e-12);
+  // 1000 in + 100 out on gpt-oss-20b = $0.000075 + $0.00003
+  assert.ok(Math.abs(costOf('openai/gpt-oss-20b', { input_tokens: 1000, output_tokens: 100 }) - 0.000105) < 1e-12);
+  assert.ok(Math.abs(costOf('openai/gpt-oss-120b', { input_tokens: 1000, output_tokens: 1000 }) - 0.00075) < 1e-12);
 });
 
 test('deep chat drops to Haiku when the Sonnet allowance is used up', async () => {
@@ -207,16 +207,11 @@ test('plan: several tool calls in order, parallel tools on, only planner tools a
   const free = env('free');
   assert.equal((await (await run(req('/plan', { request: 'calc homework' }), free, fakeClient(res))).json()).code, 'budget');
 });
-test('screenshots: own small allowance, then text only', async () => {
+test('screenshots: no vision model on Groq right now, so the call goes ahead on text alone', async () => {
   const e = env('pilot'); const calls = [];
   const img = 'data:image/jpeg;base64,' + 'A'.repeat(100);
   const out = textRes({ on_task: false, why: 'looks like a game', unsure: true });
-  const j = await (await run(req('/classify', { ...CL, image: img }), e, fakeClient(out, calls))).json();
-  assert.equal(calls[0].model, MODELS.vision); assert.equal(calls[0].messages[0].content[1].type, 'image_url');
-  assert.equal(j.unsure, false, 'a verdict from an image is final'); assert.deepEqual(j.quota, { used: 1, limit: PLANS.pilot.vision });
-  for (let i = 1; i < PLANS.pilot.vision + 1; i++) await run(req('/classify', { ...CL, image: img }), e, fakeClient(out, calls), NOW + i * 10000);
-  const last = calls[calls.length - 1];
-  assert.equal(last.model, MODELS.fast); assert.equal(typeof last.messages[0].content, 'string', 'over the allowance: text only');
-  const bad = await run(req('/classify', { ...CL, image: 'data:text/html;base64,AAAA' }), env('pilot'), fakeClient(out, calls));
-  assert.equal(calls[calls.length - 1].model, MODELS.fast, 'not a jpeg: ignored');
+  await run(req('/classify', { ...CL, image: img }), e, fakeClient(out, calls));
+  assert.equal(PLANS.pilot.vision, 0);
+  assert.equal(calls[0].model, MODELS.fast); assert.equal(typeof calls[0].messages[0].content, 'string', 'text only');
 });
