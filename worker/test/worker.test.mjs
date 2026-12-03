@@ -188,6 +188,8 @@ test('GroqClient sends the key and maps HTTP errors to a status', async () => {
   assert.equal(r.content[0].text, 'hey'); assert.equal(seen.o.headers.authorization, 'Bearer k'); assert.match(seen.u, /api\.groq\.com/);
   const bad = new GroqClient({ apiKey: 'k', fetchImpl: async () => ({ ok: false, status: 429 }) });
   await assert.rejects(() => bad.messages.create({ model: 'm', max_tokens: 5, messages: [] }), (e) => e.status === 429);
+  const why = new GroqClient({ apiKey: 'k', fetchImpl: async () => ({ ok: false, status: 404, text: async () => '{"error":{"message":"model_decommissioned"}}' }) });
+  await assert.rejects(() => why.messages.create({ model: 'm', max_tokens: 5, messages: [] }), (e) => e.status === 404 && /model_decommissioned/.test(e.detail));
 });
 
 test('plan: several tool calls in order, parallel tools on, only planner tools allowed', async () => {
@@ -214,4 +216,19 @@ test('screenshots: no vision model on Groq right now, so the call goes ahead on 
   await run(req('/classify', { ...CL, image: img }), e, fakeClient(out, calls));
   assert.equal(PLANS.pilot.vision, 0);
   assert.equal(calls[0].model, MODELS.fast); assert.equal(typeof calls[0].messages[0].content, 'string', 'text only');
+});
+
+test('failures are logged with the real cause and listed at /admin/errors', async () => {
+  const e = env('pilot');
+  const boom = () => ({ messages: { create: async () => { const x = new Error('groq 404'); x.status = 404; x.detail = 'model_decommissioned'; throw x; } } });
+  const r = await run(req('/classify', CL), e, boom);
+  assert.equal(r.status, 502);
+  const bad = textRes('this is not json at all');
+  await run(req('/classify', CL), e, fakeClient(bad), NOW + 1000);
+  const denied = await run(req('/admin/errors', null, {}, 'GET'), e, fakeClient({}));
+  assert.equal(denied.status, 401);
+  const list = await (await run(req('/admin/errors', null, { authorization: 'Bearer adm' }, 'GET'), e, fakeClient({}))).json();
+  assert.equal(list.count, 2);
+  assert.equal(list.errors[0].code, 'bad_json'); assert.match(list.errors[0].detail, /not json/);
+  assert.equal(list.errors[1].status, 404); assert.match(list.errors[1].detail, /model_decommissioned/);
 });

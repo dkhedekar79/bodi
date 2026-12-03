@@ -1,5 +1,5 @@
 import { GroqClient } from './groq.js';
-import { LINES, PLANS } from './config.js';
+import { LINES, PLANS, MODELS } from './config.js';
 import { dayKey, getPlan, getUsage, check, record, quota } from './budget.js';
 import { classify, chat, outline, plan, AiFail } from './ai.js';
 
@@ -31,7 +31,7 @@ export async function handle(req, env, deps = {}) {
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
   if (path === '/' || path === '/health') return json({ ok: true, name: 'bodi-ai' });
 
-  if (path === '/costs' || path === '/admin/plan') return admin(req, env, url, path, now);
+  if (path === '/costs' || path === '/admin/plan' || path === '/admin/errors') return admin(req, env, url, path, now);
 
   if (!KINDS[path] && path !== '/usage') return fail(404, 'not_found', LINES.badInput);
 
@@ -70,9 +70,10 @@ export async function handle(req, env, deps = {}) {
     const client = (deps.makeClient || defaultClient)(env);
     result = await fn(client, body);
   } catch (e) {
-    if (e instanceof AiFail) return fail(e.code === 'bad_input' ? 400 : 502, e.code, e.line);
-    const status = e && e.status;
-    console.error(JSON.stringify({ evt: 'ai_error', kind, status, msg: String(e && e.message).slice(0, 200) }));
+    const aiFail = e instanceof AiFail;
+    const status = aiFail ? undefined : e && e.status;
+    await logError(kv, now, { kind, model: deepModel(kind, body), code: aiFail ? e.code : status === 429 || status === 529 ? 'busy' : 'upstream', status, detail: String((e && (e.detail || e.message)) || '').slice(0, 300) });
+    if (aiFail) return fail(e.code === 'bad_input' ? 400 : 502, e.code, e.line);
     if (status === 429 || status === 529) return fail(503, 'busy', LINES.busy);
     return fail(502, 'upstream', LINES.upstream);
   }
@@ -88,6 +89,14 @@ export async function handle(req, env, deps = {}) {
   return json({ ok: true, ...result.data, quota: quota(plan, usage, kind), meta });
 }
 
+// Every AI failure is logged (Workers Logs) and kept in KV for 3 days, so GET /admin/errors can show the real cause.
+const deepModel = (kind, body) => (kind === 'chat' && body.deep ? MODELS.smart : kind === 'classify' ? MODELS.fast : kind === 'vision' ? MODELS.vision : kind === 'chat' ? MODELS.fast : MODELS.smart);
+async function logError(kv, now, rec) {
+  const entry = { t: new Date(now).toISOString(), ...rec };
+  console.error(JSON.stringify({ evt: 'ai_error', ...entry }));
+  try { await kv.put(`err:${String(now).padStart(15, '0')}:${Math.random().toString(36).slice(2, 6)}`, JSON.stringify(entry), { expirationTtl: 259200 }); } catch { /* logging must never break a reply */ }
+}
+
 async function admin(req, env, url, path, now) {
   const auth = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
   if (!env.ADMIN_TOKEN || !same(auth, env.ADMIN_TOKEN)) return fail(401, 'auth', LINES.auth);
@@ -99,6 +108,14 @@ async function admin(req, env, url, path, now) {
     if (!UUID.test(b.id || '') || !PLANS[b.plan]) return fail(400, 'bad_input', LINES.badInput);
     await kv.put(`plan:${b.id}`, b.plan);
     return json({ ok: true, id: b.id, plan: b.plan });
+  }
+
+  // GET /admin/errors: the last 50 AI failures, newest first, with the cause (Groq's own error text, or what the model said).
+  if (path === '/admin/errors') {
+    const page = await kv.list({ prefix: 'err:' });
+    const keys = page.keys.map((k) => k.name).sort().reverse().slice(0, 50);
+    const errors = (await Promise.all(keys.map((k) => kv.get(k)))).map((v) => { try { return JSON.parse(v); } catch { return null; } }).filter(Boolean);
+    return json({ ok: true, count: errors.length, errors });
   }
 
   // GET /costs?days=7  (default 1). Cost per user per day, from the per-call token log.

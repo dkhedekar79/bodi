@@ -52,8 +52,16 @@ export class GroqClient {
         headers: { authorization: `Bearer ${this.apiKey}`, 'content-type': 'application/json' },
         body: JSON.stringify(toGroqRequest(params)),
       });
-      if (!res.ok) { const e = new Error(`groq ${res.status}`); e.status = res.status; throw e; }
+      if (!res.ok) {
+        const e = new Error(`groq ${res.status}`); e.status = res.status;
+        let txt = ''; try { txt = await res.text(); } catch { /* no body */ }
+        e.detail = txt.replace(/\s+/g, ' ').slice(0, 300); // Groq says why (bad model, bad key, bad JSON...)
+        throw e;
+      }
       return fromGroqResponse(await res.json());
+    } catch (e) {
+      if (e && e.name === 'AbortError') { e.status = 0; e.detail = `timed out after ${this.timeoutMs}ms`; }
+      throw e;
     } finally { clearTimeout(t); }
   }
 }

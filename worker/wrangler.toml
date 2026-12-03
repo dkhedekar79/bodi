@@ -2,6 +2,10 @@ name = "bodi-ai"
 main = "src/index.js"
 compatibility_date = "2026-11-01"
 
+# Turns on Workers Logs, so console.log/console.error show in the Cloudflare dashboard (Workers > bodi-ai > Logs) and `wrangler tail`.
+[observability]
+enabled = true
+
 # One KV namespace holds budgets, rate limits, plans and the cost log.
 # No id needed: Wrangler creates the namespace on the first deploy.
 [[kv_namespaces]]

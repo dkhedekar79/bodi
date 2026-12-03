@@ -9,25 +9,28 @@ import {
 import { toolDefs, CHAT_TOOLS, PLAN_TOOLS } from './tools.js';
 
 export class AiFail extends Error {
-  constructor(code, line) { super(code); this.code = code; this.line = line; }
+  constructor(code, line, detail) { super(code); this.code = code; this.line = line; this.detail = detail; }
 }
 
 const cache = { type: 'ephemeral' };
 const clip = (s, n) => String(s ?? '').replace(/\s+/g, ' ').trim().slice(0, n);
 
+// A short look at what the model actually said, for the error log.
+const snip = (res) => clip(((res.content || []).find((b) => b.type === 'text') || {}).text, 200);
+
 // Always check stop_reason before reading content.
 function readText(res) {
   if (res.stop_reason === 'refusal') throw new AiFail('refused', LINES.refused);
-  if (res.stop_reason === 'max_tokens') throw new AiFail('truncated', LINES.upstream);
+  if (res.stop_reason === 'max_tokens') throw new AiFail('truncated', LINES.upstream, `hit max_tokens: ${snip(res)}`);
   const t = (res.content || []).find((b) => b.type === 'text');
-  if (!t || !t.text) throw new AiFail('empty', LINES.upstream);
+  if (!t || !t.text) throw new AiFail('empty', LINES.upstream, `no text in reply, stop_reason=${res.stop_reason}`);
   return t.text;
 }
 
 function readJson(res) {
   try { return JSON.parse(readText(res)); } catch (e) {
     if (e instanceof AiFail) throw e;
-    throw new AiFail('bad_json', LINES.upstream);
+    throw new AiFail('bad_json', LINES.upstream, `not JSON: ${snip(res)}`);
   }
 }
 
