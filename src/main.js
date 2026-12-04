@@ -19,6 +19,15 @@
     if(yt){yt.classList.toggle('gone',i===1);yt.classList.toggle('locked',i===2);yt.classList.toggle('on',i!==1);}}
   if(seg.length){seg.forEach((s,k)=>{s.style.cursor='pointer';s.onclick=()=>stepTo(k);});if(!reduce)setInterval(()=>stepTo((si+1)%3),2600);}
 
+  // ---------- landing: MacBook demo (Shorts -> nudge -> tab closed -> revision doc set up) ----------
+  const mac=$('#mac');
+  if(mac){
+    if(reduce){mac.dataset.scene='3';}
+    else{const dur=[3400,3000,1600,4600];let sc=0;
+      const tick=()=>{sc=(sc+1)%4;mac.dataset.scene=String(sc);setTimeout(tick,dur[sc]);};
+      setTimeout(tick,dur[0]);}
+  }
+
   // ---------- landing: rotating word in "He learns how you work on ..." ----------
   const rot=$('#lp-rot');
   if(rot&&!reduce){const words=['essays','problem sets','mornings','exam weeks','your 20-minute wall'];let wi=0;

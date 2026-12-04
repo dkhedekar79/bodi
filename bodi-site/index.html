@@ -19,7 +19,7 @@
 <link rel="preload" href="bodi/manifest.json" as="fetch" crossorigin>
 <link rel="preload" href="bodi/act/act-lean-window.webp" as="image" type="image/webp">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..750&family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..700&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..750&family=Figtree:wght@400..800&family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..700,0..100,0..1;1,9..144,300..700,0..100,0..1&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap">
 <!-- Cloudflare Web Analytics goes here once CF_ANALYTICS_TOKEN is set in src/build.py (see docs/analytics.md) -->
 <style>
 /* Layout: one centered column (1160 max). Light, quiet canvas; each feature gets a painted-sky panel holding a real-feeling product mock. Single light theme on purpose. */
@@ -1927,6 +1927,229 @@ body:has(> .lp-page){background:#FBF7EF;padding-left:0;padding-right:0;color-sch
   .lp-page *{transition:none!important}
 }
 
+/* ===================== Round 2 (2026-12-04): hero, MacBook demo, bento features, testimonial band ===================== */
+.lp-page{--sans:'Figtree',system-ui,-apple-system,'Segoe UI',sans-serif;--spark:#2BA57F}
+.lp-page h1,.lp-page h2,.lp-page h3{font-variation-settings:"SOFT" 30,"WONK" 0}
+.lp-eyebrow{font:700 13px/1 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--teal);background:var(--mint);padding:8px 14px;border-radius:999px}
+.lp-btn{font-family:var(--sans)}
+.lp-btn svg{width:16px;height:16px;margin-right:-4px}
+.lp-btn-go{padding:20px 44px;font-size:18px;min-width:260px;justify-content:space-between}
+.lp-btn-butter{background:#FFE08A;color:var(--ink);box-shadow:0 2px 0 rgba(0,0,0,.12),0 12px 24px -12px rgba(0,0,0,.35);padding:16px 34px;font-size:16px}
+.lp-btn-butter:hover{background:#FFD45E}
+
+/* hero */
+.lp-hero{padding:64px 16px 0;background:linear-gradient(180deg,#D7F0E5 0%,#E3F4EC 55%,#EEF8F2 100%);overflow:hidden}
+.lp-sun{position:absolute;top:40px;right:6%;width:520px;height:520px;border-radius:50%;background:radial-gradient(circle,#FFE6A0 0 34%,rgba(255,236,176,.55) 35% 50%,rgba(255,244,214,.35) 51% 66%,rgba(255,250,236,0) 67%);pointer-events:none}
+.lp-cloud{opacity:.92;filter:none}
+.lp-cloud.c1{width:520px;height:150px;bottom:-10px;left:-120px}.lp-cloud.c1::before{width:260px;height:260px;left:90px;top:-130px}.lp-cloud.c1::after{width:200px;height:200px;left:290px;top:-90px}
+.lp-cloud.c2{width:600px;height:160px;bottom:-20px;right:-140px}.lp-cloud.c2::before{width:280px;height:280px;left:120px;top:-150px}.lp-cloud.c2::after{width:220px;height:220px;left:340px;top:-100px}
+.lp-cloud.c3{width:380px;height:120px;top:auto;bottom:-30px;left:36%;opacity:.95}.lp-cloud.c3::before{width:200px;height:200px;left:80px;top:-110px}
+.lp-cloud.c4{width:260px;height:90px;top:120px;left:-90px;opacity:.7}.lp-cloud.c4::before{width:140px;height:140px;left:50px;top:-70px}
+.lp-spark{position:absolute;fill:var(--spark);pointer-events:none;animation:lp-twinkle 3.6s ease-in-out infinite}
+.lp-spark.s1{width:34px;top:70px;left:calc(50% - 470px)}
+.lp-spark.s2{width:44px;top:250px;left:calc(50% - 60px);fill:#7FD1B0;animation-delay:.8s}
+.lp-spark.s3{width:28px;top:610px;left:calc(50% - 20px);animation-delay:1.6s}
+.lp-spark.s4{width:30px;top:420px;right:3%;fill:#7FD1B0;animation-delay:2.2s}
+@keyframes lp-twinkle{0%,100%{transform:scale(1) rotate(0)}50%{transform:scale(.78) rotate(12deg)}}
+.lp-hero-in{grid-template-columns:.92fr 1.08fr;gap:40px;position:relative;z-index:2}
+.lp-hero h1{font-size:clamp(44px,6.4vw,86px);line-height:1.02;font-weight:600;letter-spacing:-.025em;margin:0 0 26px}
+.lp-swash{position:relative;white-space:nowrap;z-index:0}
+.lp-swash::after{content:"";position:absolute;z-index:-1;left:-4%;right:-2%;bottom:-.04em;height:.32em;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 30' preserveAspectRatio='none'%3E%3Cpath d='M4 20C60 8 150 6 296 12c-60 4-170 6-290 16' fill='%23FFD97A' opacity='.85'/%3E%3C/svg%3E") center/100% 100% no-repeat}
+.lp-lead{font-size:clamp(17px,1.5vw,20px);line-height:1.6;color:#3A5051;max-width:520px}
+.lp-ctas{margin-top:34px}
+.lp-avail{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-top:20px!important;font-weight:600;color:var(--ink)}
+.lp-avail-chip{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.75);border-radius:999px;padding:5px 12px 5px 6px}
+.lp-avail-chip svg{width:20px;height:20px}
+.lp-avail-free{font-weight:500;color:var(--mut)}
+.lp-hero-art{min-height:0;padding:40px 30px 30px}
+
+/* floating icon tiles */
+.lp-tile{position:absolute;z-index:3;width:76px;height:76px;border-radius:20px;background:#fff;display:grid;place-items:center;box-shadow:0 2px 4px rgba(14,42,43,.06),0 16px 30px -12px rgba(14,42,43,.3);animation:lp-float 6s ease-in-out infinite}
+.lp-tile svg{width:46px;height:46px}
+.lp-tile.t1{top:0;left:18%;animation-delay:-1s}
+.lp-tile.t2{top:44%;left:-8px;animation-delay:-3s}
+.lp-tile.t3{top:-10px;right:14%;animation-delay:-2s}
+.lp-tile.t4{top:40%;right:-14px;animation-delay:-4s}
+.lp-tile.t5{bottom:14%;left:6%;animation-delay:-5s;width:66px;height:66px}
+@keyframes lp-float{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-10px) rotate(2deg)}}
+
+/* MacBook demo */
+.lp-mac{position:relative;z-index:2;max-width:600px;margin:0 auto;font-size:clamp(8.5px,1vw,12px)}
+.lp-mac-screen{position:relative;background:#16191D;border-radius:1.6em 1.6em .4em .4em;padding:1.3em 1.2em 1.4em;box-shadow:0 0 0 2px #2E3238 inset,0 40px 70px -30px rgba(14,42,43,.55)}
+.lp-mac-cam{position:absolute;top:.45em;left:50%;width:.5em;height:.5em;margin-left:-.25em;border-radius:50%;background:#3A3F46}
+.lp-br{background:#fff;border-radius:.45em;overflow:hidden;aspect-ratio:16/10;display:flex;flex-direction:column}
+.lp-br-tabs{display:flex;align-items:flex-end;gap:.4em;background:#E9E5DC;padding:.6em .8em 0;height:2.9em;flex:none}
+.lp-br-tabs .lp-dots{padding-bottom:.75em}.lp-br-tabs .lp-dots i{width:.8em;height:.8em}
+.lp-br .lp-tab{font-size:1em;padding:.55em 1em;background:#fff;color:var(--ink);overflow:hidden;max-width:14em;transition:max-width .5s ease,opacity .4s,padding .5s}
+.lp-br .lp-tab i{width:.85em;height:.85em}
+.lp-br-addr{display:flex;align-items:center;gap:.6em;background:#fff;border-bottom:1px solid #EEE;padding:.45em .8em;font-size:1em;color:var(--mut);flex:none}
+.lp-br-addr>span:not(.lp-br-bodi){background:#F2F0EA;border-radius:999px;padding:.35em 1em;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lp-br-bodi bodi-sprite{width:1.8em!important;height:1.8em!important}
+.lp-br-view{position:relative;flex:1;overflow:hidden;background:#0F0F0F}
+.lp-tab-doc,.lp-addr-doc{display:none}
+.lp-mac[data-scene="2"] .lp-tab-doc,.lp-mac[data-scene="3"] .lp-tab-doc{display:inline-flex}
+.lp-mac[data-scene="2"] .lp-tab-yt,.lp-mac[data-scene="3"] .lp-tab-yt{display:none}
+.lp-mac[data-scene="2"] .lp-addr-yt,.lp-mac[data-scene="3"] .lp-addr-yt{display:none}
+.lp-mac[data-scene="2"] .lp-addr-doc,.lp-mac[data-scene="3"] .lp-addr-doc{display:block}
+.lp-shorts{position:absolute;inset:0;display:flex;justify-content:center;transition:opacity .4s,filter .4s}
+.lp-shorts-col{width:30%;padding-top:.8em;animation:lp-scroll 3.2s cubic-bezier(.6,0,.3,1) infinite}
+.lp-short{aspect-ratio:9/15;border-radius:.8em;margin-bottom:.8em;background:linear-gradient(160deg,var(--g1),var(--g2));position:relative}
+.lp-short-t{position:absolute;left:.7em;bottom:.8em;color:#fff;font-weight:700;font-size:.95em;text-shadow:0 1px 3px rgba(0,0,0,.3)}
+.lp-short-ui{position:absolute;right:calc(35% - 3em);bottom:1.4em;display:grid;gap:.8em;font-style:normal}
+.lp-short-ui i{font-style:normal;color:#fff;width:2.3em;height:2.3em;border-radius:50%;background:rgba(255,255,255,.14);display:grid;place-items:center;font-size:.95em}
+@keyframes lp-scroll{0%,22%{transform:translateY(0)}38%,60%{transform:translateY(-33.4%)}76%,100%{transform:translateY(-66.8%)}}
+.lp-mac:not([data-scene="0"]) .lp-shorts-col{animation-play-state:paused}
+.lp-mac[data-scene="1"] .lp-shorts{filter:blur(2px) brightness(.6)}
+.lp-mac[data-scene="2"] .lp-shorts,.lp-mac[data-scene="3"] .lp-shorts{opacity:0}
+.lp-nudge{position:absolute;right:1.4em;bottom:.6em;display:flex;align-items:flex-end;gap:.2em;opacity:0;transform:translateY(1.4em) scale(.95);transition:opacity .35s,transform .45s cubic-bezier(.3,1.4,.5,1);z-index:3}
+.lp-nudge bodi-sprite{width:7em!important;height:7em!important}
+.lp-nudge-card{background:#fff;border-radius:1.2em 1.2em .3em 1.2em;padding:1em 1.1em;width:17em;box-shadow:0 10px 30px rgba(0,0,0,.35);margin-bottom:3em}
+.lp-nudge-card p{font-size:1.1em;font-weight:600;color:var(--ink);line-height:1.35}
+.lp-nudge-b{display:flex;gap:.5em;margin-top:.8em}
+.lp-nudge-b span{font-size:.95em;font-weight:600;padding:.55em .9em;border-radius:999px;background:#F2F0EA;color:var(--ink2)}
+.lp-nudge-b .ok{background:var(--teal);color:#fff}
+.lp-mac[data-scene="1"] .lp-nudge{opacity:1;transform:none}
+.lp-mac[data-scene="1"] .lp-nudge-b .ok{animation:lp-press .4s 1.9s both}
+@keyframes lp-press{50%{transform:scale(.9);background:var(--teal-d)}}
+.lp-toast{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%) scale(.9);background:var(--ink);color:#fff;font-weight:600;font-size:1.15em;padding:.8em 1.3em;border-radius:999px;opacity:0;transition:opacity .3s,transform .3s;z-index:4;white-space:nowrap}
+.lp-mac[data-scene="2"] .lp-toast{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.lp-gdoc{position:absolute;inset:0;background:#F1F3F4;opacity:0;transition:opacity .4s;display:flex;flex-direction:column}
+.lp-mac[data-scene="2"] .lp-gdoc,.lp-mac[data-scene="3"] .lp-gdoc{opacity:1}
+.lp-gdoc-bar{display:flex;align-items:center;gap:.6em;background:#fff;padding:.6em .9em;font-size:1em;border-bottom:1px solid #E3E3E3}
+.lp-gdoc-ic{width:1.2em;height:1.5em;border-radius:.2em;background:#4C8BF5;flex:none;position:relative}
+.lp-gdoc-ic::after{content:"";position:absolute;left:.25em;right:.25em;top:.45em;height:.12em;background:#fff;box-shadow:0 .3em 0 #fff,0 .6em 0 #fff}
+.lp-gdoc-tools{display:flex;gap:.4em;margin-left:.6em}.lp-gdoc-tools i{width:2.2em;height:.6em;border-radius:.3em;background:#ECEEF0}
+.lp-gdoc-lock{margin-left:auto;background:var(--teal);color:#fff;font-weight:700;font-size:.9em;padding:.35em .8em;border-radius:999px;opacity:0;transition:opacity .3s .9s}
+.lp-mac[data-scene="3"] .lp-gdoc-lock{opacity:1}
+.lp-gdoc-page{background:#fff;width:72%;margin:1em auto 0;flex:1;padding:1.6em 2em;display:grid;gap:.55em;align-content:start;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.lp-gdoc-page>*{opacity:0;transform:translateY(.4em);transition:opacity .35s,transform .35s}
+.lp-mac[data-scene="3"] .lp-gdoc-page>*{opacity:1;transform:none}
+.lp-mac[data-scene="3"] .d2{transition-delay:.25s}.lp-mac[data-scene="3"] .d3{transition-delay:.5s}.lp-mac[data-scene="3"] .d4{transition-delay:.75s}.lp-mac[data-scene="3"] .d5{transition-delay:1s}.lp-mac[data-scene="3"] .d6{transition-delay:1.25s}
+.lp-gdoc-hd{display:grid;font-size:.85em;color:#555;font-family:'Times New Roman',serif}
+.lp-gdoc-title{text-align:center;font:700 1.35em/1.2 'Times New Roman',serif;color:#111;margin:.3em 0}
+.lp-gdoc-h{font:700 1em 'Times New Roman',serif;color:#111}
+.lp-gdoc-page .ln{height:.55em;background:#EDEDED}
+.lp-gdoc-q{font-size:.9em;font-weight:600;color:var(--teal-d);background:var(--mint);border-radius:.5em;padding:.4em .7em;justify-self:start}
+.lp-gdoc-badge{position:absolute;right:1em;top:3.4em;background:var(--mint);color:var(--teal-d);font-weight:700;font-size:.95em;padding:.4em .8em;border-radius:999px;opacity:0;transition:opacity .3s 1.5s}
+.lp-mac[data-scene="3"] .lp-gdoc-badge{opacity:1}
+.lp-mac-base{position:relative;height:1.3em;width:114%;margin-left:-7%;background:linear-gradient(180deg,#E3E6EA 0%,#BFC4CA 70%,#9EA4AB 100%);border-radius:0 0 1.4em 1.4em;box-shadow:0 18px 30px -14px rgba(14,42,43,.5)}
+.lp-mac-base i{position:absolute;left:50%;top:0;width:16%;height:.5em;margin-left:-8%;background:#A9AFB6;border-radius:0 0 .6em .6em}
+.lp-mac-steps{list-style:none;padding:0;margin:1.6em 0 0;display:flex;justify-content:center;flex-wrap:wrap;gap:.5em;font-size:max(11px,1em)}
+.lp-mac-steps li{padding:.45em .9em;border-radius:999px;background:rgba(255,255,255,.6);color:var(--ink2);font-weight:600;transition:background .3s,color .3s}
+.lp-mac[data-scene="0"] .lp-mac-steps li:nth-child(1),.lp-mac[data-scene="1"] .lp-mac-steps li:nth-child(2),.lp-mac[data-scene="2"] .lp-mac-steps li:nth-child(3),.lp-mac[data-scene="3"] .lp-mac-steps li:nth-child(4){background:var(--teal);color:#fff}
+
+/* logo strip inside the hero, sitting on the clouds */
+.lp-hero .lp-strip{position:relative;z-index:2;background:none;border:0;padding:70px 0 44px;max-width:1200px;margin:0 auto}
+.lp-strip-row{display:flex;align-items:center;gap:28px}
+.lp-strip-k{flex:none;font:700 12px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+.lp-strip-track{overflow:hidden;flex:1;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.lp-strip-move{display:inline-flex;gap:64px;white-space:nowrap;animation:lp-marq 30s linear infinite}
+.lp-hero .lp-wm{font:700 26px/1 var(--sans);color:#8A9A99;opacity:1;text-decoration:none;letter-spacing:-.01em}
+
+/* features bento */
+.lp-feats{padding-top:110px}
+.lp-feats .lp-head{max-width:760px}
+.lp-bento{display:grid;grid-template-columns:repeat(12,1fr);gap:24px}
+.lp-bx{grid-column:span 5;border-radius:32px;padding:36px;display:grid;grid-template-rows:auto 1fr;gap:28px;position:relative;overflow:hidden}
+.lp-bx.wide{grid-column:span 7;grid-template-columns:1fr 1fr;grid-template-rows:1fr;align-items:center}
+.lp-bx.mint{background:var(--mint)}.lp-bx.butter{background:#FFF0C2}.lp-bx.peach{background:var(--peach)}.lp-bx.sky{background:var(--sky)}
+.lp-bx-tx{display:grid;gap:12px;align-content:start}
+.lp-num{font:600 15px/1 var(--serif);color:var(--teal-d);background:rgba(255,255,255,.7);width:40px;height:40px;border-radius:50%;display:grid;place-items:center}
+.lp-bx h3{font-size:clamp(26px,2.4vw,32px);line-height:1.1}
+.lp-bx p{color:#3A5051;font-size:16px;line-height:1.6}
+.lp-mini{list-style:none;padding:0;margin:6px 0 0;display:grid;gap:8px;font-weight:600;font-size:15px}
+.lp-mini li{display:flex;gap:9px;align-items:center}
+.lp-mini li::before{content:"";width:20px;height:20px;border-radius:50%;flex:none;background:var(--teal) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.5 8.3l2.3 2.3 4.7-4.9' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/12px no-repeat}
+.lp-bx-viz{position:relative;display:grid;gap:16px;justify-items:center;align-content:center}
+.lp-vdoc{width:100%;background:#fff;border-radius:18px;box-shadow:var(--shadow);overflow:hidden;transform:rotate(1.5deg)}
+.lp-vdoc-h{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line);font-size:14px}
+.lp-pill{margin-left:auto;background:var(--mint);color:var(--teal-d);font-size:11.5px;font-weight:700;padding:4px 9px;border-radius:999px}
+.lp-vdoc-p{display:grid;gap:7px;padding:16px 18px 60px;font-size:13px;color:var(--ink2)}
+.lp-vdoc-p small{color:var(--mut);font-size:11.5px}.lp-vdoc-p b{font:700 16px 'Times New Roman',serif;color:#111;text-align:center;margin:4px 0}
+.lp-bx-bodi{position:absolute;right:-18px;bottom:-34px}
+.lp-vtimer{width:100%;display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center;background:#fff;border-radius:22px;padding:18px;box-shadow:var(--shadow)}
+.lp-vtimer .lp-ring{width:120px;height:120px}.lp-vtimer .lp-ring>div{width:96px;height:96px}
+.lp-vblock{display:grid;gap:8px;font-size:13px}
+.lp-vblock span{display:flex;align-items:center;gap:7px;color:var(--ink2)}
+.lp-vblock i{width:12px;height:12px;border-radius:4px;flex:none}
+.lp-vblock b{margin-left:auto;font-size:11px;color:#B42318;background:#FDECEA;padding:3px 7px;border-radius:999px}
+.lp-bx .lp-mw{position:relative}
+.lp-bx .lp-mw-body{padding:18px 18px 96px}
+.lp-bx .lp-mw-say{left:12px;right:12px;bottom:8px}
+.lp-bx .lp-chat{width:100%;max-width:360px}
+.lp-trust{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 28px;margin-top:36px;font-weight:600;color:var(--ink2);font-size:15px}
+.lp-trust span{display:flex;align-items:center;gap:8px}
+.lp-trust span::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--teal)}
+
+/* "Sound familiar?" band, testimonial-card style */
+.lp-band{background:linear-gradient(100deg,#0F6E68 0%,#23907F 45%,#6CC7A0 100%);padding:96px 16px 104px}
+.lp-band::before{display:none}
+.lp-band-head{text-align:center;display:grid;justify-items:center;gap:18px;margin-bottom:56px}
+.lp-band-head h2{color:#fff;font-weight:400;font-size:clamp(40px,6vw,76px);letter-spacing:-.02em}
+.lp-band-head p{color:rgba(255,255,255,.92);font-size:clamp(17px,1.6vw,21px);font-weight:500}
+.lp-quotes{gap:26px}
+.lp-q{background:#fff;border-radius:26px;padding:34px 36px 32px;display:flex;flex-direction:column;gap:18px;box-shadow:0 24px 50px -30px rgba(0,0,0,.45)}
+.lp-qm{font:700 110px/.6 var(--serif);color:#BFE9D2;height:46px;margin-top:14px}
+.lp-q blockquote{padding:0;font:400 20px/1.65 var(--sans);color:#2F4445;flex:1}
+.lp-q blockquote::before{content:none}
+.lp-who{display:flex;align-items:center;gap:14px;background:none!important;padding:0!important;margin-top:8px}
+.lp-who bodi-sprite{background:var(--cream);border-radius:50%;flex:none}
+.lp-who span{font-size:15px;color:var(--ink2);line-height:1.4}
+.lp-who b{display:block;font:700 20px/1.2 var(--sans);color:var(--ink);text-transform:none;letter-spacing:0;margin-bottom:2px}
+.lp-stars{color:#FFC93C;font-size:26px;letter-spacing:4px}
+
+@media (max-width:1060px){
+  .lp-hero-in{grid-template-columns:1fr}
+  .lp-hero-copy{text-align:center;justify-items:center}
+  .lp-avail{justify-content:center}
+  .lp-hero-art{max-width:640px;width:100%;margin:0 auto}
+  .lp-bx,.lp-bx.wide{grid-column:span 12}
+  .lp-spark.s2{display:none}
+}
+@media (max-width:760px){
+  .lp-bx.wide{grid-template-columns:1fr}
+  .lp-bx{padding:26px;border-radius:26px}
+  .lp-band-head{margin-bottom:36px}
+}
+@media (max-width:640px){
+  .lp-hero{padding:36px 16px 0}
+  .lp-hero-copy{text-align:left;justify-items:start}
+  .lp-avail{justify-content:flex-start}
+  .lp-btn-go{min-width:0;width:100%;padding:18px 28px}
+  .lp-hero-art{padding:28px 6px 10px}
+  .lp-tile{width:52px;height:52px;border-radius:14px}.lp-tile svg{width:32px;height:32px}
+  .lp-tile.t2,.lp-tile.t5{display:none}
+  .lp-tile.t1{left:4%;top:-4px}.lp-tile.t3{right:4%;top:-8px}.lp-tile.t4{right:-6px;top:30%}
+  .lp-nudge-card{width:15em}
+  .lp-sun{width:340px;height:340px;top:auto;bottom:200px;right:-80px}
+  .lp-spark.s1{left:auto;right:20px;top:24px}.lp-spark.s3{display:none}
+  .lp-hero .lp-strip{padding:44px 0 30px}
+  .lp-strip-row{flex-direction:column;align-items:flex-start;gap:14px}
+  .lp-strip-track{width:100%}
+  .lp-hero .lp-wm{font-size:20px}
+  .lp-bx-bodi{width:100px!important;height:100px!important;right:-10px;bottom:-26px}
+  .lp-vtimer{grid-template-columns:1fr;justify-items:center}
+  .lp-vblock{width:100%}
+  .lp-q{padding:28px 24px}
+  .lp-q blockquote{font-size:19px}
+}
+@media (prefers-reduced-motion:reduce){
+  .lp-tile,.lp-spark,.lp-shorts-col,.lp-strip-move{animation:none}
+}
+/* round 2 fixes */
+.lp-tile.t1{top:18%;left:-6px}
+.lp-tile.t2{top:50%;left:-14px}
+.lp-tile.t5{bottom:16%;left:auto;right:4%}
+.lp-gdoc-page{gap:.4em;padding:1.2em 1.8em}
+.lp-q .lp-who b{font:700 18px/1.2 var(--sans);color:var(--ink);text-transform:none;letter-spacing:0;margin-bottom:3px}
+@media (max-width:640px){
+  .lp-br{aspect-ratio:4/3.3}
+  .lp-mac{font-size:9.5px}
+  .lp-mac-base{width:108%;margin-left:-4%}
+  .lp-tile.t1{top:6px;left:2%}
+  .lp-gdoc-page{width:84%}
+}
+
 body{margin:0} img{max-width:100%} :root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}</style>
 </head>
 <body>
@@ -1956,81 +2179,168 @@ body{margin:0} img{max-width:100%} :root{padding-top:env(safe-area-inset-top,0px
 
   <!-- 1. HERO -->
   <section class="lp-hero" aria-labelledby="hero-h">
+    <div class="lp-sun" aria-hidden="true"></div>
     <div class="lp-cloud c1" aria-hidden="true"></div><div class="lp-cloud c2" aria-hidden="true"></div><div class="lp-cloud c3" aria-hidden="true"></div>
+    <svg class="lp-spark s1" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0c.8 6.5 4.7 10.6 12 12-7.3 1.4-11.2 5.5-12 12-.8-6.5-4.7-10.6-12-12C7.3 10.6 11.2 6.5 12 0z"/></svg>
+    <svg class="lp-spark s2" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0c.8 6.5 4.7 10.6 12 12-7.3 1.4-11.2 5.5-12 12-.8-6.5-4.7-10.6-12-12C7.3 10.6 11.2 6.5 12 0z"/></svg>
+    <svg class="lp-spark s3" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0c.8 6.5 4.7 10.6 12 12-7.3 1.4-11.2 5.5-12 12-.8-6.5-4.7-10.6-12-12C7.3 10.6 11.2 6.5 12 0z"/></svg>
+    <svg class="lp-spark s4" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0c.8 6.5 4.7 10.6 12 12-7.3 1.4-11.2 5.5-12 12-.8-6.5-4.7-10.6-12-12C7.3 10.6 11.2 6.5 12 0z"/></svg>
     <div class="lp-hero-in">
       <div class="lp-hero-copy">
-        <span class="lp-chip"><i aria-hidden="true"></i>A Chrome extension for ADHD brains, and anyone who struggles to start</span>
-        <h1 id="hero-h">The productivity app that <em>actually</em> works.</h1>
-        <p class="lp-lead">To-do lists tell you what to do. Bodi gets you doing it. He sets up your work, times your focus and pulls you back the second you drift.</p>
+        <h1 id="hero-h">The Productivity App That <span class="lp-swash">Actually Works</span></h1>
+        <p class="lp-lead">Bodi is the Chrome extension that gets you doing the work, not just planning it. He sets up your work, times your focus and pulls you back the second you drift.</p>
         <div class="lp-ctas">
-          <button class="lp-btn lp-btn-lg js-cta" data-join="free">Join the waitlist, free</button>
-          <a class="lp-textlink" href="#how">See how it works <span aria-hidden="true">→</span></a>
+          <button class="lp-btn lp-btn-lg lp-btn-go js-cta" data-join="free">Join the waitlist <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         </div>
-        <ul class="lp-proof">
-          <li>Free to join</li><li>No card needed</li><li>Invite friends to get in sooner</li>
-        </ul>
+        <p class="lp-avail">Coming to: <span class="lp-avail-chip"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#0F6E68"/><circle cx="12" cy="12" r="4.2" fill="#fff"/><circle cx="12" cy="12" r="2.8" fill="#FF5A1F"/></svg>Chrome</span><span class="lp-avail-free">Free to join</span></p>
       </div>
 
-      <div class="lp-hero-art" aria-hidden="true">
-        <div class="lp-win">
-          <div class="lp-win-bar"><span class="lp-dots"><i></i><i></i><i></i></span>
-            <span class="lp-tab on"><i style="background:#4C8BF5"></i>ENGL 102 Essay</span>
-            <span class="lp-tab"><i style="background:#F2B705"></i>Rubric</span>
+      <div class="lp-hero-art">
+        <span class="lp-tile t1" aria-hidden="true"><svg viewBox="0 0 48 48"><rect x="9" y="7" width="30" height="36" rx="5" fill="#E7F7EF"/><rect x="9" y="7" width="30" height="36" rx="5" fill="none" stroke="#0E2A2B" stroke-width="2.4"/><path d="M15 18l3 3 5-6M15 29l3 3 5-6" fill="none" stroke="#0F6E68" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M27 19h7M27 30h7" stroke="#0E2A2B" stroke-width="2.4" stroke-linecap="round"/></svg></span>
+        <span class="lp-tile t2" aria-hidden="true"><svg viewBox="0 0 48 48"><circle cx="24" cy="26" r="15" fill="#FFF3CF" stroke="#0E2A2B" stroke-width="2.4"/><path d="M24 26V17M24 26l6 4" stroke="#FF5A1F" stroke-width="3" stroke-linecap="round"/><path d="M20 7h8M24 7v4" stroke="#0E2A2B" stroke-width="2.4" stroke-linecap="round"/></svg></span>
+        <span class="lp-tile t3" aria-hidden="true"><svg viewBox="0 0 48 48"><rect x="11" y="21" width="26" height="20" rx="5" fill="#FFE0CC" stroke="#0E2A2B" stroke-width="2.4"/><path d="M16 21v-5a8 8 0 0116 0v5" fill="none" stroke="#0E2A2B" stroke-width="2.4"/><circle cx="24" cy="30" r="2.6" fill="#FF5A1F"/><path d="M24 32v4" stroke="#FF5A1F" stroke-width="2.6" stroke-linecap="round"/></svg></span>
+        <span class="lp-tile t4" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M24 6c2 7 10 10 10 21a10 10 0 01-20 0c0-6 3-8 4-12 2 3 3 4 5 4-1-5 0-9 1-13z" fill="#FF7A3D" stroke="#0E2A2B" stroke-width="2.4" stroke-linejoin="round"/><path d="M24 28c2 2 4 3 4 7a4 4 0 01-8 0c0-3 2-4 4-7z" fill="#FFD166"/></svg></span>
+        <span class="lp-tile t5" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M8 14a6 6 0 016-6h20a6 6 0 016 6v12a6 6 0 01-6 6H20l-8 7v-7a6 6 0 01-4-6z" fill="#D6EBFF" stroke="#0E2A2B" stroke-width="2.4" stroke-linejoin="round"/><circle cx="17" cy="20" r="2.4" fill="#0F6E68"/><circle cx="24" cy="20" r="2.4" fill="#0F6E68"/><circle cx="31" cy="20" r="2.4" fill="#0F6E68"/></svg></span>
+
+        <div class="lp-mac" id="mac" data-scene="0" aria-label="Demo: Bodi catches YouTube Shorts, closes the tab and sets up a revision doc" role="img">
+          <div class="lp-mac-screen">
+            <div class="lp-mac-cam"></div>
+            <div class="lp-br">
+              <div class="lp-br-tabs">
+                <span class="lp-dots"><i></i><i></i><i></i></span>
+                <span class="lp-tab lp-tab-yt"><i style="background:#E33"></i>YouTube</span>
+                <span class="lp-tab lp-tab-doc"><i style="background:#4C8BF5"></i>Biology revision</span>
+              </div>
+              <div class="lp-br-addr"><span class="lp-addr-yt">youtube.com/shorts</span><span class="lp-addr-doc">docs.google.com/document/biology-revision</span><span class="lp-br-bodi"><bodi-sprite moment="brand-avatar" size="18" alt="" still loading="eager"></bodi-sprite></span></div>
+              <div class="lp-br-view">
+                <!-- shorts -->
+                <div class="lp-shorts">
+                  <div class="lp-shorts-col">
+                    <div class="lp-short" style="--g1:#FF9A62;--g2:#E2466B"><span class="lp-short-t">POV: one more video</span></div>
+                    <div class="lp-short" style="--g1:#6A8CFF;--g2:#9B5CF6"><span class="lp-short-t">wait for it…</span></div>
+                    <div class="lp-short" style="--g1:#2BC48A;--g2:#0F6E68"><span class="lp-short-t">day 47 of…</span></div>
+                    <div class="lp-short" style="--g1:#FFC94A;--g2:#FF6B3D"><span class="lp-short-t">you won't believe</span></div>
+                    <div class="lp-short" style="--g1:#FF9A62;--g2:#E2466B"><span class="lp-short-t">POV: one more video</span></div>
+                  </div>
+                  <div class="lp-short-ui"><i>♥</i><i>💬</i><i>↗</i></div>
+                </div>
+                <!-- nudge -->
+                <div class="lp-nudge">
+                  <div class="lp-nudge-card">
+                    <p>That’s Shorts. 18 minutes left on your revision.</p>
+                    <div class="lp-nudge-b"><span class="ok">Ok ok, back</span><span>2 more min</span></div>
+                  </div>
+                  <bodi-sprite moment="nudge" size="84" alt="" loading="eager"></bodi-sprite>
+                </div>
+                <div class="lp-toast">Closed it. Opening your revision…</div>
+                <!-- doc -->
+                <div class="lp-gdoc">
+                  <div class="lp-gdoc-bar"><span class="lp-gdoc-ic"></span><b>Biology revision</b><span class="lp-gdoc-tools"><i></i><i></i><i></i><i></i></span><span class="lp-gdoc-lock">Lock-in · 45:00</span></div>
+                  <div class="lp-gdoc-page">
+                    <div class="d1 lp-gdoc-hd"><span>Maya Chen</span><span>Year 12 Biology</span><span>4 December 2026</span></div>
+                    <b class="d2 lp-gdoc-title">Cell Respiration: Revision Notes</b>
+                    <span class="d3 lp-gdoc-h">1. Glycolysis</span>
+                    <i class="d3 ln" style="width:88%"></i>
+                    <span class="d4 lp-gdoc-h">2. The Krebs cycle</span>
+                    <i class="d4 ln" style="width:76%"></i>
+                    <span class="d5 lp-gdoc-h">3. Electron transport chain</span>
+                    <span class="d6 lp-gdoc-q">Practice questions: 12 from your past papers</span>
+                  </div>
+                  <span class="lp-gdoc-badge">Set up in 6s</span>
+                </div>
+              </div>
+            </div>
           </div>
-          <div class="lp-win-body">
-            <span class="lp-badge">Set up in 6s</span>
-            <div class="lp-doc-head"><span>Maya Chen</span><span>ENGL 102</span><span>4 December 2026</span></div>
-            <b class="lp-doc-title">The Cost of Convenience</b>
-            <div class="lp-doc-ol"><b>Outline from your notes</b><span>1. Hook: the 2-minute delivery promise</span><span>2. Thesis: convenience shifts the cost onto workers</span><span>3. Body · counterargument · conclusion</span></div>
-            <i class="ln"></i><i class="ln" style="width:82%"></i><i class="ln" style="width:64%"></i><span class="lp-caret"></span>
-          </div>
+          <div class="lp-mac-base"><i></i></div>
+          <ol class="lp-mac-steps" aria-hidden="true"><li>Scrolling Shorts</li><li>Bodi nudges</li><li>Tab closed</li><li>Revision set up</li></ol>
         </div>
-        <div class="lp-pop">
-          <div class="lp-pop-top"><bodi-sprite moment="brand-avatar" size="26" alt="" still loading="eager"></bodi-sprite><b>Lock-in</b><span>Essay intro</span></div>
-          <div class="lp-ring"><div><b>18:42</b><small>left</small></div></div>
-          <div class="lp-pop-row"><span>Blocking</span><span class="lp-favs"><i style="background:#E33">Y</i><i style="background:#111">T</i><i style="background:#FF4500">R</i><i style="background:#C13584">I</i></span></div>
-          <div class="lp-pop-stats"><div><b>2h 10m</b><small>locked in</small></div><div><b>3 days</b><small>streak</small></div></div>
-        </div>
-        <bodi-sprite class="lp-hero-bodi" moment="idle" size="230" loading="eager" alt="Bodi, arms crossed, keeping an eye on things"></bodi-sprite>
-        <span class="lp-say lp-say-hero">Doc's open. Intro first. I've got the timer.</span>
+      </div>
+    </div>
+
+    <!-- logo-style strip, like a press bar -->
+    <div class="lp-strip" aria-label="Where Bodi works">
+      <div class="lp-strip-row">
+        <span class="lp-strip-k">Keeps you off</span>
+        <div class="lp-strip-track"><div class="lp-strip-move">
+          <span class="lp-wm">YouTube Shorts</span><span class="lp-wm">TikTok</span><span class="lp-wm">Instagram</span><span class="lp-wm">Reddit</span><span class="lp-wm">X</span><span class="lp-wm">Netflix</span>
+          <span class="lp-wm">YouTube Shorts</span><span class="lp-wm">TikTok</span><span class="lp-wm">Instagram</span><span class="lp-wm">Reddit</span><span class="lp-wm">X</span><span class="lp-wm">Netflix</span>
+        </div></div>
       </div>
     </div>
   </section>
 
-  <!-- 2. WORKS-WITH STRIP -->
-  <section class="lp-strip" aria-label="Where Bodi works">
-    <div class="lp-strip-in">
-      <div class="lp-strip-g"><span class="lp-strip-k">Sets you up in</span><span class="lp-wm">Chrome</span><span class="lp-wm">Google Docs</span><span class="lp-wm">Google Drive</span></div>
-      <div class="lp-strip-g"><span class="lp-strip-k">Keeps you off</span><span class="lp-wm off">YouTube Shorts</span><span class="lp-wm off">TikTok</span><span class="lp-wm off">Instagram</span><span class="lp-wm off">Reddit</span><span class="lp-wm off">X</span><span class="lp-wm off">Netflix</span></div>
-    </div>
-  </section>
-
-  <!-- 3. FEATURES -->
-  <section class="lp-sec" id="features" aria-labelledby="feat-h">
+  <!-- 2. FEATURES -->
+  <section class="lp-sec lp-feats" id="features" aria-labelledby="feat-h">
     <div class="lp-head">
-      <h2 id="feat-h">Less planning. More done.</h2>
-      <p>Most apps hand you a list and leave. Bodi stays for the whole block, from the first line to the last.</p>
+      <span class="lp-eyebrow">What Bodi does</span>
+      <h2 id="feat-h">Less Planning, More Done</h2>
+      <p>Other apps give you a list and leave. Bodi stays for the whole block: he starts it with you, keeps you on it and gets you to the end.</p>
     </div>
-    <div class="lp-feat">
-      <div class="lp-feat-col">
-        <article class="lp-f"><span class="lp-f-ic mint"><bodi-sprite moment="setup" size="56" alt=""></bodi-sprite></span><h3>Sets up your work</h3><p>Name the task. He opens the doc, formats it, drops in an outline and puts your cursor on the first line.</p></article>
-        <article class="lp-f"><span class="lp-f-ic butter"><bodi-sprite moment="timer" size="56" alt=""></bodi-sprite></span><h3>Times your focus</h3><p>Lock-ins of 25, 45 or 90 minutes. Your problem sites stay blocked until the timer’s done.</p></article>
-      </div>
 
-      <div class="lp-feat-mid" aria-hidden="true">
-        <div class="lp-mw">
-          <div class="lp-mw-bar"><span class="lp-dots"><i></i><i></i><i></i></span><span class="lp-tab"><i style="background:#4C8BF5"></i>Essay</span><span class="lp-tab on lp-yt" id="yt"><i style="background:#E33"></i>youtube.com<span class="lk">🔒</span></span></div>
-          <div class="lp-mw-body"><i class="ln"></i><i class="ln" style="width:70%"></i><i class="ln" style="width:86%"></i></div>
-          <div class="lp-mw-say"><span class="lp-say" id="say1">That’s YouTube. 18 minutes left on the intro.</span><bodi-sprite moment="nudge" size="92" alt=""></bodi-sprite></div>
+    <div class="lp-bento">
+      <article class="lp-bx mint wide">
+        <div class="lp-bx-tx">
+          <span class="lp-num">01</span>
+          <h3>He sets up your work for you</h3>
+          <p>Say “biology revision” and Bodi opens a new doc, adds your header, formats it, drops in an outline from your notes and puts your cursor on line one. No blank page, no stalling.</p>
+          <ul class="lp-mini"><li>Google Docs, formatted</li><li>Sources opened in a tab group</li><li>Everything else closed (with undo)</li></ul>
         </div>
-        <div class="lp-seg" id="seg"><span class="pill-bg"></span><span class="on">Nudge</span><span>Redirect</span><span>Lock</span></div>
-      </div>
+        <div class="lp-bx-viz" aria-hidden="true">
+          <div class="lp-vdoc">
+            <div class="lp-vdoc-h"><span class="lp-gdoc-ic"></span><b>English essay</b><span class="lp-pill">Formatted</span></div>
+            <div class="lp-vdoc-p"><small>Maya Chen · ENGL 102 · 4 Dec</small><b>The Cost of Convenience</b><span>1. Hook: the 2-minute delivery promise</span><span>2. Thesis: convenience shifts the cost</span><span>3. Body · counterargument</span><i class="ln" style="width:70%"></i></div>
+          </div>
+          <bodi-sprite class="lp-bx-bodi" moment="setup" size="130" alt=""></bodi-sprite>
+        </div>
+      </article>
 
-      <div class="lp-feat-col">
-        <article class="lp-f"><span class="lp-f-ic peach"><bodi-sprite moment="redirect" size="56" alt=""></bodi-sprite></span><h3>Pulls you back</h3><p>Drift to YouTube and he steps in: a nudge, then a redirect, then a lock. You pick how far he goes.</p></article>
-        <article class="lp-f"><span class="lp-f-ic sky"><bodi-sprite moment="speaking" size="56" alt=""></bodi-sprite></span><h3>Talks like a person</h3><p>Stuck on the intro? Press <kbd>⌥ Space</kbd> and ask. He already knows what you’re working on.</p></article>
-      </div>
+      <article class="lp-bx butter">
+        <div class="lp-bx-tx">
+          <span class="lp-num">02</span>
+          <h3>He times your focus</h3>
+          <p>Pick 25, 45 or 90 minutes. Your problem sites stay blocked until the clock hits zero.</p>
+        </div>
+        <div class="lp-bx-viz" aria-hidden="true">
+          <div class="lp-vtimer">
+            <div class="lp-ring"><div><b>18:42</b><small>Lock-in</small></div></div>
+            <div class="lp-vblock"><span><i style="background:#E33"></i>youtube.com<b>Blocked</b></span><span><i style="background:#111"></i>tiktok.com<b>Blocked</b></span><span><i style="background:#FF4500"></i>reddit.com<b>Blocked</b></span></div>
+          </div>
+        </div>
+      </article>
+
+      <article class="lp-bx peach">
+        <div class="lp-bx-tx">
+          <span class="lp-num">03</span>
+          <h3>He catches you drifting</h3>
+          <p>Wander off and he steps in: a nudge, then a redirect, then a lock. You choose how far he goes.</p>
+        </div>
+        <div class="lp-bx-viz" aria-hidden="true">
+          <div class="lp-mw">
+            <div class="lp-mw-bar"><span class="lp-dots"><i></i><i></i><i></i></span><span class="lp-tab"><i style="background:#4C8BF5"></i>Essay</span><span class="lp-tab on lp-yt" id="yt"><i style="background:#E33"></i>youtube.com<span class="lk">🔒</span></span></div>
+            <div class="lp-mw-body"><i class="ln"></i><i class="ln" style="width:70%"></i></div>
+            <div class="lp-mw-say"><span class="lp-say" id="say1">That’s YouTube. 18 minutes left on the intro.</span><bodi-sprite moment="nudge" size="80" alt=""></bodi-sprite></div>
+          </div>
+          <div class="lp-seg" id="seg"><span class="pill-bg"></span><span class="on">Nudge</span><span>Redirect</span><span>Lock</span></div>
+        </div>
+      </article>
+
+      <article class="lp-bx sky wide">
+        <div class="lp-bx-tx">
+          <span class="lp-num">04</span>
+          <h3>He talks you through it</h3>
+          <p>Stuck on the intro? Press <kbd>⌥ Space</kbd> and ask. He already knows what you’re working on and how long you’ve got, so the answer is short and useful.</p>
+          <ul class="lp-mini"><li>Knows your task and time left</li><li>“Close everything but Docs” just works</li><li>Learns when you usually drift</li></ul>
+        </div>
+        <div class="lp-bx-viz" aria-hidden="true">
+          <div class="lp-chat">
+            <div class="lp-chat-h"><bodi-sprite moment="brand-avatar" size="24" alt="" still></bodi-sprite><b>Bodi</b><kbd>⌥ Space</kbd></div>
+            <div class="lp-chat-b"><span class="u">I can’t start this intro</span><span class="b">Start with what annoys you about it. That’s your thesis.</span><span class="u">the drivers get rushed</span><span class="b">There it is. Write that down. 22 minutes left.</span></div>
+          </div>
+        </div>
+      </article>
     </div>
+
+    <div class="lp-trust"><span>Only sees the tabs you allow</span><span>Short notes, never recordings</span><span>Every action can be undone</span></div>
   </section>
 
   <!-- 4. HOW IT WORKS -->
@@ -2074,15 +2384,30 @@ body{margin:0} img{max-width:100%} :root{padding-top:env(safe-area-inset-top,0px
   <!-- 6. SOUND FAMILIAR -->
   <section class="lp-band" aria-labelledby="fam-h">
     <div class="lp-band-in">
-      <div class="lp-head lp-head-light">
-        <h2 id="fam-h">Sound familiar?</h2>
+      <div class="lp-band-head">
+        <h2 id="fam-h">Sound Familiar?</h2>
         <p>Bodi is built for the moments every other app ignores.</p>
-        <button class="lp-btn lp-btn-light js-cta" data-join="free">Join the waitlist</button>
+        <button class="lp-btn lp-btn-butter js-cta" data-join="free">Join the waitlist <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       </div>
       <div class="lp-quotes">
-        <figure class="lp-q"><blockquote>I sat down at 7 to start the essay. It’s 10, and I’ve reorganised my desktop.</blockquote><figcaption><bodi-sprite moment="setup" size="44" alt=""></bodi-sprite><span><b>Bodi</b>Name the task. I’ll open it and start the clock.</span></figcaption></figure>
-        <figure class="lp-q"><blockquote>I only opened YouTube for one video.</blockquote><figcaption><bodi-sprite moment="nudge" size="44" alt=""></bodi-sprite><span><b>Bodi</b>That’s YouTube. 18 minutes left on the intro.</span></figcaption></figure>
-        <figure class="lp-q"><blockquote>I know exactly what to do. I just can’t start.</blockquote><figcaption><bodi-sprite moment="agreed" size="44" alt=""></bodi-sprite><span><b>Bodi</b>Starting is my job. You just show up.</span></figcaption></figure>
+        <!-- To add a real review: replace the quote text, then swap the footer for
+             <div class="lp-stars" aria-label="5 out of 5">★★★★★</div>
+             <div class="lp-who"><img src="..." alt=""><span><b>Name</b>Short description</span></div> -->
+        <figure class="lp-q">
+          <span class="lp-qm" aria-hidden="true">“</span>
+          <blockquote>I sat down at 7 to start the essay. It’s 10, and I’ve reorganised my desktop, made a snack and watched 40 Shorts.</blockquote>
+          <figcaption class="lp-who"><bodi-sprite moment="setup" size="46" alt=""></bodi-sprite><span><b>Bodi says</b>Name the task. I’ll open it and start the clock.</span></figcaption>
+        </figure>
+        <figure class="lp-q">
+          <span class="lp-qm" aria-hidden="true">“</span>
+          <blockquote>I only opened YouTube for one video. That was an hour ago, and the essay is still a blank page.</blockquote>
+          <figcaption class="lp-who"><bodi-sprite moment="nudge" size="46" alt=""></bodi-sprite><span><b>Bodi says</b>That’s YouTube. 18 minutes left on the intro.</span></figcaption>
+        </figure>
+        <figure class="lp-q">
+          <span class="lp-qm" aria-hidden="true">“</span>
+          <blockquote>I know exactly what I need to do. I just can’t make myself start, and then I feel worse about it.</blockquote>
+          <figcaption class="lp-who"><bodi-sprite moment="agreed" size="46" alt=""></bodi-sprite><span><b>Bodi says</b>Starting is my job. You just show up.</span></figcaption>
+        </figure>
       </div>
     </div>
   </section>
@@ -2136,40 +2461,6 @@ body{margin:0} img{max-width:100%} :root{padding-top:env(safe-area-inset-top,0px
       <details><summary>How do I get in sooner?</summary><p>After you join you get your own invite link. Every friend who joins with it moves you up the leaderboard, and we let people in from the top.</p></details>
       <details><summary>What does “unlimited” mean for Lifetime?</summary><p>Unlimited Lock-ins, blocking and stats, with no catch. The AI parts, like setting up an essay or checking your thesis, have a fair-use limit of up to 300 setups a month, so Bodi stays affordable for everyone. Most people never come close.</p></details>
       <details><summary>When can I use it?</summary><p>We’re starting with a small pilot. Founding members get in first, then the waitlist from the top of the leaderboard.</p></details>
-    </div>
-  </section>
-
-  <!-- 9. QUOTE BANNER -->
-  <section class="lp-quote" aria-label="A word from Bodi">
-    <div class="lp-quote-in">
-      <div>
-        <p class="lp-big">“Starting is the hard part. So I do that bit <em>with</em> you.”</p>
-        <p class="lp-sig">Bodi, your calm older brother on the internet</p>
-        <button class="lp-btn js-cta" data-join="free">Join the waitlist</button>
-      </div>
-      <div class="lp-quote-art"><span class="lp-blob" aria-hidden="true"></span><bodi-sprite moment="speaking" size="240" alt="Bodi talking"></bodi-sprite></div>
-    </div>
-  </section>
-
-  <!-- 10. GET IN SOONER -->
-  <section class="lp-sec lp-sooner" aria-labelledby="soon-h">
-    <div class="lp-head">
-      <h2 id="soon-h">Want in sooner?</h2>
-      <p>Early access opens from the top of the waitlist leaderboard. Here’s how to climb it.</p>
-    </div>
-    <div class="lp-cards">
-      <a class="lp-c big" href="#pricing">
-        <div class="lp-c-art mint"><bodi-sprite moment="hello" size="200" alt=""></bodi-sprite></div>
-        <div class="lp-c-tx"><span class="lp-tag">Step 1</span><h3>Join the waitlist, free</h3><p>Takes 30 seconds: your email, your first name and five quick questions so Bodi fits you from day one.</p><span class="lp-more">Save my spot →</span></div>
-      </a>
-      <a class="lp-c" href="waitlist.html">
-        <div class="lp-c-art butter"><bodi-sprite moment="tab-groups" size="130" alt=""></bodi-sprite></div>
-        <div class="lp-c-tx"><span class="lp-tag">Step 2</span><h3>Share your invite link</h3><p>Send it to the friend who also has 40 tabs open.</p><span class="lp-more">See the leaderboard →</span></div>
-      </a>
-      <a class="lp-c" href="waitlist.html">
-        <div class="lp-c-art sky"><bodi-sprite moment="streak" size="130" alt=""></bodi-sprite></div>
-        <div class="lp-c-tx"><span class="lp-tag">Step 3</span><h3>Climb the board</h3><p>Every friend who joins moves you up. The top gets in first.</p><span class="lp-more">Check your rank →</span></div>
-      </a>
     </div>
   </section>
 
@@ -2328,6 +2619,15 @@ body{margin:0} img{max-width:100%} :root{padding-top:env(safe-area-inset-top,0px
     if(say1)say1.textContent=lines[i];
     if(yt){yt.classList.toggle('gone',i===1);yt.classList.toggle('locked',i===2);yt.classList.toggle('on',i!==1);}}
   if(seg.length){seg.forEach((s,k)=>{s.style.cursor='pointer';s.onclick=()=>stepTo(k);});if(!reduce)setInterval(()=>stepTo((si+1)%3),2600);}
+
+  // ---------- landing: MacBook demo (Shorts -> nudge -> tab closed -> revision doc set up) ----------
+  const mac=$('#mac');
+  if(mac){
+    if(reduce){mac.dataset.scene='3';}
+    else{const dur=[3400,3000,1600,4600];let sc=0;
+      const tick=()=>{sc=(sc+1)%4;mac.dataset.scene=String(sc);setTimeout(tick,dur[sc]);};
+      setTimeout(tick,dur[0]);}
+  }
 
   // ---------- landing: rotating word in "He learns how you work on ..." ----------
   const rot=$('#lp-rot');
