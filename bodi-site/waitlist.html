@@ -2191,6 +2191,53 @@ body:has(> .lp-page){background:#FBF7EF;padding-left:0;padding-right:0;color-sch
 .lp-vstats-g span{display:block;line-height:1.3;margin-top:2px}
 .lp-final-card{width:min(380px,100%)}
 .lp-final-card .lp-today-g{grid-template-columns:1fr 1fr}
+/* learns you + stakes */
+.lp-ls .lp-head{max-width:760px}
+.lp-ls-grid{display:grid;grid-template-columns:1.35fr 1fr;gap:24px;align-items:stretch}
+.lp-ls-card{position:relative;border-radius:32px;padding:38px;display:flex;flex-direction:column;gap:26px;overflow:hidden}
+.lp-ls-learn{background:linear-gradient(160deg,#FFFFFF 0%,#F2FBF6 100%);border:1px solid var(--line);box-shadow:var(--shadow)}
+.lp-ls-tx{display:grid;gap:12px}
+.lp-ls-card h3{font-size:clamp(28px,2.8vw,38px);line-height:1.08}
+.lp-ls-card p{font-size:16.5px;line-height:1.6;color:#3A5051;max-width:520px}
+.lp-ls-learn .lp-rot{white-space:nowrap}
+.lp-ls-viz{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:auto}
+.lp-week{grid-column:1/-1;background:var(--mint);border-radius:22px;padding:18px 20px}
+.lp-week-h{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px}
+.lp-week-h b{font:600 18px var(--serif)}.lp-week-h span{font-size:12.5px;font-weight:700;color:var(--teal-d);background:#fff;border-radius:999px;padding:4px 10px}
+.lp-week-bars{display:grid;grid-template-columns:repeat(7,1fr);gap:10px;height:120px;align-items:end}
+.lp-week-bars div{height:100%;display:grid;grid-template-rows:1fr auto;gap:6px;justify-items:center}
+.lp-week-bars i{align-self:end;width:100%;max-width:34px;height:var(--h);border-radius:8px 8px 4px 4px;background:rgba(15,110,104,.35)}
+.lp-week-bars .top i{background:var(--teal)}
+.lp-week-bars span{font-size:12px;font-weight:600;color:var(--ink2)}
+.lp-ins2-c{background:#fff;border:1px solid var(--line);border-radius:20px;padding:16px 18px;display:grid;gap:10px;align-content:start}
+.lp-ins2{display:contents}
+.lp-ins2-k{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--orange)}
+.lp-ins2-c b{font-size:15px;line-height:1.35}.lp-ins2-c small{font-size:13px;color:var(--teal-d);font-weight:600}
+.lp-ls-stakes{background:linear-gradient(165deg,#0F6E68 0%,#0A4F4B 100%);color:#fff}
+.lp-ls-stakes h3{color:#fff}.lp-ls-stakes p{color:rgba(255,255,255,.85)}
+.lp-ls-tag{justify-self:start;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;background:rgba(255,255,255,.14);color:#D3F2E3;padding:6px 12px;border-radius:999px}
+.lp-ls-bodi{position:absolute;right:14px;top:18px}
+.lp-stakes{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.lp-stake{background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.14);border-radius:20px;padding:16px;display:grid;gap:4px;transition:transform .2s,background .2s}
+.lp-stake:hover{transform:translateY(-2px);background:rgba(255,255,255,.12)}
+.lp-stake.on{background:#fff;border-color:#fff;color:var(--ink);box-shadow:0 16px 30px -16px rgba(0,0,0,.5)}
+.lp-stake-ic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:rgba(255,255,255,.14);font-size:18px;font-weight:800;margin-bottom:6px}
+.lp-stake.on .lp-stake-ic{background:var(--mint);color:var(--teal-d)}
+.lp-stake b{font-size:16px}.lp-stake small{font-size:13px;color:rgba(255,255,255,.7)}.lp-stake.on small{color:var(--mut)}
+.lp-ls-foot{margin-top:auto;display:flex;gap:10px;align-items:center;background:rgba(0,0,0,.18);border-radius:16px;padding:12px 14px;font-size:14px;color:#E8FFF5}
+.lp-ls-dot{width:9px;height:9px;border-radius:50%;background:#FFD45E;box-shadow:0 0 0 4px rgba(255,212,94,.25);flex:none}
+.lp-ls-ticks{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 30px;margin:36px 0 0}
+@media (max-width:1060px){.lp-ls-grid{grid-template-columns:1fr}}
+@media (max-width:640px){
+  .lp-ls-card{padding:26px;border-radius:26px}
+  .lp-ls-viz{grid-template-columns:1fr}
+  .lp-ls-bodi{width:84px!important;height:84px!important;right:6px;top:10px}
+  .lp-ls-ticks{justify-content:flex-start;display:grid}
+}
+.lp-ls-stakes .lp-ls-tx{padding-right:110px}
+.lp-stake{padding:20px 18px}
+.lp-ls-stakes{justify-content:space-between}
+@media (max-width:640px){.lp-ls-stakes .lp-ls-tx{padding-right:70px}}
 
 body{margin:0} img{max-width:100%} :root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}</style>
 </head>

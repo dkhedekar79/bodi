@@ -2191,6 +2191,53 @@ body:has(> .lp-page){background:#FBF7EF;padding-left:0;padding-right:0;color-sch
 .lp-vstats-g span{display:block;line-height:1.3;margin-top:2px}
 .lp-final-card{width:min(380px,100%)}
 .lp-final-card .lp-today-g{grid-template-columns:1fr 1fr}
+/* learns you + stakes */
+.lp-ls .lp-head{max-width:760px}
+.lp-ls-grid{display:grid;grid-template-columns:1.35fr 1fr;gap:24px;align-items:stretch}
+.lp-ls-card{position:relative;border-radius:32px;padding:38px;display:flex;flex-direction:column;gap:26px;overflow:hidden}
+.lp-ls-learn{background:linear-gradient(160deg,#FFFFFF 0%,#F2FBF6 100%);border:1px solid var(--line);box-shadow:var(--shadow)}
+.lp-ls-tx{display:grid;gap:12px}
+.lp-ls-card h3{font-size:clamp(28px,2.8vw,38px);line-height:1.08}
+.lp-ls-card p{font-size:16.5px;line-height:1.6;color:#3A5051;max-width:520px}
+.lp-ls-learn .lp-rot{white-space:nowrap}
+.lp-ls-viz{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:auto}
+.lp-week{grid-column:1/-1;background:var(--mint);border-radius:22px;padding:18px 20px}
+.lp-week-h{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px}
+.lp-week-h b{font:600 18px var(--serif)}.lp-week-h span{font-size:12.5px;font-weight:700;color:var(--teal-d);background:#fff;border-radius:999px;padding:4px 10px}
+.lp-week-bars{display:grid;grid-template-columns:repeat(7,1fr);gap:10px;height:120px;align-items:end}
+.lp-week-bars div{height:100%;display:grid;grid-template-rows:1fr auto;gap:6px;justify-items:center}
+.lp-week-bars i{align-self:end;width:100%;max-width:34px;height:var(--h);border-radius:8px 8px 4px 4px;background:rgba(15,110,104,.35)}
+.lp-week-bars .top i{background:var(--teal)}
+.lp-week-bars span{font-size:12px;font-weight:600;color:var(--ink2)}
+.lp-ins2-c{background:#fff;border:1px solid var(--line);border-radius:20px;padding:16px 18px;display:grid;gap:10px;align-content:start}
+.lp-ins2{display:contents}
+.lp-ins2-k{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--orange)}
+.lp-ins2-c b{font-size:15px;line-height:1.35}.lp-ins2-c small{font-size:13px;color:var(--teal-d);font-weight:600}
+.lp-ls-stakes{background:linear-gradient(165deg,#0F6E68 0%,#0A4F4B 100%);color:#fff}
+.lp-ls-stakes h3{color:#fff}.lp-ls-stakes p{color:rgba(255,255,255,.85)}
+.lp-ls-tag{justify-self:start;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;background:rgba(255,255,255,.14);color:#D3F2E3;padding:6px 12px;border-radius:999px}
+.lp-ls-bodi{position:absolute;right:14px;top:18px}
+.lp-stakes{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.lp-stake{background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.14);border-radius:20px;padding:16px;display:grid;gap:4px;transition:transform .2s,background .2s}
+.lp-stake:hover{transform:translateY(-2px);background:rgba(255,255,255,.12)}
+.lp-stake.on{background:#fff;border-color:#fff;color:var(--ink);box-shadow:0 16px 30px -16px rgba(0,0,0,.5)}
+.lp-stake-ic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:rgba(255,255,255,.14);font-size:18px;font-weight:800;margin-bottom:6px}
+.lp-stake.on .lp-stake-ic{background:var(--mint);color:var(--teal-d)}
+.lp-stake b{font-size:16px}.lp-stake small{font-size:13px;color:rgba(255,255,255,.7)}.lp-stake.on small{color:var(--mut)}
+.lp-ls-foot{margin-top:auto;display:flex;gap:10px;align-items:center;background:rgba(0,0,0,.18);border-radius:16px;padding:12px 14px;font-size:14px;color:#E8FFF5}
+.lp-ls-dot{width:9px;height:9px;border-radius:50%;background:#FFD45E;box-shadow:0 0 0 4px rgba(255,212,94,.25);flex:none}
+.lp-ls-ticks{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 30px;margin:36px 0 0}
+@media (max-width:1060px){.lp-ls-grid{grid-template-columns:1fr}}
+@media (max-width:640px){
+  .lp-ls-card{padding:26px;border-radius:26px}
+  .lp-ls-viz{grid-template-columns:1fr}
+  .lp-ls-bodi{width:84px!important;height:84px!important;right:6px;top:10px}
+  .lp-ls-ticks{justify-content:flex-start;display:grid}
+}
+.lp-ls-stakes .lp-ls-tx{padding-right:110px}
+.lp-stake{padding:20px 18px}
+.lp-ls-stakes{justify-content:space-between}
+@media (max-width:640px){.lp-ls-stakes .lp-ls-tx{padding-right:70px}}
 
 body{margin:0} img{max-width:100%} :root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}</style>
 </head>
@@ -2375,7 +2422,6 @@ body{margin:0} img{max-width:100%} :root{padding-top:env(safe-area-inset-top,0px
       </article>
     </div>
 
-    <div class="lp-trust"><span>Only sees the tabs you allow</span><span>Short notes, never recordings</span><span>Every action can be undone</span></div>
   </section>
 
   <!-- 4. HOW IT WORKS -->
@@ -2392,28 +2438,53 @@ body{margin:0} img{max-width:100%} :root{padding-top:env(safe-area-inset-top,0px
     </ol>
   </section>
 
-  <!-- 5. LEARNS YOU -->
-  <section class="lp-sec lp-learn" aria-labelledby="learn-h">
-    <div class="lp-loop" aria-hidden="true"></div>
-    <div class="lp-learn-in">
-      <div class="lp-learn-copy">
-        <bodi-sprite moment="ai-thinking" size="96" alt=""></bodi-sprite>
-        <h2 id="learn-h">He learns how you work on <span class="lp-rot" id="lp-rot">essays</span></h2>
-        <p>Bodi notices how long things really take you and when you usually drift. Then he plans around it, so the next block goes better than the last.</p>
-        <ul class="lp-ticks"><li>Only sees the tabs you allow</li><li>Keeps short notes, never recordings</li><li>Every action can be undone</li></ul>
-      </div>
-      <div class="lp-learn-art" aria-hidden="true">
-        <div class="lp-card lp-today">
-          <div class="lp-today-h"><b>Today</b><span>Friday</span></div>
-          <div class="lp-today-g"><div><b>2h 10m</b><span>Locked in</span></div><div><b>24m</b><span>Off task</span></div><div><b>4</b><span>Blocks done</span></div><div><b>3 days</b><span>Streak</span></div></div>
-          <div class="lp-stack"><span style="flex:130;background:var(--teal)"></span><span style="flex:40;background:#7CC8F2"></span><span style="flex:24;background:var(--orange)"></span><span style="flex:30;background:#E4E1D8"></span></div>
-        </div>
-        <div class="lp-card lp-ins"><b>Essays take you about 2.5× longer than you plan</b>
-          <div class="lp-cmp"><div><span>Planned</span><em style="width:40%;background:#D9D5CA"></em><span>1h</span></div><div><span>Actual</span><em style="width:100%;background:var(--orange)"></em><span>2.5h</span></div></div>
-        </div>
-        <div class="lp-card lp-ins"><b>You drift about 20 minutes in</b><div class="lp-tl"><i style="left:44%"></i></div><small>So he checks in at 18 minutes.</small></div>
-      </div>
+  <!-- 5. LEARNS YOU + STAKES -->
+  <section class="lp-sec lp-ls" aria-labelledby="learn-h">
+    <div class="lp-head">
+      <span class="lp-eyebrow">Gets better every week</span>
+      <h2 id="learn-h">He Learns You. You Set the Stakes.</h2>
+      <p>Bodi works out how you really work, then plans around it. And if you want extra pressure, put something on the line before a block.</p>
     </div>
+
+    <div class="lp-ls-grid">
+      <!-- learns -->
+      <article class="lp-ls-card lp-ls-learn">
+        <div class="lp-ls-tx">
+          <h3>He learns how you work on <span class="lp-rot" id="lp-rot">essays</span></h3>
+          <p>He notices how long things really take you, when in a block you usually drift and which days you do your best work. Then he adjusts the plan, so the next block goes better than the last.</p>
+        </div>
+        <div class="lp-ls-viz" aria-hidden="true">
+          <div class="lp-week">
+            <div class="lp-week-h"><b>Your focus this week</b><span>+38% vs last week</span></div>
+            <div class="lp-week-bars">
+              <div style="--h:42%"><i></i><span>M</span></div><div style="--h:64%"><i></i><span>T</span></div><div style="--h:55%"><i></i><span>W</span></div><div style="--h:88%" class="top"><i></i><span>T</span></div><div style="--h:70%"><i></i><span>F</span></div><div style="--h:30%"><i></i><span>S</span></div><div style="--h:18%"><i></i><span>S</span></div>
+            </div>
+          </div>
+          <div class="lp-ins2">
+            <div class="lp-ins2-c"><span class="lp-ins2-k">Pattern</span><b>Essays take you 2.5× longer than you plan</b><div class="lp-cmp"><div><span>Planned</span><em style="width:40%;background:#D9D5CA"></em><span>1h</span></div><div><span>Actual</span><em style="width:100%;background:var(--orange)"></em><span>2.5h</span></div></div><small>So he books 2.5 hours, not 1.</small></div>
+            <div class="lp-ins2-c"><span class="lp-ins2-k">Pattern</span><b>You drift about 20 minutes in</b><div class="lp-tl"><i style="left:44%"></i></div><small>So he checks in at 18 minutes.</small></div>
+          </div>
+        </div>
+      </article>
+
+      <!-- stakes -->
+      <article class="lp-ls-card lp-ls-stakes">
+        <bodi-sprite class="lp-ls-bodi" moment="lock" size="120" alt=""></bodi-sprite>
+        <div class="lp-ls-tx">
+          <span class="lp-ls-tag">Optional</span>
+          <h3>Put something on the line</h3>
+          <p>Bet on yourself before a block. Finish it and nothing happens. Skip it, and Bodi follows through.</p>
+        </div>
+        <div class="lp-stakes" role="list">
+          <div class="lp-stake" role="listitem"><span class="lp-stake-ic">🔥</span><b>Your streak</b><small>Resets if you skip</small></div>
+          <div class="lp-stake on" role="listitem"><span class="lp-stake-ic">💬</span><b>A friend</b><small>Gets a text</small></div>
+          <div class="lp-stake" role="listitem"><span class="lp-stake-ic">🔒</span><b>An app</b><small>Locked for a day</small></div>
+          <div class="lp-stake" role="listitem"><span class="lp-stake-ic">£</span><b>Money</b><small>Goes to charity</small></div>
+        </div>
+        <div class="lp-ls-foot"><span class="lp-ls-dot"></span>Tonight: 45-minute essay block. If you skip, Sam gets a text.</div>
+      </article>
+    </div>
+    <ul class="lp-ticks lp-ls-ticks"><li>Only sees the tabs you allow</li><li>Keeps short notes, never recordings</li><li>Every action can be undone</li></ul>
   </section>
 
   <!-- 6. SOUND FAMILIAR -->

@@ -178,7 +178,6 @@
       </article>
     </div>
 
-    <div class="lp-trust"><span>Only sees the tabs you allow</span><span>Short notes, never recordings</span><span>Every action can be undone</span></div>
   </section>
 
   <!-- 4. HOW IT WORKS -->
@@ -195,28 +194,53 @@
     </ol>
   </section>
 
-  <!-- 5. LEARNS YOU -->
-  <section class="lp-sec lp-learn" aria-labelledby="learn-h">
-    <div class="lp-loop" aria-hidden="true"></div>
-    <div class="lp-learn-in">
-      <div class="lp-learn-copy">
-        <bodi-sprite moment="ai-thinking" size="96" alt=""></bodi-sprite>
-        <h2 id="learn-h">He learns how you work on <span class="lp-rot" id="lp-rot">essays</span></h2>
-        <p>Bodi notices how long things really take you and when you usually drift. Then he plans around it, so the next block goes better than the last.</p>
-        <ul class="lp-ticks"><li>Only sees the tabs you allow</li><li>Keeps short notes, never recordings</li><li>Every action can be undone</li></ul>
-      </div>
-      <div class="lp-learn-art" aria-hidden="true">
-        <div class="lp-card lp-today">
-          <div class="lp-today-h"><b>Today</b><span>Friday</span></div>
-          <div class="lp-today-g"><div><b>2h 10m</b><span>Locked in</span></div><div><b>24m</b><span>Off task</span></div><div><b>4</b><span>Blocks done</span></div><div><b>3 days</b><span>Streak</span></div></div>
-          <div class="lp-stack"><span style="flex:130;background:var(--teal)"></span><span style="flex:40;background:#7CC8F2"></span><span style="flex:24;background:var(--orange)"></span><span style="flex:30;background:#E4E1D8"></span></div>
-        </div>
-        <div class="lp-card lp-ins"><b>Essays take you about 2.5× longer than you plan</b>
-          <div class="lp-cmp"><div><span>Planned</span><em style="width:40%;background:#D9D5CA"></em><span>1h</span></div><div><span>Actual</span><em style="width:100%;background:var(--orange)"></em><span>2.5h</span></div></div>
-        </div>
-        <div class="lp-card lp-ins"><b>You drift about 20 minutes in</b><div class="lp-tl"><i style="left:44%"></i></div><small>So he checks in at 18 minutes.</small></div>
-      </div>
+  <!-- 5. LEARNS YOU + STAKES -->
+  <section class="lp-sec lp-ls" aria-labelledby="learn-h">
+    <div class="lp-head">
+      <span class="lp-eyebrow">Gets better every week</span>
+      <h2 id="learn-h">He Learns You. You Set the Stakes.</h2>
+      <p>Bodi works out how you really work, then plans around it. And if you want extra pressure, put something on the line before a block.</p>
     </div>
+
+    <div class="lp-ls-grid">
+      <!-- learns -->
+      <article class="lp-ls-card lp-ls-learn">
+        <div class="lp-ls-tx">
+          <h3>He learns how you work on <span class="lp-rot" id="lp-rot">essays</span></h3>
+          <p>He notices how long things really take you, when in a block you usually drift and which days you do your best work. Then he adjusts the plan, so the next block goes better than the last.</p>
+        </div>
+        <div class="lp-ls-viz" aria-hidden="true">
+          <div class="lp-week">
+            <div class="lp-week-h"><b>Your focus this week</b><span>+38% vs last week</span></div>
+            <div class="lp-week-bars">
+              <div style="--h:42%"><i></i><span>M</span></div><div style="--h:64%"><i></i><span>T</span></div><div style="--h:55%"><i></i><span>W</span></div><div style="--h:88%" class="top"><i></i><span>T</span></div><div style="--h:70%"><i></i><span>F</span></div><div style="--h:30%"><i></i><span>S</span></div><div style="--h:18%"><i></i><span>S</span></div>
+            </div>
+          </div>
+          <div class="lp-ins2">
+            <div class="lp-ins2-c"><span class="lp-ins2-k">Pattern</span><b>Essays take you 2.5× longer than you plan</b><div class="lp-cmp"><div><span>Planned</span><em style="width:40%;background:#D9D5CA"></em><span>1h</span></div><div><span>Actual</span><em style="width:100%;background:var(--orange)"></em><span>2.5h</span></div></div><small>So he books 2.5 hours, not 1.</small></div>
+            <div class="lp-ins2-c"><span class="lp-ins2-k">Pattern</span><b>You drift about 20 minutes in</b><div class="lp-tl"><i style="left:44%"></i></div><small>So he checks in at 18 minutes.</small></div>
+          </div>
+        </div>
+      </article>
+
+      <!-- stakes -->
+      <article class="lp-ls-card lp-ls-stakes">
+        <bodi-sprite class="lp-ls-bodi" moment="lock" size="120" alt=""></bodi-sprite>
+        <div class="lp-ls-tx">
+          <span class="lp-ls-tag">Optional</span>
+          <h3>Put something on the line</h3>
+          <p>Bet on yourself before a block. Finish it and nothing happens. Skip it, and Bodi follows through.</p>
+        </div>
+        <div class="lp-stakes" role="list">
+          <div class="lp-stake" role="listitem"><span class="lp-stake-ic">🔥</span><b>Your streak</b><small>Resets if you skip</small></div>
+          <div class="lp-stake on" role="listitem"><span class="lp-stake-ic">💬</span><b>A friend</b><small>Gets a text</small></div>
+          <div class="lp-stake" role="listitem"><span class="lp-stake-ic">🔒</span><b>An app</b><small>Locked for a day</small></div>
+          <div class="lp-stake" role="listitem"><span class="lp-stake-ic">£</span><b>Money</b><small>Goes to charity</small></div>
+        </div>
+        <div class="lp-ls-foot"><span class="lp-ls-dot"></span>Tonight: 45-minute essay block. If you skip, Sam gets a text.</div>
+      </article>
+    </div>
+    <ul class="lp-ticks lp-ls-ticks"><li>Only sees the tabs you allow</li><li>Keeps short notes, never recordings</li><li>Every action can be undone</li></ul>
   </section>
 
   <!-- 6. SOUND FAMILIAR -->
