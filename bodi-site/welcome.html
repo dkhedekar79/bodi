@@ -2168,6 +2168,29 @@ body:has(> .lp-page){background:#FBF7EF;padding-left:0;padding-right:0;color-sch
 .lp-hero{padding-top:104px}
 @media (max-width:760px){.lp-hero-bg{background-image:url(hero-bg.webp)}}
 @media (max-width:640px){.lp-hero{padding-top:56px}.lp-ctas{justify-self:stretch}.lp-nudge-b span{white-space:nowrap}}
+/* features round 3: locks you out + focus stats */
+.lp-vlock{width:100%;background:#fff;border-radius:22px;padding:18px;box-shadow:var(--shadow);display:grid;gap:14px}
+.lp-vlock-top{display:flex;align-items:center;gap:12px}
+.lp-vlock-top b{display:block;font:600 20px/1.2 var(--serif)}.lp-vlock-top small{color:var(--mut);font-size:13px}
+.lp-vblock b{color:#8A5B00;background:#FFF3CF}
+.lp-vlock-cool{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;font-size:13px;font-weight:600;color:var(--ink2);background:var(--cream);border-radius:14px;padding:10px 12px}
+.lp-vlock-cool em{display:block;height:8px;border-radius:4px;background:#EAE5D8;overflow:hidden}
+.lp-vlock-cool em i{display:block;height:100%;width:30%;background:var(--teal);border-radius:4px;animation:lp-cool 6s linear infinite}
+@keyframes lp-cool{from{width:0}to{width:100%}}
+.lp-vstats{width:100%;background:#fff;border-radius:22px;padding:18px;box-shadow:var(--shadow);display:grid;gap:16px}
+.lp-vstats-top{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center}
+.lp-vstats .lp-ring{width:104px;height:104px}.lp-vstats .lp-ring>div{width:84px;height:84px}.lp-vstats .lp-ring b{font-size:22px}
+.lp-vstats-g{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.lp-vstats-g b{display:block;font:600 18px/1.1 var(--serif)}.lp-vstats-g span{font-size:11.5px;color:var(--mut)}
+.lp-vstats-where{display:grid;gap:8px;border-top:1px solid var(--line);padding-top:12px}
+.lp-vstats-where>b{font-size:13px}
+.lp-vstats-where div{display:grid;grid-template-columns:70px 1fr 30px;align-items:center;gap:8px;font-size:12.5px;color:var(--ink2)}
+.lp-vstats-where em{display:block;height:9px;border-radius:5px}
+.lp-vstats-where small{color:var(--mut);text-align:right}
+@media (prefers-reduced-motion:reduce){.lp-vlock-cool em i{animation:none}}
+.lp-vstats-g span{display:block;line-height:1.3;margin-top:2px}
+.lp-final-card{width:min(380px,100%)}
+.lp-final-card .lp-today-g{grid-template-columns:1fr 1fr}
 
 body{margin:0} img{max-width:100%} :root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}</style>
 </head>
