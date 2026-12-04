@@ -575,3 +575,22 @@ body:has(> .lp-page){background:#FBF7EF;padding-left:0;padding-right:0;color-sch
   .lp-tile.t1{top:6px;left:2%}
   .lp-gdoc-page{width:84%}
 }
+
+/* ===== Round 3 (2026-12-04) ===== */
+/* hero: illustrated background image replaces the CSS sun, clouds and sparkles */
+.lp-hero{background:#C9F0E2}
+.lp-hero-bg{position:absolute;inset:0;background:url(hero-bg.webp) center bottom/cover no-repeat;pointer-events:none}
+@media (max-width:760px){.lp-hero-bg{background-position:70% bottom}}
+.lp-hero-art{padding:20px 0 10px}
+.lp-ctas{gap:14px}
+.lp-btn-go{min-width:0;padding:20px 34px;gap:18px}
+.lp-btn-soft{background:rgba(255,255,255,.85);color:var(--teal-d);box-shadow:0 0 0 1.5px rgba(15,110,104,.25) inset,0 10px 24px -14px rgba(14,42,43,.35);padding:20px 30px}
+.lp-btn-soft:hover{background:#fff}
+.lp-hero .lp-strip{padding-top:90px}
+@media (max-width:640px){
+  .lp-ctas{display:grid;width:100%}
+  .lp-btn-go,.lp-btn-soft{width:100%;justify-content:center}
+}
+.lp-hero{padding-top:104px}
+@media (max-width:760px){.lp-hero-bg{background-image:url(hero-bg.webp)}}
+@media (max-width:640px){.lp-hero{padding-top:56px}.lp-ctas{justify-self:stretch}.lp-nudge-b span{white-space:nowrap}}
