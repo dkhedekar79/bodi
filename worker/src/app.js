@@ -78,6 +78,7 @@ export async function handle(req, env, deps = {}) {
     return fail(502, 'upstream', LINES.upstream);
   }
 
+  if (result.note) await logError(kv, now, { kind, model: result.model, code: 'fallback', detail: String(result.note).slice(0, 300) });
   const { usage, callCost } = await record(kv, id, plan, kind, result.model, result.usage, now, deep);
   console.log(JSON.stringify({
     evt: 'ai', id, plan, kind, model: result.model,

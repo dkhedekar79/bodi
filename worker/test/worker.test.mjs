@@ -263,9 +263,27 @@ test('plan: retries once on bad JSON or no steps, then logs both reasons', async
   const j = await (await run(req('/plan', { request: 'calc homework' }), e, fakeClient(() => (n++ ? textRes(PLAN_OK) : textRes('sorry, no json')), calls))).json();
   assert.equal(j.ok, true); assert.equal(calls.length, 2);
   const e2 = env('pilot');
-  assert.equal((await run(req('/plan', { request: 'calc homework' }), e2, fakeClient(textRes({ ...PLAN_OK, steps: [] })))).status, 502);
+  const fb = await (await run(req('/plan', { request: 'calc homework' }), e2, fakeClient(textRes({ ...PLAN_OK, steps: [], ask: 'Which unit?' })))).json();
+  assert.equal(fb.ok, true); assert.equal(fb.fallback, true); assert.equal(fb.ask, 'Which unit?');
+  assert.deepEqual(fb.steps.map((x) => x.name), ['create_file', 'open_tabs', 'block_sites', 'start_block']);
   const errs = await (await run(req('/admin/errors', null, { authorization: 'Bearer adm' }, 'GET'), e2, fakeClient({}))).json();
-  assert.equal(errs.errors[0].code, 'empty'); assert.match(errs.errors[0].detail, /failed twice.*no usable steps/);
+  assert.equal(errs.errors[0].code, 'fallback'); assert.match(errs.errors[0].detail, /failed|fallback.*no usable steps/);
+  // an upstream error on both tries also falls back instead of failing
+  const e3 = env('pilot');
+  const bad = () => { const x = new Error('groq 400'); x.status = 400; x.detail = 'tool_use_failed'; throw x; };
+  assert.equal((await (await run(req('/plan', { request: 'x y z' }), e3, fakeClient(bad))).json()).fallback, true);
   const free = env('free');
   assert.equal((await (await run(req('/plan', { request: 'calc homework' }), free, fakeClient(textRes(PLAN_OK)))).json()).code, 'budget');
+});
+
+test('groq: tool_use_failed on a forced tool is retried once with tool_choice auto', async () => {
+  const seen = [];
+  const fetchImpl = async (_u, o) => {
+    const b = JSON.parse(o.body); seen.push(b.tool_choice);
+    if (seen.length === 1) return new Response('{"error":{"code":"tool_use_failed"}}', { status: 400 });
+    return new Response(JSON.stringify({ choices: [{ finish_reason: 'stop', message: { content: 'ok' } }], usage: {} }), { status: 200 });
+  };
+  const c = new GroqClient({ apiKey: 'k', fetchImpl });
+  const r = await c.messages.create({ model: 'openai/gpt-oss-120b', max_tokens: 10, messages: [{ role: 'user', content: 'hi' }], tools: [{ name: 't', description: 'd', input_schema: { type: 'object' } }], tool_choice: { type: 'tool', name: 't' } });
+  assert.equal(r.content[0].text, 'ok'); assert.equal(seen[1], 'auto'); assert.equal(seen.length, 2);
 });

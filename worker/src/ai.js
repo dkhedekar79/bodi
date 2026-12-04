@@ -173,34 +173,69 @@ export async function plan(client, input) {
     + (feedback ? `\n\nPREVIOUS PLAN: ${JSON.stringify(previous)}\n\nFEEDBACK (what they want changed, and how they want this kind of job done): ${feedback}` : '');
   const usage = { input_tokens: 0, output_tokens: 0 };
   const whys = [];
+  let said = null; // what the model did say when it gave no steps (a question, say), so the fallback can keep it
   for (let attempt = 0; attempt < 2; attempt++) {
-    const res = await client.messages.create({
-      model: MODELS.smart,
-      max_tokens: MAX_TOKENS.plan,
-      system: [{ type: 'text', text: planSystem() }],
-      output_config: { effort: EFFORT.outline, format: { type: 'json_schema', schema: PLAN_JSON_SCHEMA } },
-      messages: [{ role: 'user', content: userMsg }],
-    });
+    let res;
+    try {
+      res = await client.messages.create({
+        model: MODELS.smart,
+        max_tokens: MAX_TOKENS.plan,
+        system: [{ type: 'text', text: planSystem() }],
+        output_config: { effort: EFFORT.outline, format: { type: 'json_schema', schema: PLAN_JSON_SCHEMA } },
+        messages: [{ role: 'user', content: attempt ? `${userMsg}\n\nYour last answer had no steps. Answer again with the JSON object and at least 3 steps. If the request is vague, make a sensible general setup and put your question in "ask".` : userMsg }],
+      });
+    } catch (e) {
+      // A refusal-free upstream hiccup (400, 5xx, timeout) is worth one more go, then the fallback plan. Rate limits are not.
+      if (e && (e.status === 429 || e.status === 529)) throw e;
+      whys.push(`upstream ${(e && e.status) || ''}: ${clip((e && (e.detail || e.message)) || '', 150)}`);
+      continue;
+    }
     usage.input_tokens += (res.usage && res.usage.input_tokens) || 0;
     usage.output_tokens += (res.usage && res.usage.output_tokens) || 0;
     if (res.stop_reason === 'refusal') throw new AiFail('refused', LINES.refused);
-    if (res.stop_reason === 'max_tokens') throw new AiFail('truncated', LINES.upstream, `plan hit max_tokens: ${snip(res)}`);
+    if (res.stop_reason === 'max_tokens') { whys.push(`plan hit max_tokens: ${snip(res)}`); continue; }
     let j = null;
     try { j = JSON.parse(readText(res)); } catch (e) { whys.push(e instanceof AiFail ? e.detail || e.code : `not JSON: ${snip(res)}`); continue; }
     const steps = cleanSteps(j && j.steps, 6000);
-    if (!steps.length) { whys.push(`no usable steps: ${clip(JSON.stringify(j), 200)}`); continue; }
-    const matched = habits.some((h) => h.id === j.matched) ? j.matched : '';
-    const found = habits.find((h) => h.id === matched);
-    return {
-      data: {
-        reply: clip(j.reply, 300) || "Here's how I'd set it up.",
-        steps,
-        title: clip(found ? found.title : j.title, 40) || 'This kind of job',
-        matched,
-        ask: matched ? '' : clip(j.ask, 240),
-      },
-      usage, model: MODELS.smart,
-    };
+    if (!steps.length) { whys.push(`no usable steps: ${clip(JSON.stringify(j), 200)}`); if (j && typeof j === 'object') said = j; continue; }
+    return { data: shapePlan(j, steps, habits), usage, model: MODELS.smart };
   }
-  throw new AiFail('empty', LINES.upstream, `plan failed twice. ${whys.join(' || ')}`);
+  // The model gave nothing usable twice. Don't leave the person stuck: set up a sensible general workspace instead,
+  // keeping the model's own words and question if it had any. The reasons are logged by the caller.
+  const q = said && typeof said.ask === 'string' ? clip(said.ask, 240) : '';
+  return {
+    data: {
+      reply: clip(said && said.reply, 300) || "Not sure exactly what you need yet, so here's a plain setup. Tell me what to change.",
+      steps: fallbackSteps(request),
+      title: clip(said && said.title, 40) || 'Get it done',
+      matched: '',
+      ask: q || 'What are you working on? Tell me and I will tailor this.',
+      fallback: true,
+    },
+    usage, model: MODELS.smart, note: `plan fallback used. ${whys.join(' || ')}`,
+  };
+}
+
+function shapePlan(j, steps, habits) {
+  const matched = habits.some((h) => h.id === j.matched) ? j.matched : '';
+  const found = habits.find((h) => h.id === matched);
+  return {
+    reply: clip(j.reply, 300) || "Here's how I'd set it up.",
+    steps,
+    title: clip(found ? found.title : j.title, 40) || 'This kind of job',
+    matched,
+    ask: matched ? '' : clip(j.ask, 240),
+  };
+}
+
+// A safe plan for any request: a scratch doc, a search for it, the usual distractions blocked, then a 25 minute block.
+// Every step passes the extension's checks, so it never depends on the model.
+export function fallbackSteps(request) {
+  const what = clip(request, 60) || 'My task';
+  return [
+    { name: 'create_file', args: { kind: 'doc', title: clip(what, 80), starter: `${what}\n- [ ] Write down what done looks like\n- [ ] Do the first small piece\n- [ ] Check it and finish` } },
+    { name: 'open_tabs', args: { urls: [`https://www.google.com/search?q=${encodeURIComponent(clip(what, 100))}`], group_title: clip(what, 40) } },
+    { name: 'block_sites', args: { sites: ['youtube.com', 'tiktok.com', 'instagram.com', 'reddit.com', 'x.com'], minutes: 25 } },
+    { name: 'start_block', args: { task: what, minutes: 25 } },
+  ];
 }

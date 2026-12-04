@@ -45,7 +45,17 @@ export function fromGroqResponse(r) {
 export class GroqClient {
   // fetch must be called as a plain function: a bare `fetch` stored on `this` throws "Illegal invocation" in Workers.
   constructor({ apiKey, fetchImpl = (...a) => fetch(...a), timeoutMs = 25000 }) { this.apiKey = apiKey; this.fetch = fetchImpl; this.timeoutMs = timeoutMs; this.messages = { create: (p) => this.create(p) }; }
+  // Groq answers 400 tool_use_failed when a call forced a tool and the model wrote plain text instead. Ask once more
+  // with tool_choice auto so the model can call the tool (or answer in text, which the callers already handle).
   async create(params) {
+    try { return await this.send(params); } catch (e) {
+      if (e && e.status === 400 && /tool_use_failed/.test(e.detail || '') && params.tool_choice && params.tool_choice.type !== 'auto') {
+        return this.send({ ...params, tool_choice: { type: 'auto' } });
+      }
+      throw e;
+    }
+  }
+  async send(params) {
     const ctl = new AbortController();
     const t = setTimeout(() => ctl.abort(), this.timeoutMs);
     try {
@@ -57,7 +67,7 @@ export class GroqClient {
       if (!res.ok) {
         const e = new Error(`groq ${res.status}`); e.status = res.status;
         let txt = ''; try { txt = await res.text(); } catch { /* no body */ }
-        e.detail = txt.replace(/\s+/g, ' ').slice(0, 300); // Groq says why (bad model, bad key, bad JSON...)
+        e.detail = txt.replace(/\s+/g, ' ').slice(0, 600); // Groq says why (bad model, bad key, bad JSON...)
         throw e;
       }
       return fromGroqResponse(await res.json());
