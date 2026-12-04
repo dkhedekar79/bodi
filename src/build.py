@@ -9,7 +9,7 @@ import os, pathlib, re
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / 'src'
-css = (SRC / 'style.css').read_text(encoding='utf-8') + (SRC / 'extra.css').read_text(encoding='utf-8') + (SRC / 'v6.css').read_text(encoding='utf-8') + (SRC / 'v7.css').read_text(encoding='utf-8') + (SRC / 'v8.css').read_text(encoding='utf-8') + (SRC / 'v9.css').read_text(encoding='utf-8') + (SRC / 'v10.css').read_text(encoding='utf-8') + (SRC / 'v11.css').read_text(encoding='utf-8') + (SRC / 'v12.css').read_text(encoding='utf-8') + (SRC / 'v13.css').read_text(encoding='utf-8') + (SRC / 'v14.css').read_text(encoding='utf-8') + (SRC / 'v15.css').read_text(encoding='utf-8')
+css = (SRC / 'style.css').read_text(encoding='utf-8') + (SRC / 'extra.css').read_text(encoding='utf-8') + (SRC / 'v6.css').read_text(encoding='utf-8') + (SRC / 'v7.css').read_text(encoding='utf-8') + (SRC / 'v8.css').read_text(encoding='utf-8') + (SRC / 'v9.css').read_text(encoding='utf-8') + (SRC / 'v10.css').read_text(encoding='utf-8') + (SRC / 'v11.css').read_text(encoding='utf-8') + (SRC / 'v12.css').read_text(encoding='utf-8') + (SRC / 'v13.css').read_text(encoding='utf-8') + (SRC / 'v14.css').read_text(encoding='utf-8') + (SRC / 'v15.css').read_text(encoding='utf-8') + (SRC / 'landing.css').read_text(encoding='utf-8')
 body = (SRC / 'body.html').read_text(encoding='utf-8')
 js = (SRC / 'main.js').read_text(encoding='utf-8')
 # The old 3D character (bodi3d.js + Three.js) is kept in src/legacy/ and no longer built in.
@@ -94,7 +94,7 @@ SAVE_SITE = """// ===== CONFIG: paste your Google Apps Script web app URL (or a 
     catch(e){console.error('[Bodi] signup failed',e);return {ok:false,error:'network'};}
   }"""
 
-FONTS = '<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..750&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap">'
+FONTS = '<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..750&family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..700&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap">'
 
 artifact = f"""<title>Bodi</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -128,14 +128,14 @@ site = f"""<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Bodi · The AI that keeps you locked in</title>
+<title>Bodi · The productivity app that actually works</title>
 <meta name="description" content="Bodi is a Chrome extension for ADHD brains, and anyone who struggles to start. He sets up your work, times your focus and pulls you back when you drift.">
-<meta property="og:title" content="Bodi · The AI that keeps you locked in">
-<meta property="og:description" content="A Chrome extension for ADHD brains, and anyone who struggles to start. Times your focus. Closes the noise. Talks like your big brother.">
+<meta property="og:title" content="Bodi · The productivity app that actually works">
+<meta property="og:description" content="To-do lists tell you what to do. Bodi gets you doing it. A Chrome extension that sets up your work, times your focus and pulls you back when you drift.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="og.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#FBFBFA">
+<meta name="theme-color" content="#FBF7EF">
 {FAV}
 {BODI_HEAD}
 {HERO_PRELOAD}
@@ -158,7 +158,7 @@ site_path.write_text(site, encoding='utf-8')
 wl_body = (SRC / 'waitlist.html').read_text(encoding='utf-8')
 wl_js = (SRC / 'waitlist.js').read_text(encoding='utf-8')
 head_end = site.index('</head>')
-wl = site[:head_end].replace(HERO_PRELOAD, '').replace('<title>Bodi · The AI that keeps you locked in</title>', '<title>Join the Bodi waitlist</title>') + '</head>\n<body>\n' + wl_body + '\n<script>\n' + wl_js.replace('/*@SAVE@*/', SAVE_SITE) + '\n</script>\n</body>\n</html>\n'
+wl = site[:head_end].replace(HERO_PRELOAD, '').replace('<title>Bodi · The productivity app that actually works</title>', '<title>Join the Bodi waitlist</title>') + '</head>\n<body>\n' + wl_body + '\n<script>\n' + wl_js.replace('/*@SAVE@*/', SAVE_SITE) + '\n</script>\n</body>\n</html>\n'
 (ROOT / 'bodi-site' / 'waitlist.html').write_text(wl, encoding='utf-8')
 print('built', len(artifact), len(site), 'endpoint kept' if endpoint else 'no endpoint set')
 
@@ -166,7 +166,7 @@ print('built', len(artifact), len(site), 'endpoint kept' if endpoint else 'no en
 pv_body = (SRC / 'privacy.html').read_text(encoding='utf-8')
 contact = CONTACT_EMAIL if CONTACT_EMAIL.startswith('[') else '<a href="mailto:%s">%s</a>' % (CONTACT_EMAIL, CONTACT_EMAIL)
 pv_body = pv_body.replace('{{CONTACT_EMAIL}}', contact).replace('{{OWNER_NAME}}', OWNER_NAME)
-pv = site[:head_end].replace(HERO_PRELOAD, '').replace('<title>Bodi · The AI that keeps you locked in</title>', '<title>Privacy · Bodi</title>') + '</head>\n<body>\n' + pv_body + '\n</body>\n</html>\n'
+pv = site[:head_end].replace(HERO_PRELOAD, '').replace('<title>Bodi · The productivity app that actually works</title>', '<title>Privacy · Bodi</title>') + '</head>\n<body>\n' + pv_body + '\n</body>\n</html>\n'
 (ROOT / 'bodi-site' / 'privacy.html').write_text(pv, encoding='utf-8')
 print('built privacy.html')
 
@@ -178,6 +178,6 @@ wc_js = """(function(){
   const x=qp.get('x')||'';
   if(/^[0-9a-f-]{36}$/i.test(x)){track('$create_alias',{distinct_id:MYCODE,alias:x});track('install_landing');}
 })();"""
-wc = site[:head_end].replace(HERO_PRELOAD, '').replace('<title>Bodi · The AI that keeps you locked in</title>', '<title>You are in · Bodi</title>') + '</head>\n<body>\n' + wc_body + '\n<script>\n' + wc_js.replace('/*@SAVE@*/', SAVE_SITE) + '\n</script>\n</body>\n</html>\n'
+wc = site[:head_end].replace(HERO_PRELOAD, '').replace('<title>Bodi · The productivity app that actually works</title>', '<title>You are in · Bodi</title>') + '</head>\n<body>\n' + wc_body + '\n<script>\n' + wc_js.replace('/*@SAVE@*/', SAVE_SITE) + '\n</script>\n</body>\n</html>\n'
 (ROOT / 'bodi-site' / 'welcome.html').write_text(wc, encoding='utf-8')
 print('built welcome.html')

@@ -19,6 +19,11 @@
     if(yt){yt.classList.toggle('gone',i===1);yt.classList.toggle('locked',i===2);yt.classList.toggle('on',i!==1);}}
   if(seg.length){seg.forEach((s,k)=>{s.style.cursor='pointer';s.onclick=()=>stepTo(k);});if(!reduce)setInterval(()=>stepTo((si+1)%3),2600);}
 
+  // ---------- landing: rotating word in "He learns how you work on ..." ----------
+  const rot=$('#lp-rot');
+  if(rot&&!reduce){const words=['essays','problem sets','mornings','exam weeks','your 20-minute wall'];let wi=0;
+    setInterval(()=>{rot.classList.add('out');setTimeout(()=>{wi=(wi+1)%words.length;rot.textContent=words[wi];rot.classList.remove('out');},260);},2400);}
+
   // ---------- demo: a day with Bodi ----------
   const tabsHTML=list=>list.map(([t,c,on])=>`<span class="tab${on?' on':''}"><span class="fav ${c}"${c==='o'?' style="background:linear-gradient(135deg,#FFB27A,#F0612A);border-radius:50%"':''}></span>${t}</span>`).join('');
   const heroTabs=[
