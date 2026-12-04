@@ -664,3 +664,14 @@ body:has(> .lp-page){background:#FBF7EF;padding-left:0;padding-right:0;color-sch
 .lp-stake{padding:20px 18px}
 .lp-ls-stakes{justify-content:space-between}
 @media (max-width:640px){.lp-ls-stakes .lp-ls-tx{padding-right:70px}}
+/* Sound familiar fixes: steady quote mark, aligned footers, visible CTA for people already on the waitlist */
+.lp-qm{display:block;width:58px;height:44px;fill:#BFE9D2;margin:0;flex:none;font:inherit;line-height:0}
+.lp-q{gap:22px}
+.lp-q blockquote{flex:1 1 auto}
+.lp-q .lp-who{align-items:flex-start;margin-top:0;padding-top:20px!important;border-top:1px solid var(--line)}
+.lp-q .lp-who span{min-height:3.6em}
+.is-joined .lp-page .js-cta{background:var(--teal);color:#fff}
+.is-joined .lp-page .js-cta.lp-btn-butter{background:#FFE08A;color:var(--ink)}
+.is-joined .lp-page .js-cta.lp-btn-light{background:#fff;color:var(--teal-d)}
+.lp-q .lp-who{border-radius:0!important;min-height:88px}
+.lp-q .lp-who span{min-height:0}

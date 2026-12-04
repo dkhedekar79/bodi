@@ -2238,6 +2238,17 @@ body:has(> .lp-page){background:#FBF7EF;padding-left:0;padding-right:0;color-sch
 .lp-stake{padding:20px 18px}
 .lp-ls-stakes{justify-content:space-between}
 @media (max-width:640px){.lp-ls-stakes .lp-ls-tx{padding-right:70px}}
+/* Sound familiar fixes: steady quote mark, aligned footers, visible CTA for people already on the waitlist */
+.lp-qm{display:block;width:58px;height:44px;fill:#BFE9D2;margin:0;flex:none;font:inherit;line-height:0}
+.lp-q{gap:22px}
+.lp-q blockquote{flex:1 1 auto}
+.lp-q .lp-who{align-items:flex-start;margin-top:0;padding-top:20px!important;border-top:1px solid var(--line)}
+.lp-q .lp-who span{min-height:3.6em}
+.is-joined .lp-page .js-cta{background:var(--teal);color:#fff}
+.is-joined .lp-page .js-cta.lp-btn-butter{background:#FFE08A;color:var(--ink)}
+.is-joined .lp-page .js-cta.lp-btn-light{background:#fff;color:var(--teal-d)}
+.lp-q .lp-who{border-radius:0!important;min-height:88px}
+.lp-q .lp-who span{min-height:0}
 
 body{margin:0} img{max-width:100%} :root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}</style>
 </head>
@@ -2500,17 +2511,17 @@ body{margin:0} img{max-width:100%} :root{padding-top:env(safe-area-inset-top,0px
              <div class="lp-stars" aria-label="5 out of 5">★★★★★</div>
              <div class="lp-who"><img src="..." alt=""><span><b>Name</b>Short description</span></div> -->
         <figure class="lp-q">
-          <span class="lp-qm" aria-hidden="true">“</span>
+          <svg class="lp-qm" viewBox="0 0 64 48" aria-hidden="true"><path d="M0 48V30C0 13 9 3 26 0l3 7C19 10 14 16 13 24h13v24zm35 0V30c0-17 9-27 26-30l3 7c-10 3-15 9-16 17h13v24z"/></svg>
           <blockquote>I sat down at 7 to start the essay. It’s 10, and I’ve reorganised my desktop, made a snack and watched 40 Shorts.</blockquote>
           <figcaption class="lp-who"><bodi-sprite moment="setup" size="46" alt=""></bodi-sprite><span><b>Bodi says</b>Name the task. I’ll open it and start the clock.</span></figcaption>
         </figure>
         <figure class="lp-q">
-          <span class="lp-qm" aria-hidden="true">“</span>
+          <svg class="lp-qm" viewBox="0 0 64 48" aria-hidden="true"><path d="M0 48V30C0 13 9 3 26 0l3 7C19 10 14 16 13 24h13v24zm35 0V30c0-17 9-27 26-30l3 7c-10 3-15 9-16 17h13v24z"/></svg>
           <blockquote>I only opened YouTube for one video. That was an hour ago, and the essay is still a blank page.</blockquote>
           <figcaption class="lp-who"><bodi-sprite moment="nudge" size="46" alt=""></bodi-sprite><span><b>Bodi says</b>That’s YouTube. 18 minutes left on the intro.</span></figcaption>
         </figure>
         <figure class="lp-q">
-          <span class="lp-qm" aria-hidden="true">“</span>
+          <svg class="lp-qm" viewBox="0 0 64 48" aria-hidden="true"><path d="M0 48V30C0 13 9 3 26 0l3 7C19 10 14 16 13 24h13v24zm35 0V30c0-17 9-27 26-30l3 7c-10 3-15 9-16 17h13v24z"/></svg>
           <blockquote>I know exactly what I need to do. I just can’t make myself start, and then I feel worse about it.</blockquote>
           <figcaption class="lp-who"><bodi-sprite moment="agreed" size="46" alt=""></bodi-sprite><span><b>Bodi says</b>Starting is my job. You just show up.</span></figcaption>
         </figure>
