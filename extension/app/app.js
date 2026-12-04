@@ -1,3 +1,5 @@
+import { siteCategory } from '../lib/core.js';
+const recat = (h, c) => (c && c !== 'other' ? c : siteCategory('https://' + h)); // older days stored 'other' for sites we now recognise
 import { DEFAULT_SETTINGS, DEFAULT_ALLOWLIST, cleanList, dayKey, streak, emptyDay } from '../lib/core.js';
 import { fmtHMS } from '../lib/focus.js';
 import { loadSetups, saveSetups, forget, edit } from '../lib/setups.js';
@@ -93,7 +95,7 @@ function logRows(rows) {
 function bindUndo(root) { root.querySelectorAll('[data-undo]').forEach((b) => b.addEventListener('click', async () => { await send({ type: 'undo', id: b.dataset.undo }); await loadAll(); render(true); })); }
 
 // ---- stats ----
-const CAT_COLOR = { video: '#F0612A', social: '#D6457A', news: '#C98A0E', other: '#2A74D2' };
+const CAT_COLOR = { video: '#F0612A', social: '#D6457A', news: '#C98A0E', shopping: '#9B5DE5', games: '#E4572E', music: '#1DB954', ai: '#0F6E68', search: '#5C7C99', mail: '#4C8DDB', dev: '#3B4A5A', learning: '#2E9E6B', work: '#2A74D2', finance: '#B08D57', other: '#8FA7C4' };
 function daysInRange(n) { const out = []; for (let i = 0; i < n; i++) { const d = new Date(); d.setDate(d.getDate() - i); out.push(dayKey(d.getTime())); } return out; }
 
 function renderStats() {
@@ -105,8 +107,8 @@ function renderStats() {
     locked += st.locked; off += st.off; drifts += st.drifts || 0; blocks += st.finished || 0; longest = Math.max(longest, st.longest || 0);
     if (!a) continue;
     for (const [h, v] of Object.entries(a.sites)) {
-      const e = sites[h] || (sites[h] = { ms: 0, active: 0, clicks: 0, keys: 0, cat: v.cat }); e.ms += v.ms; e.active += v.active || 0; e.clicks += v.clicks || 0; e.keys += v.keys || 0;
-      open += v.ms; active += v.active || 0; clicks += v.clicks || 0; keys += v.keys || 0; cats[v.cat] = (cats[v.cat] || 0) + v.ms;
+      const e = sites[h] || (sites[h] = { ms: 0, active: 0, clicks: 0, keys: 0, cat: recat(h, v.cat) }); e.ms += v.ms; e.active += v.active || 0; e.clicks += v.clicks || 0; e.keys += v.keys || 0;
+      open += v.ms; active += v.active || 0; clicks += v.clicks || 0; keys += v.keys || 0; cats[recat(h, v.cat)] = (cats[recat(h, v.cat)] || 0) + v.ms;
     }
     for (const [t, ms] of Object.entries(a.tasks || {})) tasks[t] = (tasks[t] || 0) + ms;
     for (const [h, v] of Object.entries(a.hours || {})) { const x = hours[+h]; x.ms += v.ms; x.locked += v.locked; x.off += v.off; }
@@ -205,6 +207,7 @@ async function doPlan(feedback = '') {
   const r = await send({ type: 'plan-request', text, feedback, previous: again ? plan.steps : undefined });
   $('p-go').disabled = false; $('plan-redo').disabled = false;
   if (!r || !r.ok) { stateEl.textContent = (r && r.line) || 'I could not reach my brain. Try again in a minute.'; return; }
+  if (r.nothing) { stateEl.textContent = r.reply || "Nothing to set up. I'll be here when you need me."; if (!again) $('plan-card').hidden = true; return; }
   stateEl.textContent = '';
   const prev = again ? plan : null;
   plan = {

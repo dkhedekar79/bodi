@@ -122,13 +122,14 @@ const STEP_SCHEMA = { type: 'object', required: ['name', 'args'], properties: { 
 const PLAN_JSON_SCHEMA = {
   type: 'object', required: ['title', 'matched', 'reply', 'ask', 'steps'],
   properties: {
+    nothing: { type: 'boolean' },
     title: { type: 'string' }, matched: { type: 'string' }, reply: { type: 'string' }, ask: { type: 'string' },
     steps: { type: 'array', items: STEP_SCHEMA },
   },
 };
 const planSystem = () => `${PLAN_SYSTEM}
 
-Answer with one JSON object and nothing else: {"title": ..., "matched": ..., "reply": ..., "ask": ..., "steps": [{"name": a step name, "args": that step's arguments}]}.
+Answer with one JSON object and nothing else: {"nothing": false, "title": ..., "matched": ..., "reply": ..., "ask": ..., "steps": [{"name": a step name, "args": that step's arguments}]}.
 The steps and the arguments each takes (JSON Schema):
 ${JSON.stringify(toolDefs(PLAN_TOOLS).map((t) => ({ name: t.name, description: t.description, args: t.input_schema })))}`;
 
@@ -158,8 +159,14 @@ function cleanHabits(list) {
 // "Set me up for anything", with memory. The model gets the person's saved setups (how they like things done), and either
 // reuses the pattern for this kind of job (matched = a saved id) or says it's the first time and asks how they'd like it.
 // Feedback + previous steps let them correct a plan; the extension saves the result as a new saved setup.
+// "nothing", "idk", "just browsing": they need no setup. Say so, and don't spend a model call or build a workspace.
+const NOTHING = /^(?:no+|nah+|nope|nothing|none|idk|i dont know|i don't know|not sure|n\/a|na|all good|im good|i'm good|i am good|never ?mind|nvm|just (?:browsing|looking|chilling|relaxing|vibing|here|checking)|not (?:much|doing anything|working on anything|right now|today))(?:\W+(?:really|much|rn|right now|today|atm|at the moment|for now|thanks|thank you|thx|actually|tbh|just yet|yet|at all))*\W*$/i;
+export const NOTHING_REPLY = "Nothing to set up, then. Enjoy the break. I'll be here whenever you need me.";
+const nothingPlan = (reply) => ({ reply: clip(reply, 300) || NOTHING_REPLY, steps: [], title: '', matched: '', ask: '', nothing: true });
+
 export async function plan(client, input) {
   const request = clip(input.request, 400);
+  if (!input.feedback && NOTHING.test(request)) return { data: nothingPlan(NOTHING_REPLY), usage: { input_tokens: 0, output_tokens: 0 }, model: MODELS.smart };
   if (request.length < 3) throw new AiFail('bad_input', LINES.badInput);
   const tabs = (Array.isArray(input.tabs) ? input.tabs : []).slice(0, 15)
     .map((t) => `- ${clip(t && t.title, 80)} (${clip(t && t.host, 60)})`).join('\n') || 'None';
@@ -197,6 +204,7 @@ export async function plan(client, input) {
     let j = null;
     try { j = JSON.parse(readText(res)); } catch (e) { whys.push(e instanceof AiFail ? e.detail || e.code : `not JSON: ${snip(res)}`); continue; }
     const steps = cleanSteps(j && j.steps, 6000);
+    if (!steps.length && j && j.nothing === true && !input.feedback) return { data: nothingPlan(j.reply), usage, model: MODELS.smart };
     if (!steps.length) { whys.push(`no usable steps: ${clip(JSON.stringify(j), 200)}`); if (j && typeof j === 'object') said = j; continue; }
     return { data: shapePlan(j, steps, habits), usage, model: MODELS.smart };
   }

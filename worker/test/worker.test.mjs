@@ -287,3 +287,16 @@ test('groq: tool_use_failed on a forced tool is retried once with tool_choice au
   const r = await c.messages.create({ model: 'openai/gpt-oss-120b', max_tokens: 10, messages: [{ role: 'user', content: 'hi' }], tools: [{ name: 't', description: 'd', input_schema: { type: 'object' } }], tool_choice: { type: 'tool', name: 't' } });
   assert.equal(r.content[0].text, 'ok'); assert.equal(seen[1], 'auto'); assert.equal(seen.length, 2);
 });
+
+test('plan: "nothing" gets a reassurance with no steps and no model call', async () => {
+  for (const request of ['nothing', 'nah', 'idk rn', 'just browsing', 'Nothing right now']) {
+    const calls = [];
+    const j = await (await run(req('/plan', { request }), env('pilot'), fakeClient(textRes(PLAN_OK), calls))).json();
+    assert.equal(j.ok, true); assert.equal(j.nothing, true); assert.deepEqual(j.steps, []); assert.match(j.reply, /here/); assert.equal(calls.length, 0, request);
+  }
+  const calls = [];
+  const j = await (await run(req('/plan', { request: 'hmm not sure what to do' }), env('pilot'), fakeClient(textRes({ nothing: true, title: '', matched: '', reply: 'No rush. I am here when you want me.', ask: '', steps: [] }), calls))).json();
+  assert.equal(j.nothing, true); assert.equal(j.reply, 'No rush. I am here when you want me.');
+  const real = await (await run(req('/plan', { request: 'revise physics' }), env('pilot'), fakeClient(textRes(PLAN_OK)))).json();
+  assert.ok(!real.nothing && real.steps.length);
+});

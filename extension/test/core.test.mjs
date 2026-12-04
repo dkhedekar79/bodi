@@ -106,7 +106,8 @@ test('tracking: only allowlisted events and plain-word values get through', () =
   for (const [e, keys] of Object.entries(TRACK_EVENTS)) for (const k of keys) assert.ok(!/url|title|text|task|page|email|name$/i.test(k) || k === 'name', `event ${e} has a risky key ${k}`);
 });
 test('site categories are coarse', () => {
-  assert.deepEqual(['https://www.youtube.com/shorts/1', 'https://old.reddit.com/r/x', 'https://www.bbc.co.uk/news', 'https://example.edu'].map(siteCategory), ['video', 'social', 'news', 'other']);
+  assert.deepEqual(['https://www.youtube.com/shorts/1', 'https://old.reddit.com/r/x', 'https://www.bbc.co.uk/news', 'https://example.com'].map(siteCategory), ['video', 'social', 'news', 'other']);
+  assert.deepEqual(['https://docs.google.com/d/1', 'https://en.wikipedia.org/x', 'https://github.com/a', 'https://www.amazon.co.uk', 'https://claude.ai/new', 'https://music.youtube.com', 'https://www.google.com/search?q=a', 'https://lse.ac.uk', 'https://mail.google.com', 'https://roblox.com', 'https://my-school.sch.uk'].map(siteCategory), ['work', 'learning', 'dev', 'shopping', 'ai', 'music', 'search', 'learning', 'mail', 'games', 'learning']);
 });
 
 import { validate, sanitize, TOOLS } from '../lib/actions.js';

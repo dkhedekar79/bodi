@@ -1312,6 +1312,7 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
     const habits = relevant(await loadSetups(store), request).map(forWire);
     const r = await planRequest({ request, tabs, today: new Date().toDateString(), habits, feedback, previous: feedback && Array.isArray(msg.previous) ? msg.previous.slice(0, 8) : undefined });
     if (!r.ok) return reply({ ok: false, line: r.code === 'unconfigured' ? "I can't reach my brain yet, so I can't plan this. Try again once I'm connected." : r.line || 'I lost my train of thought. Try me again in a minute.' });
+    if (r.nothing) return reply({ ok: true, nothing: true, reply: String(r.reply || '').slice(0, 300) });
     const steps = [];
     for (const s of r.steps || []) {
       const v = validate(s.name, s.args);

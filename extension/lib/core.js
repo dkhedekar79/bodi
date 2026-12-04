@@ -243,12 +243,43 @@ export function shortTitle(s, n = 30) {
 // ---------- anonymous usage tracking (PostHog) ----------
 
 // Coarse category only. The address itself is never sent.
+const CATS = [
+  ['video', 'youtube.com youtu.be netflix.com twitch.tv vimeo.com tiktok.com disneyplus.com hulu.com primevideo.com max.com hbomax.com crunchyroll.com dailymotion.com bilibili.com kick.com iplayer.bbc.co.uk'],
+  ['social', 'instagram.com facebook.com x.com twitter.com reddit.com snapchat.com discord.com threads.net linkedin.com pinterest.com tumblr.com bsky.app whatsapp.com messenger.com telegram.org quora.com bereal.com'],
+  ['news', 'bbc.com bbc.co.uk cnn.com nytimes.com theguardian.com washingtonpost.com reuters.com news.google.com foxnews.com bloomberg.com apnews.com independent.co.uk telegraph.co.uk dailymail.co.uk sky.com npr.org wsj.com ft.com economist.com'],
+  ['shopping', 'amazon.com amazon.co.uk ebay.com etsy.com aliexpress.com temu.com shein.com walmart.com target.com asos.com argos.co.uk depop.com vinted.co.uk vinted.com zara.com nike.com shopify.com'],
+  ['games', 'roblox.com steampowered.com store.steampowered.com epicgames.com itch.io miniclip.com poki.com crazygames.com chess.com lichess.org geoguessr.com wordle.com minecraft.net xbox.com playstation.com ign.com'],
+  ['music', 'spotify.com open.spotify.com music.apple.com soundcloud.com bandcamp.com deezer.com music.youtube.com genius.com last.fm'],
+  ['ai', 'chatgpt.com chat.openai.com openai.com claude.ai anthropic.com gemini.google.com perplexity.ai copilot.microsoft.com poe.com character.ai grok.com notebooklm.google.com'],
+  ['search', 'google.com bing.com duckduckgo.com search.brave.com ecosia.org yahoo.com'],
+  ['mail', 'mail.google.com outlook.live.com outlook.office.com outlook.office365.com mail.yahoo.com proton.me mail.proton.me icloud.com'],
+  ['dev', 'github.com gitlab.com stackoverflow.com stackexchange.com replit.com codepen.io codesandbox.io developer.mozilla.org npmjs.com vercel.com netlify.com cloudflare.com leetcode.com hackerrank.com w3schools.com geeksforgeeks.org'],
+  ['learning', 'wikipedia.org khanacademy.org coursera.org edx.org udemy.com quizlet.com brilliant.org duolingo.com ankiweb.net scholar.google.com jstor.org britannica.com wolframalpha.com desmos.com symbolab.com mathsgenie.co.uk physicsandmathstutor.com bbc.co.uk/bitesize senecalearning.com seneca.com drfrostmaths.com sparxmaths.uk sparx-learning.com kerboodle.com gcsepod.com memrise.com ted.com mit.edu'],
+  ['work', 'docs.google.com drive.google.com sheets.google.com slides.google.com calendar.google.com meet.google.com classroom.google.com notion.so notion.site office.com microsoft365.com onedrive.live.com sharepoint.com teams.microsoft.com zoom.us slack.com trello.com asana.com figma.com canva.com miro.com airtable.com dropbox.com overleaf.com evernote.com obsidian.md linear.app clickup.com monday.com canvas.instructure.com blackboard.com moodle.org turnitin.com'],
+  ['finance', 'paypal.com stripe.com wise.com revolut.com monzo.com coinbase.com binance.com robinhood.com tradingview.com chase.com barclays.co.uk hsbc.co.uk lloydsbank.com natwest.com'],
+];
+const CAT_HOSTS = CATS.map(([c, list]) => [c, list.split(' ').filter((x) => !x.includes('/'))]);
+
+// Coarse category only. The address itself is never sent. Falls back on clues in the name (school sites, courses,
+// "mail.", "news.") so a long tail of sites doesn't all land in "other".
 export function siteCategory(url) {
   const h = hostOf(url);
-  const is = (...xs) => xs.some((x) => h === x || h.endsWith('.' + x));
-  if (is('youtube.com', 'youtu.be', 'netflix.com', 'twitch.tv', 'vimeo.com', 'tiktok.com', 'disneyplus.com', 'hulu.com', 'primevideo.com')) return 'video';
-  if (is('instagram.com', 'facebook.com', 'x.com', 'twitter.com', 'reddit.com', 'snapchat.com', 'discord.com', 'threads.net', 'linkedin.com', 'pinterest.com')) return 'social';
-  if (is('bbc.com', 'bbc.co.uk', 'cnn.com', 'nytimes.com', 'theguardian.com', 'washingtonpost.com', 'reuters.com', 'news.google.com', 'foxnews.com', 'bloomberg.com') || /^news\./.test(h)) return 'news';
+  if (!h) return 'other';
+  const is = (x) => h === x || h.endsWith('.' + x);
+  // Most specific match first: a longer listed host beats a shorter one (music.youtube.com is music, not video).
+  let best = null;
+  for (const [c, hosts] of CAT_HOSTS) for (const x of hosts) if (is(x) && (!best || x.length > best[1])) best = [c, x.length];
+  if (best) return best[0];
+  if (/(^|\.)(edu|ac\.[a-z]{2}|sch\.uk|school|k12\.[a-z]{2}\.us)$/.test(h) || /\.edu\.[a-z]{2}$/.test(h) || /(^|[.-])(school|academy|college|university|uni|learn|learning|course|courses|revision|tutor|study|classroom|lms|moodle|canvas)([.-]|$)/.test(h)) return 'learning';
+  if (/\.gov(\.[a-z]{2})?$/.test(h) || /(^|\.)(nhs\.uk|ucas\.com)$/.test(h)) return 'learning';
+  if (/^(mail|webmail|inbox)\./.test(h)) return 'mail';
+  if (/^news\./.test(h) || /(^|[.-])news([.-]|$)/.test(h)) return 'news';
+  if (/(^|[.-])(shop|store|buy|deals|mall)([.-]|$)/.test(h)) return 'shopping';
+  if (/(^|[.-])(game|games|gaming|play)([.-]|$)/.test(h)) return 'games';
+  if (/(^|[.-])(docs|wiki|api|developer|developers|dev|git)([.-]|$)/.test(h)) return 'dev';
+  if (/(^|[.-])(bank|banking|pay|finance|invest)([.-]|$)/.test(h)) return 'finance';
+  if (/(^|[.-])(tv|video|videos|stream|watch|movies|film|anime)([.-]|$)/.test(h)) return 'video';
+  if (/(^|[.-])(music|radio|podcast|podcasts)([.-]|$)/.test(h)) return 'music';
   return 'other';
 }
 
