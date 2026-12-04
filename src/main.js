@@ -33,6 +33,16 @@
   if(rot&&!reduce){const words=['essays','problem sets','mornings','exam weeks','your 20-minute wall'];let wi=0;
     setInterval(()=>{rot.classList.add('out');setTimeout(()=>{wi=(wi+1)%words.length;rot.textContent=words[wi];rot.classList.remove('out');},260);},2400);}
 
+  // ---------- landing: stakes picker + draw-in for the learns/stakes section ----------
+  const ls=document.querySelector('.lp-ls');
+  if(ls){
+    if('IntersectionObserver' in window&&!reduce){const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){ls.classList.add('in');io.disconnect();}},{threshold:.25});io.observe(ls);}else ls.classList.add('in');
+    const say={streak:'Your streak goes back to zero.',friend:'Sam gets a text from Bodi.',app:'Instagram stays locked until tomorrow.',money:'£5 goes to charity.'};
+    const opts=[...ls.querySelectorAll('.lp-opt')],out=$('#lp-slip-txt');
+    const pick=o=>{opts.forEach(x=>{const on=x===o;x.setAttribute('aria-checked',on);x.tabIndex=on?0:-1;});if(out)out.textContent=say[o.dataset.k];};
+    opts.forEach((o,i)=>{o.addEventListener('click',()=>pick(o));o.addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];if(d){e.preventDefault();const n=opts[(i+d+opts.length)%opts.length];pick(n);n.focus();}});});
+  }
+
   // ---------- demo: a day with Bodi ----------
   const tabsHTML=list=>list.map(([t,c,on])=>`<span class="tab${on?' on':''}"><span class="fav ${c}"${c==='o'?' style="background:linear-gradient(135deg,#FFB27A,#F0612A);border-radius:50%"':''}></span>${t}</span>`).join('');
   const heroTabs=[
