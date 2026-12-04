@@ -94,7 +94,7 @@ test('outline copies as plain text', () => {
   assert.equal(t, 'Essay\n\nWorking thesis: T\n\n1. A\n   - x\n   - y\n\nFirst step: Go.\n');
 });
 
-import { cleanTrack, siteCategory, TRACK_EVENTS } from '../lib/core.js';
+import { categoryFromPage, cleanTrack, siteCategory, TRACK_EVENTS } from '../lib/core.js';
 test('tracking: only allowlisted events and plain-word values get through', () => {
   assert.equal(cleanTrack('page_text', { a: 1 }), null);
   assert.deepEqual(cleanTrack('lock_in_start', { length: 25, url: 'https://x.com' }), { length: 25 });
@@ -151,4 +151,13 @@ test('doc requests: MLA and APA headers, Times New Roman 12, double spacing, hea
   assert.equal(headerText({ style: 'MLA', title: 'T', author: 'Maya Chen' }), 'Chen'); assert.equal(lastName(''), '');
   assert.equal(headerText({ style: 'APA', title: 'A short title', author: 'x' }), 'A SHORT TITLE');
   assert.equal(firstHeadingId({ body: { content: [{ paragraph: { paragraphStyle: { namedStyleType: 'NORMAL_TEXT' } } }, { paragraph: { paragraphStyle: { namedStyleType: 'HEADING_2', headingId: 'h.9' } } }] } }), 'h.9');
+});
+
+test('page data decides the category when the site name does not', () => {
+  assert.equal(siteCategory('https://obscure-streams.tv.example/x', { title: 'Watch Episode 4 - Season 2 | Free Streaming', desc: 'Watch the latest episode online' }), 'video');
+  assert.equal(siteCategory('https://thingsfor.sale', { title: 'Shop shoes - free shipping', desc: 'Add to cart. Great prices and deals.' }), 'shopping');
+  assert.equal(siteCategory('https://notes.example.org', { title: 'GCSE Physics revision notes', desc: 'Free lessons, quizzes and flashcards for students' }), 'learning');
+  assert.equal(categoryFromPage({ title: 'My page', ogType: 'video.other' }), 'video');
+  assert.equal(siteCategory('https://example.org/', { title: 'Home' }), 'other');
+  assert.equal(siteCategory('https://youtube.com/', { title: 'Shop deals' }), 'video'); // known site names win
 });

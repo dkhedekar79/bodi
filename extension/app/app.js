@@ -1,5 +1,6 @@
 import { siteCategory } from '../lib/core.js';
-const recat = (h, c) => (c && c !== 'other' ? c : siteCategory('https://' + h)); // older days stored 'other' for sites we now recognise
+let siteCats = {};
+const recat = (h, c) => (c && c !== 'other' ? c : siteCats[h] || siteCategory('https://' + h)); // older days stored 'other' for sites we now recognise
 import { DEFAULT_SETTINGS, DEFAULT_ALLOWLIST, cleanList, dayKey, streak, emptyDay } from '../lib/core.js';
 import { fmtHMS } from '../lib/focus.js';
 import { loadSetups, saveSetups, forget, edit } from '../lib/setups.js';
@@ -17,6 +18,7 @@ async function loadAll() {
   const r = await send({ type: 'snapshot', full: true });
   if (r && r.ok) { D = { snap: r.snap, activity: r.activity || {}, stats: r.stats || {}, days: r.days || [], log: r.log || [] }; snapAt = Date.now(); today = { tasks: r.snap.tasks || [] }; }
   settings = { ...DEFAULT_SETTINGS, ...((await store.get('settings')).settings || {}) };
+  siteCats = (await store.get('siteCats')).siteCats || {};
 }
 async function tickSnap() {
   const r = await send({ type: 'snapshot' });

@@ -262,14 +262,23 @@ const CAT_HOSTS = CATS.map(([c, list]) => [c, list.split(' ').filter((x) => !x.i
 
 // Coarse category only. The address itself is never sent. Falls back on clues in the name (school sites, courses,
 // "mail.", "news.") so a long tail of sites doesn't all land in "other".
-export function siteCategory(url) {
+export function siteCategory(url, page) {
   const h = hostOf(url);
   if (!h) return 'other';
+  const known = hostCategory(h);
+  if (known) return known;
+  const fromPage = page ? categoryFromPage(page) : 'other';
+  if (fromPage !== 'other') return fromPage;
+  return hostGuess(h);
+}
+function hostCategory(h) {
   const is = (x) => h === x || h.endsWith('.' + x);
   // Most specific match first: a longer listed host beats a shorter one (music.youtube.com is music, not video).
   let best = null;
   for (const [c, hosts] of CAT_HOSTS) for (const x of hosts) if (is(x) && (!best || x.length > best[1])) best = [c, x.length];
-  if (best) return best[0];
+  return best ? best[0] : '';
+}
+function hostGuess(h) {
   if (/(^|\.)(edu|ac\.[a-z]{2}|sch\.uk|school|k12\.[a-z]{2}\.us)$/.test(h) || /\.edu\.[a-z]{2}$/.test(h) || /(^|[.-])(school|academy|college|university|uni|learn|learning|course|courses|revision|tutor|study|classroom|lms|moodle|canvas)([.-]|$)/.test(h)) return 'learning';
   if (/\.gov(\.[a-z]{2})?$/.test(h) || /(^|\.)(nhs\.uk|ucas\.com)$/.test(h)) return 'learning';
   if (/^(mail|webmail|inbox)\./.test(h)) return 'mail';
@@ -281,6 +290,40 @@ export function siteCategory(url) {
   if (/(^|[.-])(tv|video|videos|stream|watch|movies|film|anime)([.-]|$)/.test(h)) return 'video';
   if (/(^|[.-])(music|radio|podcast|podcasts)([.-]|$)/.test(h)) return 'music';
   return 'other';
+}
+
+// What the page says about itself (title, description, keywords, headline, og:type) decides the category when the
+// site name alone doesn't. Words are weighted: a title match counts double. It all happens on this device, and only
+// the resulting category word is kept. Nothing about the page is stored or sent.
+const PAGE_WORDS = {
+  video: 'video videos watch watching stream streaming episode episodes trailer movie movies film series show shows clip clips livestream live anime season subscribe channel',
+  social: 'social feed followers following follow friends community communities forum thread threads post posts timeline profile messages chat dm trending meme memes',
+  news: 'news breaking headlines headline reporter journalism newspaper politics election latest editorial opinion report reports',
+  shopping: 'shop shopping buy cart basket checkout price prices sale sales deal deals order orders delivery product products discount store fashion clothing shoes free shipping add to bag wishlist',
+  games: 'game games gaming play player multiplayer esports walkthrough gameplay console arcade puzzle level levels leaderboard',
+  music: 'music song songs album albums artist artists lyrics playlist playlists podcast podcasts listen radio band concert',
+  ai: 'ai chatbot assistant llm gpt prompt prompts generative model models copilot',
+  dev: 'code coding developer developers programming software api sdk github repository open source documentation framework javascript python typescript compiler debugging algorithm tutorial stack',
+  learning: 'learn learning study studying revision revise lesson lessons course courses lecture lectures exam exams quiz quizzes homework textbook tutorial tutorials education educational school university college student students teacher academic research journal paper papers encyclopedia dictionary syllabus gcse a-level flashcards',
+  work: 'docs document spreadsheet slides presentation project projects tasks task board calendar meeting meetings workspace collaborate collaboration team invoice dashboard crm notes wiki planner',
+  mail: 'inbox email mail compose sent drafts',
+  finance: 'bank banking account balance payment payments invest investing stocks stock crypto trading loan mortgage credit savings tax budget wallet',
+  search: 'search results web search',
+};
+const PAGE_RE = Object.entries(PAGE_WORDS).map(([c, w]) => [c, new RegExp('(?:^|[^a-z0-9])(' + [...new Set(w.split(' '))].join('|') + ')(?=$|[^a-z0-9])', 'g')]);
+const OG_TYPES = [[/^video|^movie|^tv_show/, 'video'], [/^music|^song|^album|^playlist/, 'music'], [/^product|^og:product/, 'shopping']];
+export function categoryFromPage(page) {
+  const g = (k, n) => String((page && page[k]) || '').toLowerCase().slice(0, n);
+  const og = g('ogType', 40);
+  for (const [re, c] of OG_TYPES) if (re.test(og)) return c;
+  const strong = `${g('title', 160)} ${g('siteName', 60)}`;
+  const weak = `${g('desc', 400)} ${g('keywords', 300)} ${g('h1', 160)}`;
+  let best = ['other', 0];
+  for (const [c, re] of PAGE_RE) {
+    const n = (strong.match(re) || []).length * 2 + (weak.match(re) || []).length;
+    if (n > best[1]) best = [c, n];
+  }
+  return best[1] >= 3 ? best[0] : 'other';
 }
 
 // Every event Bodi may send, and the only properties each may carry. Anything else is dropped.
@@ -325,6 +368,7 @@ export function cleanTrack(event, props) {
 export function addActivity(activity, day, host, cat, ms, task) {
   const d = activity[day] || (activity[day] = { sites: {}, tasks: {} });
   const e = d.sites[host] || (d.sites[host] = { ms: 0, cat: cat || 'other' });
+  if (e.cat === 'other' && cat && cat !== 'other') e.cat = cat; // learned later from the page
   e.ms += ms;
   if (task) d.tasks[task] = (d.tasks[task] || 0) + ms;
   const names = Object.keys(d.sites);

@@ -91,7 +91,40 @@ function setTrackTab(st, tab, now) {
   if (!tab || tab.id !== t.tabId || host !== t.host) { t.tabSince = now; if (t.tabId != null && tab && tab.id !== t.tabId) t.switches = (t.switches || 0) + 1; }
   t.tabId = tab ? tab.id : null;
   t.host = host;
-  t.cat = host ? siteCategory(tab.url) : '';
+  t.cat = host ? categoryFor(host, tab) : '';
+}
+
+// Categories learned from what pages say about themselves. Per site, on this device; only the category word is kept.
+let siteCats = null; // host -> category
+const learnTried = new Set();
+store.get('siteCats').then((r) => { siteCats = { ...(r.siteCats || {}), ...(siteCats || {}) }; });
+function categoryFor(host, tab) {
+  const c = siteCategory(tab.url, { title: tab.title });
+  if (c !== 'other') return c;
+  if (siteCats && siteCats[host]) return siteCats[host];
+  if (!learnTried.has(host) && tab.id != null && tab.status === 'complete') { learnTried.add(host); learnSite(host, tab).catch(() => {}); }
+  return 'other';
+}
+async function learnSite(host, tab) {
+  const [r] = await chrome.scripting.executeScript({
+    target: { tabId: tab.id },
+    func: () => {
+      const m = (sel) => { const e = document.querySelector(sel); return e ? (e.content || e.textContent || '') : ''; };
+      const h1 = document.querySelector('h1');
+      return {
+        title: document.title, desc: m('meta[name="description"]') || m('meta[property="og:description"]'), ogType: m('meta[property="og:type"]'),
+        siteName: m('meta[property="og:site_name"]'), keywords: m('meta[name="keywords"]'), h1: h1 ? h1.textContent : '',
+      };
+    },
+  });
+  const c = siteCategory(tab.url, r && r.result);
+  if (c === 'other') return;
+  const cur = (await store.get('siteCats')).siteCats || {};
+  cur[host] = c;
+  const keys = Object.keys(cur);
+  if (keys.length > 600) delete cur[keys[0]];
+  siteCats = cur;
+  await store.set({ siteCats: cur });
 }
 
 function account(st, now) {
