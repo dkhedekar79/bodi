@@ -135,7 +135,7 @@ site = f"""<!doctype html>
 <meta property="og:type" content="website">
 <meta property="og:image" content="og.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#FBF7EF">
+<meta name="theme-color" content="#F6F7FB">
 {FAV}
 {BODI_HEAD}
 {HERO_PRELOAD}
