@@ -1,3 +1,11 @@
+/* Self-hosted fonts (OFL): Basteleur for headings, Mona Sans for text, Compagnon for labels. See bodi-site/fonts/README.md */
+@font-face{font-family:'Basteleur';src:url(fonts/Basteleur-Moonlight.woff2) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'Basteleur';src:url(fonts/Basteleur-Bold.woff2) format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:'Mona Sans';src:url(fonts/MonaSans-Regular.woff2) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'Mona Sans';src:url(fonts/MonaSans-Medium.woff2) format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:'Mona Sans';src:url(fonts/MonaSans-SemiBold.woff2) format('woff2');font-weight:600 700;font-display:swap}
+@font-face{font-family:'Compagnon';src:url(fonts/Compagnon-Roman.woff2) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'Compagnon';src:url(fonts/Compagnon-Medium.woff2) format('woff2');font-weight:500 700;font-display:swap}
 
 /* ===================== Night landing page (2026-12-05) =====================
    Dark night palette, serif headings, glassy cards, painted scenery.
@@ -8,8 +16,8 @@
   --line:rgba(255,255,255,.09);--line2:rgba(255,255,255,.16);
   --ink:#F4F1EA;--ink2:#C9CDD6;--mut:#9BA2B1;
   --amber:#F2B544;--mint:#8FE0B9;--orange:#FF6A2E;--lav:#A99BE6;
-  --serif:'EB Garamond','Cormorant Garamond',Georgia,'Times New Roman',serif;
-  --sans:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --serif:'Basteleur',Georgia,'Times New Roman',serif;--mono:'Compagnon',ui-monospace,monospace;
+  --sans:'Mona Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
   background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.55;overflow-x:clip;font-size:16px;
 }
 body:has(> .nt){background:#12161F;padding-left:0;padding-right:0;color-scheme:dark}
@@ -648,36 +656,36 @@ body:has(> .nt)::before{background:#12161F}
 /* ===== Signup modal + shared form bits, night style (2026-12-05) =====
    :is(#funnel,.nt) lifts these above the older light rules in v12-v15. */
 #funnel.ov.ob{background:rgba(8,10,16,.62);backdrop-filter:blur(12px) saturate(1.1);-webkit-backdrop-filter:blur(12px) saturate(1.1)}
-#funnel .ob-modal{position:relative;background:linear-gradient(180deg,rgba(36,42,58,.97),rgba(20,24,34,.98));color:#F4F1EA;border-radius:22px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1),0 50px 120px -30px rgba(0,0,0,.85);font-family:'Inter',system-ui,sans-serif;overflow:hidden}
+#funnel .ob-modal{position:relative;background:linear-gradient(180deg,rgba(36,42,58,.97),rgba(20,24,34,.98));color:#F4F1EA;border-radius:22px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1),0 50px 120px -30px rgba(0,0,0,.85);font-family:'Mona Sans',system-ui,sans-serif;overflow:hidden}
 #funnel .ob-modal::before{content:"";position:absolute;inset:0 0 auto 0;height:170px;border-radius:0;background:url(hero-night.webp) center 38%/cover;opacity:.34;-webkit-mask:linear-gradient(#000,transparent);mask:linear-gradient(#000,transparent);pointer-events:none}
 #funnel .ob-top,#funnel .ob-prog,#funnel .ob-body,#funnel .ob-preview{position:relative}
-#funnel .ob-brand{font:500 21px/1 'EB Garamond',Georgia,serif;color:#F4F1EA}
+#funnel .ob-brand{font:500 21px/1 'Basteleur',Georgia,serif;color:#F4F1EA}
 #funnel .ob-step{color:#9BA2B1}
 #funnel .ob-x{background:rgba(255,255,255,.08);color:#C9CDD6}
 #funnel .ob-x:hover{background:rgba(255,255,255,.16);color:#fff}
 #funnel .ob-prog i{background:rgba(255,255,255,.1)}
 #funnel .ob-prog i::after,#funnel .ob-prog i.on::after{background:#F2B544}
-#funnel .ob-head h3,#funnel .ob-saving h3{font:500 clamp(28px,4.4vw,34px)/1.08 'EB Garamond',Georgia,serif;letter-spacing:-.015em;color:#F4F1EA}
+#funnel .ob-head h3,#funnel .ob-saving h3{font:500 clamp(28px,4.4vw,34px)/1.08 'Basteleur',Georgia,serif;letter-spacing:-.015em;color:#F4F1EA}
 #funnel .ob-head p,#funnel .ob-saving p{color:#9BA2B1!important}
 #funnel .ob-plan,#funnel .ob-plan-lifetime{background:linear-gradient(135deg,rgba(242,181,68,.16),rgba(255,255,255,.04));color:#F4F1EA;box-shadow:inset 0 0 0 1px rgba(242,181,68,.35)}
 #funnel .ob-plan::before,#funnel .ob-plan::after{display:none}
 #funnel .ob-plan .ob-plan-k,#funnel .ob-plan .ob-plan-p small{color:#9BA2B1}
 #funnel .ob-plan .ob-plan-tag{background:rgba(242,181,68,.16);color:#F2B544;box-shadow:none}
-:is(#funnel,.nt) .ob-fld input{background:rgba(10,13,20,.55);color:#F4F1EA;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);font-family:'Inter',system-ui,sans-serif}
+:is(#funnel,.nt) .ob-fld input{background:rgba(10,13,20,.55);color:#F4F1EA;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);font-family:'Mona Sans',system-ui,sans-serif}
 :is(#funnel,.nt) .ob-fld input:hover{box-shadow:inset 0 0 0 1px rgba(255,255,255,.24)}
 :is(#funnel,.nt) .ob-fld input:focus{box-shadow:inset 0 0 0 1.5px #F2B544,0 0 0 4px rgba(242,181,68,.14)}
 :is(#funnel,.nt) .ob-fld label{color:#9BA2B1}
 :is(#funnel,.nt) .ob-fld label span{color:#6F7686}
 :is(#funnel,.nt) .ob-fld input:focus+label,:is(#funnel,.nt) .ob-fld input:not(:placeholder-shown)+label{color:#C9CDD6}
 :is(#funnel,.nt) .ob-err{background:rgba(242,95,80,.14);color:#FFB4A8}
-:is(#funnel,.nt) .ob-next{background:#fff;color:#14161C;border-radius:10px;box-shadow:0 10px 26px -12px rgba(0,0,0,.7);font-family:'Inter',system-ui,sans-serif}
+:is(#funnel,.nt) .ob-next{background:#fff;color:#14161C;border-radius:10px;box-shadow:0 10px 26px -12px rgba(0,0,0,.7);font-family:'Mona Sans',system-ui,sans-serif}
 :is(#funnel,.nt) .ob-next:hover:not(:disabled){background:#F1EEE6}
 :is(#funnel,.nt) .ob-next:disabled{opacity:.3}
 :is(#funnel,.nt) .ob-spin{border-color:rgba(20,22,28,.25);border-top-color:#14161C}
 #funnel .ob-back{color:#C9CDD6;border-radius:10px}
 #funnel .ob-back:hover{background:rgba(255,255,255,.08);color:#fff}
 #funnel .ob-trust{color:#9BA2B1}#funnel .ob-trust a{color:#C9CDD6}
-#funnel .ob-opt{background:rgba(255,255,255,.04);color:#F4F1EA;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);border-radius:12px;font-family:'Inter',system-ui,sans-serif}
+#funnel .ob-opt{background:rgba(255,255,255,.04);color:#F4F1EA;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);border-radius:12px;font-family:'Mona Sans',system-ui,sans-serif}
 #funnel .ob-opt:hover{background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)}
 #funnel .ob-opt kbd{background:rgba(255,255,255,.08);color:#C9CDD6;box-shadow:none}
 #funnel .ob-tick{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.25)}
@@ -766,3 +774,20 @@ body:has(> .nt)::before{background:#12161F}
 .nt .nt-rank,.nt .nt-wl-stats{text-align:left;width:100%}
 .nt .nt-rank p{margin-top:4px}
 .nt-sf-ic{background:rgba(255,255,255,.09);color:#fff}
+
+/* ===== Type pass: Basteleur + Mona Sans + Compagnon (2026-12-05) ===== */
+.nt h1,.nt h2,.nt h3{font-weight:400;letter-spacing:-.01em}
+.nt h1 em,.nt h2 em,.nt h3 em,.nt-rot2{font-style:normal;font-weight:700;color:var(--amber)}
+.nt-rot{color:var(--amber);font-weight:700}
+.nt-num,.nt-pat-k,.nt-rank-k,.nt-pill-k,.nt-tagline,.nt-chip,.nt-flag,.nt-eyebrow,.nt-slip small,.nt-lb-h span,.nt-rank-meta,.nt-wl-steps li>span,.nt-step-n,.nt-nudge-site em{font-family:var(--mono);letter-spacing:.02em;text-transform:none}
+.nt-num{font-size:13px}
+.nt-step-n{font-size:46px}
+.nt-price b,.nt-wl-stats b,.nt-rank-n b,.nt-streak b{font-family:var(--serif);font-weight:400}
+.nt-q blockquote{font-size:clamp(22px,2.2vw,29px);line-height:1.35}
+.nt-logo{font-weight:700}
+#funnel .ob-brand{font-weight:700}
+.nt .mbp-say{font-family:var(--sans)}
+.nt h2{line-height:1.08}
+.nt-split-l h2{font-size:clamp(36px,4vw,52px)}
+.nt-pat-k,.nt-slip small,.nt-rank-k{font-size:12.5px}
+.nt-hero-note{gap:8px}.nt-hero-note svg{flex:none;width:15px;height:15px}

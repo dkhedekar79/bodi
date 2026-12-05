@@ -94,7 +94,7 @@ SAVE_SITE = """// ===== CONFIG: paste your Google Apps Script web app URL (or a 
     catch(e){console.error('[Bodi] signup failed',e);return {ok:false,error:'network'};}
   }"""
 
-FONTS = '<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..600;1,400..600&family=Inter:wght@400..750&family=Figtree:wght@400..800&family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..700,0..100,0..1;1,9..144,300..700,0..100,0..1&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap">'
+FONTS = '<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..750&family=Figtree:wght@400..800&family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..700,0..100,0..1;1,9..144,300..700,0..100,0..1&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap">'
 
 artifact = f"""<title>Bodi</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -139,6 +139,8 @@ site = f"""<!doctype html>
 {FAV}
 {BODI_HEAD}
 {FONTS}
+<link rel="preload" href="fonts/Basteleur-Moonlight.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/MonaSans-Regular.woff2" as="font" type="font/woff2" crossorigin>
 {ANALYTICS}
 <style>{css}
 body{{margin:0}} img{{max-width:100%}} :root{{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}}</style>
