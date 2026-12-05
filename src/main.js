@@ -22,7 +22,7 @@
     const rest=()=>{if(view)put(view.clientWidth*.4,view.clientHeight*.3);};
     const aim=()=>{if(!view||!okb)return;const v=view.getBoundingClientRect(),b=okb.getBoundingClientRect(),k=v.width/view.clientWidth||1;put((b.left-v.left+b.width*.55)/k,(b.top-v.top+b.height*.45)/k);};
     // beat, step pill, how long it holds (ms)
-    const beats=[['scroll',0,4200],['nudge',1,2000],['aim',1,1150],['click',1,700],['close',2,1150],['open',2,1400],['setup',3,6400]];
+    const beats=[['scroll',0,2100],['nudge',1,2000],['aim',1,575],['click',1,350],['close',2,1150],['open',2,1400],['setup',3,6400]];
     const show=i=>{const [b,sc]=beats[i];if(b==='scroll')rest();if(b==='aim')aim();mac.dataset.beat=b;mac.dataset.scene=String(sc);};
     if(reduce){mac.dataset.beat='setup';mac.dataset.scene='3';}
     else{let bi=0;rest();

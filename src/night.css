@@ -441,7 +441,7 @@ body:has(> .nt)::before{background:#12161F}
 .ytx-side .y{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23F1F1F1' stroke-width='1.8'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M10 8.5v7l5.5-3.5z' fill='%23F1F1F1' stroke='none'/%3E%3C/svg%3E")}
 .ytx-stage{position:absolute;top:3.4em;bottom:.8em;left:50%;transform:translateX(-46%);display:flex;align-items:flex-end;gap:1.1em}
 .ytx-feed{position:relative;height:100%;aspect-ratio:9/16;overflow:hidden;border-radius:1em}
-.ytx-short{position:relative;height:100%;margin-bottom:1.2em;border-radius:1em;overflow:hidden;animation:ytx-feed 4.6s cubic-bezier(.65,0,.25,1) infinite}
+.ytx-short{position:relative;height:100%;margin-bottom:1.2em;border-radius:1em;overflow:hidden;animation:ytx-feed 2.3s cubic-bezier(.65,0,.25,1) infinite}
 @keyframes ytx-feed{0%,26%{transform:translateY(0)}34%,59%{transform:translateY(calc(-100% - 1.2em))}67%,92%{transform:translateY(calc(-200% - 2.4em))}100%{transform:translateY(calc(-300% - 3.6em))}}
 .ytx-art{position:absolute;inset:0}
 .ytx-art::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.15) 0%,rgba(0,0,0,0) 30%,rgba(0,0,0,0) 55%,rgba(0,0,0,.75) 100%)}
@@ -540,12 +540,12 @@ body:has(> .nt)::before{background:#12161F}
 @keyframes mbp-out{0%{opacity:1;transform:none}100%{opacity:0;transform:translateY(.4em) scale(.85)}}
 
 /* 2. aim + click: the cursor glides to "Ok ok, back" and presses it */
-.mbp[data-beat=aim] .mbp-cur{transition:transform 1s cubic-bezier(.5,0,.2,1),opacity .3s}
-.mbp[data-beat=aim] .mbp-say-b .ok{transition:box-shadow .3s .75s,background .3s .75s;background:#0A4F4B;box-shadow:0 0 0 .3em rgba(15,110,104,.22)}
+.mbp[data-beat=aim] .mbp-cur{transition:transform .5s cubic-bezier(.5,0,.2,1),opacity .3s}
+.mbp[data-beat=aim] .mbp-say-b .ok{transition:box-shadow .15s .375s,background .15s .375s;background:#0A4F4B;box-shadow:0 0 0 .3em rgba(15,110,104,.22)}
 .mbp-say-b .ok{position:relative;overflow:visible}
-.mbp[data-beat=click] .mbp-say-b .ok{animation:mbp-press .4s ease both;background:#0A4F4B}
-.mbp[data-beat=click] .mbp-say-b .ok::after{content:"";position:absolute;inset:0;border-radius:inherit;border:.2em solid #0F6E68;animation:mbp-ripple .55s ease-out both}
-.mbp[data-beat=click] .mbp-cur{animation:mbp-curclick .35s ease both}
+.mbp[data-beat=click] .mbp-say-b .ok{animation:mbp-press .2s ease both;background:#0A4F4B}
+.mbp[data-beat=click] .mbp-say-b .ok::after{content:"";position:absolute;inset:0;border-radius:inherit;border:.2em solid #0F6E68;animation:mbp-ripple .28s ease-out both}
+.mbp[data-beat=click] .mbp-cur{animation:mbp-curclick .18s ease both}
 @keyframes mbp-press{40%{transform:scale(.88)}100%{transform:none}}
 @keyframes mbp-ripple{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(1.6,2)}}
 @keyframes mbp-curclick{40%{transform:translate(var(--cx),var(--cy)) scale(.82)}100%{transform:translate(var(--cx),var(--cy))}}
