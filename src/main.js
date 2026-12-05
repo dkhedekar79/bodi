@@ -22,10 +22,18 @@
   // ---------- landing: MacBook demo (Shorts -> nudge -> tab closed -> revision doc set up) ----------
   const mac=$('#mac');
   if(mac){
-    if(reduce){mac.dataset.scene='3';}
-    else{const dur=[4600,4200,1700,5200];let sc=0;
-      const tick=()=>{if(mac.dataset.hold){setTimeout(tick,500);return;}sc=(sc+1)%4;mac.dataset.scene=String(sc);setTimeout(tick,dur[sc]);};
-      setTimeout(tick,dur[0]);}
+    const view=mac.querySelector('.cr-view'),okb=mac.querySelector('.mbp-say-b .ok');
+    const put=(x,y)=>{mac.style.setProperty('--cx',x+'px');mac.style.setProperty('--cy',y+'px');};
+    const rest=()=>{if(view)put(view.clientWidth*.4,view.clientHeight*.3);};
+    const aim=()=>{if(!view||!okb)return;const v=view.getBoundingClientRect(),b=okb.getBoundingClientRect(),k=v.width/view.clientWidth||1;put((b.left-v.left+b.width*.55)/k,(b.top-v.top+b.height*.45)/k);};
+    // beat, step pill, how long it holds (ms)
+    const beats=[['scroll',0,4200],['nudge',1,2000],['aim',1,1150],['click',1,700],['close',2,1150],['open',2,1400],['setup',3,6400]];
+    const show=i=>{const [b,sc]=beats[i];if(b==='scroll')rest();if(b==='aim')aim();mac.dataset.beat=b;mac.dataset.scene=String(sc);};
+    if(reduce){mac.dataset.beat='setup';mac.dataset.scene='3';}
+    else{let bi=0;show(0);
+      const tick=()=>{if(mac.dataset.hold){setTimeout(tick,500);return;}bi=(bi+1)%beats.length;show(bi);setTimeout(tick,beats[bi][2]);};
+      setTimeout(tick,beats[0][2]);
+      window.addEventListener('resize',()=>{const b=mac.dataset.beat;if(b==='scroll')rest();else if(b==='aim'||b==='click')aim();});}
   }
 
   // ---------- landing: Sound Familiar quotes slide in one by one (left, right, left) ----------
