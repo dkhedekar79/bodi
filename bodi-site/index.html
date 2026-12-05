@@ -2424,6 +2424,31 @@ body:has(> .lp-page){background:#FBF7EF;padding-left:0;padding-right:0;color-sch
 .mbp[data-scene="3"] .s3{animation:mbp-fade 5s both}
 @keyframes mbp-fade{0%{opacity:0;transform:translateY(.6em) scale(.94)}8%,55%{opacity:1;transform:none}70%,100%{opacity:0;transform:translateY(.3em)}}
 
+/* ===== Sound Familiar: quotes stacked vertically, sliding in left, right, left (2026-12-05) ===== */
+.lp-band .lp-quotes{display:grid;grid-template-columns:1fr;gap:28px;max-width:1040px;margin:0 auto}
+.lp-band .lp-q{width:min(100%,780px);padding:40px 48px 36px;border-radius:30px;display:grid;grid-template-columns:auto 1fr;column-gap:28px;row-gap:22px;align-items:start}
+.lp-band .lp-q:nth-child(odd){justify-self:start}
+.lp-band .lp-q:nth-child(even){justify-self:end}
+.lp-band .lp-qm{grid-row:1;width:64px;height:48px;margin-top:6px}
+.lp-band .lp-q blockquote{grid-row:1;grid-column:2;font:500 clamp(22px,2.3vw,30px)/1.4 var(--sans);color:var(--ink);letter-spacing:-.01em}
+.lp-band .lp-q .lp-who{grid-column:2;align-items:center;min-height:0;padding-top:20px!important}
+.lp-band .lp-who bodi-sprite{width:56px!important;height:56px!important}
+.lp-band .lp-who span{font-size:16.5px}
+.lp-band .lp-who b{font-size:17px}
+/* slide-in: only when JS is on and motion is allowed */
+.lp-anim .lp-band .lp-q{opacity:0;transition:opacity .7s ease,transform .8s cubic-bezier(.2,.8,.2,1)}
+.lp-anim .lp-band .lp-q:nth-child(odd){transform:translateX(-80px)}
+.lp-anim .lp-band .lp-q:nth-child(even){transform:translateX(80px)}
+.lp-anim .lp-band .lp-q.in{opacity:1;transform:none}
+@media (max-width:760px){
+  .lp-band .lp-q{width:100%;padding:28px 24px;grid-template-columns:1fr;row-gap:16px}
+  .lp-band .lp-qm{width:46px;height:34px}
+  .lp-band .lp-q blockquote,.lp-band .lp-q .lp-who{grid-column:1}
+  .lp-band .lp-q blockquote{grid-row:auto;font-size:21px}
+  .lp-anim .lp-band .lp-q:nth-child(odd){transform:translateX(-40px)}
+  .lp-anim .lp-band .lp-q:nth-child(even){transform:translateX(40px)}
+}
+
 body{margin:0} img{max-width:100%} :root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}</style>
 </head>
 <body>
@@ -2976,6 +3001,14 @@ body{margin:0} img{max-width:100%} :root{padding-top:env(safe-area-inset-top,0px
     else{const dur=[4600,4200,1700,5200];let sc=0;
       const tick=()=>{if(mac.dataset.hold){setTimeout(tick,500);return;}sc=(sc+1)%4;mac.dataset.scene=String(sc);setTimeout(tick,dur[sc]);};
       setTimeout(tick,dur[0]);}
+  }
+
+  // ---------- landing: Sound Familiar quotes slide in one by one (left, right, left) ----------
+  const famQs=[...document.querySelectorAll('.lp-band .lp-q')];
+  if(famQs.length&&!reduce&&'IntersectionObserver' in window){
+    document.documentElement.classList.add('lp-anim');
+    const famIO=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');famIO.unobserve(e.target);}}),{threshold:.35,rootMargin:'0px 0px -8% 0px'});
+    famQs.forEach(q=>famIO.observe(q));
   }
 
   // ---------- landing: rotating word in "He learns how you work on ..." ----------

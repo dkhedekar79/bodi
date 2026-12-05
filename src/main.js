@@ -28,6 +28,14 @@
       setTimeout(tick,dur[0]);}
   }
 
+  // ---------- landing: Sound Familiar quotes slide in one by one (left, right, left) ----------
+  const famQs=[...document.querySelectorAll('.lp-band .lp-q')];
+  if(famQs.length&&!reduce&&'IntersectionObserver' in window){
+    document.documentElement.classList.add('lp-anim');
+    const famIO=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');famIO.unobserve(e.target);}}),{threshold:.35,rootMargin:'0px 0px -8% 0px'});
+    famQs.forEach(q=>famIO.observe(q));
+  }
+
   // ---------- landing: rotating word in "He learns how you work on ..." ----------
   const rot=$('#lp-rot');
   if(rot&&!reduce){const words=['essays','problem sets','mornings','exam weeks','your 20-minute wall'];let wi=0;
