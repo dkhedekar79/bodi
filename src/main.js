@@ -209,7 +209,7 @@
     free:{name:'Free',price:()=>money(0),per:'',tag:'Waitlist spot'},
     founding:{name:'Founding member',price:()=>money(7),per:'/month for life',tag:'Price rises at launch'},
     pro:{name:'Pro',price:()=>money(12),per:'/month',tag:''},
-    lifetime:{name:'Lifetime',price:()=>money(69.99),per:'one-time',tag:'Unlimited usage, forever (fair use)'}};
+    lifetime:{name:'Lifetime',price:()=>money(69.99),per:'one-time',tag:'Pay once, keep it'}};
   const ICO={
     check:'<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 8.4l2.6 2.6L12 5.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     lock:'<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3.5" y="7" width="9" height="6.5" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M5.5 7V5.2a2.5 2.5 0 015 0V7" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>',
