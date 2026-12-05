@@ -2484,6 +2484,17 @@ body:has(> .nt)::before{background:#12161F}
 /* unslop: hero note is plain text, not a badge pill */
 .nt-note{display:inline-flex;align-items:center;gap:8px;margin:0;font:500 13px/1 var(--mono);letter-spacing:.04em;color:var(--ink2)}
 
+/* ===== Design unslop: real-size laptop, flat buttons, no glows or frosted glass ===== */
+/* Laptop: narrower frame, and the screen UI drawn at roughly real size (smaller em) */
+@media (min-width:900px){
+  .nt-lap{width:min(920px,70vw)}
+  .nt-lap .mbp{--w:76}
+  /* keep Bodi, his speech bubble and the step labels readable on the smaller screen */
+  .nt-lap .mbp-bodi,.nt-lap .mbp-bodi bodi-sprite{width:10.5em!important;height:10.5em!important}
+  .nt-lap .mbp-say{top:1.3em;bottom:auto;right:9.6em;width:max(240px,14.5em);font-size:max(15px,1.4em)}
+  .nt .nt-lap .mbp-steps{font-size:15px}
+}
+
 body{margin:0} img{max-width:100%} :root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}</style>
 </head>
 <body>
