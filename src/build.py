@@ -9,7 +9,7 @@ import os, pathlib, re
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / 'src'
-css = (SRC / 'style.css').read_text(encoding='utf-8') + (SRC / 'extra.css').read_text(encoding='utf-8') + (SRC / 'v6.css').read_text(encoding='utf-8') + (SRC / 'v7.css').read_text(encoding='utf-8') + (SRC / 'v8.css').read_text(encoding='utf-8') + (SRC / 'v9.css').read_text(encoding='utf-8') + (SRC / 'v10.css').read_text(encoding='utf-8') + (SRC / 'v11.css').read_text(encoding='utf-8') + (SRC / 'v12.css').read_text(encoding='utf-8') + (SRC / 'v13.css').read_text(encoding='utf-8') + (SRC / 'v14.css').read_text(encoding='utf-8') + (SRC / 'v15.css').read_text(encoding='utf-8') + (SRC / 'landing.css').read_text(encoding='utf-8')
+css = (SRC / 'style.css').read_text(encoding='utf-8') + (SRC / 'extra.css').read_text(encoding='utf-8') + (SRC / 'v6.css').read_text(encoding='utf-8') + (SRC / 'v7.css').read_text(encoding='utf-8') + (SRC / 'v8.css').read_text(encoding='utf-8') + (SRC / 'v9.css').read_text(encoding='utf-8') + (SRC / 'v10.css').read_text(encoding='utf-8') + (SRC / 'v11.css').read_text(encoding='utf-8') + (SRC / 'v12.css').read_text(encoding='utf-8') + (SRC / 'v13.css').read_text(encoding='utf-8') + (SRC / 'v14.css').read_text(encoding='utf-8') + (SRC / 'v15.css').read_text(encoding='utf-8') + (SRC / 'night.css').read_text(encoding='utf-8')
 body = (SRC / 'body.html').read_text(encoding='utf-8')
 js = (SRC / 'main.js').read_text(encoding='utf-8')
 # The old 3D character (bodi3d.js + Three.js) is kept in src/legacy/ and no longer built in.
@@ -94,7 +94,7 @@ SAVE_SITE = """// ===== CONFIG: paste your Google Apps Script web app URL (or a 
     catch(e){console.error('[Bodi] signup failed',e);return {ok:false,error:'network'};}
   }"""
 
-FONTS = '<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..750&family=Figtree:wght@400..800&family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..700,0..100,0..1;1,9..144,300..700,0..100,0..1&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap">'
+FONTS = '<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..600;1,400..600&family=Inter:wght@400..750&family=Figtree:wght@400..800&family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..700,0..100,0..1;1,9..144,300..700,0..100,0..1&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap">'
 
 artifact = f"""<title>Bodi</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -135,10 +135,9 @@ site = f"""<!doctype html>
 <meta property="og:type" content="website">
 <meta property="og:image" content="og.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#FBF7EF">
+<meta name="theme-color" content="#12161F">
 {FAV}
 {BODI_HEAD}
-{HERO_PRELOAD}
 {FONTS}
 {ANALYTICS}
 <style>{css}

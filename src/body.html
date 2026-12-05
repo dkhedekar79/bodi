@@ -1,426 +1,300 @@
-<div class="lp-page">
+<div class="nt">
 
-<header class="lp-nav">
-  <div class="lp-nav-in">
-    <a class="lp-logo" href="#top"><bodi-sprite moment="brand-avatar" size="34" alt="" loading="eager" still></bodi-sprite>Bodi</a>
-    <nav class="lp-links" aria-label="Sections">
-      <a href="#features">Features</a><a href="#how">How it works</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a>
+<header class="nt-nav">
+  <div class="nt-nav-in">
+    <a class="nt-logo" href="#top"><bodi-sprite moment="brand-avatar" size="30" alt="" loading="eager" still></bodi-sprite>Bodi</a>
+    <nav class="nt-links" aria-label="Sections">
+      <a href="#features">Features</a><a href="#time">Your time</a><a href="#how">How it works</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a>
     </nav>
-    <button class="lp-btn lp-btn-sm js-cta" data-join="free">Join the waitlist</button>
-    <button class="lp-burger" id="burger" aria-label="Menu" aria-expanded="false"><i></i></button>
-    <nav class="lp-menu" id="menu" hidden aria-label="Sections">
-      <a href="#features">Features</a><a href="#how">How it works</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a><a href="waitlist.html">Leaderboard</a>
+    <div class="nt-nav-r">
+      <a class="nt-btn nt-btn-line nt-btn-sm" href="waitlist.html">Leaderboard</a>
+      <button class="nt-btn nt-btn-sm js-cta" data-join="free">Join the waitlist</button>
+      <button class="nt-burger" id="burger" aria-label="Menu" aria-expanded="false"><i></i></button>
+    </div>
+    <nav class="nt-menu" id="menu" hidden aria-label="Sections">
+      <a href="#features">Features</a><a href="#time">Your time</a><a href="#how">How it works</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a><a href="waitlist.html">Leaderboard</a>
     </nav>
   </div>
 </header>
 
 <main id="top">
 
-  <!-- 1. HERO -->
-  <section class="lp-hero" aria-labelledby="hero-h">
-    <div class="lp-hero-bg" aria-hidden="true"></div>
-    <div class="lp-hero-in">
-      <div class="lp-hero-copy">
-        <h1 id="hero-h">The Productivity App That <span class="lp-swash">Actually Works</span></h1>
-        <p class="lp-lead">Bodi is the Chrome extension that gets you doing the work, not just planning it. He sets up your work, times your focus and pulls you back the second you drift.</p>
-        <div class="lp-ctas">
-          <button class="lp-btn lp-btn-lg lp-btn-go js-cta" data-join="free">Join the waitlist <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-          <a class="lp-btn lp-btn-lg lp-btn-soft" href="#features">See how it works <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3.5v9M4 8.5l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+  <!-- HERO -->
+  <section class="nt-hero" aria-labelledby="hero-h">
+    <div class="nt-scene nt-scene-night" aria-hidden="true"></div>
+    <div class="nt-hero-in">
+      <a class="nt-pill" href="#how"><span class="nt-pill-k">New</span><bodi-sprite moment="brand-avatar" size="18" alt="" still></bodi-sprite>Bodi for Chrome, pilot opening soon<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11L11 5M6 5h5v5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      <h1 id="hero-h">
+        <span class="nt-h1-row">Bodi <span class="nt-tile" aria-hidden="true"><bodi-sprite moment="hello" size="96" alt="" loading="eager"></bodi-sprite></span> helps you</span>
+        <span class="nt-h1-row nt-rot-row"><span class="nt-rot" id="nt-rot" aria-live="polite">lock in</span></span>
+      </h1>
+
+      <div class="nt-nudge" id="nt-nudge" aria-label="Example: Bodi notices you have been on YouTube and offers to set up your work">
+        <div class="nt-nudge-top">
+          <span class="nt-nudge-who"><bodi-sprite moment="nudge" size="34" alt="" loading="eager"></bodi-sprite><b>Bodi</b><small>just now</small></span>
+          <span class="nt-nudge-site" id="nt-site"><i class="nt-fav yt"></i><span>youtube.com</span><em id="nt-mins">23 min</em></span>
         </div>
-        <p class="lp-avail">Coming to: <span class="lp-avail-chip"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#0F6E68"/><circle cx="12" cy="12" r="4.2" fill="#fff"/><circle cx="12" cy="12" r="2.8" fill="#FF5A1F"/></svg>Chrome</span><span class="lp-avail-free">Free to join</span></p>
+        <p class="nt-nudge-msg" id="nt-msg">You’ve been on YouTube for 23 minutes. Want me to set up your English essay?</p>
+        <div class="nt-nudge-bot">
+          <span class="nt-icons" aria-hidden="true"><i class="nt-fav yt"></i><i class="nt-fav tt"></i><i class="nt-fav ig"></i><i class="nt-fav rd"></i><i class="nt-fav x"></i><em>+40</em></span>
+          <span class="nt-nudge-acts"><span class="nt-ghost">In 5 min</span><span class="nt-go" id="nt-go">Set it up <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5L12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span>
+        </div>
+        <div class="nt-nudge-done" id="nt-done" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4 8.4l2.6 2.6L12 5.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="nt-done-t">Essay open, outline in, timer on. 45 minutes.</span></div>
+      </div>
+      <p class="nt-hero-note"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 8.4l2.6 2.6L12 5.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Free to join. No card needed.</p>
+      <div class="nt-hero-ctas">
+        <button class="nt-btn nt-btn-lg js-cta" data-join="free">Join the waitlist</button>
+        <a class="nt-btn nt-btn-lg nt-btn-glass" href="#features">See how it works</a>
       </div>
 
-      <div class="lp-hero-art">
+      <div class="nt-float nt-float-r" aria-hidden="true"><span class="nt-float-h"><i class="nt-dot"></i>Lock-in<small>38:12</small></span><b>Biology revision</b><span>Cell transport notes</span></div>
+      <div class="nt-float nt-float-l" aria-hidden="true"><span class="nt-float-h"><i class="nt-fav tt"></i>Blocked<small>till 4:45</small></span><b>tiktok.com</b><span>You asked me to.</span></div>
+    </div>
+    <bodi-sprite class="nt-peek" moment="corner" size="120" alt=""></bodi-sprite>
+  </section>
 
-        <div class="mbp" id="mac" data-scene="0" role="img" aria-label="Demo on a laptop: someone scrolls YouTube Shorts, Bodi says “What are you doing? You’ve got an essay due in 2 hours.”, closes the tab and opens their essay, set up and formatted in Google Docs.">
-          <div class="mbp-lid">
-            <div class="mbp-screen">
-              <span class="mbp-notch"></span>
-              <!-- macOS menu bar -->
-              <div class="mbp-menubar">
-                <span class="mbp-mb-l"><svg class="mbp-apple" viewBox="0 0 14 16"><path d="M11.6 8.5c0-1.9 1.6-2.8 1.6-2.9-.9-1.3-2.2-1.4-2.7-1.5-1.1-.1-2.2.7-2.8.7-.6 0-1.5-.7-2.4-.6C4 4.2 2.9 4.9 2.3 6c-1.3 2.2-.3 5.5.9 7.3.6.9 1.3 1.9 2.3 1.8.9 0 1.3-.6 2.4-.6s1.4.6 2.4.6c1 0 1.6-.9 2.2-1.8.7-1 1-2 1-2.1 0 0-1.9-.8-1.9-2.7zM9.8 2.9c.5-.6.9-1.5.8-2.4-.8 0-1.7.5-2.3 1.2-.5.5-.9 1.4-.8 2.3.9.1 1.8-.4 2.3-1.1z"/></svg><b>Chrome</b><span>File</span><span>Edit</span><span>View</span><span>History</span><span>Bookmarks</span><span>Profiles</span><span>Tab</span><span>Window</span><span>Help</span></span>
-                <span class="mbp-mb-r"><svg viewBox="0 0 16 12"><path d="M8 2.2c2.3 0 4.4.9 6 2.4l1-1C13.1 1.7 10.7.7 8 .7S2.9 1.7 1 3.6l1 1c1.6-1.5 3.7-2.4 6-2.4zm0 3c1.5 0 2.8.6 3.8 1.5l1-1A6.9 6.9 0 008 3.7a6.9 6.9 0 00-4.8 2l1 1C5.2 5.8 6.5 5.2 8 5.2zm0 3c.7 0 1.3.3 1.7.7L8 10.6 6.3 8.9c.4-.4 1-.7 1.7-.7z"/></svg><span class="mbp-batt"><i></i></span><span>Thu 4 Dec</span><span>17:58</span></span>
+  <!-- FEATURES -->
+  <section class="nt-sec" id="features" aria-labelledby="feat-h">
+    <div class="nt-wrap">
+      <div class="nt-head">
+        <h2 id="feat-h">Start with one sentence.</h2>
+        <p>Tell Bodi what you need to do. He opens it, sets it up and stays for the whole block, so starting stops being the hard part.</p>
+      </div>
+      <div class="nt-cards nt-reveal">
+        <article class="nt-card">
+          <div class="nt-card-viz nt-viz-doc" aria-hidden="true">
+            <div class="nt-say"><bodi-sprite moment="setup" size="28" alt=""></bodi-sprite><span>“English essay, intro first”</span></div>
+            <div class="nt-doc">
+              <div class="nt-doc-h"><span class="nt-gdoc"></span><b>English essay</b><em>Formatted</em></div>
+              <small>Maya Chen · ENGL 102 · 4 Dec</small>
+              <b class="nt-doc-t">The Cost of Convenience</b>
+              <span>1. Hook: the 2-minute delivery promise</span>
+              <span>2. Thesis: convenience shifts the cost</span>
+              <i class="nt-ln" style="width:72%"></i>
+            </div>
+          </div>
+          <div class="nt-card-tx"><span class="nt-num">01</span><h3>He sets up your work</h3><p>Name the task and Bodi opens a doc, adds your header, drops in an outline from your notes and puts your cursor on line one.</p></div>
+        </article>
+        <article class="nt-card">
+          <div class="nt-card-viz nt-viz-drift" aria-hidden="true">
+            <div class="nt-mini-tab"><i class="nt-fav yt"></i>youtube.com/shorts<span class="nt-x">×</span></div>
+            <div class="nt-bubble"><bodi-sprite moment="nudge" size="30" alt=""></bodi-sprite><span>That’s YouTube. 18 minutes left on the intro.</span></div>
+            <div class="nt-seg" id="nt-seg"><span class="on">Nudge</span><span>Redirect</span><span>Lock</span></div>
+          </div>
+          <div class="nt-card-tx"><span class="nt-num">02</span><h3>He catches you when you drift</h3><p>Wander off and he notices straight away. First a nudge, then he closes the tab and takes you back. You choose how firm he is.</p></div>
+        </article>
+        <article class="nt-card">
+          <div class="nt-card-viz nt-viz-lock" aria-hidden="true">
+            <div class="nt-orbit">
+              <span class="o1"><i class="nt-fav yt"></i><b>✓</b></span><span class="o2"><i class="nt-fav tt"></i><b>✓</b></span><span class="o3"><i class="nt-fav ig"></i><b>✓</b></span>
+              <span class="o4"><i class="nt-fav rd"></i><b>✓</b></span><span class="o5"><i class="nt-fav x"></i><b>✓</b></span><span class="o6"><i class="nt-fav nf"></i><b>✓</b></span>
+              <div class="nt-orbit-c"><bodi-sprite moment="lock" size="64" alt=""></bodi-sprite><em>Locked till 4:45</em></div>
+            </div>
+          </div>
+          <div class="nt-card-tx"><span class="nt-num">03</span><h3>He locks out your distractions</h3><p>Pick the sites that eat your evenings. During a block they don’t load, and getting back in early means a 60-second wait.</p></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- YOUR TIME (tabs + painted panel) -->
+  <section class="nt-sec nt-time" id="time" aria-labelledby="time-h">
+    <div class="nt-wrap nt-split">
+      <div class="nt-split-l">
+        <h2 id="time-h">See where your time actually goes.</h2>
+        <p class="nt-lead">Lock-ins of 25, 45 or 90 minutes, with breaks called for you. Hover Bodi any time to see how the day is really going.</p>
+        <div class="nt-acc" role="tablist" aria-label="Focus features">
+          <button class="nt-acc-i" role="tab" aria-selected="true" data-p="0"><span>Focus timer <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11L11 5M6 5h5v5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><p>Start a Lock-in in one click. Bodi times it, calls your break and starts the next block when you’re ready.</p></button>
+          <button class="nt-acc-i" role="tab" aria-selected="false" data-p="1"><span>Time locked in <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11L11 5M6 5h5v5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><p>How long you really worked today, how often you drifted and how that compares with last week.</p></button>
+          <button class="nt-acc-i" role="tab" aria-selected="false" data-p="2"><span>Where you drifted <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11L11 5M6 5h5v5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><p>Your biggest distractions, ranked by minutes, so you know exactly what to lock next time.</p></button>
+          <button class="nt-acc-i" role="tab" aria-selected="false" data-p="3"><span>Streaks <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11L11 5M6 5h5v5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><p>Finish a block a day to keep your streak. Small wins, counted, so the habit sticks.</p></button>
+        </div>
+      </div>
+      <div class="nt-split-r">
+        <div class="nt-panel">
+          <div class="nt-scene nt-scene-dusk" aria-hidden="true"></div>
+          <div class="nt-app" aria-live="polite">
+            <div class="nt-app-side"><span class="nt-app-brand"><bodi-sprite moment="brand-avatar" size="20" alt="" still></bodi-sprite>Bodi</span><span class="on">Today</span><span>Lock-ins</span><span>Blocked sites</span><span>Stakes</span><span>Settings</span></div>
+            <div class="nt-app-main">
+              <div class="nt-pv on" data-pv="0">
+                <div class="nt-ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" class="tr"/><circle cx="60" cy="60" r="52" class="fg" pathLength="100"/></svg><div><b>38:12</b><small>left in Lock-in</small></div></div>
+                <div class="nt-app-row"><span class="nt-tag">Biology revision</span><span class="nt-tag dim">Break at 45:00</span></div>
+                <div class="nt-blocks"><span class="d"></span><span class="d"></span><span class="n"></span><span></span></div>
+                <small class="nt-app-k">Block 3 of 4 today</small>
               </div>
-              <!-- Chrome window -->
-              <div class="mbp-chrome">
-                <div class="cr-tabs">
-                  <span class="cr-lights"><i></i><i></i><i></i></span>
-                  <span class="cr-tab cr-tab-yt"><svg class="cr-fav" viewBox="0 0 20 14"><rect width="20" height="14" rx="4" fill="#FF0033"/><path d="M8 4l5 3-5 3z" fill="#fff"/></svg><span>(12) YouTube Shorts</span><i class="cr-x">×</i></span>
-                  <span class="cr-tab cr-tab-doc"><svg class="cr-fav" viewBox="0 0 14 18"><path d="M0 1.5A1.5 1.5 0 011.5 0H9l5 5v11.5a1.5 1.5 0 01-1.5 1.5h-11A1.5 1.5 0 010 16.5z" fill="#4285F4"/><path d="M9 0l5 5H10.5A1.5 1.5 0 019 3.5z" fill="#A1C2FA"/><path d="M3.5 9h7M3.5 11.5h7M3.5 14h4.5" stroke="#fff" stroke-width="1.2"/></svg><span>English essay - Google Docs</span><i class="cr-x">×</i></span>
-                  <span class="cr-tab cr-tab-bg"><svg class="cr-fav" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7.5" fill="#E8EAED"/><path d="M8 3.5v9M3.5 8h9" stroke="#80868B" stroke-width="1.4"/></svg><span>Canvas: ENGL 102</span></span>
-                  <span class="cr-plus">+</span>
-                </div>
-                <div class="cr-bar"><i class="cr-load" aria-hidden="true"></i>
-                  <span class="cr-nav"><svg viewBox="0 0 16 16"><path d="M10 3L5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><svg viewBox="0 0 16 16" class="dim"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><svg viewBox="0 0 16 16"><path d="M13 8a5 5 0 11-1.5-3.6M13 2.5V5h-2.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-                  <span class="cr-omni"><svg viewBox="0 0 16 16"><path d="M3 5.5h10M3 10.5h10M5.5 3v10M10.5 3v10" stroke="currentColor" stroke-width="1.3" opacity=".0"/><path d="M4 6.5h6M6 9.5h6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="11.5" cy="6.5" r="1.6" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="4.5" cy="9.5" r="1.6" fill="none" stroke="currentColor" stroke-width="1.3"/></svg><span class="cr-url cr-url-yt"><b>youtube.com</b>/shorts/xK2p9QmL0aE</span><span class="cr-url cr-url-doc"><b>docs.google.com</b>/document/d/1Fq8…/edit</span><svg class="cr-star" viewBox="0 0 16 16"><path d="M8 1.8l1.9 3.9 4.3.6-3.1 3 .7 4.3L8 11.6l-3.8 2 .7-4.3-3.1-3 4.3-.6z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg></span>
-                  <span class="cr-ext"><span class="cr-bodi"><bodi-sprite moment="brand-avatar" size="20" alt="" still loading="eager"></bodi-sprite><em>1:58</em></span><svg viewBox="0 0 16 16"><path d="M6.5 2.5h3v2a1 1 0 002 0h1.5v3h-2a1 1 0 000 2h2v3h-3v-2a1 1 0 00-2 0v2h-3v-3h2a1 1 0 000-2h-2v-3h1.5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg><span class="cr-avatar">M</span><svg viewBox="0 0 16 16"><circle cx="8" cy="3.5" r="1.3"/><circle cx="8" cy="8" r="1.3"/><circle cx="8" cy="12.5" r="1.3"/></svg></span>
-                </div>
-
-                <div class="cr-view"><svg class="mbp-cur" viewBox="0 0 17 24" aria-hidden="true"><path d="M1.5 1.5v18.2l4.6-4.3 3 6.9 3.3-1.4-3-6.8 6.3-.3z" fill="#111" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>
-                  <!-- YouTube Shorts page -->
-                  <div class="ytx">
-                    <div class="ytx-top">
-                      <span class="ytx-burger"><i></i><i></i><i></i></span>
-                      <span class="ytx-logo"><svg viewBox="0 0 20 14"><rect width="20" height="14" rx="4" fill="#FF0033"/><path d="M8 4l5 3-5 3z" fill="#fff"/></svg>YouTube<sup>GB</sup></span>
-                      <span class="ytx-search"><span>Search</span><i><svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10.5 10.5L14 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></i></span>
-                      <span class="ytx-me">M</span>
-                    </div>
-                    <div class="ytx-side"><span><i class="h"></i>Home</span><span class="on"><i class="s"></i>Shorts</span><span><i class="u"></i>Subscriptions</span><span><i class="y"></i>You</span></div>
-                    <div class="ytx-stage">
-                      <div class="ytx-feed">
-                        <div class="ytx-short sh1"><div class="ytx-art"><span class="ytx-cap">wait for the ending 😭</span></div><div class="ytx-meta"><span class="ytx-ch"><i style="background:#F4A261"></i>@dailyclips<b>Subscribe</b></span><p>he really did that in front of everyone #fyp</p><small>♫ original sound · dailyclips</small></div></div>
-                        <div class="ytx-short sh2"><div class="ytx-art"><span class="ytx-cap">POV: it’s 3am and you’re still here</span></div><div class="ytx-meta"><span class="ytx-ch"><i style="background:#9B5DE5"></i>@relatable.mp4<b>Subscribe</b></span><p>tag someone who does this every night</p><small>♫ sad lofi · beatsbyk</small></div></div>
-                        <div class="ytx-short sh3"><div class="ytx-art"><span class="ytx-cap">I tried the viral 5-minute pasta</span></div><div class="ytx-meta"><span class="ytx-ch"><i style="background:#2A9D8F"></i>@cookwithtom<b>Subscribe</b></span><p>honestly better than I expected</p><small>♫ cooking vibes · tomsounds</small></div></div>
-                        <div class="ytx-short sh1"><div class="ytx-art"><span class="ytx-cap">wait for the ending 😭</span></div><div class="ytx-meta"><span class="ytx-ch"><i style="background:#F4A261"></i>@dailyclips<b>Subscribe</b></span><p>he really did that in front of everyone #fyp</p><small>♫ original sound · dailyclips</small></div></div>
-                      </div>
-                      <div class="ytx-rail"><span><i class="l"></i>1.2M</span><span><i class="d"></i>Dislike</span><span><i class="c"></i>4,312</span><span><i class="sh"></i>Share</span></div>
-                    </div>
-                  </div>
-
-                  <!-- Google Docs -->
-                  <div class="gdx">
-                    <div class="gdx-head">
-                      <svg class="gdx-ic" viewBox="0 0 14 18"><path d="M0 1.5A1.5 1.5 0 011.5 0H9l5 5v11.5a1.5 1.5 0 01-1.5 1.5h-11A1.5 1.5 0 010 16.5z" fill="#4285F4"/><path d="M9 0l5 5H10.5A1.5 1.5 0 019 3.5z" fill="#A1C2FA"/><path d="M3.5 9h7M3.5 11.5h7M3.5 14h4.5" stroke="#fff" stroke-width="1.2"/></svg>
-                      <div class="gdx-tt"><b>English essay</b><span>File&nbsp; Edit&nbsp; View&nbsp; Insert&nbsp; Format&nbsp; Tools&nbsp; Extensions&nbsp; Help</span></div>
-                      <span class="gdx-share">Share</span><span class="gdx-av">M</span>
-                    </div>
-                    <div class="gdx-tools"><span>↶</span><span>↷</span><span class="sep"></span><span>100%</span><span class="sep"></span><span>Normal text ▾</span><span class="sep"></span><span>Times New Roman ▾</span><span class="sep"></span><span>− 12 +</span><span class="sep"></span><b>B</b><i>I</i><u>U</u><span class="sep"></span><span>≡</span></div>
-                    <div class="gdx-ruler"></div>
-                    <div class="gdx-canvas">
-                      <div class="gdx-page">
-                        <div class="g1 gdx-mla"><span>Maya Chen</span><span>Professor Alvarez</span><span>ENGL 102</span><span>4 December 2026</span></div>
-                        <p class="g2 gdx-title">The Cost of Convenience</p>
-                        <p class="g3 gdx-p">Two-minute delivery feels like magic, but someone is always running to make it happen. <span class="gdx-caret"></span></p>
-                        <div class="g4 gdx-ol"><b>Outline from your notes</b><span>1. Hook: the 2-minute delivery promise</span><span>2. Thesis: convenience shifts the cost onto workers</span><span>3. Body: wages · packaging waste · counterargument</span></div>
-                      </div>
-                    </div>
-                  </div>
-
-                  <!-- Bodi, chilling in the corner the whole time -->
-                  <div class="mbp-bodi">
-                    <div class="mbp-say s1"><p>What are you doing? You’ve got an essay due in 2 hours.</p><div class="mbp-say-b"><span class="ok">Ok ok, back</span><span>5 more min</span></div></div>
-                    <div class="mbp-say s2"><p>Closed it. Opening your essay.</p></div>
-                    <div class="mbp-say s3"><p>Doc’s ready. Intro first. I’ll keep watch.</p></div>
-                    <bodi-sprite moment="break" size="96" alt="" loading="eager"></bodi-sprite>
-                  </div>
-                </div>
+              <div class="nt-pv" data-pv="1">
+                <div class="nt-stats"><div><b>2h 10m</b><span>Locked in</span></div><div><b>24m</b><span>Off task</span></div><div><b>6</b><span>Times you drifted</span></div><div><b>+38%</b><span>vs last week</span></div></div>
+                <div class="nt-bars" aria-hidden="true"><span style="height:46%"><i>M</i></span><span style="height:62%"><i>T</i></span><span style="height:55%"><i>W</i></span><span class="pk" style="height:92%"><i>T</i></span><span style="height:74%"><i>F</i></span><span style="height:30%"><i>S</i></span><span style="height:22%"><i>S</i></span></div>
               </div>
-              <span class="mbp-glare"></span>
+              <div class="nt-pv" data-pv="2">
+                <b class="nt-app-h">Where you drifted today</b>
+                <div class="nt-where"><div><span><i class="nt-fav yt"></i>YouTube</span><em style="width:100%"></em><small>12m</small></div><div><span><i class="nt-fav rd"></i>Reddit</span><em style="width:62%"></em><small>8m</small></div><div><span><i class="nt-fav ig"></i>Instagram</span><em style="width:34%"></em><small>4m</small></div></div>
+                <p class="nt-app-tip"><bodi-sprite moment="ai-thinking" size="26" alt=""></bodi-sprite>Lock YouTube tomorrow? It took half your drift time.</p>
+              </div>
+              <div class="nt-pv" data-pv="3">
+                <div class="nt-streak"><bodi-sprite moment="streak" size="84" alt=""></bodi-sprite><div><b>5 days</b><span>Your best streak yet</span></div></div>
+                <div class="nt-week"><span class="d">M</span><span class="d">T</span><span class="d">W</span><span class="d">T</span><span class="d">F</span><span class="t">S</span><span>S</span></div>
+              </div>
             </div>
           </div>
-          <div class="mbp-base"><i></i></div>
-          <span class="mbp-shadow"></span>
-          <ol class="mbp-steps" aria-hidden="true"><li>Scrolling Shorts</li><li>Bodi steps in</li><li>Tab closed</li><li>Essay set up</li></ol>
         </div>
-      </div>
-    </div>
-
-    <!-- logo-style strip, like a press bar -->
-    <div class="lp-strip" aria-label="Where Bodi works">
-      <div class="lp-strip-row">
-        <span class="lp-strip-k">Keeps you off</span>
-        <div class="lp-strip-track"><div class="lp-strip-move">
-          <span class="lp-wm">YouTube Shorts</span><span class="lp-wm">TikTok</span><span class="lp-wm">Instagram</span><span class="lp-wm">Reddit</span><span class="lp-wm">X</span><span class="lp-wm">Netflix</span>
-          <span class="lp-wm">YouTube Shorts</span><span class="lp-wm">TikTok</span><span class="lp-wm">Instagram</span><span class="lp-wm">Reddit</span><span class="lp-wm">X</span><span class="lp-wm">Netflix</span>
-        </div></div>
       </div>
     </div>
   </section>
 
-  <!-- 2. FEATURES -->
-  <section class="lp-sec lp-feats" id="features" aria-labelledby="feat-h">
-    <div class="lp-head">
-      <span class="lp-eyebrow">What Bodi does</span>
-      <h2 id="feat-h">Less Planning, More Done</h2>
-      <p>Other apps give you a list and leave. Bodi stays for the whole block: he starts it with you, keeps you on it and shows you where your time actually went.</p>
+  <!-- HOW IT WORKS -->
+  <section class="nt-sec" id="how" aria-labelledby="how-h">
+    <div class="nt-wrap">
+      <div class="nt-head nt-head-c">
+        <h2 id="how-h">Three steps, then he runs quietly.</h2>
+        <p>No willpower needed. Bodi lives in your browser and only steps in when it matters.</p>
+      </div>
+      <ol class="nt-steps nt-reveal">
+        <li><span class="nt-step-n">1</span><bodi-sprite moment="hello" size="96" alt=""></bodi-sprite><h3>Add Bodi to Chrome</h3><p>Install the extension and pick the sites that pull you off track. Takes about a minute.</p></li>
+        <li><span class="nt-step-n">2</span><bodi-sprite moment="setup" size="96" alt=""></bodi-sprite><h3>Start a Lock-in</h3><p>Say what you’re doing. Bodi opens your work, sets it up and starts the clock.</p></li>
+        <li><span class="nt-step-n">3</span><bodi-sprite moment="block-done" size="96" alt=""></bodi-sprite><h3>Actually finish it</h3><p>He steps in when you drift, calls your breaks and counts your streak. Every action can be undone.</p></li>
+      </ol>
     </div>
-
-    <div class="lp-bento">
-      <article class="lp-bx mint wide">
-        <div class="lp-bx-tx">
-          <span class="lp-num">01</span>
-          <h3>He sets up your work for you</h3>
-          <p>Say “biology revision” and Bodi opens a new doc, adds your header, formats it, drops in an outline from your notes and puts your cursor on line one. No blank page, no stalling.</p>
-          <ul class="lp-mini"><li>Google Docs, formatted</li><li>Sources opened in a tab group</li><li>Everything else closed (with undo)</li></ul>
-        </div>
-        <div class="lp-bx-viz" aria-hidden="true">
-          <div class="lp-vdoc">
-            <div class="lp-vdoc-h"><span class="lp-gdoc-ic"></span><b>English essay</b><span class="lp-pill">Formatted</span></div>
-            <div class="lp-vdoc-p"><small>Maya Chen · ENGL 102 · 4 Dec</small><b>The Cost of Convenience</b><span>1. Hook: the 2-minute delivery promise</span><span>2. Thesis: convenience shifts the cost</span><span>3. Body · counterargument</span><i class="ln" style="width:70%"></i></div>
-          </div>
-          <bodi-sprite class="lp-bx-bodi" moment="setup" size="130" alt=""></bodi-sprite>
-        </div>
-      </article>
-
-      <article class="lp-bx peach">
-        <div class="lp-bx-tx">
-          <span class="lp-num">02</span>
-          <h3>He catches you when you drift</h3>
-          <p>Wander off to YouTube and he notices straight away. First a nudge, then he closes the tab and takes you back. You choose how firm he is.</p>
-        </div>
-        <div class="lp-bx-viz" aria-hidden="true">
-          <div class="lp-mw">
-            <div class="lp-mw-bar"><span class="lp-dots"><i></i><i></i><i></i></span><span class="lp-tab"><i style="background:#4C8BF5"></i>Essay</span><span class="lp-tab on lp-yt" id="yt"><i style="background:#E33"></i>youtube.com<span class="lk">🔒</span></span></div>
-            <div class="lp-mw-body"><i class="ln"></i><i class="ln" style="width:70%"></i></div>
-            <div class="lp-mw-say"><span class="lp-say" id="say1">That’s YouTube. 18 minutes left on the intro.</span><bodi-sprite moment="nudge" size="80" alt=""></bodi-sprite></div>
-          </div>
-          <div class="lp-seg" id="seg"><span class="pill-bg"></span><span class="on">Nudge</span><span>Redirect</span><span>Lock</span></div>
-        </div>
-      </article>
-
-      <article class="lp-bx butter">
-        <div class="lp-bx-tx">
-          <span class="lp-num">03</span>
-          <h3>He locks you out of your distractions</h3>
-          <p>Pick the sites that eat your evenings. During a block they don’t load. Want back in early? There’s a 60-second wait, which is usually long enough to change your mind.</p>
-        </div>
-        <div class="lp-bx-viz" aria-hidden="true">
-          <div class="lp-vlock">
-            <div class="lp-vlock-top"><bodi-sprite moment="lock" size="64" alt=""></bodi-sprite><div><b>Locked till 4:45</b><small>You asked me to.</small></div></div>
-            <div class="lp-vblock"><span><i style="background:#E33"></i>youtube.com/shorts<b>Locked</b></span><span><i style="background:#111"></i>tiktok.com<b>Locked</b></span><span><i style="background:#C13584"></i>instagram.com<b>Locked</b></span><span><i style="background:#FF4500"></i>reddit.com<b>Locked</b></span></div>
-            <div class="lp-vlock-cool"><span>Unlock early</span><em><i></i></em><b>0:42</b></div>
-          </div>
-        </div>
-      </article>
-
-      <article class="lp-bx sky wide">
-        <div class="lp-bx-tx">
-          <span class="lp-num">04</span>
-          <h3>He times your focus and shows you where it went</h3>
-          <p>Lock-ins of 25, 45 or 90 minutes, with breaks called for you. Hover Bodi to see how long you’ve actually worked today, how often you drifted and which sites pulled you away.</p>
-          <ul class="lp-mini"><li>Focus timer with breaks</li><li>Time locked in vs off task</li><li>Your biggest distractions, ranked</li></ul>
-        </div>
-        <div class="lp-bx-viz" aria-hidden="true">
-          <div class="lp-vstats">
-            <div class="lp-vstats-top">
-              <div class="lp-ring"><div><b>18:42</b><small>Lock-in</small></div></div>
-              <div class="lp-vstats-g"><div><b>2h 10m</b><span>Locked in today</span></div><div><b>24m</b><span>Off task</span></div><div><b>6</b><span>Times you drifted</span></div><div><b>3 days</b><span>Streak</span></div></div>
-            </div>
-            <div class="lp-vstats-where"><b>Where you drifted</b>
-              <div><span>YouTube</span><em style="width:100%;background:#E33"></em><small>12m</small></div>
-              <div><span>Reddit</span><em style="width:62%;background:#FF4500"></em><small>8m</small></div>
-              <div><span>Instagram</span><em style="width:34%;background:#C13584"></em><small>4m</small></div>
-            </div>
-          </div>
-        </div>
-      </article>
-    </div>
-
   </section>
 
-  <!-- 4. HOW IT WORKS -->
-  <section class="lp-sec lp-how" id="how" aria-labelledby="how-h">
-    <div class="lp-head">
-      <h2 id="how-h">How Bodi works</h2>
-      <p>No willpower needed. Three steps, then he runs quietly in your browser.</p>
-      <button class="lp-btn js-cta" data-join="free">Get early access</button>
+  <!-- LEARNS + STAKES -->
+  <section class="nt-sec" aria-labelledby="learn-h">
+    <div class="nt-wrap">
+      <div class="nt-head">
+        <h2 id="learn-h">He learns you. You set the stakes.</h2>
+        <p>Bodi works out how you really work and plans around it. Want extra pressure? Put something on the line before a block.</p>
+      </div>
+      <div class="nt-duo nt-reveal">
+        <article class="nt-card nt-learn">
+          <div class="nt-card-tx"><h3>He learns how you work on <span class="nt-rot2" id="lp-rot">essays</span></h3><p>How long things really take you, when in a block you usually drift, which days you do your best work. Then he adjusts the plan.</p></div>
+          <div class="nt-pats">
+            <div class="nt-pat"><span class="nt-pat-k">Pattern</span><p><em>2.5×</em> longer than you plan</p><small>So he books 2.5 hours, not 1.</small>
+              <div class="nt-pb"><span>Planned</span><i style="width:36%"></i></div><div class="nt-pb a"><span>Actual</span><i style="width:90%"></i></div></div>
+            <div class="nt-pat"><span class="nt-pat-k">Pattern</span><p>You drift about <em>20 min</em> in</p><small>So he checks in at 18 minutes.</small>
+              <svg class="nt-drift" viewBox="0 0 250 92" aria-hidden="true"><rect x="96" y="6" width="22" height="70" rx="6" class="z"/><path d="M8 26 C56 26 82 26 104 44 S156 70 242 72" class="a"/><path d="M8 26 C56 26 82 26 96 30 C108 34 120 38 134 32 S196 22 242 22" class="b"/><circle cx="98" cy="30" r="5" class="p"/><text x="98" y="90" text-anchor="middle">18 min</text></svg></div>
+          </div>
+        </article>
+        <article class="nt-card nt-stakes lp-ls">
+          <div class="nt-card-tx"><span class="nt-tagline">Optional</span><h3>Put something on the line</h3><p>Bet on yourself before a block. Finish it and nothing happens. Skip it, and Bodi follows through.</p></div>
+          <span class="nt-pick-k" id="lp-pick-k">What goes on the line?</span>
+          <div class="nt-pick" role="radiogroup" aria-labelledby="lp-pick-k">
+            <button type="button" role="radio" class="lp-opt" data-k="streak" aria-checked="false" tabindex="-1"><b>Your streak</b><small>Resets if you skip</small></button>
+            <button type="button" role="radio" class="lp-opt" data-k="friend" aria-checked="true" tabindex="0"><b>A friend</b><small>Bodi texts them</small></button>
+            <button type="button" role="radio" class="lp-opt" data-k="app" aria-checked="false" tabindex="-1"><b>An app</b><small>Locked for a day</small></button>
+            <button type="button" role="radio" class="lp-opt" data-k="money" aria-checked="false" tabindex="-1"><b>Money</b><small>£5 to charity</small></button>
+          </div>
+          <div class="nt-slip" aria-live="polite">
+            <div class="nt-slip-top"><span><small>Tonight</small><b>Essay block, 45 minutes</b></span><em>8:00 pm</em></div>
+            <div class="nt-slip-bot"><small>If you skip</small><p id="lp-slip-txt">Sam gets a text from Bodi.</p></div>
+          </div>
+        </article>
+      </div>
+      <ul class="nt-ticks"><li>Only sees the tabs you allow</li><li>Keeps short notes, never recordings</li><li>Every action can be undone</li></ul>
     </div>
-    <ol class="lp-steps">
-      <li class="mint"><bodi-sprite moment="hello" size="120" alt=""></bodi-sprite><span class="lp-k">Step 1</span><h3>Add Bodi to Chrome</h3><p>Install the extension and pick the sites that pull you off track. Takes about a minute.</p></li>
-      <li class="butter"><bodi-sprite moment="setup" size="120" alt=""></bodi-sprite><span class="lp-k">Step 2</span><h3>Start a Lock-in</h3><p>Say what you’re doing. Bodi opens your work, sets it up and starts the clock.</p></li>
-      <li class="sky"><bodi-sprite moment="block-done" size="120" alt=""></bodi-sprite><span class="lp-k">Step 3</span><h3>Actually finish it</h3><p>He steps in when you drift, calls your breaks and counts your streak. Every action can be undone.</p></li>
-    </ol>
   </section>
 
-  <!-- 5. LEARNS YOU + STAKES -->
-  <section class="lp-sec lp-ls" aria-labelledby="learn-h">
-    <div class="lp-head">
-      <span class="lp-eyebrow">Gets better every week</span>
-      <h2 id="learn-h">He Learns You. You Set the Stakes.</h2>
-      <p>Bodi works out how you really work, then plans around it. And if you want extra pressure, put something on the line before a block.</p>
-    </div>
-
-    <div class="lp-ls-grid">
-      <!-- learns -->
-      <article class="lp-ls-card lp-ls-learn">
-        <div class="lp-ls-tx">
-          <h3>He learns how you work on <span class="lp-rot" id="lp-rot">essays</span></h3>
-          <p>He notices how long things really take you, when in a block you usually drift and which days you do your best work. Then he adjusts the plan, so the next block goes better than the last.</p>
-        </div>
-        <div class="lp-ls-viz">
-          <figure class="lp-fig lp-fig-week">
-            <figcaption><b>Your focus this week</b><span class="lp-delta">+38% vs last week</span></figcaption>
-            <svg class="lp-wk" viewBox="0 0 560 200" role="presentation" focusable="false">
-<defs><linearGradient id="wkg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#0F6E68" stop-opacity=".30"/><stop offset="1" stop-color="#0F6E68" stop-opacity="0"/></linearGradient></defs>
-<line x1="30" x2="540" y1="170" y2="170" class="g"/><text x="22" y="174" text-anchor="end" class="ax">0h</text><line x1="30" x2="540" y1="126" y2="126" class="g"/><text x="22" y="130" text-anchor="end" class="ax">1h</text><line x1="30" x2="540" y1="82" y2="82" class="g"/><text x="22" y="86" text-anchor="end" class="ax">2h</text><line x1="30" x2="540" y1="38" y2="38" class="g"/><text x="22" y="42" text-anchor="end" class="ax">3h</text>
-<path d="M44.0 108.4 C57.0 103.3 96.0 80.5 122.0 77.6 C148.0 74.7 174.0 97.8 200.0 90.8 C226.0 83.8 252.0 40.2 278.0 35.8 C304.0 31.4 330.0 49.4 356.0 64.4 C382.0 79.4 408.0 112.8 434.0 126.0 C460.0 139.2 499.0 140.7 512.0 143.6 L512.0 170 L44.0 170 Z" fill="url(#wkg)" class="ar"/>
-<path d="M44.0 108.4 C57.0 103.3 96.0 80.5 122.0 77.6 C148.0 74.7 174.0 97.8 200.0 90.8 C226.0 83.8 252.0 40.2 278.0 35.8 C304.0 31.4 330.0 49.4 356.0 64.4 C382.0 79.4 408.0 112.8 434.0 126.0 C460.0 139.2 499.0 140.7 512.0 143.6" class="ln" pathLength="1"/>
-<line x1="278.0" x2="278.0" y1="43.8" y2="170" class="pkl"/>
-<circle cx="44.0" cy="108.4" r="3.5" class="dt"/><circle cx="122.0" cy="77.6" r="3.5" class="dt"/><circle cx="200.0" cy="90.8" r="3.5" class="dt"/><circle cx="278.0" cy="35.8" r="5.5" class="dp"/><circle cx="356.0" cy="64.4" r="3.5" class="dt"/><circle cx="434.0" cy="126.0" r="3.5" class="dt"/><circle cx="512.0" cy="143.6" r="3.5" class="dt"/>
-<g class="tip" transform="translate(220.0 -8.2)"><rect width="116" height="30" rx="15"/><text x="58" y="19.5" text-anchor="middle">Thu · 3h 03m</text></g>
-<text x="44" y="192" text-anchor="middle" class="ax">M</text><text x="122" y="192" text-anchor="middle" class="ax">T</text><text x="200" y="192" text-anchor="middle" class="ax">W</text><text x="278" y="192" text-anchor="middle" class="ax pk">T</text><text x="356" y="192" text-anchor="middle" class="ax">F</text><text x="434" y="192" text-anchor="middle" class="ax">S</text><text x="512" y="192" text-anchor="middle" class="ax">S</text>
-</svg>
-          </figure>
-          <div class="lp-fig lp-fig-pat">
-            <span class="lp-ins2-k">Pattern</span>
-            <p class="lp-big"><em>2.5×</em> longer than you plan</p>
-            <p class="lp-sub">Your last four tasks, planned against actual.</p>
-            <svg class="lp-db" viewBox="0 0 250 132" role="presentation" focusable="false"><text x="0" y="22" class="rl">Essay</text><line x1="106" x2="176" y1="18" y2="18" class="cn"/><circle cx="106" cy="18" r="5" class="dpl"/><circle cx="176" cy="18" r="5.5" class="dac"/><text x="0" y="48" class="rl">Lab report</text><line x1="84" x2="119" y1="44" y2="44" class="cn"/><circle cx="84" cy="44" r="5" class="dpl"/><circle cx="119" cy="44" r="5.5" class="dac"/><text x="0" y="74" class="rl">Reading</text><line x1="128" x2="212" y1="70" y2="70" class="cn"/><circle cx="128" cy="70" r="5" class="dpl"/><circle cx="212" cy="70" r="5.5" class="dac"/><text x="0" y="100" class="rl">Essay</text><line x1="106" x2="168" y1="96" y2="96" class="cn"/><circle cx="106" cy="96" r="5" class="dpl"/><circle cx="168" cy="96" r="5.5" class="dac"/><text x="62" y="124" text-anchor="middle" class="ax">0h</text><text x="106" y="124" text-anchor="middle" class="ax">1h</text><text x="150" y="124" text-anchor="middle" class="ax">2h</text><text x="194" y="124" text-anchor="middle" class="ax">3h</text><text x="238" y="124" text-anchor="middle" class="ax">4h</text></svg>
-            <div class="lp-leg"><span><i class="kp"></i>Planned</span><span><i class="ka"></i>Actual</span></div>
-            <small class="lp-so">So he books 2.5 hours, not 1.</small>
-          </div>
-          <div class="lp-fig lp-fig-pat">
-            <span class="lp-ins2-k">Pattern</span>
-            <p class="lp-big">You drift about <em>20 min</em> in</p>
-            <p class="lp-sub">Attention across a 45-minute block.</p>
-            <svg class="lp-dr" viewBox="0 0 250 120" role="presentation" focusable="false">
-<line x1="12" x2="240" y1="96" y2="96" class="g"/>
-<rect x="104" y="14" width="22" height="82" rx="6" class="zone"/>
-<path d="M12 34 C60 34 86 34 108 54 S160 84 240 86" class="nobodi"/>
-<path d="M12 34 C60 34 86 34 100 38 C112 42 124 46 138 40 S200 30 240 30" class="withbodi" pathLength="1"/>
-<line x1="102" x2="102" y1="10" y2="96" class="chk"/>
-<circle cx="102" cy="38" r="5.5" class="pin"/>
-<text x="12" y="112" class="ax">0</text><text x="102" y="112" text-anchor="middle" class="ax">18 min</text><text x="240" y="112" text-anchor="end" class="ax">45</text>
-<text x="238" y="68" text-anchor="end" class="lb o">without a check-in</text>
-<text x="238" y="22" text-anchor="end" class="lb t">with Bodi</text>
-</svg>
-            <small class="lp-so">So he checks in at 18 minutes.</small>
-          </div>
-        </div>
-      </article>
-
-      <!-- stakes -->
-      <article class="lp-ls-card lp-ls-stakes">
-        <bodi-sprite class="lp-ls-bodi" moment="lock" size="120" alt=""></bodi-sprite>
-        <div class="lp-ls-tx">
-          <span class="lp-ls-tag">Optional</span>
-          <h3>Put something on the line</h3>
-          <p>Bet on yourself before a block. Finish it and nothing happens. Skip it, and Bodi follows through.</p>
-        </div>
-        <span class="lp-pick-k" id="lp-pick-k">What goes on the line?</span>
-        <div class="lp-pick" role="radiogroup" aria-labelledby="lp-pick-k"><button type="button" role="radio" class="lp-opt" data-k="streak" aria-checked="false" tabindex="-1"><span class="lp-opt-ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3.2c.9 3.3 5.3 5.2 5.3 10a5.3 5.3 0 0 1-10.6 0c0-2.1 1-3.4 2.2-4.3.2 1.4.9 2.2 1.8 2.5C10.5 8.7 11 6 12 3.2z"/></svg></span><span class="lp-opt-t"><b>Your streak</b><small>Resets if you skip</small></span><span class="lp-opt-ck" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3.5 8.4l3 3 6-6.4"/></svg></span></button><button type="button" role="radio" class="lp-opt" data-k="friend" aria-checked="true" tabindex="0"><span class="lp-opt-ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.2 6.8A2.6 2.6 0 0 1 6.8 4.2h10.4a2.6 2.6 0 0 1 2.6 2.6v6.6a2.6 2.6 0 0 1-2.6 2.6h-5.6l-4.2 3.4v-3.4h-.6a2.6 2.6 0 0 1-2.6-2.6z"/><path d="M8.5 9.6h7M8.5 12.4h4.2"/></svg></span><span class="lp-opt-t"><b>A friend</b><small>Gets a text</small></span><span class="lp-opt-ck" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3.5 8.4l3 3 6-6.4"/></svg></span></button><button type="button" role="radio" class="lp-opt" data-k="app" aria-checked="false" tabindex="-1"><span class="lp-opt-ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="10.5" width="14" height="9.5" rx="2.6"/><path d="M8.2 10.5V8a3.8 3.8 0 0 1 7.6 0v2.5"/><path d="M12 14.4v2.2"/></svg></span><span class="lp-opt-t"><b>An app</b><small>Locked for a day</small></span><span class="lp-opt-ck" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3.5 8.4l3 3 6-6.4"/></svg></span></button><button type="button" role="radio" class="lp-opt" data-k="money" aria-checked="false" tabindex="-1"><span class="lp-opt-ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.2"/><path d="M14.6 8.9c-.5-.7-1.4-1.1-2.5-1.1-1.5 0-2.5.9-2.5 2.2 0 1.1.5 1.7 1.2 2.6.5.7.8 1.4.6 2.4-.1.6-.5 1.1-1.1 1.4h5.3M8.6 12.4h4.6"/></svg></span><span class="lp-opt-t"><b>Money</b><small>Goes to charity</small></span><span class="lp-opt-ck" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3.5 8.4l3 3 6-6.4"/></svg></span></button></div>
-        <div class="lp-slip" id="lp-slip" aria-live="polite">
-          <div class="lp-slip-top"><div><span class="lp-slip-k">Tonight</span><b>Essay block, 45 minutes</b></div><span class="lp-slip-t">8:00 pm</span></div>
-          <div class="lp-slip-track" aria-hidden="true"><i></i></div>
-          <div class="lp-slip-ms" aria-hidden="true"><span>8:00 Start</span><span>8:18 Bodi checks in</span><span>8:45 Done</span></div>
-          <div class="lp-slip-cut" aria-hidden="true"></div>
-          <div class="lp-slip-bot"><span class="lp-slip-k">If you skip</span><p id="lp-slip-txt">Sam gets a text from Bodi.</p><small>Finish it and nothing happens.</small></div>
-        </div>
-      </article>
-    </div>
-    <ul class="lp-ticks lp-ls-ticks"><li>Only sees the tabs you allow</li><li>Keeps short notes, never recordings</li><li>Every action can be undone</li></ul>
-  </section>
-
-  <!-- 6. SOUND FAMILIAR -->
-  <section class="lp-band" aria-labelledby="fam-h">
-    <div class="lp-band-in">
-      <div class="lp-band-head">
-        <h2 id="fam-h">Sound Familiar?</h2>
+  <!-- SOUND FAMILIAR -->
+  <section class="nt-sec nt-fam" aria-labelledby="fam-h">
+    <div class="nt-wrap">
+      <div class="nt-head nt-head-c">
+        <h2 id="fam-h">Sound familiar?</h2>
         <p>Bodi is built for the moments every other app ignores.</p>
-        <button class="lp-btn lp-btn-butter js-cta" data-join="free">Join the waitlist <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       </div>
-      <div class="lp-quotes">
-        <!-- To add a real review: replace the quote text, then swap the footer for
-             <div class="lp-stars" aria-label="5 out of 5">★★★★★</div>
-             <div class="lp-who"><img src="..." alt=""><span><b>Name</b>Short description</span></div> -->
-        <figure class="lp-q">
-          <svg class="lp-qm" viewBox="0 0 64 48" aria-hidden="true"><path d="M0 48V30C0 13 9 3 26 0l3 7C19 10 14 16 13 24h13v24zm35 0V30c0-17 9-27 26-30l3 7c-10 3-15 9-16 17h13v24z"/></svg>
-          <blockquote>I sat down at 7 to start the essay. It’s 10, and I’ve reorganised my desktop, made a snack and watched 40 Shorts.</blockquote>
-          <figcaption class="lp-who"><bodi-sprite moment="setup" size="46" alt=""></bodi-sprite><span><b>Bodi says</b>Name the task. I’ll open it and start the clock.</span></figcaption>
+      <div class="nt-quotes">
+        <figure class="nt-q">
+          <blockquote>“I sat down at 7 to start the essay. It’s 10, and I’ve reorganised my desktop, made a snack and watched 40 Shorts.”</blockquote>
+          <figcaption><bodi-sprite moment="setup" size="44" alt=""></bodi-sprite><span><b>Bodi says</b>Name the task. I’ll open it and start the clock.</span></figcaption>
         </figure>
-        <figure class="lp-q">
-          <svg class="lp-qm" viewBox="0 0 64 48" aria-hidden="true"><path d="M0 48V30C0 13 9 3 26 0l3 7C19 10 14 16 13 24h13v24zm35 0V30c0-17 9-27 26-30l3 7c-10 3-15 9-16 17h13v24z"/></svg>
-          <blockquote>I only opened YouTube for one video. That was an hour ago, and the essay is still a blank page.</blockquote>
-          <figcaption class="lp-who"><bodi-sprite moment="nudge" size="46" alt=""></bodi-sprite><span><b>Bodi says</b>That’s YouTube. 18 minutes left on the intro.</span></figcaption>
+        <figure class="nt-q">
+          <blockquote>“I only opened YouTube for one video. That was an hour ago, and the essay is still a blank page.”</blockquote>
+          <figcaption><bodi-sprite moment="nudge" size="44" alt=""></bodi-sprite><span><b>Bodi says</b>That’s YouTube. 18 minutes left on the intro.</span></figcaption>
         </figure>
-        <figure class="lp-q">
-          <svg class="lp-qm" viewBox="0 0 64 48" aria-hidden="true"><path d="M0 48V30C0 13 9 3 26 0l3 7C19 10 14 16 13 24h13v24zm35 0V30c0-17 9-27 26-30l3 7c-10 3-15 9-16 17h13v24z"/></svg>
-          <blockquote>I know exactly what I need to do. I just can’t make myself start, and then I feel worse about it.</blockquote>
-          <figcaption class="lp-who"><bodi-sprite moment="agreed" size="46" alt=""></bodi-sprite><span><b>Bodi says</b>Starting is my job. You just show up.</span></figcaption>
+        <figure class="nt-q">
+          <blockquote>“I know exactly what I need to do. I just can’t make myself start, and then I feel worse about it.”</blockquote>
+          <figcaption><bodi-sprite moment="agreed" size="44" alt=""></bodi-sprite><span><b>Bodi says</b>Starting is my job. You just show up.</span></figcaption>
         </figure>
       </div>
     </div>
   </section>
 
-  <!-- 7. PRICING -->
-  <section class="lp-sec" id="pricing" aria-labelledby="price-h">
-    <div class="lp-head">
-      <h2 id="price-h">Start free. Lock in early.</h2>
-      <p>Founding and Lifetime are early-access prices. Nothing to pay until launch.</p>
-      <div class="lp-cur" role="group" aria-label="Currency"><button type="button" data-cur="GBP" aria-pressed="true">£ GBP</button><button type="button" data-cur="USD" aria-pressed="false">$ USD</button></div>
-    </div>
-    <div class="lp-plans">
-      <article class="lp-plan">
-        <h3>Free</h3><p class="lp-plan-d">Try Bodi on your hardest days.</p>
-        <div class="lp-price"><b data-gbp="0">£0</b><small>forever</small></div>
-        <button class="lp-btn lp-btn-ghost lp-btn-block" data-join="free">Join the waitlist</button>
-        <ul><li>Lock-in timer</li><li>3 Lock-ins a week</li><li>Nudges and daily stats</li></ul>
-      </article>
-      <article class="lp-plan lp-plan-hi">
-        <span class="lp-flag">Most popular</span>
-        <h3>Founding <span class="lp-pchip">First 500</span></h3><p class="lp-plan-d">Everything in Pro, at the early price.</p>
-        <div class="lp-price"><b data-gbp="7">£7</b><small>/month, locked for life</small></div>
-        <p class="lp-left" data-left="founding" hidden></p>
-        <button class="lp-btn lp-btn-block" data-join="founding">Claim a founding spot</button>
-        <ul><li>Unlimited Lock-ins</li><li>Redirect, lock and stakes</li><li>First into the pilot</li><li>Shape what we build</li></ul>
-        <p class="lp-plan-note">Price rises at launch. Join now to keep <span data-gbp="7">£7</span>.</p>
-      </article>
-      <article class="lp-plan">
-        <h3>Lifetime <span class="lp-pchip gold">First 200</span></h3><p class="lp-plan-d">Pay once. Bodi is yours for good.</p>
-        <div class="lp-price"><b data-gbp="69.99">£69.99</b><small>one-time</small></div>
-        <p class="lp-left" data-left="lifetime" hidden></p>
-        <button class="lp-btn lp-btn-ghost lp-btn-block" data-join="lifetime">Get lifetime access</button>
-        <ul><li>Unlimited usage, forever (fair use applies)</li><li>Every feature and future update</li><li>No subscription, ever</li><li>First into the pilot</li></ul>
-      </article>
-    </div>
-    <p class="lp-fine">No card until launch. Prices in <span data-curname>GBP</span>.</p>
-  </section>
-
-  <!-- 8. FAQ -->
-  <section class="lp-sec lp-faq" id="faq" aria-labelledby="faq-h">
-    <div class="lp-head">
-      <bodi-sprite moment="chat-thinking" size="96" alt=""></bodi-sprite>
-      <h2 id="faq-h">FAQ</h2>
-      <p>Short answers to the things people ask most.</p>
-    </div>
-    <div class="lp-acc">
-      <details open><summary>What does Bodi actually do in my browser?</summary><p>He opens and sets up your work, times your focus blocks, and closes or blocks distracting sites while a block is running. You can undo anything he does.</p></details>
-      <details><summary>How does he know what’s a distraction?</summary><p>He looks at what you’re working on. A lecture for your class stays; Shorts don’t. You can set your own rules too.</p></details>
-      <details><summary>Is he watching everything?</summary><p>No. Only the tabs and sites you allow. He keeps short notes, never recordings.</p></details>
-      <details><summary>Is it really free to join?</summary><p>Yes. The waitlist is free and there’s a free plan after launch. Founding and Lifetime are optional, and nothing is charged until launch.</p></details>
-      <details><summary>How do I get in sooner?</summary><p>After you join you get your own invite link. Every friend who joins with it moves you up the leaderboard, and we let people in from the top.</p></details>
-      <details><summary>What does “unlimited” mean for Lifetime?</summary><p>Unlimited Lock-ins, blocking and stats, with no catch. The AI parts, like setting up an essay or checking your thesis, have a fair-use limit of up to 300 setups a month, so Bodi stays affordable for everyone. Most people never come close.</p></details>
-      <details><summary>When can I use it?</summary><p>We’re starting with a small pilot. Founding members get in first, then the waitlist from the top of the leaderboard.</p></details>
+  <!-- PRICING -->
+  <section class="nt-sec" id="pricing" aria-labelledby="price-h">
+    <div class="nt-wrap">
+      <div class="nt-head nt-head-c">
+        <h2 id="price-h">Start free. Lock in early.</h2>
+        <p>Founding and Lifetime are early-access prices. Nothing to pay until launch.</p>
+        <div class="nt-cur" role="group" aria-label="Currency"><button type="button" data-cur="GBP" aria-pressed="true">£ GBP</button><button type="button" data-cur="USD" aria-pressed="false">$ USD</button></div>
+      </div>
+      <div class="nt-plans nt-reveal">
+        <article class="nt-plan">
+          <h3>Free</h3><p class="nt-plan-d">Try Bodi on your hardest days.</p>
+          <div class="nt-price"><b data-gbp="0">£0</b><small>forever</small></div>
+          <button class="nt-btn nt-btn-line nt-btn-block" data-join="free">Join the waitlist</button>
+          <ul><li>Lock-in timer</li><li>3 Lock-ins a week</li><li>Nudges and daily stats</li></ul>
+        </article>
+        <article class="nt-plan nt-plan-hi">
+          <span class="nt-flag">Most popular</span>
+          <h3>Founding <span class="nt-chip">First 500</span></h3><p class="nt-plan-d">Everything in Pro, at the early price.</p>
+          <div class="nt-price"><b data-gbp="7">£7</b><small>/month, locked for life</small></div>
+          <p class="nt-left lp-left" data-left="founding" hidden></p>
+          <button class="nt-btn nt-btn-block" data-join="founding">Claim a founding spot</button>
+          <ul><li>Unlimited Lock-ins</li><li>Redirect, lock and stakes</li><li>First into the pilot</li><li>Shape what we build</li></ul>
+          <p class="nt-plan-note">Price rises at launch. Join now to keep <span data-gbp="7">£7</span>.</p>
+        </article>
+        <article class="nt-plan">
+          <h3>Lifetime <span class="nt-chip gold">First 200</span></h3><p class="nt-plan-d">Pay once. Bodi is yours for good.</p>
+          <div class="nt-price"><b data-gbp="69.99">£69.99</b><small>one-time</small></div>
+          <p class="nt-left lp-left" data-left="lifetime" hidden></p>
+          <button class="nt-btn nt-btn-line nt-btn-block" data-join="lifetime">Get lifetime access</button>
+          <ul><li>Unlimited usage, forever (fair use applies)</li><li>Every feature and future update</li><li>No subscription, ever</li><li>First into the pilot</li></ul>
+        </article>
+      </div>
+      <p class="nt-fine">No card until launch. Prices in <span data-curname>GBP</span>.</p>
     </div>
   </section>
 
-  <!-- 11. RIBBON -->
-  <div class="lp-ribbons" aria-hidden="true">
-    <div class="lp-rib r1"><div><span>Got your back</span><span>Lock in</span><span>Got your back</span><span>Lock in</span><span>Got your back</span><span>Lock in</span><span>Got your back</span><span>Lock in</span></div></div>
-    <div class="lp-rib r2"><div><span>Start now</span><span>Finish it</span><span>Start now</span><span>Finish it</span><span>Start now</span><span>Finish it</span><span>Start now</span><span>Finish it</span></div></div>
-  </div>
-
-  <!-- 12. FINAL CTA -->
-  <section class="lp-final" aria-labelledby="final-h">
-    <div class="lp-final-in">
-      <div class="lp-final-copy">
-        <h2 id="final-h">Because a 25-minute task shouldn’t take your whole evening.</h2>
-        <p>Get Bodi early, keep the founding price, and lock in with us.</p>
-        <button class="lp-btn lp-btn-lg js-cta" data-join="founding">Save my spot</button>
+  <!-- FAQ -->
+  <section class="nt-sec" id="faq" aria-labelledby="faq-h">
+    <div class="nt-wrap nt-split nt-faq">
+      <div class="nt-split-l">
+        <h2 id="faq-h">Questions, answered.</h2>
+        <p class="nt-lead">Short answers to the things people ask most.</p>
+        <bodi-sprite moment="chat-thinking" size="110" alt=""></bodi-sprite>
       </div>
-      <div class="lp-final-art" aria-hidden="true">
-        <div class="lp-card lp-today lp-final-card">
-          <div class="lp-today-h"><b>Today with Bodi</b><span>Block done</span></div>
-          <div class="lp-today-g"><div><b>2h 10m</b><span>Locked in</span></div><div><b>4</b><span>Blocks done</span></div><div><b>24m</b><span>Off task</span></div><div><b>3 days</b><span>Streak</span></div></div>
-          <div class="lp-stack"><span style="flex:130;background:var(--teal)"></span><span style="flex:24;background:var(--orange)"></span><span style="flex:30;background:#E4E1D8"></span></div>
-        </div>
-        <bodi-sprite class="lp-final-bodi" moment="block-done" size="170" alt=""></bodi-sprite>
+      <div class="nt-split-r nt-qa">
+        <details open><summary>What does Bodi actually do in my browser?</summary><p>He opens and sets up your work, times your focus blocks, and closes or blocks distracting sites while a block is running. You can undo anything he does.</p></details>
+        <details><summary>How does he know what’s a distraction?</summary><p>He looks at what you’re working on. A lecture for your class stays; Shorts don’t. You can set your own rules too.</p></details>
+        <details><summary>Is he watching everything?</summary><p>No. Only the tabs and sites you allow. He keeps short notes, never recordings.</p></details>
+        <details><summary>Is it really free to join?</summary><p>Yes. The waitlist is free and there’s a free plan after launch. Founding and Lifetime are optional, and nothing is charged until launch.</p></details>
+        <details><summary>How do I get in sooner?</summary><p>After you join you get your own invite link. Every friend who joins with it moves you up the leaderboard, and we let people in from the top.</p></details>
+        <details><summary>What does “unlimited” mean for Lifetime?</summary><p>Unlimited Lock-ins, blocking and stats, with no catch. The AI parts, like setting up an essay or checking your thesis, have a fair-use limit of up to 300 setups a month, so Bodi stays affordable for everyone. Most people never come close.</p></details>
+        <details><summary>When can I use it?</summary><p>We’re starting with a small pilot. Founding members get in first, then the waitlist from the top of the leaderboard.</p></details>
       </div>
     </div>
+  </section>
+
+  <!-- FINAL CTA -->
+  <section class="nt-final" aria-labelledby="final-h">
+    <div class="nt-scene nt-scene-dawn" aria-hidden="true"></div>
+    <div class="nt-final-in">
+      <h2 id="final-h">A 25-minute task shouldn’t take your whole evening.</h2>
+      <p>Get Bodi early, keep the founding price, and lock in with us.</p>
+      <div class="nt-hero-ctas"><button class="nt-btn nt-btn-lg js-cta" data-join="founding">Save my spot</button><a class="nt-btn nt-btn-lg nt-btn-glass" href="#pricing">See pricing</a></div>
+    </div>
+    <bodi-sprite class="nt-peek nt-peek-r" moment="block-done" size="130" alt=""></bodi-sprite>
   </section>
 </main>
 
-<footer class="lp-foot">
-  <div class="lp-foot-in">
-    <div class="lp-foot-brand">
-      <span class="lp-logo light"><bodi-sprite moment="brand-avatar" size="34" alt="" still></bodi-sprite>Bodi</span>
-      <p>The productivity app that actually works. Got your back.</p>
-      <button class="lp-btn lp-btn-light lp-btn-sm js-cta" data-join="free">Join the waitlist</button>
+<footer class="nt-foot">
+  <div class="nt-foot-in">
+    <div class="nt-foot-brand">
+      <span class="nt-logo"><bodi-sprite moment="brand-avatar" size="30" alt="" still></bodi-sprite>Bodi</span>
+      <p>The productivity app that actually works.</p>
     </div>
-    <nav aria-label="Product"><b>Product</b><a href="#features">Features</a><a href="#how">How it works</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a></nav>
-    <nav aria-label="Waitlist"><b>Waitlist</b><a href="waitlist.html">Leaderboard</a><a href="privacy.html">Privacy</a></nav>
+    <nav aria-label="Product"><b>Product</b><a href="#features">Features</a><a href="#time">Your time</a><a href="#how">How it works</a><a href="#pricing">Pricing</a></nav>
+    <nav aria-label="Waitlist"><b>Waitlist</b><a href="waitlist.html">Leaderboard</a><a href="#faq">FAQ</a><a href="privacy.html">Privacy</a></nav>
   </div>
-  <div class="lp-foot-base"><button type="button" class="foot-secret" id="ob-preview" aria-label="© 2026 Bodi">© 2026 Bodi</button><span>Made for people who mean to start.</span></div>
+  <div class="nt-foot-base"><button type="button" class="foot-secret" id="ob-preview" aria-label="© 2026 Bodi">© 2026 Bodi</button><span>Made for people who mean to start.</span></div>
 </footer>
 
 </div>
