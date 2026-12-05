@@ -139,7 +139,7 @@ site = f"""<!doctype html>
 {FAV}
 {BODI_HEAD}
 {FONTS}
-<link rel="preload" href="fonts/Basteleur-Moonlight.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/YoungSerif-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/MonaSans-Regular.woff2" as="font" type="font/woff2" crossorigin>
 {ANALYTICS}
 <style>{css}
