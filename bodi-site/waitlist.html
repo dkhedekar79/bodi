@@ -2367,6 +2367,47 @@ body:has(> .nt)::before{background:#12161F}
 .nt-pat-k,.nt-slip small,.nt-rank-k{font-size:12.5px}
 .nt-hero-note{gap:8px}.nt-hero-note svg{flex:none;width:15px;height:15px}
 
+/* ===== Accent words: same font and weight as the heading, just amber (2026-12-05) ===== */
+.nt h1 em,.nt h2 em,.nt h3 em,.nt-rot2,.nt-rot{font-weight:inherit;font-style:normal;color:var(--amber)}
+
+/* ===== Buttons, reworked (2026-12-05) =====
+   Primary: warm amber glass-candy with a lit top edge, soft glow and an arrow that slides.
+   Glass: frosted with a light rim. Line: quiet outline. */
+.nt-btn{position:relative;isolation:isolate;overflow:hidden;gap:10px;height:48px;padding:0 22px;border-radius:14px;font:600 15px/1 var(--sans);letter-spacing:-.005em;color:#21170A;
+  background:linear-gradient(180deg,#FFD98A 0%,#F5B847 55%,#E9A12C 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.65),inset 0 -2px 0 rgba(120,70,0,.25),0 0 0 1px rgba(255,214,140,.35),0 10px 30px -8px rgba(242,181,68,.55),0 2px 6px rgba(0,0,0,.35);
+  transition:transform .2s cubic-bezier(.2,.8,.2,1),box-shadow .25s,filter .2s}
+.nt-btn::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.55) 48%,transparent 66%);transform:translateX(-120%);transition:transform .7s cubic-bezier(.2,.8,.2,1)}
+.nt-btn:hover{transform:translateY(-2px);background:linear-gradient(180deg,#FFE09A 0%,#F7BE52 55%,#ECA733 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),inset 0 -2px 0 rgba(120,70,0,.25),0 0 0 1px rgba(255,214,140,.5),0 16px 40px -10px rgba(242,181,68,.7),0 4px 10px rgba(0,0,0,.35)}
+.nt-btn:hover::before{transform:translateX(120%)}
+.nt-btn:active{transform:translateY(0) scale(.98);filter:brightness(.97)}
+.nt-btn:not(.nt-btn-sm):not(.nt-btn-line)::after{content:"";width:16px;height:16px;flex:none;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8h9M8.5 4.5L12 8l-3.5 3.5' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8h9M8.5 4.5L12 8l-3.5 3.5' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+.nt-btn:hover::after{transform:translateX(3px)}
+.nt-btn-lg{height:56px;padding:0 28px;font-size:16.5px;border-radius:16px}
+.nt-btn-sm{height:38px;padding:0 15px;font-size:14px;border-radius:11px}
+.nt-btn-sm::before{display:none}
+.nt-btn-block{width:100%}
+/* frosted glass secondary */
+.nt-btn-glass{color:var(--ink);background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.05));backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.25),inset 0 0 0 1px rgba(255,255,255,.16),0 10px 30px -12px rgba(0,0,0,.6)}
+.nt-btn-glass::before{background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.18) 48%,transparent 66%)}
+.nt-btn-glass:hover{background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,.08));box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 0 0 1px rgba(255,255,255,.26),0 14px 34px -12px rgba(0,0,0,.7)}
+.nt-btn-glass::after{transform:rotate(0)}
+.nt-hero .nt-btn-glass::after,.nt-final .nt-btn-glass::after{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 3v9M4.5 8.5L8 12l3.5-3.5' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 3v9M4.5 8.5L8 12l3.5-3.5' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.nt-hero .nt-btn-glass:hover::after,.nt-final .nt-btn-glass:hover::after{transform:translateY(2px)}
+/* quiet outline */
+.nt-btn-line{color:var(--ink);background:rgba(255,255,255,.03);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
+.nt-btn-line::before{display:none}
+.nt-btn-line:hover{background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.32)}
+.nt-plan .nt-btn-line{height:48px}
+.is-joined .nt .js-cta{background:linear-gradient(180deg,#B6F0D2,#8FE0B9 60%,#6FCB9F);color:#0E2A22;box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 0 0 1px rgba(143,224,185,.35),0 10px 30px -8px rgba(143,224,185,.45)}
+/* modal + waitlist primary match the site buttons */
+:is(#funnel,.nt) .ob-next{height:48px;border-radius:14px;color:#21170A;background:linear-gradient(180deg,#FFD98A 0%,#F5B847 55%,#E9A12C 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.65),inset 0 -2px 0 rgba(120,70,0,.25),0 0 0 1px rgba(255,214,140,.35),0 10px 30px -8px rgba(242,181,68,.5)}
+:is(#funnel,.nt) .ob-next:hover:not(:disabled){background:linear-gradient(180deg,#FFE09A 0%,#F7BE52 55%,#ECA733 100%);transform:translateY(-1px)}
+:is(#funnel,.nt) .ob-spin{border-color:rgba(33,23,10,.25);border-top-color:#21170A}
+.nt .nt-link button{background:linear-gradient(180deg,#FFD98A,#F0AE3A);color:#21170A;border-radius:9px;box-shadow:inset 0 1px 0 rgba(255,255,255,.6)}
+@media (prefers-reduced-motion:reduce){.nt-btn::before{display:none}}
+
 body{margin:0} img{max-width:100%} :root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}</style>
 </head>
 <body>
