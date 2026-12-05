@@ -37,7 +37,7 @@
       const lw=ntLap.offsetWidth,lh=ntLap.offsetHeight,lid=ntLap.querySelector('.mbp-lid').offsetHeight;
       const inB=ntIn.offsetTop+ntIn.offsetHeight;
       const a=ez(cl(p/.4)),b=ez(cl((p-.42)/.33));
-      const sc=Math.min(1,(vh-110)/lh),y0=Math.max(inB+36,vh-lid*.4),yc=Math.max(70,(vh-lh*sc)/2+20);
+      const sc=Math.min(1,(vh-110)/lh),y0=Math.max(inB+44,vh-lid*.31),yc=Math.max(70,(vh-lh*sc)/2+20);
       const txL=ntTx.offsetLeft,L=Math.max(32,(vw-1240)/2),R=txL-56,s1=Math.min(sc,(R-L)/lw),x1=(L+R)/2-vw/2,y1=(vh-lh*s1)/2+20;
       const y=y0+(yc-y0)*a+(y1-yc)*b,s=1+(sc-1)*a+(s1-sc)*b,x=x1*b;
       ntLap.style.transform=`translate(calc(-50% + ${x.toFixed(1)}px),${y.toFixed(1)}px) scale(${s.toFixed(4)})`;

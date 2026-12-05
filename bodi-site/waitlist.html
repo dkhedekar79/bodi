@@ -2203,84 +2203,231 @@ body:has(> .nt)::before{background:#12161F}
 .nt .mbp-say{right:10.4em}
 @media (max-width:640px){.nt .mbp-say{right:9.6em}}
 
+/* ===== 2026-12-05 pass 2: wider laptop, pitch text in the site's own style ===== */
+.nt-lap{width:min(1280px,92vw)}
+.nt-show-tx{width:min(470px,36vw)}
+.nt-show-tx h2{font-size:clamp(38px,3.8vw,58px)}
+.nt-show-tx h2 em{font-style:italic;color:var(--amber)}
+.nt-show-tx .nt-lead{margin-top:18px}
+.nt-sf{list-style:none;margin:30px 0 30px;padding:0;border-top:1px solid var(--line)}
+.nt-sf li{display:flex;gap:14px;align-items:center;padding:15px 0;border-bottom:1px solid var(--line)}
+.nt-sf-ic{flex:none;width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px var(--line2);color:var(--ink)}
+.nt-sf-ic svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.nt-sf b{display:block;font-size:16px;font-weight:500;color:var(--ink)}
+.nt-sf span{display:block;font-size:14px;color:var(--mut);margin-top:2px}
+.nt-show-ctas{display:flex;gap:10px;flex-wrap:wrap}
+@media (max-width:899px){.nt-lap{width:auto}.nt-show-tx{width:auto}}
+
+/* ===== Signup modal + shared form bits, night style (2026-12-05) =====
+   :is(#funnel,.nt) lifts these above the older light rules in v12-v15. */
+#funnel.ov.ob{background:rgba(8,10,16,.62);backdrop-filter:blur(12px) saturate(1.1);-webkit-backdrop-filter:blur(12px) saturate(1.1)}
+#funnel .ob-modal{position:relative;background:linear-gradient(180deg,rgba(36,42,58,.97),rgba(20,24,34,.98));color:#F4F1EA;border-radius:22px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1),0 50px 120px -30px rgba(0,0,0,.85);font-family:'Inter',system-ui,sans-serif;overflow:hidden}
+#funnel .ob-modal::before{content:"";position:absolute;inset:0 0 auto 0;height:170px;border-radius:0;background:url(hero-night.webp) center 38%/cover;opacity:.34;-webkit-mask:linear-gradient(#000,transparent);mask:linear-gradient(#000,transparent);pointer-events:none}
+#funnel .ob-top,#funnel .ob-prog,#funnel .ob-body,#funnel .ob-preview{position:relative}
+#funnel .ob-brand{font:500 21px/1 'EB Garamond',Georgia,serif;color:#F4F1EA}
+#funnel .ob-step{color:#9BA2B1}
+#funnel .ob-x{background:rgba(255,255,255,.08);color:#C9CDD6}
+#funnel .ob-x:hover{background:rgba(255,255,255,.16);color:#fff}
+#funnel .ob-prog i{background:rgba(255,255,255,.1)}
+#funnel .ob-prog i::after,#funnel .ob-prog i.on::after{background:#F2B544}
+#funnel .ob-head h3,#funnel .ob-saving h3{font:500 clamp(28px,4.4vw,34px)/1.08 'EB Garamond',Georgia,serif;letter-spacing:-.015em;color:#F4F1EA}
+#funnel .ob-head p,#funnel .ob-saving p{color:#9BA2B1!important}
+#funnel .ob-plan,#funnel .ob-plan-lifetime{background:linear-gradient(135deg,rgba(242,181,68,.16),rgba(255,255,255,.04));color:#F4F1EA;box-shadow:inset 0 0 0 1px rgba(242,181,68,.35)}
+#funnel .ob-plan::before,#funnel .ob-plan::after{display:none}
+#funnel .ob-plan .ob-plan-k,#funnel .ob-plan .ob-plan-p small{color:#9BA2B1}
+#funnel .ob-plan .ob-plan-tag{background:rgba(242,181,68,.16);color:#F2B544;box-shadow:none}
+:is(#funnel,.nt) .ob-fld input{background:rgba(10,13,20,.55);color:#F4F1EA;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);font-family:'Inter',system-ui,sans-serif}
+:is(#funnel,.nt) .ob-fld input:hover{box-shadow:inset 0 0 0 1px rgba(255,255,255,.24)}
+:is(#funnel,.nt) .ob-fld input:focus{box-shadow:inset 0 0 0 1.5px #F2B544,0 0 0 4px rgba(242,181,68,.14)}
+:is(#funnel,.nt) .ob-fld label{color:#9BA2B1}
+:is(#funnel,.nt) .ob-fld label span{color:#6F7686}
+:is(#funnel,.nt) .ob-fld input:focus+label,:is(#funnel,.nt) .ob-fld input:not(:placeholder-shown)+label{color:#C9CDD6}
+:is(#funnel,.nt) .ob-err{background:rgba(242,95,80,.14);color:#FFB4A8}
+:is(#funnel,.nt) .ob-next{background:#fff;color:#14161C;border-radius:10px;box-shadow:0 10px 26px -12px rgba(0,0,0,.7);font-family:'Inter',system-ui,sans-serif}
+:is(#funnel,.nt) .ob-next:hover:not(:disabled){background:#F1EEE6}
+:is(#funnel,.nt) .ob-next:disabled{opacity:.3}
+:is(#funnel,.nt) .ob-spin{border-color:rgba(20,22,28,.25);border-top-color:#14161C}
+#funnel .ob-back{color:#C9CDD6;border-radius:10px}
+#funnel .ob-back:hover{background:rgba(255,255,255,.08);color:#fff}
+#funnel .ob-trust{color:#9BA2B1}#funnel .ob-trust a{color:#C9CDD6}
+#funnel .ob-opt{background:rgba(255,255,255,.04);color:#F4F1EA;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);border-radius:12px;font-family:'Inter',system-ui,sans-serif}
+#funnel .ob-opt:hover{background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)}
+#funnel .ob-opt kbd{background:rgba(255,255,255,.08);color:#C9CDD6;box-shadow:none}
+#funnel .ob-tick{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.25)}
+#funnel .ob-opt[aria-pressed="true"],#funnel .ob-opt[aria-checked="true"]{background:rgba(242,181,68,.12);box-shadow:inset 0 0 0 1.5px #F2B544;color:#F4F1EA}
+#funnel .ob-opt[aria-pressed="true"] .ob-tick,#funnel .ob-opt[aria-checked="true"] .ob-tick,#funnel .ob-opt[aria-pressed="true"] kbd,#funnel .ob-opt[aria-checked="true"] kbd{background:#F2B544;color:#1E1608}
+#funnel .ob-opt:focus-visible,#funnel .ob-opt:focus-visible{box-shadow:inset 0 0 0 1.5px #F2B544,0 0 0 4px rgba(242,181,68,.14)}
+#funnel .ob-preview{background:rgba(242,181,68,.12);color:#F2B544;box-shadow:inset 0 0 0 1px rgba(242,181,68,.3)}
+#funnel .ob-preview button{background:rgba(255,255,255,.08);color:#F4F1EA;border:0}
+#funnel .ob-preview button[aria-pressed="true"]{background:#fff;color:#14161C}
+
+/* ===== Waitlist page, night style (2026-12-05) ===== */
+.nt-wl-hero{position:relative;padding:130px 20px 70px;isolation:isolate;overflow:hidden}
+.nt-wl-scene{background-image:linear-gradient(180deg,rgba(18,22,31,.5) 0%,rgba(18,22,31,.15) 40%,rgba(18,22,31,.55) 75%,#12161F 100%),url(hero-night.webp);background-position:center 70%}
+.nt-wl-in{position:relative;z-index:2;max-width:1000px;margin:0 auto;display:flex;flex-direction:column;align-items:center;text-align:center}
+.nt-wl-in .nt-pill{gap:9px}
+.nt-wl h1{margin-top:22px;font-size:clamp(44px,7vw,84px);text-shadow:0 2px 30px rgba(10,12,20,.45)}
+.nt-wl-lead{margin-top:16px;max-width:560px;font-size:17.5px;line-height:1.6;color:var(--ink2)}
+.nt-wl-panel{margin-top:40px;width:100%;display:grid;grid-template-columns:1fr 1fr;text-align:left;border-radius:22px;background:rgba(20,25,36,.72);box-shadow:inset 0 0 0 1px var(--line2),0 40px 80px -30px rgba(0,0,0,.8);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);overflow:hidden}
+.nt-wl-side{padding:30px 30px 28px;display:grid;gap:18px;align-content:start}
+.nt-wl-side+.nt-wl-side{border-left:1px solid var(--line)}
+.nt-wl-side[hidden]{display:none}
+.nt-wl-side h2{font-size:30px}
+.nt-wl-sub{margin-top:6px!important;color:var(--mut);font-size:15px}
+.nt-wl-go{width:100%;justify-content:center;margin:0}
+.nt-wl-fine{display:flex;gap:8px;font-size:12.5px;color:var(--mut);line-height:1.5}
+.nt-wl-fine svg{width:14px;height:14px;flex:none;margin-top:2px}
+.nt-wl-fine a{color:var(--ink2)}
+.nt-wl-how{background:rgba(255,255,255,.025);position:relative}
+.nt-wl-how bodi-sprite{justify-self:end;margin-top:-6px}
+.nt-wl-steps{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.nt-wl-steps li{display:flex;gap:14px;padding:16px 0;border-bottom:1px solid var(--line)}
+.nt-wl-steps li>span{flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px var(--line2);font:500 17px/1 var(--serif);color:var(--amber)}
+.nt-wl-steps b{display:block;font-size:16px;font-weight:500}.nt-wl-steps small{display:block;font-size:14px;color:var(--mut);margin-top:2px}
+.nt-rank{display:grid;gap:12px;padding:20px;border-radius:16px;background:linear-gradient(135deg,rgba(242,181,68,.14),rgba(255,255,255,.03));box-shadow:inset 0 0 0 1px rgba(242,181,68,.3)}
+.nt-rank-k{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--amber)}
+.nt-rank-n b{font:500 64px/1 var(--serif)}.nt-rank-n small{margin-left:8px;color:var(--mut);font-size:15px}
+.nt-rank h3{font-size:24px}.nt-rank p{color:var(--ink2);font-size:15px;margin-top:4px!important}
+.nt-rank-bar{height:8px;border-radius:9px;background:rgba(255,255,255,.1);overflow:hidden}
+.nt-rank-bar i{display:block;height:100%;width:0;border-radius:inherit;background:var(--amber);transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
+.nt-rank-meta{display:flex;justify-content:space-between;font-size:12.5px;color:var(--mut)}
+.nt-wl-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.nt-wl-stats div{padding:14px 16px;border-radius:14px;background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px var(--line)}
+.nt-wl-stats b{display:block;font:500 34px/1 var(--serif)}.nt-wl-stats small{font-size:13px;color:var(--mut)}
+.nt-link{display:flex;gap:6px;padding:6px;border-radius:12px;background:rgba(10,13,20,.55);box-shadow:inset 0 0 0 1px var(--line2)}
+.nt-link input{flex:1;min-width:0;border:0;background:none;color:var(--ink);font:14px var(--sans);padding:0 10px}
+.nt-link input:focus{outline:0}
+.nt-link button{border:0;cursor:pointer;background:#fff;color:#14161C;font:600 14px/1 var(--sans);padding:11px 15px;border-radius:8px}
+.nt-share{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.nt-share a,.nt-share button{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:11px 10px;border-radius:10px;border:0;cursor:pointer;text-decoration:none;font:500 14px/1 var(--sans);color:var(--ink);background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px var(--line2)}
+.nt-share a:hover,.nt-share button:hover{background:rgba(255,255,255,.12)}
+.nt-share svg{width:15px;height:15px}
+.nt-wl-note{font-size:13.5px;color:var(--amber);background:rgba(242,181,68,.1);padding:10px 12px;border-radius:10px}
+.nt-wl-board{padding-top:30px}
+.nt-wl-grid{display:grid;grid-template-columns:1.5fr 1fr;gap:14px;align-items:start}
+.nt-lb-card{padding:26px 26px 22px}
+.nt-lb-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:14px}
+.nt-lb-h h2{font-size:34px}.nt-lb-h span{font-size:13px;color:var(--mut)}
+.nt-lb{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.nt-lb li{display:flex;align-items:center;gap:12px;padding:12px 4px;border-bottom:1px solid var(--line);font-size:15px}
+.nt-lb .rk{width:26px;font:500 19px/1 var(--serif);color:var(--mut);text-align:center}
+.nt-lb .av{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:600;font-size:13px}
+.nt-lb .nm{flex:1}
+.nt-lb .ct{color:var(--mut);font-size:13.5px}.nt-lb .ct b{color:var(--ink);font-weight:600}
+.nt-lb li.top .rk{color:var(--amber)}
+.nt-lb li.r1 .rk::after{content:"★";font-size:11px;margin-left:2px;vertical-align:4px}
+.nt-lb li.me{background:rgba(242,181,68,.1);border-radius:10px;box-shadow:inset 0 0 0 1px rgba(242,181,68,.35)}
+.nt-lb li.gap{justify-content:center;color:var(--mut);letter-spacing:.2em}
+.nt-lb li.empty{color:var(--mut);padding:22px 4px}
+.nt-lb li.sk{height:55px;background:linear-gradient(90deg,rgba(255,255,255,.02),rgba(255,255,255,.06),rgba(255,255,255,.02)) 0 0/200% 100%;animation:nt-sk 1.4s linear infinite}
+@keyframes nt-sk{to{background-position:-200% 0}}
+.nt-wl-aside{display:grid;gap:14px}
+.nt-wl-aside .nt-card-tx{padding:22px 22px 24px}
+.nt-wl-aside a{color:var(--amber)}
+.nt-wl .nt-foot{padding:26px 24px}
+.nt-wl .nt-foot a{color:var(--mut);text-decoration:none}.nt-wl .nt-foot a:hover{color:#fff}
+@media (max-width:860px){
+  .nt-wl-panel,.nt-wl-grid{grid-template-columns:1fr}
+  .nt-wl-side+.nt-wl-side{border-left:0;border-top:1px solid var(--line)}
+  .nt-wl-hero{padding:104px 16px 50px}
+  .nt-wl-side{padding:24px 20px}
+  .nt-wl .nt-links{display:none}
+}
+@media (max-width:900px){.nt-wl .nt-nav-r .nt-btn-line{display:inline-flex}}
+.nt .nt-wl-lead{margin-top:18px}
+.nt #wl-status,.nt #wl-share{text-align:left;justify-items:stretch}
+.nt .nt-rank,.nt .nt-wl-stats{text-align:left;width:100%}
+.nt .nt-rank p{margin-top:4px}
+.nt-sf-ic{background:rgba(255,255,255,.09);color:#fff}
+
 body{margin:0} img{max-width:100%} :root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}</style>
 </head>
 <body>
-<header class="nav">
-  <div class="pill">
-    <a class="logo" href="./"><bodi-sprite moment="brand-avatar" size="30" alt="" loading="eager" still></bodi-sprite>Bodi</a>
-    <a class="dark sm" href="./#pricing">Pricing</a>
+<div class="nt nt-wl">
+
+<header class="nt-nav scrolled">
+  <div class="nt-nav-in">
+    <a class="nt-logo" href="./"><bodi-sprite moment="brand-avatar" size="30" alt="" loading="eager" still></bodi-sprite>Bodi</a>
+    <nav class="nt-links" aria-label="Pages"><a href="./">Home</a><a href="./#features">Features</a><a href="./#pricing">Pricing</a><a href="./#faq">FAQ</a></nav>
+    <div class="nt-nav-r"><a class="nt-btn nt-btn-line nt-btn-sm" href="./">Back to home</a></div>
   </div>
 </header>
 
-<main class="wrap wl3" id="top">
-  <section class="wl3-hero">
-    <div class="wl3-sky" aria-hidden="true"></div>
-    <span class="wl3-pill"><i aria-hidden="true"></i><span id="wl-count">Early access opens in batches</span></span>
-    <h1 id="wl-title">Climb the board. Get in first.</h1>
-    <p class="lead" id="wl-lead">Bodi lets people in from the top of the leaderboard. Join free, share your link, and every friend who joins moves you up.</p>
+<main id="top">
+  <section class="nt-wl-hero">
+    <div class="nt-scene nt-wl-scene" aria-hidden="true"></div>
+    <div class="nt-wl-in">
+      <span class="nt-pill"><span class="nt-pill-k">Live</span><i class="nt-dot" aria-hidden="true"></i><span id="wl-count">Early access opens in batches</span></span>
+      <h1 id="wl-title">Climb the board. Get in first.</h1>
+      <p class="nt-wl-lead" id="wl-lead">Bodi lets people in from the top of the leaderboard. Join free, share your link, and every friend who joins moves you up.</p>
 
-    <div class="wl3-panel">
-      <div class="wl3-inner">
+      <div class="nt-wl-panel">
         <!-- not joined -->
-        <form class="wl3-side" id="wl-form" novalidate>
-          <div><h2>Join the waitlist</h2><p class="sub">Free. You get your invite link straight away.</p></div>
+        <form class="nt-wl-side" id="wl-form" novalidate>
+          <div><h2>Join the waitlist</h2><p class="nt-wl-sub">Free. You get your invite link straight away.</p></div>
           <div class="ob-fields">
             <div class="ob-fld"><input id="wl-email" type="email" autocomplete="email" placeholder=" " required><label for="wl-email">Email address</label></div>
             <div class="ob-fld"><input id="wl-name" type="text" autocomplete="given-name" placeholder=" " maxlength="40"><label for="wl-name">First name <span>· shown on the board</span></label></div>
             <input id="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="hp">
           </div>
           <p class="ob-err" id="wl-err" role="alert" hidden></p>
-          <button class="ob-next" type="submit" id="wl-go">Join and get my link <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5L12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-          <p class="wl3-fine"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3.5" y="7" width="9" height="6.5" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M5.5 7V5.2a2.5 2.5 0 015 0V7" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span>Only your first name is shown. We only email you about Bodi. Unsubscribe anytime. <a href="privacy.html">Privacy</a>.</span></p>
+          <button class="ob-next nt-wl-go" type="submit" id="wl-go">Join and get my link <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5L12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <p class="nt-wl-fine"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3.5" y="7" width="9" height="6.5" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M5.5 7V5.2a2.5 2.5 0 015 0V7" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span>Only your first name is shown. We only email you about Bodi. Unsubscribe anytime. <a href="privacy.html">Privacy</a>.</span></p>
         </form>
-        <div class="wl3-side" id="wl-howto">
-          <div class="steps3">
-            <div class="glass-sky"><b>01</b><h3>Join free</h3><p>Your personal invite link is ready the moment you sign up.</p></div>
-            <div><b>02</b><h3>Share it</h3><p>Every friend who joins through your link moves you up.</p></div>
-            <div><b>03</b><h3>Get in first</h3><p>We open Bodi to the top of the board first, in batches.</p></div>
-          </div>
+        <div class="nt-wl-side nt-wl-how" id="wl-howto">
+          <ol class="nt-wl-steps">
+            <li><span>1</span><div><b>Join free</b><small>Your personal invite link is ready the moment you sign up.</small></div></li>
+            <li><span>2</span><div><b>Share it</b><small>Every friend who joins through your link moves you up.</small></div></li>
+            <li><span>3</span><div><b>Get in first</b><small>We open Bodi to the top of the board first, in batches.</small></div></li>
+          </ol>
+          <bodi-sprite moment="waitlist-success" size="120" alt=""></bodi-sprite>
         </div>
 
         <!-- joined -->
-        <div class="wl3-side" id="wl-status" hidden aria-live="polite">
-          <div class="rk3 glass-sky">
-            <span class="rk3-k">Your rank</span>
-            <div class="rk3-n"><b id="wl-pos">—</b><small id="wl-of"></small></div>
+        <div class="nt-wl-side" id="wl-status" hidden aria-live="polite">
+          <div class="nt-rank">
+            <span class="nt-rank-k">Your rank</span>
+            <div class="nt-rank-n"><b id="wl-pos">—</b><small id="wl-of"></small></div>
             <div><h3 id="wl-h">You’re on the board.</h3><p id="wl-sub">Share your link to climb.</p></div>
-            <div class="rk3-bar" aria-hidden="true"><i id="wl-bar"></i></div>
-            <div class="rk3-meta"><span id="wl-bar-l">Back of the line</span><span id="wl-bar-r">Top · first in</span></div>
+            <div class="nt-rank-bar" aria-hidden="true"><i id="wl-bar"></i></div>
+            <div class="nt-rank-meta"><span id="wl-bar-l">Back of the line</span><span id="wl-bar-r">Top · first in</span></div>
           </div>
-          <div class="stats3"><div><b id="wl-refs">0</b><small>Friends joined</small></div><div><b id="wl-next">—</b><small>Invites to move up</small></div></div>
+          <div class="nt-wl-stats"><div><b id="wl-refs">0</b><small>Friends joined</small></div><div><b id="wl-next">—</b><small>Invites to move up</small></div></div>
         </div>
-        <div class="wl3-side" id="wl-share" hidden>
-          <div><h2>Share your link</h2><p class="sub">Each friend who joins with it moves you up the board.</p></div>
-          <div class="link3"><input id="wl-link" readonly aria-label="Your invite link"><button type="button" id="wl-copy">Copy link</button></div>
-          <div class="btns3">
+        <div class="nt-wl-side" id="wl-share" hidden>
+          <div><h2>Share your link</h2><p class="nt-wl-sub">Each friend who joins with it moves you up the board.</p></div>
+          <div class="nt-link"><input id="wl-link" readonly aria-label="Your invite link"><button type="button" id="wl-copy">Copy link</button></div>
+          <div class="nt-share">
             <a id="sh-x" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>Post</a>
             <a id="sh-wa" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13l.8-2.6A5.5 5.5 0 118 13.5a5.4 5.4 0 01-2.6-.7z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>WhatsApp</a>
             <button type="button" id="sh-more"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 10V2.5M5 5.5l3-3 3 3M3 9v3.5A1.5 1.5 0 004.5 14h7a1.5 1.5 0 001.5-1.5V9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Share</button>
           </div>
-          <p class="note3" id="wl-note" hidden></p>
+          <p class="nt-wl-note" id="wl-note" hidden></p>
         </div>
       </div>
     </div>
   </section>
 
-  <div class="board3">
-    <section class="board3-card" aria-labelledby="board-h">
-      <div class="board3-h"><h2 id="board-h">Leaderboard</h2><span>Top 10 · updates live</span></div>
-      <ol class="lb2" id="lb" aria-live="polite"><li class="sk"></li><li class="sk"></li><li class="sk"></li><li class="sk"></li><li class="sk"></li></ol>
-    </section>
-    <aside class="steps3">
-      <div class="glass-sky"><b>How it works</b><h3>The top gets in first</h3><p>We open Bodi in batches, starting from #1. Invites are the only way up.</p></div>
-      <div><b>Fair play</b><h3>Real friends only</h3><p>Each email counts once. Repeat or fake signups don’t move you up.</p></div>
-      <div><b>Want it sooner?</b><h3>Founding and Lifetime</h3><p>See early-access plans on the <a href="./#pricing">pricing page</a>.</p></div>
-    </aside>
-  </div>
-
-  <footer class="foot11"><span class="l"><bodi-sprite moment="brand-avatar" size="24" alt="" still></bodi-sprite>Bodi</span><nav><a href="./">Home</a><a href="./#pricing">Pricing</a><a href="./#faq">Questions</a><a href="privacy.html">Privacy</a></nav><span>© 2026 Bodi</span></footer>
+  <section class="nt-sec nt-wl-board">
+    <div class="nt-wrap nt-wl-grid">
+      <div class="nt-card nt-lb-card" aria-labelledby="board-h">
+        <div class="nt-lb-h"><h2 id="board-h">Leaderboard</h2><span>Top 10 · updates live</span></div>
+        <ol class="nt-lb" id="lb" aria-live="polite"><li class="sk"></li><li class="sk"></li><li class="sk"></li><li class="sk"></li><li class="sk"></li></ol>
+      </div>
+      <aside class="nt-wl-aside">
+        <div class="nt-card"><div class="nt-card-tx"><span class="nt-num">How it works</span><h3>The top gets in first</h3><p>We open Bodi in batches, starting from #1. Invites are the only way up.</p></div></div>
+        <div class="nt-card"><div class="nt-card-tx"><span class="nt-num">Fair play</span><h3>Real friends only</h3><p>Each email counts once. Repeat or fake signups don’t move you up.</p></div></div>
+        <div class="nt-card"><div class="nt-card-tx"><span class="nt-num">Want it sooner?</span><h3>Founding and Lifetime</h3><p>See early-access plans on the <a href="./#pricing">pricing page</a>.</p></div></div>
+      </aside>
+    </div>
+  </section>
 </main>
+
+<footer class="nt-foot">
+  <div class="nt-foot-base" style="margin-top:0;border-top:0;padding-top:0"><span class="nt-logo" style="font-size:22px"><bodi-sprite moment="brand-avatar" size="24" alt="" still></bodi-sprite>Bodi</span><span><a href="./">Home</a> · <a href="./#pricing">Pricing</a> · <a href="./#faq">FAQ</a> · <a href="privacy.html">Privacy</a></span><span>© 2026 Bodi</span></div>
+</footer>
+
+</div>
 
 <script>
 (function(){
