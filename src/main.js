@@ -42,7 +42,7 @@
       const y=y0+(yc-y0)*a+(y1-yc)*b,s=1+(sc-1)*a+(s1-sc)*b,x=x1*b;
       ntLap.style.transform=`translate(calc(-50% + ${x.toFixed(1)}px),${y.toFixed(1)}px) scale(${s.toFixed(4)})`;
       ntIn.style.opacity=String(cl(1-a*1.5));ntIn.style.transform=`translateY(${(-a*110).toFixed(1)}px)`;ntIn.style.visibility=a>.98?'hidden':'';
-      ntTx.style.opacity=String(b);ntTx.style.transform=`translate(${((1-b)*60).toFixed(1)}px,-50%)`;ntTx.style.pointerEvents=b>.5?'':'none';};
+      const ts=Math.min(1,(vh-112)/ntTx.offsetHeight);ntTx.style.opacity=String(b);ntTx.style.transform=`translate(${((1-b)*60).toFixed(1)}px,calc(-50% + 34px)) scale(${ts.toFixed(4)})`;ntTx.style.pointerEvents=b>.5?'':'none';};
     const q=()=>{if(!qd){qd=true;requestAnimationFrame(upd);}};
     addEventListener('scroll',q,{passive:true});addEventListener('resize',q);upd();
   }

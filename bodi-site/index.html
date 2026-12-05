@@ -2408,6 +2408,79 @@ body:has(> .nt)::before{background:#12161F}
 .nt .nt-link button{background:linear-gradient(180deg,#FFD98A,#F0AE3A);color:#21170A;border-radius:9px;box-shadow:inset 0 1px 0 rgba(255,255,255,.6)}
 @media (prefers-reduced-motion:reduce){.nt-btn::before{display:none}}
 
+/* ===== Learns + stakes, reworked (2026-12-05) ===== */
+.nt-duo{gap:18px;align-items:stretch}
+.nt-learn,.nt-stakes{background:radial-gradient(120% 60% at 0% 0%,rgba(242,181,68,.10),transparent 60%),linear-gradient(180deg,rgba(38,45,63,.78),rgba(22,27,39,.9));box-shadow:inset 0 1px 0 rgba(255,255,255,.06),inset 0 0 0 1px var(--line),0 30px 60px -30px rgba(0,0,0,.6)}
+.nt-stakes{background:radial-gradient(120% 60% at 100% 0%,rgba(143,224,185,.09),transparent 60%),linear-gradient(180deg,rgba(38,45,63,.78),rgba(22,27,39,.9))}
+.nt-learn{justify-content:flex-start}
+.nt-learn .nt-card-tx h3,.nt-stakes .nt-card-tx h3{font-size:clamp(24px,2.2vw,30px);line-height:1.12}
+/* heatmap fills the old empty middle */
+.nt-hm{margin:14px 20px 0;padding:16px 18px 18px;border-radius:16px;background:rgba(12,15,23,.55);box-shadow:inset 0 0 0 1px var(--line)}
+.nt-hm-h{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+.nt-hm-key{display:flex;align-items:center;gap:3px;font-size:12px;color:var(--mut)}
+.nt-hm-key i{width:10px;height:10px;border-radius:3px}
+.nt-hm-key i:last-of-type{margin-right:6px}
+.nt-hm-g{display:grid;grid-template-columns:5.6em repeat(7,1fr);gap:5px;align-items:center}
+.nt-hm-g>span{font-size:11.5px;color:var(--mut);text-align:center}
+.nt-hm-g>.nt-hm-r{text-align:left}
+.nt-hm-g i{display:block;height:22px;border-radius:6px;transition:transform .3s}
+.nt-hm i.l0{background:rgba(255,255,255,.04)}
+.nt-hm i.l1{background:rgba(242,181,68,.16)}
+.nt-hm i.l2{background:rgba(242,181,68,.34)}
+.nt-hm i.l3{background:rgba(242,181,68,.6)}
+.nt-hm i.l4{background:var(--amber);box-shadow:0 0 18px -2px rgba(242,181,68,.7)}
+.nt-hm-g i.best{outline:1.5px solid #FFE3A6;outline-offset:2px}
+.nt-anim .nt-reveal .nt-hm-g i{transform:scale(.4);opacity:0;transition:transform .5s cubic-bezier(.3,1.4,.5,1),opacity .4s}
+.nt-anim .nt-reveal.in .nt-hm-g i{transform:none;opacity:1}
+.nt-reveal.in .nt-hm-g i:nth-of-type(7n+1){transition-delay:.15s}.nt-reveal.in .nt-hm-g i:nth-of-type(7n+2){transition-delay:.2s}.nt-reveal.in .nt-hm-g i:nth-of-type(7n+3){transition-delay:.25s}.nt-reveal.in .nt-hm-g i:nth-of-type(7n+4){transition-delay:.3s}.nt-reveal.in .nt-hm-g i:nth-of-type(7n+5){transition-delay:.35s}.nt-reveal.in .nt-hm-g i:nth-of-type(7n+6){transition-delay:.4s}.nt-reveal.in .nt-hm-g i:nth-of-type(7n){transition-delay:.45s}
+.nt-hm-c{margin-top:12px!important;font-size:13.5px;color:var(--ink2)}
+.nt-hm-c b{color:var(--ink);font-weight:600}
+.nt-pats{padding:12px 20px 20px;gap:12px}
+.nt-pat{background:rgba(12,15,23,.55);border-radius:16px;padding:16px 16px 14px}
+.nt-pat p{font-size:21px}
+/* stakes options */
+.nt-pick{gap:10px}
+.nt-pick .lp-opt{padding:13px 14px;border-radius:14px;background:rgba(12,15,23,.55);transition:box-shadow .2s,background .2s,transform .2s}
+.nt-pick .lp-opt:hover{background:rgba(255,255,255,.05);transform:translateY(-1px)}
+.nt-pick .lp-opt[aria-checked="true"]{background:linear-gradient(180deg,rgba(242,181,68,.18),rgba(242,181,68,.08));box-shadow:inset 0 0 0 1.5px var(--amber),0 10px 24px -12px rgba(242,181,68,.6)}
+/* the slip becomes a dark ticket with a punched edge */
+.nt-slip{position:relative;margin:18px 24px 26px;border-radius:16px;background:linear-gradient(180deg,#232A3B,#1A202E);color:var(--ink);overflow:visible;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),0 20px 40px -20px rgba(0,0,0,.7)}
+.nt-slip::before,.nt-slip::after{content:"";position:absolute;top:calc(50% - 9px);width:18px;height:18px;border-radius:50%;background:#1C2231;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.nt-slip::before{left:-9px;clip-path:inset(0 0 0 50%)}.nt-slip::after{right:-9px;clip-path:inset(0 50% 0 0)}
+.nt-slip-top{padding:14px 18px;border-bottom:1.5px dashed rgba(255,255,255,.14)}
+.nt-slip small{color:var(--mut)}
+.nt-slip-top b{color:var(--ink)}
+.nt-slip-top em{color:var(--amber);background:rgba(242,181,68,.12);padding:5px 9px;border-radius:8px}
+.nt-slip-bot{padding:14px 18px 16px}
+.nt-slip-bot p{color:var(--amber);font-size:22px}
+/* trust chips */
+.nt-ticks{margin-top:34px;gap:10px}
+.nt-ticks li{display:inline-flex;align-items:center;padding:9px 15px 9px 12px;border-radius:999px;background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px var(--line);font-size:13.5px}
+.nt-ticks li::before{display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:rgba(242,181,68,.16);font-size:11px;margin-right:9px}
+
+/* ===== Showcase feature list: readable over the scenery ===== */
+.nt-show-tx{text-shadow:0 1px 16px rgba(8,12,22,.6)}
+.nt-show-tx .nt-lead{color:#DCE0E8}
+.nt-sf{margin:26px 0 28px;padding:6px;border:0;border-radius:20px;background:linear-gradient(180deg,rgba(20,25,38,.72),rgba(14,18,28,.78));-webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),inset 0 0 0 1px rgba(255,255,255,.08),0 24px 50px -24px rgba(0,0,0,.7);text-shadow:none}
+.nt-sf li{gap:14px;padding:13px 14px;border:0;border-radius:14px;transition:background .25s}
+.nt-sf li+li{box-shadow:0 -1px 0 rgba(255,255,255,.06)}
+.nt-sf li:hover{background:rgba(255,255,255,.04)}
+.nt-sf .nt-sf-ic{display:grid;margin:0;width:40px;height:40px;border-radius:12px;color:#FFD98A;background:linear-gradient(180deg,rgba(242,181,68,.22),rgba(242,181,68,.08));box-shadow:inset 0 0 0 1px rgba(242,181,68,.35)}
+.nt-sf b{font-size:15.5px;font-weight:600;color:#fff}
+.nt-sf span{font-size:13.8px;color:#B9C0CD;margin-top:3px}
+/* showcase text scales to fit short windows (JS sets the scale); trim spacing first */
+.nt-show-tx{transform-origin:0 50%}
+@media (min-width:900px) and (max-height:860px){
+  .nt-show-tx .nt-lead{margin-top:12px;font-size:15.5px;line-height:1.5}
+  .nt-sf{margin:18px 0 20px}
+  .nt-sf li{padding:10px 12px}
+  .nt-sf .nt-sf-ic{width:36px;height:36px}
+}
+.nt-show-ctas{flex-wrap:nowrap}
+.nt-head-split{max-width:none;display:grid;grid-template-columns:1.1fr 1fr;gap:20px 64px;align-items:end;margin-bottom:44px}
+.nt .nt-head-split p{margin:0 0 6px;max-width:440px}
+@media (max-width:899px){.nt-head-split{grid-template-columns:1fr}}
+
 body{margin:0} img{max-width:100%} :root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}</style>
 </head>
 <body>
@@ -2651,15 +2724,20 @@ body{margin:0} img{max-width:100%} :root{padding-top:env(safe-area-inset-top,0px
   </section>
 
   <!-- LEARNS + STAKES -->
-  <section class="nt-sec" aria-labelledby="learn-h">
+  <section class="nt-sec nt-learnsec" aria-labelledby="learn-h">
     <div class="nt-wrap">
-      <div class="nt-head">
+      <div class="nt-head nt-head-split">
         <h2 id="learn-h">He learns you. You set the stakes.</h2>
         <p>Bodi works out how you really work and plans around it. Want extra pressure? Put something on the line before a block.</p>
       </div>
       <div class="nt-duo nt-reveal">
         <article class="nt-card nt-learn">
           <div class="nt-card-tx"><h3>He learns how you work on <span class="nt-rot2" id="lp-rot">essays</span></h3><p>How long things really take you, when in a block you usually drift, which days you do your best work. Then he adjusts the plan.</p></div>
+          <div class="nt-hm" aria-label="Focus heatmap: Tuesday and Thursday mornings are strongest">
+            <div class="nt-hm-h"><span class="nt-pat-k">Your focus week</span><span class="nt-hm-key"><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i> deeper focus</span></div>
+            <div class="nt-hm-g"><span></span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span><span class="nt-hm-r">Morning</span><i class="l3"></i><i class="l4 best"></i><i class="l2"></i><i class="l4 best"></i><i class="l2"></i><i class="l1"></i><i class="l0"></i><span class="nt-hm-r">Afternoon</span><i class="l2"></i><i class="l2"></i><i class="l3"></i><i class="l2"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><span class="nt-hm-r">Evening</span><i class="l1"></i><i class="l2"></i><i class="l1"></i><i class="l1"></i><i class="l0"></i><i class="l2"></i><i class="l2"></i><span class="nt-hm-r">Late</span><i class="l0"></i><i class="l1"></i><i class="l0"></i><i class="l0"></i><i class="l0"></i><i class="l1"></i><i class="l1"></i></div>
+            <p class="nt-hm-c"><b>Tue and Thu mornings</b> are your best. He books the hard stuff there.</p>
+          </div>
           <div class="nt-pats">
             <div class="nt-pat"><span class="nt-pat-k">Pattern</span><p><em>2.5×</em> longer than you plan</p><small>So he books 2.5 hours, not 1.</small>
               <div class="nt-pb"><span>Planned</span><i style="width:36%"></i></div><div class="nt-pb a"><span>Actual</span><i style="width:90%"></i></div></div>
@@ -2930,7 +3008,7 @@ body{margin:0} img{max-width:100%} :root{padding-top:env(safe-area-inset-top,0px
       const y=y0+(yc-y0)*a+(y1-yc)*b,s=1+(sc-1)*a+(s1-sc)*b,x=x1*b;
       ntLap.style.transform=`translate(calc(-50% + ${x.toFixed(1)}px),${y.toFixed(1)}px) scale(${s.toFixed(4)})`;
       ntIn.style.opacity=String(cl(1-a*1.5));ntIn.style.transform=`translateY(${(-a*110).toFixed(1)}px)`;ntIn.style.visibility=a>.98?'hidden':'';
-      ntTx.style.opacity=String(b);ntTx.style.transform=`translate(${((1-b)*60).toFixed(1)}px,-50%)`;ntTx.style.pointerEvents=b>.5?'':'none';};
+      const ts=Math.min(1,(vh-112)/ntTx.offsetHeight);ntTx.style.opacity=String(b);ntTx.style.transform=`translate(${((1-b)*60).toFixed(1)}px,calc(-50% + 34px)) scale(${ts.toFixed(4)})`;ntTx.style.pointerEvents=b>.5?'':'none';};
     const q=()=>{if(!qd){qd=true;requestAnimationFrame(upd);}};
     addEventListener('scroll',q,{passive:true});addEventListener('resize',q);upd();
   }
