@@ -2969,6 +2969,10 @@ body{margin:0} img{max-width:100%} :root{padding-top:env(safe-area-inset-top,0px
     catch(e){console.error('[Bodi] signup failed',e);return {ok:false,error:'network'};}
   }
 
+  // run fn once, the first time el is at least `amount` visible
+  const onView=(el,fn,amount)=>{if(!('IntersectionObserver' in window)){fn();return;}
+    const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();fn();}},{threshold:amount});io.observe(el);};
+
   // nav
   const bg=$('#burger'),mn=$('#menu');
   bg.onclick=()=>{mn.hidden=!mn.hidden;bg.setAttribute('aria-expanded',String(!mn.hidden));};
@@ -2985,10 +2989,12 @@ body{margin:0} img{max-width:100%} :root{padding-top:env(safe-area-inset-top,0px
     const beats=[['scroll',0,4200],['nudge',1,2000],['aim',1,1150],['click',1,700],['close',2,1150],['open',2,1400],['setup',3,6400]];
     const show=i=>{const [b,sc]=beats[i];if(b==='scroll')rest();if(b==='aim')aim();mac.dataset.beat=b;mac.dataset.scene=String(sc);};
     if(reduce){mac.dataset.beat='setup';mac.dataset.scene='3';}
-    else{let bi=0;show(0);
+    else{let bi=0;rest();
       const tick=()=>{if(mac.dataset.hold){setTimeout(tick,500);return;}bi=(bi+1)%beats.length;show(bi);setTimeout(tick,beats[bi][2]);};
-      setTimeout(tick,beats[0][2]);
-      window.addEventListener('resize',()=>{const b=mac.dataset.beat;if(b==='scroll')rest();else if(b==='aim'||b==='click')aim();});}
+      // wait until the laptop is scrolled into view before the demo starts
+      const start=()=>{show(0);setTimeout(tick,beats[0][2]);};
+      onView(mac,start,.6);
+      window.addEventListener('resize',()=>{const b=mac.dataset.beat;if(b==='scroll'||!b)rest();else if(b==='aim'||b==='click')aim();});}
   }
 
   // ---------- hero laptop: peeks under the headline, rises on scroll, slides left for the pitch ----------
@@ -3053,8 +3059,10 @@ body{margin:0} img{max-width:100%} :root{padding-top:env(safe-area-inset-top,0px
   if(accs.length){let ai=0,at;
     const show=i=>{ai=i;accs.forEach((a,j)=>a.setAttribute('aria-selected',String(j===i)));pvs.forEach((p,j)=>p.classList.toggle('on',j===i));};
     const auto=()=>{clearInterval(at);if(!reduce)at=setInterval(()=>show((ai+1)%accs.length),5200);};
-    accs.forEach((a,j)=>a.addEventListener('click',()=>{show(j);auto();}));auto();
-    const ring=$('.nt-ring b');if(ring&&!reduce){let t=38*60+12;setInterval(()=>{t=t>0?t-1:45*60;ring.textContent=Math.floor(t/60)+':'+String(t%60).padStart(2,'0');},1000);}}
+    accs.forEach((a,j)=>a.addEventListener('click',()=>{show(j);auto();}));
+    // tabs and the countdown wait until the section is scrolled into view
+    const ring=$('.nt-ring b');
+    onView($('.nt-panel')||accs[0],()=>{auto();if(ring&&!reduce){let t=38*60+12;setInterval(()=>{t=t>0?t-1:45*60;ring.textContent=Math.floor(t/60)+':'+String(t%60).padStart(2,'0');},1000);}},.5);}
 
   // ---------- scroll reveals: cards rise in, quotes slide in left, right, left ----------
   if(!reduce&&'IntersectionObserver' in window){
