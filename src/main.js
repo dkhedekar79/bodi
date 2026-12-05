@@ -209,7 +209,7 @@
     free:{name:'Free',price:()=>money(0),per:'',tag:'Waitlist spot'},
     founding:{name:'Founding member',price:()=>money(7),per:'/month for life',tag:'Price rises at launch'},
     pro:{name:'Pro',price:()=>money(12),per:'/month',tag:''},
-    lifetime:{name:'Lifetime',price:()=>money(69.99),per:'one-time',tag:'Unlimited usage, forever (fair use)'}};
+    lifetime:{name:'Lifetime',price:()=>money(69.99),per:'one-time',tag:'Pay once, keep it'}};
   const ICO={
     check:'<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 8.4l2.6 2.6L12 5.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     lock:'<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3.5" y="7" width="9" height="6.5" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M5.5 7V5.2a2.5 2.5 0 015 0V7" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>',
@@ -221,7 +221,7 @@
 
   const first={title:'Create your spot',
     render:()=>`${planCard()}
-      <div class="ob-head"><h3 id="f-title">Save your spot</h3><p>Takes 30 seconds. ${st.plan==='free'?'Free forever.':'Nothing to pay today.'}</p></div>
+      <div class="ob-head"><h3 id="f-title">Save your spot</h3><p>About a minute. ${st.plan==='free'?'Free forever.':'Nothing to pay today.'}</p></div>
       <div class="ob-fields">
         <div class="ob-fld"><input id="f-email" type="email" autocomplete="email" placeholder=" " required><label for="f-email">Email address</label></div>
         <div class="ob-fld"><input id="f-name" type="text" autocomplete="given-name" placeholder=" " maxlength="40"><label for="f-name">First name <span>· shown on the leaderboard</span></label></div>
@@ -246,7 +246,7 @@
     {q:'Is ADHD part of the picture?',sub:'This helps us tune Bodi. It stays private.',key:'adhd',opts:['Diagnosed','Pretty sure, not diagnosed','No, I just get distracted','Prefer not to say']},
     {q:'What do you need backup with?',sub:'Pick the main one.',key:'use',opts:['School or exam prep','My job','Freelance or my own business','Creative projects']},
     {q:'What would actually keep you honest?',sub:'Pick the main one.',key:'stake',opts:['Losing my streak','A friend getting a text','An app locked for a day','Money on the line','None, just nudges']},
-    {q:'Want to test Bodi with a real person first?',sub:'A short call or chat with us while you try it. Totally optional.',key:'pilot',opts:['Yes, I’m in','Not now']}];
+    {q:'Want to test Bodi with a real person first?',sub:'A short call or chat with us while you try it. Optional.',key:'pilot',opts:['Yes, I’m in','Not now']}];
   const optStep=d=>({
     render:()=>`<div class="ob-head"><h3 id="f-title">${d.q}</h3><p>${d.sub}</p></div>
       <div class="ob-opts" role="${d.multi?'group':'radiogroup'}" aria-labelledby="f-title">${d.opts.map((o,i)=>`<button class="ob-opt" ${d.multi?'aria-pressed':'role="radio" aria-checked'}="${(st[d.key]||[]).includes(o)}" data-i="${i}"><kbd>${i+1}</kbd><span>${o}</span><i class="ob-tick">${ICO.check}</i></button>`).join('')}</div>
