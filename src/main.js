@@ -23,8 +23,8 @@
   const mac=$('#mac');
   if(mac){
     if(reduce){mac.dataset.scene='3';}
-    else{const dur=[3400,3000,1600,4600];let sc=0;
-      const tick=()=>{sc=(sc+1)%4;mac.dataset.scene=String(sc);setTimeout(tick,dur[sc]);};
+    else{const dur=[4600,4200,1700,5200];let sc=0;
+      const tick=()=>{if(mac.dataset.hold){setTimeout(tick,500);return;}sc=(sc+1)%4;mac.dataset.scene=String(sc);setTimeout(tick,dur[sc]);};
       setTimeout(tick,dur[0]);}
   }
 
