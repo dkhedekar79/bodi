@@ -10,6 +10,43 @@
   bg.onclick=()=>{mn.hidden=!mn.hidden;bg.setAttribute('aria-expanded',String(!mn.hidden));};
   mn.addEventListener('click',()=>{mn.hidden=true;bg.setAttribute('aria-expanded','false');});
 
+  // ---------- landing: MacBook demo (Shorts -> nudge -> tab closed -> revision doc set up) ----------
+  const mac=$('#mac');
+  if(mac){
+    const view=mac.querySelector('.cr-view'),okb=mac.querySelector('.mbp-say-b .ok');
+    const put=(x,y)=>{mac.style.setProperty('--cx',x+'px');mac.style.setProperty('--cy',y+'px');};
+    const rest=()=>{if(view)put(view.clientWidth*.4,view.clientHeight*.3);};
+    const aim=()=>{if(!view||!okb)return;const v=view.getBoundingClientRect(),b=okb.getBoundingClientRect(),k=v.width/view.clientWidth||1;put((b.left-v.left+b.width*.55)/k,(b.top-v.top+b.height*.45)/k);};
+    // beat, step pill, how long it holds (ms)
+    const beats=[['scroll',0,4200],['nudge',1,2000],['aim',1,1150],['click',1,700],['close',2,1150],['open',2,1400],['setup',3,6400]];
+    const show=i=>{const [b,sc]=beats[i];if(b==='scroll')rest();if(b==='aim')aim();mac.dataset.beat=b;mac.dataset.scene=String(sc);};
+    if(reduce){mac.dataset.beat='setup';mac.dataset.scene='3';}
+    else{let bi=0;show(0);
+      const tick=()=>{if(mac.dataset.hold){setTimeout(tick,500);return;}bi=(bi+1)%beats.length;show(bi);setTimeout(tick,beats[bi][2]);};
+      setTimeout(tick,beats[0][2]);
+      window.addEventListener('resize',()=>{const b=mac.dataset.beat;if(b==='scroll')rest();else if(b==='aim'||b==='click')aim();});}
+  }
+
+  // ---------- hero laptop: peeks under the headline, rises on scroll, slides left for the pitch ----------
+  const ntHero=$('#nt-hero'),ntLap=$('#nt-lap'),ntTx=$('#nt-show-tx'),ntIn=$('#nt-hero-in');
+  if(ntHero&&ntLap&&ntTx&&ntIn){
+    const cl=v=>Math.min(1,Math.max(0,v)),ez=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;let qd=false;
+    const upd=()=>{qd=false;
+      if(innerWidth<900){ntLap.style.transform='';ntTx.style.cssText='';ntIn.style.cssText='';return;}
+      const vw=innerWidth,vh=innerHeight,range=Math.max(1,ntHero.offsetHeight-vh),p=reduce?1:cl(-ntHero.getBoundingClientRect().top/range);
+      const lw=ntLap.offsetWidth,lh=ntLap.offsetHeight,lid=ntLap.querySelector('.mbp-lid').offsetHeight;
+      const inB=ntIn.offsetTop+ntIn.offsetHeight;
+      const a=ez(cl(p/.4)),b=ez(cl((p-.42)/.33));
+      const sc=Math.min(1,(vh-110)/lh),y0=Math.max(inB+36,vh-lid*.4),yc=Math.max(70,(vh-lh*sc)/2+20);
+      const txL=ntTx.offsetLeft,L=Math.max(32,(vw-1240)/2),R=txL-56,s1=Math.min(sc,(R-L)/lw),x1=(L+R)/2-vw/2,y1=(vh-lh*s1)/2+20;
+      const y=y0+(yc-y0)*a+(y1-yc)*b,s=1+(sc-1)*a+(s1-sc)*b,x=x1*b;
+      ntLap.style.transform=`translate(calc(-50% + ${x.toFixed(1)}px),${y.toFixed(1)}px) scale(${s.toFixed(4)})`;
+      ntIn.style.opacity=String(cl(1-a*1.5));ntIn.style.transform=`translateY(${(-a*110).toFixed(1)}px)`;ntIn.style.visibility=a>.98?'hidden':'';
+      ntTx.style.opacity=String(b);ntTx.style.transform=`translate(${((1-b)*60).toFixed(1)}px,-50%)`;ntTx.style.pointerEvents=b>.5?'':'none';};
+    const q=()=>{if(!qd){qd=true;requestAnimationFrame(upd);}};
+    addEventListener('scroll',q,{passive:true});addEventListener('resize',q);upd();
+  }
+
   // ---------- night landing: nav background once you scroll ----------
   const ntNav=$('.nt-nav');
   if(ntNav){const f=()=>ntNav.classList.toggle('scrolled',scrollY>30);f();addEventListener('scroll',f,{passive:true});}
@@ -64,7 +101,7 @@
 
   // ---------- hero clouds: drift across, break into wisps where the cursor passes ----------
   (function clouds(){
-    const hero=$('.nt-hero');if(!hero)return;
+    const hero=$('.nt-stage');if(!hero)return;
     const cv=document.createElement('canvas');cv.className='nt-clouds';cv.setAttribute('aria-hidden','true');
     hero.querySelector('.nt-scene').after(cv);
     const cx=cv.getContext('2d');let W=0,H=0,dpr=1;
