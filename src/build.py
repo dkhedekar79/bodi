@@ -128,10 +128,10 @@ site = f"""<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Bodi · The productivity app that actually works</title>
+<title>Bodi · The focus buddy that lives in Chrome</title>
 <meta name="description" content="Bodi is a Chrome extension for ADHD brains, and anyone who struggles to start. He sets up your work, times your focus and pulls you back when you drift.">
-<meta property="og:title" content="Bodi · The productivity app that actually works">
-<meta property="og:description" content="To-do lists tell you what to do. Bodi gets you doing it. A Chrome extension that sets up your work, times your focus and pulls you back when you drift.">
+<meta property="og:title" content="Bodi · The focus buddy that lives in Chrome">
+<meta property="og:description" content="A Chrome extension that sets up your work, times your focus and pulls you back when you drift.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="og.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -159,7 +159,7 @@ site_path.write_text(site, encoding='utf-8')
 wl_body = (SRC / 'waitlist.html').read_text(encoding='utf-8')
 wl_js = (SRC / 'waitlist.js').read_text(encoding='utf-8')
 head_end = site.index('</head>')
-wl = site[:head_end].replace(HERO_PRELOAD, '').replace('<title>Bodi · The productivity app that actually works</title>', '<title>Join the Bodi waitlist</title>') + '</head>\n<body>\n' + wl_body + '\n<script>\n' + wl_js.replace('/*@SAVE@*/', SAVE_SITE) + '\n</script>\n</body>\n</html>\n'
+wl = site[:head_end].replace(HERO_PRELOAD, '').replace('<title>Bodi · The focus buddy that lives in Chrome</title>', '<title>Join the Bodi waitlist</title>') + '</head>\n<body>\n' + wl_body + '\n<script>\n' + wl_js.replace('/*@SAVE@*/', SAVE_SITE) + '\n</script>\n</body>\n</html>\n'
 (ROOT / 'bodi-site' / 'waitlist.html').write_text(wl, encoding='utf-8')
 print('built', len(artifact), len(site), 'endpoint kept' if endpoint else 'no endpoint set')
 
@@ -167,7 +167,7 @@ print('built', len(artifact), len(site), 'endpoint kept' if endpoint else 'no en
 pv_body = (SRC / 'privacy.html').read_text(encoding='utf-8')
 contact = CONTACT_EMAIL if CONTACT_EMAIL.startswith('[') else '<a href="mailto:%s">%s</a>' % (CONTACT_EMAIL, CONTACT_EMAIL)
 pv_body = pv_body.replace('{{CONTACT_EMAIL}}', contact).replace('{{OWNER_NAME}}', OWNER_NAME)
-pv = site[:head_end].replace(HERO_PRELOAD, '').replace('<title>Bodi · The productivity app that actually works</title>', '<title>Privacy · Bodi</title>') + '</head>\n<body>\n' + pv_body + '\n</body>\n</html>\n'
+pv = site[:head_end].replace(HERO_PRELOAD, '').replace('<title>Bodi · The focus buddy that lives in Chrome</title>', '<title>Privacy · Bodi</title>') + '</head>\n<body>\n' + pv_body + '\n</body>\n</html>\n'
 (ROOT / 'bodi-site' / 'privacy.html').write_text(pv, encoding='utf-8')
 print('built privacy.html')
 
@@ -179,6 +179,6 @@ wc_js = """(function(){
   const x=qp.get('x')||'';
   if(/^[0-9a-f-]{36}$/i.test(x)){track('$create_alias',{distinct_id:MYCODE,alias:x});track('install_landing');}
 })();"""
-wc = site[:head_end].replace(HERO_PRELOAD, '').replace('<title>Bodi · The productivity app that actually works</title>', '<title>You are in · Bodi</title>') + '</head>\n<body>\n' + wc_body + '\n<script>\n' + wc_js.replace('/*@SAVE@*/', SAVE_SITE) + '\n</script>\n</body>\n</html>\n'
+wc = site[:head_end].replace(HERO_PRELOAD, '').replace('<title>Bodi · The focus buddy that lives in Chrome</title>', '<title>You are in · Bodi</title>') + '</head>\n<body>\n' + wc_body + '\n<script>\n' + wc_js.replace('/*@SAVE@*/', SAVE_SITE) + '\n</script>\n</body>\n</html>\n'
 (ROOT / 'bodi-site' / 'welcome.html').write_text(wc, encoding='utf-8')
 print('built welcome.html')
