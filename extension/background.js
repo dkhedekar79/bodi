@@ -10,6 +10,7 @@ import { classifyPage, chatReply, outlineRequest, planRequest, installId } from 
 import { parseCommand, tabMatches, wantsDeep } from './lib/commands.js';
 import { track } from './lib/track.js';
 import { loadSetups, saveSetups, relevant, forWire, learn } from './lib/setups.js';
+import { dueSchedule } from './lib/insights.js';
 import { localVerdict, pickReturnTab, blocklistToRules, fmtHMS, casualLine, parseTaskList, NUDGE_EVERY_MIN, relevance } from './lib/focus.js';
 import { SITE_URL } from './lib/config.js';
 import { validate, sanitize, KINDS, ASK, consented, remember } from './lib/actions.js';
@@ -532,7 +533,20 @@ async function tick(now = Date.now()) {
   if (tab && st.block) await intervene(st, tab, now);
   await maybeCheckin(st, tab, now);
   await maybeCasual(st, tab, now);
+  await maybeScheduled(st, tab, now);
   await commit(st);
+}
+
+// Scheduled blocks (Rules > Scheduled blocks): start by themselves once a day, in the window you were last in.
+async function maybeScheduled(st, tab, now) {
+  if (st.block) return;
+  const { schedFired = {} } = await store.get('schedFired');
+  const s = dueSchedule(st.settings.schedules || [], now, schedFired);
+  if (!s) return;
+  await store.set({ schedFired: { ...schedFired, [s.id]: dayKey(now) } });
+  await startBlock(st, { task: s.task || 'your work', length: s.length || 25, windowId: tab ? tab.windowId : undefined }, now);
+  track('scheduled_start', { length: s.length || 25 });
+  notify('Bodi', `Scheduled block: ${s.task || 'your work'}, ${s.length || 25} minutes. Locked in.`, 'lock');
 }
 
 async function showHalfway(st, now) {
@@ -614,7 +628,12 @@ chrome.runtime.onInstalled.addListener(async (d) => {
     track('install');
     // The "you're in" page links this install to the visitor who came from the site, with no personal data.
     const { dev } = await store.get('dev');
-    if (!(dev && dev.noWelcome)) chrome.tabs.create({ url: `${SITE_URL}welcome.html?x=${await installId()}` });
+    if (!(dev && dev.noWelcome)) {
+      const site = await chrome.tabs.create({ url: `${SITE_URL}welcome.html?x=${await installId()}`, active: false }).catch(() => null);
+      await store.set({ welcomeTab: site ? site.id : null });
+    }
+    // Onboarding lives in the extension: six short steps, then the first block.
+    if (!(dev && dev.noOnboard)) chrome.tabs.create({ url: chrome.runtime.getURL('onboard/onboard.html') });
   }
   boot();
 });
@@ -849,6 +868,12 @@ async function undoLastBatch(st) {
 }
 
 // Everything else goes to the Worker, outside the queue because it's slow.
+// What you told Bodi to remember about you (Memory page). Only your own notes go to chat, capped at 2,000 characters.
+async function memoryText() {
+  const { memoryNotes = [] } = await store.get('memoryNotes');
+  return memoryNotes.map((n) => `- ${n.text}`).join('\n').slice(0, 2000);
+}
+
 async function chatAi(msg, senderTab) {
   const st = await load();
   const b = st.block;
@@ -861,6 +886,7 @@ async function chatAi(msg, senderTab) {
     messages,
     deep: !!(last && wantsDeep(last.content)),
     activity: st.settings.chatActivity === false ? '' : activitySummary(st.activity[dayKey(Date.now())], st.track, Date.now()),
+    memory: await memoryText(),
   });
   if (r.ok) return { ok: true, reply: r.reply, action: r.action || null };
   const line = r.code === 'unconfigured' ? "I can't reach my brain yet. The timer and blocking work fine." : r.line || 'I lost my train of thought. Try me again in a minute.';
