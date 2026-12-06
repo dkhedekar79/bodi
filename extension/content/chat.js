@@ -17,42 +17,45 @@
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   function fonts() {
-    if (document.getElementById('bodi-fonts')) return;
+    if (document.getElementById('bodi-fonts-2')) return;
     const u = (f) => chrome.runtime.getURL('fonts/' + f);
     const st = document.createElement('style');
-    st.id = 'bodi-fonts';
+    st.id = 'bodi-fonts-2';
     st.textContent =
-      `@font-face{font-family:"Bodi Inter";font-weight:400;src:url(${u('inter-400.ttf')}) format("truetype")}` +
-      `@font-face{font-family:"Bodi Inter";font-weight:600;src:url(${u('inter-600.ttf')}) format("truetype")}` +
-      `@font-face{font-family:"Bodi Newsreader";font-weight:400;src:url(${u('newsreader-400.ttf')}) format("truetype")}`;
+      `@font-face{font-family:"Bodi Sans";font-weight:400;src:url(${u('MonaSans-Regular.woff2')}) format("woff2")}` +
+      `@font-face{font-family:"Bodi Sans";font-weight:500;src:url(${u('MonaSans-Medium.woff2')}) format("woff2")}` +
+      `@font-face{font-family:"Bodi Sans";font-weight:600 700;src:url(${u('MonaSans-SemiBold.woff2')}) format("woff2")}` +
+      `@font-face{font-family:"Bodi Serif";font-weight:400;src:url(${u('YoungSerif-Regular.woff2')}) format("woff2")}` +
+      `@font-face{font-family:"Bodi Mono";font-weight:400 700;src:url(${u('Compagnon-Medium.woff2')}) format("woff2")}`;
     (document.head || document.documentElement).appendChild(st);
   }
 
   const CSS = `
     :host{all:initial}*{box-sizing:border-box;margin:0}
-    .wrap{position:fixed;z-index:2147483647;left:50%;top:14vh;transform:translateX(-50%);width:min(460px,calc(100vw - 24px));
-      font-family:"Bodi Inter",Inter,-apple-system,"Segoe UI",system-ui,sans-serif;color:#14407A;-webkit-font-smoothing:antialiased;
-      background:rgba(255,255,255,.95);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-radius:22px;
-      box-shadow:0 0 0 .5px rgba(20,64,122,.2),0 28px 70px -16px rgba(20,64,122,.55);animation:in .24s cubic-bezier(.2,.9,.3,1.2);overflow:hidden}
+    .wrap{position:fixed;z-index:2147483647;left:50%;top:14vh;transform:translateX(-50%);width:min(500px,calc(100vw - 24px));
+      font-family:"Bodi Sans","Mona Sans",-apple-system,"Segoe UI",system-ui,sans-serif;color:#F4F1EA;-webkit-font-smoothing:antialiased;
+      background:rgba(22,27,39,.95);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-radius:20px;
+      box-shadow:inset 0 0 0 1px rgba(255,255,255,.1),0 40px 90px -20px rgba(0,0,0,.7);animation:in .24s cubic-bezier(.2,.9,.3,1.2);overflow:hidden}
     @keyframes in{from{opacity:0;transform:translateX(-50%) translateY(-10px) scale(.97)}}
     @keyframes bob{50%{transform:translateY(-2px)}}
-    header{display:flex;align-items:center;gap:10px;padding:12px 16px 4px}
-    header .f{width:44px;height:44px;margin:-4px 0}.bodi-img{display:block;width:100%;height:100%;object-fit:contain;transform-origin:50% 100%;animation:bob 3.2s ease-in-out infinite}
-    header b{font-family:"Bodi Newsreader",Georgia,serif;font-weight:400;font-size:20px;letter-spacing:-.01em}
-    header small{margin-left:auto;color:#5C7FA8;font-size:11.5px}
-    .msgs{max-height:260px;overflow:auto;padding:4px 16px;display:flex;flex-direction:column;gap:8px}
-    .m{font-size:14px;line-height:1.45;padding:9px 12px;border-radius:14px;max-width:90%;white-space:pre-wrap;overflow-wrap:anywhere}
-    .m.u{align-self:flex-end;background:#F0612A;color:#fff;border-bottom-right-radius:4px}
-    .m.b{align-self:flex-start;background:#E6F1FC;border-bottom-left-radius:4px}
+    header{display:flex;align-items:center;gap:11px;padding:14px 16px 8px}
+    header .f{width:40px;height:40px;border-radius:11px;background:linear-gradient(160deg,#8FD3FF 0%,#C9ECFF 55%,#D4F5FA 100%);overflow:hidden;padding-top:6px}.bodi-img{display:block;width:100%;height:100%;object-fit:contain;transform-origin:50% 100%;animation:bob 3.2s ease-in-out infinite}
+    header b{font-family:"Bodi Serif","Young Serif",Georgia,serif;font-weight:400;font-size:21px;letter-spacing:-.01em}
+    header small{margin-left:auto;color:#9BA2B1;font:500 10.5px/1.3 "Bodi Mono",ui-monospace,monospace;letter-spacing:.07em;text-transform:uppercase;text-align:right}
+    .msgs{max-height:280px;overflow:auto;padding:6px 16px;display:flex;flex-direction:column;gap:8px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.15) transparent}
+    .m{font-size:14px;line-height:1.5;padding:10px 13px;border-radius:14px;max-width:88%;white-space:pre-wrap;overflow-wrap:anywhere}
+    .m.u{align-self:flex-end;background:#8BE3F0;color:#0E2430;border-bottom-right-radius:4px;font-weight:500}
+    .m.b{align-self:flex-start;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);border-bottom-left-radius:4px}
     .m.wait{opacity:.6}
     .ask{align-self:flex-start;display:flex;gap:6px;flex-wrap:wrap}
-    .ask button{padding:8px 12px}
-    .ask button.alt{background:#E6F1FC;color:#14407A}
-    form{display:flex;gap:8px;padding:10px 12px 12px}
-    input{flex:1;font:400 14.5px "Bodi Inter",Inter,system-ui,sans-serif;color:#14407A;border:1px solid rgba(20,64,122,.2);background:#fff;border-radius:999px;padding:11px 16px;outline:none}
-    input:focus{border-color:#2A74D2;box-shadow:0 0 0 3px rgba(42,116,210,.18)}
-    input::placeholder{color:#8FA7C4}
-    button{font:600 13px/1 "Bodi Inter",Inter,system-ui,sans-serif;border:0;border-radius:999px;padding:0 16px;background:#F0612A;color:#fff;cursor:pointer}
+    .ask button{height:32px;padding:0 12px}
+    .ask button.alt{background:rgba(18,22,31,.4);color:#F4F1EA;box-shadow:inset 0 0 0 1px rgba(244,241,234,.22)}
+    form{display:flex;gap:8px;padding:10px 12px 12px;border-top:1px solid rgba(255,255,255,.07);margin-top:6px}
+    input{flex:1;font:400 14.5px "Bodi Sans","Mona Sans",-apple-system,"Segoe UI",system-ui,sans-serif;color:#F4F1EA;border:0;background:rgba(10,13,20,.55);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);border-radius:11px;padding:0 14px;height:42px;outline:none}
+    input:focus{box-shadow:inset 0 0 0 1.5px #8BE3F0}
+    input::placeholder{color:#6F7687}
+    button{font:600 13px/1 "Bodi Sans","Mona Sans",-apple-system,"Segoe UI",system-ui,sans-serif;border:0;border-radius:11px;height:42px;padding:0 16px;background:#8BE3F0;color:#0E2430;cursor:pointer}
+    button:hover{background:#B5EEF7}
     button:disabled{opacity:.5;cursor:default}
     @media (prefers-reduced-motion:reduce){*{animation:none!important}}
   `;
