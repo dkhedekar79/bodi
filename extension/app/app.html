@@ -1,149 +1,28 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><title>Bodi</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="../icons/icon32.png">
 <link rel="stylesheet" href="../shared/ui.css"><link rel="stylesheet" href="app.css">
 </head><body>
-<div class="shell">
-  <aside class="side">
-    <div class="brand"><div id="logo"></div><b class="serif">Bodi</b></div>
+<div class="shell" id="shell">
+  <aside class="side" aria-label="Bodi">
+    <a class="brand" href="#home"><span id="logo" class="logo"></span><b>Bodi</b></a>
     <nav id="nav" aria-label="Sections">
-      <a href="#today" data-v="today"><i>◐</i>Today</a>
-      <a href="#stats" data-v="stats"><i>▥</i>Stats</a>
-      <a href="#setup" data-v="setup"><i>✦</i>Set me up</a>
-      <a href="#rules" data-v="rules"><i>⛨</i>Rules</a>
-      <a href="#settings" data-v="settings"><i>⚙</i>Settings</a>
+      <a href="#home" data-v="home"><i data-icon="home"></i><span>Home</span></a>
+      <a href="#focus" data-v="focus"><i data-icon="focus"></i><span>Focus</span><em id="nav-timer" class="num" hidden></em></a>
+      <a href="#setup" data-v="setup"><i data-icon="setup"></i><span>Set up</span></a>
+      <a href="#insights" data-v="insights"><i data-icon="insights"></i><span>Insights</span></a>
+      <a href="#memory" data-v="memory"><i data-icon="memory"></i><span>Memory</span></a>
+      <div class="nav-gap"></div>
+      <a href="#rules" data-v="rules"><i data-icon="rules"></i><span>Rules</span></a>
+      <a href="#settings" data-v="settings"><i data-icon="settings"></i><span>Settings</span></a>
     </nav>
-    <div class="side-foot"><div id="side-now" class="side-now"></div><small>Got your back.</small></div>
+    <div class="side-now" id="side-now" aria-live="polite"></div>
   </aside>
-
-  <main class="main">
-    <!-- TODAY -->
-    <section id="v-today" class="view" hidden>
-      <header class="vh"><div><h1 class="serif" id="greet">Today</h1><p id="greet-sub"></p></div><div id="blockpill" class="pill" hidden></div></header>
-      <div class="cols">
-        <div class="col">
-          <div class="card" id="lockcard">
-            <h2 class="label">Start a block</h2>
-            <div id="lock-idle">
-              <input id="l-task" class="field" maxlength="60" placeholder="What are you getting done?" autocomplete="off">
-              <div class="chips" id="l-lens"><button class="chip" data-len="25" aria-checked="true">25 min</button><button class="chip" data-len="45" aria-checked="false">45 min</button><button class="chip" data-len="90" aria-checked="false">90 min</button></div>
-              <button id="l-go" class="btn pri wide">Lock in</button>
-              <p class="hint">Bodi watches this whole window while you're locked in. Mode: <b id="l-mode"></b>. <a href="#rules">Change</a></p>
-            </div>
-            <div id="lock-run" hidden>
-              <div class="big serif" id="r-left">0:00</div><div id="r-task" class="what"></div>
-              <div class="bar"><i id="r-bar"></i></div>
-              <div class="row"><button id="r-pause" class="btn sm">Pause</button><button id="r-end" class="btn sm ghost">End block</button></div>
-            </div>
-          </div>
-          <div class="card">
-            <h2 class="label">What needs to get done today</h2>
-            <ul id="tasks" class="tasks"></ul>
-            <form id="t-form" class="addrow"><input id="t-in" class="field" placeholder="econ essay, calc problem set 4, email prof" maxlength="300" autocomplete="off"><button class="btn pri sm" type="submit">Add</button></form>
-          </div>
-        </div>
-        <div class="col">
-          <div class="tiles" id="tiles"></div>
-          <div class="card"><h2 class="label">Where your time is going now</h2><ul id="top-today" class="toplist"></ul></div>
-          <div class="card"><h2 class="label">What Bodi did</h2><ul id="actlog" class="actlog"></ul></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- STATS -->
-    <section id="v-stats" class="view" hidden>
-      <header class="vh"><div><h1 class="serif">Stats</h1><p>Counted to the second. Kept on this device.</p></div>
-        <div class="seg" id="range" role="tablist"><button data-r="1" aria-selected="true">Today</button><button data-r="7" aria-selected="false">7 days</button><button data-r="30" aria-selected="false">30 days</button></div></header>
-      <div class="tiles tiles4" id="s-tiles"></div>
-      <div class="card"><h2 class="label" id="hours-title">By the hour</h2><div id="hours" class="hours"></div><div class="legend"><span><i class="lk"></i>locked in</span><span><i class="of"></i>off task</span><span><i class="ot"></i>other</span></div></div>
-      <div class="cols">
-        <div class="col"><div class="card"><h2 class="label">Sites</h2><table id="sites" class="tbl"></table></div></div>
-        <div class="col">
-          <div class="card"><h2 class="label">By kind of site</h2><div id="cats" class="cats"></div></div>
-          <div class="card"><h2 class="label">Tasks</h2><ul id="s-tasks" class="toplist"></ul></div>
-          <div class="card"><h2 class="label">Bodi's notes on you</h2><ul id="notes" class="notes"></ul></div>
-        </div>
-      </div>
-      <div class="card" id="trend-card" hidden><h2 class="label">Day by day</h2><div id="trend" class="trend"></div></div>
-      <div class="card"><h2 class="label">Your data</h2><p class="hint" style="margin:0 0 10px">Everything above lives in this browser. Nothing is uploaded.</p><div class="row" style="justify-content:flex-start"><button id="x-csv" class="btn sm">Export CSV</button><button id="x-json" class="btn sm">Export JSON</button><button id="x-wipe" class="btn sm ghost">Delete all my stats</button></div></div>
-    </section>
-
-    <!-- SET ME UP -->
-    <section id="v-setup" class="view" hidden>
-      <header class="vh"><div><h1 class="serif">Set me up</h1><p>Tell me what you need to get done. I'll get it ready, so you can just start.</p></div></header>
-      <div class="card">
-        <h2 class="label">What are you getting done?</h2>
-        <textarea id="p-text" class="field" rows="3" maxlength="400" placeholder="calc problem set 4, due tonight&#10;revise chemistry&#10;econ essay on inflation"></textarea>
-        <div id="p-chips" class="presets" style="margin-top:10px" hidden></div>
-        <div class="row" style="justify-content:flex-start"><button id="p-go" class="btn pri">Plan it</button><span id="p-state" class="hint" aria-live="polite"></span></div>
-      </div>
-      <div class="card" id="plan-card" hidden>
-        <div class="plan-top"><span id="plan-badge" class="badge"></span><h2 class="serif plan-title" id="plan-head">Here's what I'll do</h2></div>
-        <p id="plan-note" class="plan-note"></p>
-        <p id="plan-say" class="serif plan-say"></p>
-        <ol id="plan-steps" class="steps"></ol>
-        <div id="plan-q" class="teach" hidden>
-          <label id="plan-q-text" for="plan-how"></label>
-          <textarea id="plan-how" class="field" rows="2" maxlength="500" placeholder="e.g. open my AQA spec and mathsgenie.co.uk"></textarea>
-          <div class="row" style="justify-content:flex-start"><button id="plan-redo" class="btn">Change the plan</button><span id="plan-redo-state" class="hint" aria-live="polite"></span></div>
-        </div>
-        <div id="plan-ask" class="ask" hidden><p id="plan-ask-text"></p></div>
-        <div class="row" style="justify-content:flex-start"><button id="plan-yes" class="btn pri">Do it</button><button id="plan-change" class="btn" hidden>Change something</button><button id="plan-always" class="btn">Just do it from now on</button><button id="plan-no" class="btn ghost">Not now</button></div>
-        <p id="plan-out" class="hint" aria-live="polite"></p>
-      </div>
-      <div class="card" id="setups-card">
-        <h2 class="label">How I set you up</h2>
-        <p class="hint" style="margin:0 0 10px">Each time you set me up for something new, I remember how you wanted it. Next time I do it your way, even for a different subject or course. This lives in your browser, and only the few most relevant are sent when I plan.</p>
-        <ul id="setups" class="learned"></ul>
-        <div class="row" style="justify-content:flex-start"><button id="setups-wipe" class="btn sm ghost" hidden>Forget everything I've learned</button></div>
-      </div>
-      <div class="card">
-        <h2 class="label">Essay, done properly</h2>
-        <p class="hint" style="margin:0 0 10px">Makes a Google Doc with your header (MLA or APA), Times New Roman 12, double spacing, and an outline inside. Opens your sources in a tab group.</p>
-        <div class="grid2"><input id="e-task" class="field" placeholder="Essay name (optional)" maxlength="60"><select id="e-style" class="field"><option>MLA</option><option>APA</option></select>
-          <input id="e-author" class="field" placeholder="Your name" maxlength="60"><input id="e-course" class="field" placeholder="Course" maxlength="60">
-          <input id="e-instr" class="field" placeholder="Instructor" maxlength="60"><span></span></div>
-        <textarea id="e-prompt" class="field" rows="4" placeholder="Paste the prompt or rubric" style="margin-top:8px"></textarea>
-        <textarea id="e-src" class="field" rows="2" placeholder="Source links, one per line" style="margin-top:8px"></textarea>
-        <div class="row" style="justify-content:flex-start"><button id="e-go" class="btn pri">Set me up for this essay</button><span id="e-state" class="hint" aria-live="polite"></span></div>
-      </div>
-      <div class="card"><h2 class="label">Recent setups</h2><ul id="recent" class="actlog"></ul></div>
-    </section>
-
-    <!-- RULES -->
-    <section id="v-rules" class="view" hidden>
-      <header class="vh"><div><h1 class="serif">Rules</h1><p>How hard I push, and what I keep you off.</p></div></header>
-      <div class="card"><h2 class="label">When you drift</h2>
-        <div class="modes" id="r-modes">
-          <label class="mode"><input type="radio" name="mode" value="nudge"><b>Nudge</b><span>A bubble. You decide.</span></label>
-          <label class="mode"><input type="radio" name="mode" value="redirect"><b>Redirect</b><span>I close it and take you back to the right tab.</span></label>
-          <label class="mode"><input type="radio" name="mode" value="lock"><b>Lock</b><span>Blocked at the network level until the block ends. Letting yourself in takes 60 seconds.</span></label>
-        </div>
-        <label class="switch"><input type="checkbox" id="r-all"> <span><b>Redirect closes every distraction</b><br><small>Not just the tab you opened, every distracting tab in the window.</small></span></label>
-      </div>
-      <div class="card"><h2 class="label">Block by kind of site</h2><div class="presets" id="presets"></div></div>
-      <div class="cols">
-        <div class="col"><div class="card"><h2 class="label">Sites I keep you off</h2><textarea id="r-block" class="field mono" rows="10" spellcheck="false"></textarea><p class="hint">One per line. <code>youtube.com/shorts</code> blocks only Shorts.</p></div></div>
-        <div class="col"><div class="card"><h2 class="label">Always fine</h2><textarea id="r-allow" class="field mono" rows="10" spellcheck="false"></textarea><p class="hint">Bodi never asks about these.</p></div></div>
-      </div>
-      <p id="r-saved" class="hint" aria-live="polite"></p>
-    </section>
-
-    <!-- SETTINGS -->
-    <section id="v-settings" class="view" hidden>
-      <header class="vh"><div><h1 class="serif">Settings</h1><p>Bodi on your screen, how often he speaks up, and your privacy.</p></div></header>
-      <div class="card">
-        <h2 class="label">Bodi on screen</h2>
-        <label class="switch"><input type="checkbox" id="c-on"> <span><b>Show Bodi on every page</b><br><small>Drag him anywhere. Hover for your stats.</small></span></label>
-        <div style="margin-top:14px"><label class="label" for="c-nudge">When nothing is due, he checks in</label>
-          <select id="c-nudge" class="field" style="max-width:260px"><option value="off">Never</option><option value="gentle">Gently (every 90 min)</option><option value="normal">Normally (every 45 min)</option><option value="pushy">A lot (every 20 min)</option></select></div>
-      </div>
-      <div class="card"><h2 class="label">Smart help</h2>
-        <label class="switch"><input type="checkbox" id="c-vision"> <span><b>Look at a small screenshot when a page is a toss-up</b><br><small>Only when the title and text can't tell. At most 5 a day, sent to Bodi's server for the answer, never kept. Never on private windows, mail, banking or messaging sites.</small></span></label>
-      </div>
-      <iframe id="opts" title="More settings" src="../options/options.html" class="opts"></iframe>
-    </section>
+  <main class="main" id="main">
+    <div id="view" class="view"></div>
   </main>
 </div>
+<div id="toast" class="toast" role="status"></div>
 <script type="module" src="app.js"></script>
 </body></html>
