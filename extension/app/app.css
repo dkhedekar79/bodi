@@ -32,7 +32,8 @@ body{min-height:100vh;background:var(--bg)}
 .g3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .g4{grid-template-columns:repeat(4,minmax(0,1fr))}
 .g-main{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);align-items:start}
-.stack{display:grid;gap:16px;align-content:start}
+.stack{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-content:start}
+.grid > *,.stack > *{min-width:0}
 .card-h{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
 .card-h .label{margin:0}
 .card h2.t{font-size:24px;margin-bottom:6px}
