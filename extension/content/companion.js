@@ -20,36 +20,41 @@
 
   const CSS = `
     :host{all:initial}*{box-sizing:border-box;margin:0}
-    .wrap{position:fixed;z-index:2147483646;font-family:"Bodi Inter",Inter,-apple-system,"Segoe UI",system-ui,sans-serif;color:#14407A;-webkit-font-smoothing:antialiased;user-select:none}
-    .sprite{width:${SIZE}px;height:${SIZE}px;position:relative;cursor:grab;filter:drop-shadow(0 8px 14px rgba(20,64,122,.35));touch-action:none}
+    .wrap{position:fixed;z-index:2147483646;font-family:"Bodi Sans","Mona Sans",-apple-system,"Segoe UI",system-ui,sans-serif;color:#F4F1EA;-webkit-font-smoothing:antialiased;user-select:none}
+    .sprite{width:${SIZE}px;height:${SIZE}px;position:relative;cursor:grab;filter:drop-shadow(0 8px 14px rgba(0,0,0,.35));touch-action:none}
     .sprite.drag{cursor:grabbing}.sprite img{width:100%;height:100%;object-fit:contain;pointer-events:none;-webkit-user-drag:none}
-    .ring{position:absolute;right:2px;bottom:6px;width:13px;height:13px;border-radius:50%;border:2px solid #fff;background:#8FA7C4}
-    .ring.on{background:#2E9E5B;animation:pulse 2.4s ease-in-out infinite}.ring.off{background:#F0612A}
-    @keyframes pulse{50%{box-shadow:0 0 0 5px rgba(46,158,91,.22)}}
-    .card,.say{position:absolute;width:268px;background:rgba(255,255,255,.96);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:18px;
-      box-shadow:0 0 0 .5px rgba(20,64,122,.2),0 18px 44px -12px rgba(20,64,122,.5);padding:13px 14px;animation:in .2s cubic-bezier(.2,.9,.3,1.2)}
+    .ring{position:absolute;right:2px;bottom:6px;width:13px;height:13px;border-radius:50%;border:2px solid #12161F;background:#6F7687}
+    .ring.on{background:#8FE0B9;animation:pulse 2.4s ease-in-out infinite}.ring.off{background:#F0A59A}
+    @keyframes pulse{50%{box-shadow:0 0 0 5px rgba(143,224,185,.25)}}
+    .card,.say{position:absolute;width:280px;background:rgba(22,27,39,.95);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-radius:16px;
+      box-shadow:inset 0 0 0 1px rgba(255,255,255,.1),0 24px 50px -14px rgba(0,0,0,.65);padding:14px 15px;animation:in .2s cubic-bezier(.2,.9,.3,1.2)}
     @keyframes in{from{opacity:0;transform:translateY(6px) scale(.97)}}
-    .card h4{font:600 11px/1 "Bodi Inter",Inter,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#5C7FA8;margin-bottom:9px;display:flex;justify-content:space-between}
-    .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px}
-    .stat b{display:block;font:600 17px/1.1 "Bodi Inter",Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.02em}.stat span{font-size:10.5px;color:#5C7FA8;font-weight:600}
-    .blk{margin:10px 0 2px;padding:8px 10px;border-radius:12px;background:#E6F1FC;font-size:12.5px;font-weight:600;display:flex;justify-content:space-between;gap:8px}
-    .blk span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.blk b{font-variant-numeric:tabular-nums}
-    ul{list-style:none;padding:0;margin:9px 0 0;display:flex;flex-direction:column;gap:3px}li{font-size:12px;color:#2c5a93;display:flex;justify-content:space-between;gap:8px}li span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-    .row{display:flex;gap:6px;margin-top:11px;flex-wrap:wrap}
-    button{font:600 12px/1 "Bodi Inter",Inter,system-ui,sans-serif;border:0;border-radius:999px;padding:8px 12px;cursor:pointer;background:#E6F1FC;color:#14407A}
-    button:hover{background:#D3E6FA}button.pri{background:#F0612A;color:#fff}button.pri:hover{background:#DD5420}
-    .say p{padding-right:16px;font-size:13.5px;line-height:1.42;font-weight:600}
-    .say input{width:100%;margin-top:10px;font:400 13px "Bodi Inter",Inter,system-ui,sans-serif;color:#14407A;border:1px solid rgba(20,64,122,.22);border-radius:12px;padding:9px 11px;outline:none;user-select:text}
-    .say input:focus{border-color:#2A74D2;box-shadow:0 0 0 3px rgba(42,116,210,.16)}
-    .x{position:absolute;top:6px;right:8px;background:none;padding:2px 6px;color:#8FA7C4;font-size:15px}
+    .card h4{font:500 10.5px/1 "Bodi Mono",ui-monospace,monospace;letter-spacing:.09em;text-transform:uppercase;color:#9BA2B1;margin-bottom:11px;display:flex;justify-content:space-between}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}
+    .stat b{display:block;font:600 17px/1.1 "Bodi Sans","Mona Sans",-apple-system,"Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.02em}.stat span{font-size:11px;color:#9BA2B1}
+    .blk{margin:12px 0 2px;padding:9px 11px;border-radius:10px;background:rgba(139,227,240,.1);box-shadow:inset 0 0 0 1px rgba(139,227,240,.3);font-size:12.5px;font-weight:500;display:flex;justify-content:space-between;gap:8px}
+    .blk span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.blk b{font-variant-numeric:tabular-nums;color:#8BE3F0}
+    ul{list-style:none;padding:0;margin:10px 0 0;display:flex;flex-direction:column;gap:4px}li{font-size:12px;color:#C9CDD6;display:flex;justify-content:space-between;gap:8px}li span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .row{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}
+    button{font:600 12px/1 "Bodi Sans","Mona Sans",-apple-system,"Segoe UI",system-ui,sans-serif;border:0;border-radius:9px;height:30px;padding:0 11px;cursor:pointer;background:rgba(18,22,31,.4);color:#F4F1EA;box-shadow:inset 0 0 0 1px rgba(244,241,234,.22)}
+    button:hover{background:rgba(255,255,255,.06)}button.pri{background:#8BE3F0;color:#0E2430;box-shadow:none}button.pri:hover{background:#B5EEF7}
+    .say p{padding-right:16px;font-size:13.5px;line-height:1.45;font-weight:500}
+    .say input{width:100%;margin-top:10px;font:400 13px "Bodi Sans","Mona Sans",-apple-system,"Segoe UI",system-ui,sans-serif;color:#F4F1EA;border:0;background:rgba(10,13,20,.55);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);border-radius:10px;height:36px;padding:0 11px;outline:none;user-select:text}
+    .say input:focus{box-shadow:inset 0 0 0 1.5px #8BE3F0}
+    .x{position:absolute;top:6px;right:8px;background:none;box-shadow:none;height:auto;padding:2px 6px;color:#6F7687;font-size:15px}
     @media (prefers-reduced-motion:reduce){*{animation:none!important}}
   `;
 
   function fonts() {
-    if (document.getElementById('bodi-fonts')) return;
+    if (document.getElementById('bodi-fonts-2')) return;
     const u = (f) => chrome.runtime.getURL('fonts/' + f);
-    const st = document.createElement('style'); st.id = 'bodi-fonts';
-    st.textContent = `@font-face{font-family:"Bodi Inter";font-weight:400;src:url(${u('inter-400.ttf')}) format("truetype")}@font-face{font-family:"Bodi Inter";font-weight:600;src:url(${u('inter-600.ttf')}) format("truetype")}`;
+    const st = document.createElement('style'); st.id = 'bodi-fonts-2';
+    st.textContent =
+      `@font-face{font-family:"Bodi Sans";font-weight:400;src:url(${u('MonaSans-Regular.woff2')}) format("woff2")}` +
+      `@font-face{font-family:"Bodi Sans";font-weight:500;src:url(${u('MonaSans-Medium.woff2')}) format("woff2")}` +
+      `@font-face{font-family:"Bodi Sans";font-weight:600 700;src:url(${u('MonaSans-SemiBold.woff2')}) format("woff2")}` +
+      `@font-face{font-family:"Bodi Serif";font-weight:400;src:url(${u('YoungSerif-Regular.woff2')}) format("woff2")}` +
+      `@font-face{font-family:"Bodi Mono";font-weight:400 700;src:url(${u('Compagnon-Medium.woff2')}) format("woff2")}`;
     (document.head || document.documentElement).appendChild(st);
   }
 
