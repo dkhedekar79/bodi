@@ -4,6 +4,7 @@ import { $, S, esc, short, live, store, loadAll, download, toast } from '../stat
 import { dayKey, emptyDay, siteCategory } from '../../lib/core.js';
 import { weekly, lastDays, fmtMin } from '../../lib/insights.js';
 import { icon } from '../../shared/icons.js';
+import { fmtHMS } from '../../lib/focus.js';
 import { track } from '../../lib/track.js';
 
 let range = 7;
@@ -62,7 +63,8 @@ function paint() {
   const days = lastDays(range), t = totals(days);
   const focus = t.open ? Math.max(0, Math.round((1 - t.off / t.open) * 100)) : 0;
   const tile = (k, v, s, c = '') => `<div class="tile ${c}"><span class="k">${k}</span><span class="v">${v}</span><span class="s">${s}</span></div>`;
-  $('i-tiles').innerHTML = tile('Locked in', short(t.locked), `${t.blocks} ${t.blocks === 1 ? 'block' : 'blocks'} finished`, 'accent') + tile('Off task', short(t.off), `${t.drifts} ${t.drifts === 1 ? 'drift' : 'drifts'}`) + tile('On the web', short(t.open), `${short(t.active)} really working`) + tile('Focus', `${focus}%`, t.longest ? `longest stretch ${short(t.longest)}` : 'of your time on task');
+  const T = range === 1 ? fmtHMS : short; // today runs to the second, live
+  $('i-tiles').innerHTML = tile('Locked in', T(t.locked), `${t.blocks} ${t.blocks === 1 ? 'block' : 'blocks'} finished`, 'accent') + tile('Off task', T(t.off), `${t.drifts} ${t.drifts === 1 ? 'drift' : 'drifts'}`) + tile('On the web', T(t.open), `${short(t.active)} really working`) + tile('Focus', `${focus}%`, t.longest ? `longest stretch ${short(t.longest)}` : 'of your time on task');
   $('i-hours-t').textContent = range === 1 ? 'By the hour, today' : `By the hour, last ${range} days`;
   const maxH = Math.max(1, ...t.hours.map((h) => h.ms));
   $('i-hours').innerHTML = t.hours.map((h, i) => `<div class="h" title="${i}:00 · ${short(h.ms)} (${short(h.locked)} locked in, ${short(h.off)} off task)"><div class="stack-b" style="height:${Math.round((h.ms / maxH) * 100)}%"><i class="lk" style="height:${h.ms ? (h.locked / h.ms) * 100 : 0}%"></i><i class="of" style="height:${h.ms ? (h.off / h.ms) * 100 : 0}%"></i><i class="ot" style="flex:1"></i></div><small>${i % 3 === 0 ? (i === 0 ? '12a' : i < 12 ? i + 'a' : i === 12 ? '12p' : i - 12 + 'p') : ''}</small></div>`).join('');
