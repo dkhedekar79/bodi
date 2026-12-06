@@ -4,6 +4,7 @@ const until = +q.get('until') || 0;
 const id = +q.get('id');
 const left = () => Math.max(1, Math.ceil((until - Date.now()) / 60000));
 const locked = q.get('lock') === '1';
+document.getElementById('e').textContent = locked ? 'Locked in' : 'Blocked';
 document.getElementById('t').textContent = locked ? `${site} is locked until the block ends.` : `${site} is blocked.`;
 document.getElementById('s').textContent = `${locked ? 'You asked me to, remember.' : 'You asked me to.'} ${left()} ${left() === 1 ? 'minute' : 'minutes'} to go.`;
 document.getElementById('back').addEventListener('click', () => { if (history.length > 1) history.back(); else window.close(); });

@@ -2,18 +2,23 @@
 <html lang="en"><head><meta charset="utf-8"><title>Blocked · Bodi</title>
 <link rel="stylesheet" href="../shared/ui.css">
 <style>
-body{min-height:100vh;display:grid;place-items:center;padding:24px}
-.card{max-width:420px;text-align:center;padding:30px 26px}
-#face{width:150px;margin:-6px auto 0}
-h1{font-size:26px;line-height:1.2;margin-bottom:8px}
-p{color:var(--sky-mute);margin-bottom:18px}
+html{background:#12161F}
+body{min-height:100vh;display:grid;place-items:center;padding:24px;background:transparent}
+body::before{content:"";position:fixed;inset:0;z-index:-2;background:url(../shared/scenes/hero-night.webp) center 70%/cover}
+body::after{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(ellipse at 50% 45%,rgba(18,22,31,.45),rgba(18,22,31,.88) 70%)}
+.card{max-width:460px;text-align:center;padding:34px 30px 28px;border-radius:24px;background:rgba(22,27,39,.78);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+#face{width:150px;margin:-6px auto 4px}
+.eyebrow{margin-bottom:12px}
+h1{font-size:32px;line-height:1.15;margin-bottom:10px}
+p{color:var(--ink2);margin-bottom:22px;font-size:15px}
 .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 </style></head>
 <body><main class="card">
   <div id="face"><bodi-sprite moment="lock" size="150" loading="eager"></bodi-sprite></div>
-  <h1 class="serif" id="t"></h1>
+  <span class="eyebrow" id="e">Locked in</span>
+  <h1 id="t"></h1>
   <p id="s"></p>
-  <div class="row"><button class="btn pri" id="back">Ok ok, back</button><button class="btn" id="let">Let me in</button></div>
+  <div class="row"><button class="btn pri lg" id="back">Ok ok, back to work</button><button class="btn lg ghost" id="let">Let me in</button></div>
 </main>
 <script type="module" src="../bodi/bodi.js"></script>
 <script src="blocked.js"></script>
