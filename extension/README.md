@@ -61,11 +61,19 @@ A small Bodi sits on every page (turn him off in Settings). **Drag him anywhere*
 
 ## The Bodi app
 
-Open it from the popup (**Open Bodi**) or from Bodi's card (**Stats**). **Today** (start a block, what needs to get done, where your time is going), **Stats**, **Set me up**, **Rules**, **Settings**.
+One app, in the same night style as the landing page (dark #12161F, glassy cards, Young Serif headings, Mona Sans text, Compagnon labels, cyan accent; all fonts self-hosted in `fonts/`). Open it from the popup's arrow, Bodi's card, or Chrome's "Extension options".
 
-- **Stats** are counted to the second and tick live. Time on the web, time really working (you clicked, typed, scrolled or the tab played sound), locked in, off task, drifts, longest focus stretch, a 24-hour chart, every site with its time and clicks, time by kind of site, time per task, a 7 or 30 day trend, and "Bodi's notes on you" (your best hour, your drift hour, your biggest time sink, all cheap math, no AI). Export CSV or JSON, or delete everything.
-- **Set me up for anything**: type what you need to get done ("calc problem set 4, due tonight"). Bodi plans it with no questions: a Google Doc, Sheet or Slides file, the pages you'll need in a tab group, the clutter closed, distractions blocked, a block started. You see the plan, say yes (and "just do it from now on" if you like), and it all runs as one batch with **Undo all of it**. The essay recipe is still there for MLA and APA docs.
-- **Rules**: the intervention ladder, one-tap blocklists (Social, Video, Shopping, News, Games), your own lists.
+- **Onboarding** opens on install: meet Bodi, what you work on (saved as a Memory note), your traps (one-tap lists), how hard he pushes, check-ins, pin him, then your first block. Answers save as you go; Skip any time; rerun from Settings.
+- **Home**: Bodi's line for right now over the night sky, the Lock-in composer (25/45/90 or a custom length; it suggests the length you finish most), today's list with Lock in and Set me up on each item, live tiles, what's next (your next scheduled block, your last recap), where today went.
+- **Focus**: the running block full screen. Timer ring, pause, end, drifts and time off task this block, and everything Bodi closed with undo. Starting a block anywhere jumps here.
+- **Recap**: when a block ends. Focused time, drifts, tabs closed, streak, a line from Bodi, then another block or a 5 minute break. The block-done bubble has a See recap button.
+- **Set up**: Anything (the planner), Essay (the MLA/APA recipe) and Recipes (what Bodi learned about how you like each kind of job, editable).
+- **Insights**: the weekly three-liner (one win, one pattern, one change), today to the second, 7 and 30 days, the hours chart, day by day, sites, kinds of site, time per task, a 4:5 streak card to download and post, export CSV/JSON, delete.
+- **Memory**: Bodi's notes on you, each with how he knows it ("from 14 blocks"): best hour, drift hour, biggest trap (with Block it), how often you finish and which length sticks, your skip day. Hide any of them. Plus notes you write yourself, which chat gets as context (2,000 characters max). The learned notes never leave the browser.
+- **Rules**: the drift ladder, one-tap lists, check-in timing, your own lists, and **scheduled blocks** (days, time, length, task) that start by themselves once a day.
+- **Settings**: Bodi on screen and check-in frequency, smart help with a usage meter, Google, privacy, start over.
+
+Everything new here (recaps, notes, the three-liner, schedules) is plain math on data Bodi already keeps (`lib/insights.js`, unit tested). No extra AI calls.
 
 ## Knowing what you're doing
 
@@ -117,7 +125,11 @@ On first install Bodi opens `welcome.html` on the Bodi site with the install ID 
 | `lib/ai.js`, `lib/config.js` | The one door to the Worker: anonymous install ID, `/classify`, `/usage`. |
 | `content/bubble.js` | The bubble and the Lock overlay, in a shadow root so page CSS can't touch them. Injected on demand. |
 | `bodi/` | Generated copy of `assets/bodi/` (sprites, `manifest.json`, `bodi.js`). Refresh with `npm run bodi:sync`. Pages use `<bodi-sprite moment="nudge">`; content scripts use `bodiHTML()`. Icons come from `npm run icons`. |
-| `popup/`, `options/` | The popup and the settings page. |
+| `app/` | The app: `app.js` (shell and routing), `state.js` (shared data), `views/` (one module per place). |
+| `onboard/` | Onboarding, opened on install. |
+| `lib/insights.js` | Notes on you, the weekly three-liner, recap lines, schedule timing. Unit tested. |
+| `shared/` | The design system (`ui.css`), line icons (`icons.js`), the painted scenes. |
+| `popup/` | The toolbar popup. `options/` only forwards to the app's Settings. |
 
 Permissions: `tabs` and `<all_urls>` are needed to see the tab you're on, show the bubble on it, and (only with smart drift on) read a page's first 500 characters. Nothing leaves the browser unless you turn smart drift on.
 
@@ -132,6 +144,14 @@ npm run e2e-api   # the essay recipe through Google's Drive and Docs APIs (a fak
 npm run e2e-actions # tool calls: validated, asked about once, logged, undone
 npm run e2e-chat # chat box, local commands, close everything but Docs, undo
 npm run e2e     # drives a real Chromium with the extension loaded; add: -- --shots ./shots
+npm run e2e-app # the app: Home, Focus, Recap, Insights, Set up, Recipes, Memory, Rules, schedules, Settings
+npm run e2e-onboard # onboarding on a fresh install, then a scheduled block starting by itself
+npm run shots   # a month of demo data and a screenshot of every screen into ./shots
+```
+
+To use a Chrome you already have instead of Playwright's: `CHROME=/path/to/chrome npm run e2e`.
+
+```bash
 ```
 
 The e2e run covers the full loop: lock in, drift to Shorts, bubble, back to work, snooze, undo, Lock overlay and cooldown, halfway, block done, streak, check-in, settings, and no console errors.
