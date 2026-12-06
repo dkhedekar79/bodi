@@ -22,13 +22,13 @@ const server = http.createServer((req, res) => {
 const port = server.address().port;
 const at = (ip, p, t) => `http://${ip}:${port}${p}?t=${encodeURIComponent(t)}`;
 const ctx = await chromium.launchPersistentContext(fs.mkdtempSync(path.join(os.tmpdir(), 'bodi-act-')), {
-  channel: 'chromium', headless: true, args: [`--disable-extensions-except=${EXT}`, `--load-extension=${EXT}`], viewport: { width: 1100, height: 700 },
+  ...(process.env.CHROME ? { executablePath: process.env.CHROME } : { channel: 'chromium' }), headless: true, args: [`--disable-extensions-except=${EXT}`, `--load-extension=${EXT}`], viewport: { width: 1100, height: 700 },
 });
 let [sw] = ctx.serviceWorkers(); if (!sw) sw = await ctx.waitForEvent('serviceworker');
 const errors = []; sw.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
 const id = new URL(sw.url()).host;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const closeWelcome = async () => { for (let i = 0; i < 20; i++) { const w = ctx.pages().find((p) => p.url().includes('welcome.html')); if (w) { await w.close(); return; } await sleep(250); } };
+const closeWelcome = async () => { let seen = 0; for (let i = 0; i < 20 && seen < 2; i++) { for (const w of ctx.pages().filter((p) => /welcome\.html|onboard\.html/.test(p.url()))) { await w.close(); seen++; } await sleep(250); } };
 await closeWelcome();
 const get = (k) => sw.evaluate((k) => chrome.storage.local.get(k).then((d) => d[k]), k);
 let n = 0; const ok = (m) => console.log(`ok ${++n} ${m}`);

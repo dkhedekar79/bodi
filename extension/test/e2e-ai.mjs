@@ -36,7 +36,7 @@ const workBase = base.replace('localhost', '127.0.0.1'); // a different site fro
 
 const errors = [];
 const ctx = await chromium.launchPersistentContext(fs.mkdtempSync(path.join(os.tmpdir(), 'bodi-ai-')), {
-  channel: 'chromium', headless: true,
+  ...(process.env.CHROME ? { executablePath: process.env.CHROME } : { channel: 'chromium' }), headless: true,
   args: [`--disable-extensions-except=${EXT}`, `--load-extension=${EXT}`],
   viewport: { width: 1100, height: 700 },
 });
@@ -46,7 +46,7 @@ sw.on('console', (m) => { if (m.type() === 'error') errors.push('sw: ' + m.text(
 const id = new URL(sw.url()).host;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // On a fresh install Bodi opens his welcome page. Close it so it can't get in the way of the test.
-const closeWelcome = async () => { for (let i = 0; i < 20; i++) { const w = ctx.pages().find((p) => p.url().includes('welcome.html')); if (w) { await w.close(); return; } await sleep(250); } };
+const closeWelcome = async () => { let seen = 0; for (let i = 0; i < 20 && seen < 2; i++) { for (const w of ctx.pages().filter((p) => /welcome\.html|onboard\.html/.test(p.url()))) { await w.close(); seen++; } await sleep(250); } };
 await closeWelcome();
 const bubble = (p) => p.locator('#bodi-root-7f3a');
 const say = (p) => p.evaluate(() => document.getElementById('bodi-root-7f3a').shadowRoot.getElementById('t').textContent);
