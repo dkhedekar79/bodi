@@ -249,6 +249,7 @@ async function intervene(st, tab, now, force = false) {
 
   seen[tab.id] = { url: tab.url, at: now, kind: st.settings.mode === 'lock' ? 'lock' : 'drift' };
   (st.stats[dayKey(now)] || (st.stats[dayKey(now)] = emptyDay())).drifts = ((st.stats[dayKey(now)] || {}).drifts || 0) + 1;
+  b.drifts = (b.drifts || 0) + 1;
   await setShown(seen);
 
   const site = siteName(tab.url);
@@ -480,6 +481,7 @@ async function finishBlock(st, now, completed) {
   }
   if (completed) track('block_complete', { length: b.length, minutes_off: msToMin(b.offMs || 0) });
   else track('block_abandon', { minutes_done: msToMin(Math.max(0, now - b.startedAt)), length: b.length });
+  await saveRecap(st, b, now, completed);
   st.block = null;
   st.track.offOutside = 0;
   clearBlockAlarms();
@@ -499,6 +501,20 @@ async function finishBlock(st, now, completed) {
   const seen = await shown();
   for (const id of Object.keys(seen)) { if (!tab || +id !== tab.id || !completed) hideOnTab(+id); }
   await setShown({});
+}
+
+// The end-of-block recap the app shows: plain numbers Bodi already has, no AI.
+async function saveRecap(st, b, now, completed) {
+  const ran = Math.max(0, b.length * MIN - (b.paused ? b.remainingMs || 0 : Math.max(0, b.endsAt - now))); // pauses shift endsAt, so this is time really run
+  const closed = st.log.filter((e) => e.blockAt === b.startedAt && (e.type === 'closed' || e.type === 'blocked')).length;
+  const k = dayKey(now);
+  const days = completed && !st.days.includes(k) ? [...st.days, k] : st.days;
+  const recap = {
+    id: newId(), task: b.task, length: b.length, startedAt: b.startedAt, endedAt: now, completed: !!completed,
+    focusMs: Math.max(0, ran - (b.offMs || 0)), offMs: b.offMs || 0, drifts: b.drifts || 0, closed, streak: streak(days, now),
+  };
+  const { recaps = [] } = await store.get('recaps');
+  await store.set({ recaps: [recap, ...recaps].slice(0, 200), lastRecap: recap });
 }
 
 // ---------- the heartbeat ----------
@@ -1209,7 +1225,7 @@ function snapshot(st, now, today) {
     lockedMs: L.locked, offMs: L.off, openMs: L.open, activeMs: L.active, tabMs: L.tab,
     longestMs: day.longest || 0, drifts: day.drifts || 0, blocksDone: day.finished || 0,
     streak: streak(st.days, now),
-    block: b ? { task: b.task, leftMs: b.paused ? b.remainingMs : Math.max(0, b.endsAt - now), paused: !!b.paused, mode: st.settings.mode } : null,
+    block: b ? { task: b.task, leftMs: b.paused ? b.remainingMs : Math.max(0, b.endsAt - now), paused: !!b.paused, mode: st.settings.mode, length: b.length, startedAt: b.startedAt, drifts: b.drifts || 0, offMs: b.offMs || 0 } : null,
     top: topSites(a, 3),
     tasks: (today && today.tasks) || [],
     companion: st.settings.companion !== false,
