@@ -1,13 +1,18 @@
+/* Side panel: the essay outline, in the night style. */
 body{min-height:100vh}
-main{padding:16px;display:flex;flex-direction:column;gap:12px;max-width:560px;margin:0 auto}
-[hidden]{display:none!important}
-header{display:flex;align-items:center;gap:12px}header h1{font-size:26px;line-height:1.1}header p{color:var(--sky-mute);font-size:12.5px}
+main{padding:18px 16px;display:flex;flex-direction:column;gap:12px;max-width:560px;margin:0 auto}
+header{display:flex;align-items:center;gap:12px}
+#face{width:56px;height:56px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(160deg,#8FD3FF 0%,#C9ECFF 55%,#D4F5FA 100%);overflow:hidden;flex:none}
+#face bodi-sprite{margin-top:10px}
+header h1{font-size:26px;line-height:1.1}header p{color:var(--mut);font-size:12.5px;margin-top:3px}
+.card{padding:16px}
 .big{font-size:20px;margin-bottom:6px}
-.thesis{font-size:19px;line-height:1.3}
+.thesis{font-size:20px;line-height:1.3}
 ol{list-style:none;padding:0;display:flex;flex-direction:column;gap:8px;counter-reset:s}
-ol > li{background:var(--glass);border:1px solid var(--glass-b);border-radius:16px;padding:12px 14px;counter-increment:s}
-ol > li h3{font-size:14.5px;display:flex;gap:8px}ol > li h3::before{content:counter(s);flex:none;width:22px;height:22px;border-radius:50%;background:var(--sky-ink);color:#fff;font-size:12px;display:grid;place-items:center}
-ol > li ul{margin:6px 0 0 30px;padding:0;color:#2c5a93;display:flex;flex-direction:column;gap:3px;list-style:disc}
-ol > li ul li{background:none;border:0;border-radius:0;padding:0;counter-increment:none;font-size:13.5px}
-.step{background:#FFF1E8;border-color:#FFD9C2}.step .label{color:#B44A1E}
-.wide{width:100%}#copied{color:#2E8B57;font-weight:600;min-height:1.2em;text-align:center}
+ol > li{border-radius:14px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);padding:13px 15px;counter-increment:s}
+ol > li h3{font:600 14.5px/1.35 var(--sans);display:flex;gap:10px}
+ol > li h3::before{content:counter(s);flex:none;width:22px;height:22px;border-radius:50%;background:var(--cyan-soft);color:var(--cyan);font:500 11px/22px var(--mono);text-align:center}
+ol > li ul{margin:8px 0 0 32px;padding:0;color:var(--ink2);display:flex;flex-direction:column;gap:4px;list-style:disc}
+ol > li ul li{background:none;box-shadow:none;border-radius:0;padding:0;counter-increment:none;font-size:13.5px}
+.step{background:var(--cyan-soft);box-shadow:inset 0 0 0 1px rgba(139,227,240,.3)}.step .label{color:var(--cyan)}
+#copied{color:var(--mint);font-weight:600;min-height:1.2em;text-align:center}
