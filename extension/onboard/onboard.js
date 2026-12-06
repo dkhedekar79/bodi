@@ -31,7 +31,7 @@ const STEPS = [
   { name: 'hello', moment: 'hello', render: () => `
       <h1>Hey. I'm Bodi.</h1>
       <p class="lead">I sit in the corner of your screen, get your work ready before you start, and pull you back when you drift. Think older brother who happens to be good at this.</p>
-      <div class="ob-body"><div class="ob-pin"><span class="n">1</span><span>Takes about a minute. Six quick questions, then your first block.</span></div></div>`, next: 'Let\'s go' },
+      <div class="ob-body"><div class="ob-pin"><span class="n">${icon('clock', 15)}</span><span>Takes about a minute. Five quick questions, then your first block.</span></div></div>`, next: 'Let\'s go' },
   { name: 'work', moment: 'setup', render: () => `
       <span class="ob-step">Step 1 of 5</span><h1>What do you mostly work on?</h1><p class="lead">So I know what "on task" looks like for you.</p>
       <div class="ob-body ob-opts" role="radiogroup">${WORK.map(([k, b, s]) => `<button class="opt" role="radio" data-work="${k}" aria-checked="${A.work === k}"><b>${b}</b><span>${s}</span></button>`).join('')}</div>`,
