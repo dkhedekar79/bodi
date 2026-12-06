@@ -1,0 +1,36 @@
+[
+ {"id":"01-just-start","slides":[
+  {"k":"POV","h":"You open your laptop to “just start the essay.”","img":"state-rough-day"},
+  {"k":"9:02 pm","h":"Doc open. Title typed. Good start.","img":"mood-setup"},
+  {"k":"9:04 pm","h":"One quick video. For motivation.","img":"eyes-suspicious"},
+  {"k":"11:41 pm","h":"Somehow learning how submarines are built.","img":"react-facepalm"},
+  {"k":"Bodi","h":"“That’s YouTube. 18 minutes left on the intro.”","sub":"An AI buddy in Chrome that pulls you back when you drift.","img":"mood-nudge","cta":1}]},
+ {"id":"02-meet-bodi","slides":[
+  {"k":"Meet Bodi","h":"The AI buddy that actually wants you to focus.","img":"pose-front"},
+  {"k":"01","h":"He sets up your work.","sub":"Tell him one sentence. He opens the doc, adds an outline, and takes you there.","img":"act-pin-doc"},
+  {"k":"02","h":"He catches you when you drift.","sub":"A nudge first. Then a redirect. Then a lock, if you asked for one.","img":"act-push-video"},
+  {"k":"03","h":"He learns how you work.","sub":"Essays take you 2.5× longer than planned? He plans for that next time.","img":"talk-think"},
+  {"k":"Got your back.","h":"Join the waitlist. It’s free.","sub":"Early spots go to the top of the board.","img":"react-wave","cta":1}]},
+ {"id":"03-25-minutes","slides":[
+  {"k":"The math","h":"A 25-minute task shouldn’t take your whole evening.","img":"state-walk-away"},
+  {"k":"Planned","h":"25 minutes.","sub":"Write the intro. Easy.","img":"act-point-timer"},
+  {"k":"Actual","h":"3 hours, 12 tabs, 1 snack run.","sub":"The task wasn’t hard. Starting was.","img":"act-tab-stack"},
+  {"k":"The fix","h":"Make starting the easy part.","sub":"Bodi sets the task up and stays with you while you do it.","img":"mood-watch","cta":1}]},
+ {"id":"04-nudge-redirect-lock","slides":[
+  {"k":"You choose","h":"How far should he go when you drift?","img":"eyes-determined"},
+  {"k":"Level 1 · Nudge","h":"“Hey. Back to the essay?”","sub":"A tap on the shoulder. That’s it.","img":"mood-nudge"},
+  {"k":"Level 2 · Redirect","h":"He closes the tab and puts you back in your doc.","img":"act-close-tab"},
+  {"k":"Level 3 · Lock","h":"Distractions stay shut until the timer ends.","sub":"You set it. You can undo anything.","img":"mood-lock"},
+  {"k":"Which one are you?","h":"Comment 1, 2 or 3.","sub":"Then join the waitlist. Link in bio.","img":"react-thumbs-up","cta":1}]},
+ {"id":"05-body-double","slides":[
+  {"k":"Body doubling","h":"Work gets easier when someone’s in the room.","img":"pose-front"},
+  {"k":"The problem","h":"Nobody’s free at 10 pm on a Tuesday.","img":"state-asleep"},
+  {"k":"The idea","h":"So we built someone who is.","sub":"Bodi sits in the corner of your screen while you lock in.","img":"act-peek-corner"},
+  {"k":"Quiet by default","h":"He only speaks up when you drift.","img":"act-lean-window"},
+  {"k":"Got your back.","h":"Bodi is in early access soon.","sub":"Join free. Link in bio.","img":"react-high-five","cta":1}]},
+ {"id":"06-finished","slides":[
+  {"k":"Small win","h":"The feeling when you actually finish the thing.","img":"mood-proud"},
+  {"k":"Streak","h":"Day 4. He noticed.","img":"state-streak"},
+  {"k":"No guilt trips","h":"Rough day? He resets the plan, not your worth.","img":"state-rough-day"},
+  {"k":"Bodi","h":"Built for people who mean to start.","sub":"Join the free waitlist. Link in bio.","img":"react-clap","cta":1}]}
+]
