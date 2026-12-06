@@ -16,7 +16,9 @@
     "e2e-actions": "node test/e2e-actions.mjs",
     "sync-tools": "cp ../worker/src/tools.js lib/tools.js",
     "icons": "python3 ../scripts/make_brand_outputs.py",
-    "bodi:sync": "node ../scripts/sync-bodi.mjs"
+    "bodi:sync": "node ../scripts/sync-bodi.mjs",
+    "e2e-onboard": "node test/e2e-onboard.mjs",
+    "shots": "node test/shots.mjs ./shots"
   },
   "devDependencies": {
     "playwright": "^1.50.0"
