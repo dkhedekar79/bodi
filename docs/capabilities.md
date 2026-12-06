@@ -17,7 +17,8 @@ Checked against the Product Overview (29 Nov 2026).
 **Knowing what you're doing**
 - Time per site to the second (site names only, on your device), engaged time (clicks, keys, scrolls as counts only, plus audio), hourly buckets, per-task time, longest focus stretch, drifts, tab switches.
 
-**The app** (Today, Stats, Set me up, Rules, Settings)
+**The app** (redesigned 6 Dec 2026 in the landing page's night style: Onboarding, Home, Focus, Recap, Set up, Insights, Memory, Rules, Settings)
+- Onboarding on install, ending in the first block. Full-screen Focus view. A recap after every block. Scheduled blocks that start by themselves. Memory: Bodi's notes on you (best hour, drift hour, trap, finish rate, skip day) with how he knows each, plus your own notes that chat uses. Weekly three-liner and a downloadable streak card.
 - Stats: live to the second, 24-hour chart, sites table, kinds of site, tasks, 7/30 day trend, "Bodi's notes on you" (best hour, drift hour, biggest time sink), CSV/JSON export, delete.
 - Today: start a block, today's list (added by hand or by Bodi's daily question), where time is going, what Bodi did with undo.
 - Rules: mode ladder, redirect-closes-everything, one-tap blocklists (Social, Video, Shopping, News, Games), lists.
@@ -36,12 +37,12 @@ Checked against the Product Overview (29 Nov 2026).
 |---|---|
 | Daily plan | Pulling the day's list from Google Calendar (read-only), Canvas, Todoist and Notion instead of asking you. The daily question and reminders exist; the integrations don't. |
 | Recipes | Saving a setup as a one-tap recipe after you do it twice, opening a PDF at the right page, pinning the rubric into the doc. (Problem sets, deep work and the rest are now covered by "Set me up for anything", untested on the real model.) |
-| Scheduled Lock-in | Blocks that start by themselves on a schedule or a deadline (Opal and Freedom both have this). |
-| The learning loop | Bodi's notes page (editable memory), realistic block lengths, your sharp and dead hours, when you usually drift (check in just before), your traps ("Reddit after 9 PM") turned into a one-tap rule, which nudge works best on you, skipped days. The data is already being logged; the learning isn't built. |
-| Recaps | End-of-block recap, weekly three-liner, shareable streak and recap cards, a full stats dashboard page. |
+| Scheduled Lock-in | Done: weekly schedules. Left: blocks triggered by a deadline. |
+| The learning loop | Done: the Memory page (sharp and drift hours, traps with a one-tap block, finish rate and the length that sticks, skip days, your own notes). Left: acting on it automatically (checking in just before your drift hour, booking realistic lengths), and which nudge works best on you. |
+| Recaps | Done: end-of-block recap, weekly three-liner, streak card, Insights page. Left: a shareable recap card and a weekly text. |
 | Stakes | Tell a friend, pay up (card, charity), lose an app for a day, streak on the line, earn it back, grace passes, off until week two. Needs payments and a messaging channel. |
 | Chat extras | Voice, "summarize this PDF", "find three sources", chat that knows your schedule and history. |
 | Screen awareness | Per-app time tracking outside the browser, window-scoped capture of other apps, and the companion floating above other apps. Needs the desktop app (macOS first, then Windows). A Chrome extension only sees Chrome. |
-| Extension polish | Onboarding screens, a visible "Bodi is watching" indicator, one-tap pause hotkey, export and wipe memory, Chrome Web Store listing. |
+| Extension polish | Done: onboarding, export and wipe. Left: one-tap pause hotkey, Chrome Web Store listing. |
 | Business | Payments and subscriptions (the site is still a fake door), coach seat, mobile companion. |
 | Quality | Everything AI is untested against real Groq. The essay recipe is untested against real Google. Both need a manual run. |
