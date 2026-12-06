@@ -123,6 +123,23 @@ FAV = '''<link rel="icon" href="favicon.ico" sizes="16x16 32x32">
 <link rel="icon" href="favicon.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">'''
 
+# Public address of the site. Used for canonical links, share previews, structured data and the sitemap.
+SITE_URL = os.environ.get('SITE_URL') or 'https://daiwikkhedekar.me/bodi/'
+import json as _json, html as _html
+_faq = re.findall(r'<details[^>]*><summary>(.*?)</summary><p>(.*?)</p></details>', body, re.S)
+_strip = lambda t: _html.unescape(re.sub(r'<[^>]+>', '', t)).strip()
+LD_HOME = '<script type="application/ld+json">' + _json.dumps({
+  "@context": "https://schema.org",
+  "@graph": [
+    {"@type": "Organization", "@id": SITE_URL + "#org", "name": "Bodi", "url": SITE_URL, "logo": SITE_URL + "apple-touch-icon.png", "slogan": "Got your back."},
+    {"@type": "WebSite", "@id": SITE_URL + "#site", "name": "Bodi", "url": SITE_URL, "publisher": {"@id": SITE_URL + "#org"}},
+    {"@type": "SoftwareApplication", "name": "Bodi", "applicationCategory": "ProductivityApplication", "operatingSystem": "Chrome",
+     "description": "An AI focus buddy for ADHD brains, and anyone who struggles to start. Bodi sets up your work, times your focus and pulls you back when you drift.",
+     "url": SITE_URL, "publisher": {"@id": SITE_URL + "#org"},
+     "offers": {"@type": "Offer", "price": "0", "priceCurrency": "GBP", "availability": "https://schema.org/PreOrder"}},
+    {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": _strip(q), "acceptedAnswer": {"@type": "Answer", "text": _strip(a)}} for q, a in _faq]}
+  ]}, ensure_ascii=False).replace('</', '<\\/') + '</script>'
+
 site = f"""<!doctype html>
 <html lang="en">
 <head>
@@ -130,11 +147,19 @@ site = f"""<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Bodi · The focus buddy that lives in Chrome</title>
 <meta name="description" content="Bodi is a Chrome extension for ADHD brains, and anyone who struggles to start. He sets up your work, times your focus and pulls you back when you drift.">
+<link rel="canonical" href="{SITE_URL}">
+<meta property="og:site_name" content="Bodi">
+<meta property="og:url" content="{SITE_URL}">
 <meta property="og:title" content="Bodi · The focus buddy that lives in Chrome">
-<meta property="og:description" content="A Chrome extension that sets up your work, times your focus and pulls you back when you drift.">
+<meta property="og:description" content="A Chrome extension that sets up your work, times your focus and pulls you back when you drift. Free to join the waitlist.">
 <meta property="og:type" content="website">
-<meta property="og:image" content="og.png">
+<meta property="og:image" content="{SITE_URL}og.png">
+<meta property="og:image:alt" content="Bodi, an orange-hooded focus buddy, next to the words: Bodi helps you lock in">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Bodi · The focus buddy that lives in Chrome">
+<meta name="twitter:description" content="A Chrome extension that sets up your work, times your focus and pulls you back when you drift.">
+<meta name="twitter:image" content="{SITE_URL}og.png">
+<!--@LDJSON@-->
 <meta name="theme-color" content="#12161F">
 {FAV}
 {BODI_HEAD}
@@ -153,13 +178,15 @@ body{{margin:0}} img{{max-width:100%}} :root{{padding-top:env(safe-area-inset-to
 </body>
 </html>
 """
-site_path.write_text(site, encoding='utf-8')
+site_home = site.replace('<!--@LDJSON@-->', LD_HOME)
+site = site.replace('<!--@LDJSON@-->\n', '')
+site_path.write_text(site_home, encoding='utf-8')
 
 # ---- waitlist page: bodi-site/waitlist.html ----
 wl_body = (SRC / 'waitlist.html').read_text(encoding='utf-8')
 wl_js = (SRC / 'waitlist.js').read_text(encoding='utf-8')
 head_end = site.index('</head>')
-wl = site[:head_end].replace(HERO_PRELOAD, '').replace('<title>Bodi · The focus buddy that lives in Chrome</title>', '<title>Join the Bodi waitlist</title>') + '</head>\n<body>\n' + wl_body + '\n<script>\n' + wl_js.replace('/*@SAVE@*/', SAVE_SITE) + '\n</script>\n</body>\n</html>\n'
+wl = site[:head_end].replace(HERO_PRELOAD, '').replace('<title>Bodi · The focus buddy that lives in Chrome</title>', '<title>Join the Bodi waitlist · Get in first</title>').replace('href="' + SITE_URL + '"', 'href="' + SITE_URL + 'waitlist.html"').replace('content="' + SITE_URL + '"', 'content="' + SITE_URL + 'waitlist.html"') + '</head>\n<body>\n' + wl_body + '\n<script>\n' + wl_js.replace('/*@SAVE@*/', SAVE_SITE) + '\n</script>\n</body>\n</html>\n'
 (ROOT / 'bodi-site' / 'waitlist.html').write_text(wl, encoding='utf-8')
 print('built', len(artifact), len(site), 'endpoint kept' if endpoint else 'no endpoint set')
 
@@ -167,7 +194,7 @@ print('built', len(artifact), len(site), 'endpoint kept' if endpoint else 'no en
 pv_body = (SRC / 'privacy.html').read_text(encoding='utf-8')
 contact = CONTACT_EMAIL if CONTACT_EMAIL.startswith('[') else '<a href="mailto:%s">%s</a>' % (CONTACT_EMAIL, CONTACT_EMAIL)
 pv_body = pv_body.replace('{{CONTACT_EMAIL}}', contact).replace('{{OWNER_NAME}}', OWNER_NAME)
-pv = site[:head_end].replace(HERO_PRELOAD, '').replace('<title>Bodi · The focus buddy that lives in Chrome</title>', '<title>Privacy · Bodi</title>') + '</head>\n<body>\n' + pv_body + '\n</body>\n</html>\n'
+pv = site[:head_end].replace(HERO_PRELOAD, '').replace('<title>Bodi · The focus buddy that lives in Chrome</title>', '<title>Privacy · Bodi</title>').replace('href="' + SITE_URL + '"', 'href="' + SITE_URL + 'privacy.html"').replace('content="' + SITE_URL + '"', 'content="' + SITE_URL + 'privacy.html"') + '</head>\n<body>\n' + pv_body + '\n</body>\n</html>\n'
 (ROOT / 'bodi-site' / 'privacy.html').write_text(pv, encoding='utf-8')
 print('built privacy.html')
 
@@ -179,6 +206,10 @@ wc_js = """(function(){
   const x=qp.get('x')||'';
   if(/^[0-9a-f-]{36}$/i.test(x)){track('$create_alias',{distinct_id:MYCODE,alias:x});track('install_landing');}
 })();"""
-wc = site[:head_end].replace(HERO_PRELOAD, '').replace('<title>Bodi · The focus buddy that lives in Chrome</title>', '<title>You are in · Bodi</title>') + '</head>\n<body>\n' + wc_body + '\n<script>\n' + wc_js.replace('/*@SAVE@*/', SAVE_SITE) + '\n</script>\n</body>\n</html>\n'
+wc = site[:head_end].replace(HERO_PRELOAD, '').replace('<title>Bodi · The focus buddy that lives in Chrome</title>', '<title>You are in · Bodi</title><meta name="robots" content="noindex">') + '</head>\n<body>\n' + wc_body + '\n<script>\n' + wc_js.replace('/*@SAVE@*/', SAVE_SITE) + '\n</script>\n</body>\n</html>\n'
 (ROOT / 'bodi-site' / 'welcome.html').write_text(wc, encoding='utf-8')
 print('built welcome.html')
+
+# ---- sitemap ----
+(ROOT / 'bodi-site' / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join('  <url><loc>%s%s</loc></url>\n' % (SITE_URL, u) for u in ['', 'waitlist.html', 'privacy.html']) + '</urlset>\n', encoding='utf-8')
+print('built sitemap.xml')

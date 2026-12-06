@@ -3,13 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Join the Bodi waitlist</title>
+<title>Join the Bodi waitlist · Get in first</title>
 <meta name="description" content="Bodi is a Chrome extension for ADHD brains, and anyone who struggles to start. He sets up your work, times your focus and pulls you back when you drift.">
+<link rel="canonical" href="https://daiwikkhedekar.me/bodi/waitlist.html">
+<meta property="og:site_name" content="Bodi">
+<meta property="og:url" content="https://daiwikkhedekar.me/bodi/waitlist.html">
 <meta property="og:title" content="Bodi · The focus buddy that lives in Chrome">
-<meta property="og:description" content="A Chrome extension that sets up your work, times your focus and pulls you back when you drift.">
+<meta property="og:description" content="A Chrome extension that sets up your work, times your focus and pulls you back when you drift. Free to join the waitlist.">
 <meta property="og:type" content="website">
-<meta property="og:image" content="og.png">
+<meta property="og:image" content="https://daiwikkhedekar.me/bodi/og.png">
+<meta property="og:image:alt" content="Bodi, an orange-hooded focus buddy, next to the words: Bodi helps you lock in">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Bodi · The focus buddy that lives in Chrome">
+<meta name="twitter:description" content="A Chrome extension that sets up your work, times your focus and pulls you back when you drift.">
+<meta name="twitter:image" content="https://daiwikkhedekar.me/bodi/og.png">
 <meta name="theme-color" content="#12161F">
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32">
 <link rel="icon" href="favicon.png" type="image/png" sizes="32x32">
@@ -2540,6 +2547,9 @@ body{margin:0} img{max-width:100%} :root{padding-top:env(safe-area-inset-top,0px
           <div class="nt-share">
             <a id="sh-x" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>Post</a>
             <a id="sh-wa" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13l.8-2.6A5.5 5.5 0 118 13.5a5.4 5.4 0 01-2.6-.7z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>WhatsApp</a>
+            <a id="sh-sms"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4.5A1.5 1.5 0 014 3h8a1.5 1.5 0 011.5 1.5v5A1.5 1.5 0 0112 11H7l-3 2.5V11a1.5 1.5 0 01-1.5-1.5z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>Text</a>
+            <a id="sh-mail"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3.5" width="12" height="9" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M2.5 4.5L8 9l5.5-4.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>Email</a>
+            <a id="sh-li" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="2.5" width="11" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M5.3 7v4M5.3 5v.01M7.8 11V7m0 1.8c0-1 .7-1.8 1.6-1.8s1.4.7 1.4 1.7V11" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>LinkedIn</a>
             <button type="button" id="sh-more"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 10V2.5M5 5.5l3-3 3 3M3 9v3.5A1.5 1.5 0 004.5 14h7a1.5 1.5 0 001.5-1.5V9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Share</button>
           </div>
           <p class="nt-wl-note" id="wl-note" hidden></p>
@@ -2678,10 +2688,14 @@ body{margin:0} img{max-width:100%} :root{padding-top:env(safe-area-inset-top,0px
   }
 
   function share(){
-    const link=inviteLink(),msg='I’m on the waitlist for Bodi, an AI that keeps you locked in. Join with my link:';
+    const link=inviteLink(),msg='I keep losing whole evenings to tabs. I just joined the waitlist for Bodi, an AI buddy that sets up your work and pulls you back when you drift. Get in early with my link:';
     $('#wl-link').value=link;
     $('#sh-x').href='https://x.com/intent/post?text='+encodeURIComponent(msg)+'&url='+encodeURIComponent(link);
     $('#sh-wa').href='https://wa.me/?text='+encodeURIComponent(msg+' '+link);
+    $('#sh-sms').href='sms:?&body='+encodeURIComponent(msg+' '+link);
+    $('#sh-mail').href='mailto:?subject='+encodeURIComponent('This might actually help you focus')+'&body='+encodeURIComponent(msg+'\n\n'+link);
+    $('#sh-li').href='https://www.linkedin.com/sharing/share-offsite/?url='+encodeURIComponent(link);
+    $('#sh-sms').onclick=()=>track('share_click',{channel:'sms'});$('#sh-mail').onclick=()=>track('share_click',{channel:'email'});$('#sh-li').onclick=()=>track('share_click',{channel:'linkedin'});
     $('#sh-x').onclick=()=>track('share_click',{channel:'post'});$('#sh-wa').onclick=()=>track('share_click',{channel:'whatsapp'});
     $('#sh-more').onclick=async()=>{if(navigator.share)track('share_click',{channel:'native'});if(navigator.share){try{await navigator.share({title:'Bodi',text:msg,url:link});}catch(e){}}else $('#wl-copy').click();};
     $('#wl-copy').onclick=async()=>{track('share_click',{channel:'copy'});const i=$('#wl-link');try{await navigator.clipboard.writeText(i.value);}catch(e){i.select();document.execCommand&&document.execCommand('copy');}$('#wl-copy').textContent='Copied';setTimeout(()=>$('#wl-copy').textContent='Copy link',1800);};

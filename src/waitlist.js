@@ -21,10 +21,14 @@
   }
 
   function share(){
-    const link=inviteLink(),msg='I’m on the waitlist for Bodi, an AI that keeps you locked in. Join with my link:';
+    const link=inviteLink(),msg='I keep losing whole evenings to tabs. I just joined the waitlist for Bodi, an AI buddy that sets up your work and pulls you back when you drift. Get in early with my link:';
     $('#wl-link').value=link;
     $('#sh-x').href='https://x.com/intent/post?text='+encodeURIComponent(msg)+'&url='+encodeURIComponent(link);
     $('#sh-wa').href='https://wa.me/?text='+encodeURIComponent(msg+' '+link);
+    $('#sh-sms').href='sms:?&body='+encodeURIComponent(msg+' '+link);
+    $('#sh-mail').href='mailto:?subject='+encodeURIComponent('This might actually help you focus')+'&body='+encodeURIComponent(msg+'\n\n'+link);
+    $('#sh-li').href='https://www.linkedin.com/sharing/share-offsite/?url='+encodeURIComponent(link);
+    $('#sh-sms').onclick=()=>track('share_click',{channel:'sms'});$('#sh-mail').onclick=()=>track('share_click',{channel:'email'});$('#sh-li').onclick=()=>track('share_click',{channel:'linkedin'});
     $('#sh-x').onclick=()=>track('share_click',{channel:'post'});$('#sh-wa').onclick=()=>track('share_click',{channel:'whatsapp'});
     $('#sh-more').onclick=async()=>{if(navigator.share)track('share_click',{channel:'native'});if(navigator.share){try{await navigator.share({title:'Bodi',text:msg,url:link});}catch(e){}}else $('#wl-copy').click();};
     $('#wl-copy').onclick=async()=>{track('share_click',{channel:'copy'});const i=$('#wl-link');try{await navigator.clipboard.writeText(i.value);}catch(e){i.select();document.execCommand&&document.execCommand('copy');}$('#wl-copy').textContent='Copied';setTimeout(()=>$('#wl-copy').textContent='Copy link',1800);};
