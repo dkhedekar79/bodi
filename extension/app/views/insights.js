@@ -31,11 +31,13 @@ export async function render(root) {
   <header class="vh"><div><span class="eyebrow">Insights</span><h1>Where your time really goes.</h1><p>Counted to the second, kept on this device. Bodi reads these so you don't have to; they're here if you want them.</p></div>
     <div class="seg" role="tablist" id="i-range">${[[1, 'Today'], [7, '7 days'], [30, '30 days']].map(([n, l]) => `<button role="tab" data-r="${n}" aria-selected="${range === n}">${l}</button>`).join('')}</div></header>
   <div class="grid g-main" style="margin-bottom:16px">
-    <div class="card"><div class="card-h"><span class="label">This week, in three lines</span><span class="hint">${w.blocks} ${w.blocks === 1 ? 'block' : 'blocks'}</span></div>
-      <div class="three"><div><span>Win</span><p>${esc(w.win)}</p></div><div><span>Pattern</span><p>${esc(w.pattern)}</p></div><div><span>Change</span><p>${esc(w.change)}</p></div></div></div>
+    <div class="stack">
+      <div class="card"><div class="card-h"><span class="label">This week, in three lines</span><span class="hint">${w.blocks} ${w.blocks === 1 ? 'block' : 'blocks'}</span></div>
+        <div class="three"><div><span>Win</span><p>${esc(w.win)}</p></div><div><span>Pattern</span><p>${esc(w.pattern)}</p></div><div><span>Change</span><p>${esc(w.change)}</p></div></div></div>
+      <div class="grid g2" id="i-tiles"></div>
+    </div>
     <div class="card"><div class="card-h"><span class="label">Your streak card</span><button class="btn sm" id="i-share">${icon('download', 14)}Download</button></div><canvas id="i-card" class="share-prev" width="1080" height="1350"></canvas></div>
   </div>
-  <div class="grid g4" id="i-tiles" style="margin-bottom:16px"></div>
   <div class="card" style="margin-bottom:16px"><div class="card-h"><span class="label" id="i-hours-t">By the hour</span><div class="legend"><span><i class="lk"></i>locked in</span><span><i class="of"></i>off task</span><span><i class="ot"></i>other</span></div></div><div class="hours" id="i-hours"></div></div>
   <div class="card" id="i-trend-c" style="margin-bottom:16px"><div class="card-h"><span class="label">Day by day</span></div><div class="trend" id="i-trend"></div></div>
   <div class="grid g-main" style="margin-bottom:16px">

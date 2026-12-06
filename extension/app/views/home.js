@@ -73,7 +73,7 @@ export async function render(root) {
         <input id="h-task" class="field big" maxlength="60" placeholder="What are you getting done?" autocomplete="off" ${s && s.block ? 'disabled' : ''}>
         <div class="opts">
           <div class="seg" role="radiogroup" aria-label="Length" id="h-lens">${[25, 45, 90].map((n) => `<button role="radio" data-len="${n}" aria-checked="${len === n}">${n} min</button>`).join('')}</div>
-          <input id="h-custom" class="field custom-len num" type="number" min="5" max="180" placeholder="Other" aria-label="Custom minutes" value="${[25, 45, 90].includes(len) ? '' : len}">
+          <input id="h-custom" class="field custom-len num" type="number" min="5" max="180" placeholder="Custom" aria-label="Custom minutes" value="${[25, 45, 90].includes(len) ? '' : len}">
           <span class="sp"></span>
           <button id="h-go" class="btn pri lg" ${s && s.block ? 'disabled' : ''}>${icon('play')}Lock in</button>
         </div>

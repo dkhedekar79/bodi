@@ -44,9 +44,9 @@ export function toast(text, action) {
 
 export const greet = () => { const h = new Date().getHours(); return h < 5 ? 'Up late.' : h < 12 ? 'Morning.' : h < 18 ? 'Afternoon.' : 'Evening.'; };
 
-let spriteMod = null;
+let spriteMod = null; // one promise, so two early callers don't race the manifest load
 export async function sprite(moment, size) {
-  try { if (!spriteMod) { spriteMod = await import(chrome.runtime.getURL('bodi/bodi.js')); await spriteMod.ready; } return spriteMod.bodiHTML(moment, { size }); } catch (e) { return ''; }
+  try { if (!spriteMod) spriteMod = import(chrome.runtime.getURL('bodi/bodi.js')).then(async (m) => { await m.ready; return m; }); return (await spriteMod).bodiHTML(moment, { size }); } catch (e) { return ''; }
 }
 
 export function download(name, data, type) {
