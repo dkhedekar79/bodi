@@ -4,6 +4,7 @@ import { chromium } from 'playwright';
 import path from 'node:path';
 import os from 'node:os';
 import fs from 'node:fs';
+import http from 'node:http';
 
 const EXT = path.resolve(new URL('..', import.meta.url).pathname);
 const OUT = path.resolve(process.argv[2] || './shots');
@@ -90,4 +91,21 @@ await sw.evaluate(async () => { const now = Date.now(); await chrome.storage.loc
 await shot('02-focus', app('focus'), 1800);
 await page.setViewportSize({ width: 380, height: 600 });
 await shot('10-popup', `chrome-extension://${id}/popup/popup.html`, 1500);
+// ---- on a web page: the drift bubble, the Lock screen, chat ----
+const server = http.createServer((req, res) => { res.setHeader('content-type', 'text/html'); res.end(`<!doctype html><title>The causes of inflation - Econ notes</title><body style="margin:0;font:16px/1.7 Georgia,serif;background:#fff;color:#222"><div style="max-width:720px;margin:60px auto;padding:0 24px"><h1 style="font-size:34px">The causes of inflation in the 2020s</h1>${'<p>Inflation in the early 2020s came from three directions at once: supply chains that seized up during the pandemic, a surge of demand as economies reopened, and an energy shock that pushed up the cost of nearly everything. Economists still argue about how much each one mattered.</p>'.repeat(6)}</div></body>`); }).listen(0);
+const port = server.address().port;
+await page.setViewportSize({ width: 1440, height: 900 });
+await page.goto(`http://127.0.0.1:${port}/notes`); await sleep(1500);
+const tabId = await sw.evaluate(async (u) => (await chrome.tabs.query({})).find((t) => t.url.startsWith(u)).id, `http://127.0.0.1:${port}/`);
+const show = (payload) => sw.evaluate(async ([tabId, payload]) => { await chrome.scripting.executeScript({ target: { tabId }, files: ['content/bubble.js'] }); await chrome.tabs.sendMessage(tabId, { type: 'show', payload }); }, [tabId, payload]);
+await show({ kind: 'drift', moment: 'push-video', text: "That's YouTube. 24 minutes left on calc problem set 4.", buttons: [{ id: 'back', label: 'Ok ok, back', primary: true }, { id: 'snooze', label: '2 more min' }, { id: 'ontask', label: "It's for the task" }], auto: { id: 'back', seconds: 30 } });
+await sleep(1400); await page.screenshot({ path: path.join(OUT, '11-drift-bubble.png') }); console.log('shot 11-drift-bubble');
+await sw.evaluate((tabId) => chrome.tabs.sendMessage(tabId, { type: 'hide' }), tabId); await sleep(300);
+await show({ kind: 'lock', layout: 'lock', moment: 'lock', text: 'Instagram is locked until the block ends. 24 minutes to go.', buttons: [{ id: 'back', label: 'Ok ok, back to work', primary: true }, { id: 'unlockStart', label: 'Let me in' }] });
+await sleep(1400); await page.screenshot({ path: path.join(OUT, '12-lock-screen.png') }); console.log('shot 12-lock-screen');
+await sw.evaluate((tabId) => chrome.tabs.sendMessage(tabId, { type: 'hide' }), tabId); await sleep(300);
+await sw.evaluate(async (tabId) => { await chrome.scripting.executeScript({ target: { tabId }, files: ['content/chat.js'] }); await chrome.tabs.sendMessage(tabId, { type: 'chat-toggle' }); }, tabId);
+await sleep(900); await page.keyboard.type('how long left'); await page.keyboard.press('Enter'); await sleep(1500);
+await page.screenshot({ path: path.join(OUT, '13-chat.png') }); console.log('shot 13-chat');
+server.close();
 await ctx.close();
