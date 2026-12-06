@@ -346,6 +346,10 @@ export const TRACK_EVENTS = {
   setup_run: ['recipe', 'success', 'error'],
   chat_open: [],
   chat_sent: ['local', 'deep', 'command'],
+  scheduled_start: ['length'],
+  recap_view: ['completed'],
+  share_card: [],
+  memory_edit: ['action'],
   ai_call: ['endpoint', 'model', 'input_tokens', 'output_tokens', 'cost_usd'],
 };
 const SAFE_WORD = /^[A-Za-z0-9_\- ]{1,40}$/; // no dots, slashes or colons: so no URLs, paths or sentences of page text

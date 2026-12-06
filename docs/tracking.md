@@ -49,7 +49,7 @@ Anonymous install ID only. **Never browsing history, URLs, page titles, task nam
 | Event | When | Properties |
 |---|---|---|
 | `install` | First install | |
-| `onboarding_step` | *Ships with the onboarding screens* | `step`, `name` |
+| `onboarding_step` | A step of the in-extension onboarding was finished | `step`, `name` |
 | `google_connected` | The user connected Google in Settings | |
 | `lock_in_start` | A block starts | `length` (minutes) |
 | `block_complete` | A block finishes | `length`, `minutes_off` (time on off-task pages in this block) |
@@ -65,6 +65,10 @@ Anonymous install ID only. **Never browsing history, URLs, page titles, task nam
 | `setup_run` | Essay setup ran | `recipe`, `success`, `error` |
 | `chat_open` | The chat box opened | |
 | `chat_sent` | A chat message was sent | `local` (handled without AI), `deep`, `command` (time, pause, resume, close_but, undo) |
+| `scheduled_start` | A scheduled block started by itself | `length` |
+| `recap_view` | The end-of-block recap was opened | `completed` |
+| `share_card` | A streak card was downloaded | |
+| `memory_edit` | A note on the Memory page was added, edited or deleted | `action` (add, edit, delete, hide) |
 | `ai_call` | The Worker answered | `endpoint`, `model`, `input_tokens`, `output_tokens`, `cost_usd` |
 
 Switch off in the extension: **Settings > Privacy > Share anonymous usage** (on by default). Off means nothing is sent.
