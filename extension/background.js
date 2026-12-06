@@ -493,7 +493,7 @@ async function finishBlock(st, now, completed) {
     if (tab) {
       await showOnTab(tab.id, {
         kind: 'done', moment: 'block-done', text: LINES.done, ttl: 12,
-        buttons: [{ id: 'another', label: 'One more', primary: true }, { id: 'dismiss', label: 'Thanks, Bodi' }],
+        buttons: [{ id: 'another', label: 'One more', primary: true }, { id: 'recap', label: 'See recap' }, { id: 'dismiss', label: 'Thanks, Bodi' }],
         task: b.task, length: b.length,
       });
     }
@@ -766,6 +766,9 @@ async function bubbleAction(st, id, tabId, now, auto) {
       }
       break;
     }
+    case 'recap':
+      await chrome.tabs.create({ url: chrome.runtime.getURL('app/app.html#recap') });
+      break;
     default: // dismiss
   }
 }
