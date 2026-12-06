@@ -1,56 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><title>Bodi settings</title>
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="../shared/ui.css"><link rel="stylesheet" href="options.css">
+<link rel="stylesheet" href="../shared/ui.css">
 </head><body>
-<main>
-  <header><div id="face"><bodi-sprite moment="idle" size="72" loading="eager"></bodi-sprite></div><div><h1 class="serif">Settings</h1><p>How hard should I push? Got your back either way.</p></div></header>
-
-  <section class="card">
-    <h2 class="label">When you drift</h2>
-    <div class="modes" id="modes" role="radiogroup">
-      <label class="mode"><input type="radio" name="mode" value="nudge"><b>Nudge</b><span>A bubble. You decide.</span></label>
-      <label class="mode"><input type="radio" name="mode" value="redirect"><b>Redirect</b><span>I close the tab and take you back to work. Default.</span></label>
-      <label class="mode"><input type="radio" name="mode" value="lock"><b>Lock</b><span>The site stays blocked until the block ends. Letting yourself in takes 60 seconds.</span></label>
-    </div>
-  </section>
-
-  <section class="card">
-    <h2 class="label">Sites I keep you off</h2>
-    <textarea id="list" class="field" rows="9" spellcheck="false" aria-label="Blocklist, one site per line"></textarea>
-    <p class="hint">One per line. <code>youtube.com/shorts</code> blocks only Shorts. <code>reddit.com</code> blocks the whole site.</p>
-    <div class="actions"><button id="reset" class="btn sm ghost">Put the defaults back</button><span id="saved" aria-live="polite"></span></div>
-  </section>
-
-  <section class="card" id="ai">
-    <h2 class="label">Smart drift</h2>
-    <label class="switch"><input type="checkbox" id="ai-on"> <span><b>Let Bodi check pages he's unsure about</b><br>
-      <small>If a page isn't on your blocklist or the allowlist, Bodi sends your task name, the page address, its title and the first 500 characters of its text to his server, once per page, to ask if it's on task. Nothing else. Never on private windows, and never on mail, banking or messaging sites.</small></span></label>
-    <p class="usage" id="ai-usage" aria-live="polite">AI checks used today: 0 of 20</p>
-    <h3 class="label" style="margin-top:14px">Pages I never ask about</h3>
-    <textarea id="allow" class="field" rows="6" spellcheck="false" aria-label="Allowlist, one site per line"></textarea>
-    <p class="hint">One per line. The site of your work tab is always allowed.</p>
-    <div class="actions"><button id="allow-reset" class="btn sm ghost">Put the defaults back</button></div>
-  </section>
-
-  <section class="card">
-    <h2 class="label">Google</h2>
-    <p style="margin-bottom:10px">Connect Google so I can make your essay doc. I can only see and change files I create, nothing else in your Drive.</p>
-    <div class="actions"><button id="g-connect" class="btn sm">Connect Google</button><span id="g-state" aria-live="polite"></span></div>
-  </section>
-
-  <section class="card">
-    <h2 class="label">Privacy</h2>
-    <label class="switch"><input type="checkbox" id="chat-act"> <span><b>Let Bodi's chat see where my time went</b><br>
-      <small>Bodi keeps a private count of the sites you spend time on, on this device only. If this is on, chat gets a one-line summary (site names and minutes, like “docs.google.com 42m”) so he can talk about your day. Never page addresses or what's on a page.</small></span></label>
-    <label class="switch" style="margin-top:12px"><input type="checkbox" id="share"> <span><b>Share anonymous usage</b><br>
-      <small>Helps me see what works: things like “a block was started” or “a nudge was shown”. Tied to a random install ID, never your name or email. Never the sites you visit, page addresses or anything on a page. See the <a href="https://daiwikkhedekar.me/bodi/privacy.html" target="_blank" rel="noopener">privacy page</a>.</small></span></label>
-  </section>
-
-  <section class="card">
-    <h2 class="label">Check-ins</h2>
-    <label class="inline">Ask about a block after <input id="checkin" class="field num" type="number" min="5" max="120"> minutes off task</label>
-  </section>
-</main>
-<script type="module" src="options.js"></script>
+<!-- Settings live in the app now. Chrome's "Extension options" lands here and goes straight there. -->
+<script src="options.js"></script>
 </body></html>
