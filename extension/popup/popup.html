@@ -5,84 +5,50 @@
 </head><body>
 <main id="app">
   <header class="top">
-    <div id="face"><bodi-sprite id="sprite" moment="idle" size="76" loading="eager"></bodi-sprite></div>
-    <p id="say" class="serif"></p>
+    <div id="face" class="face"><bodi-sprite id="sprite" moment="idle" size="64" loading="eager"></bodi-sprite></div>
+    <div class="top-t"><span class="eyebrow" id="state">Bodi</span><p id="say" class="serif"></p></div>
+    <button class="ibtn" id="openapp" title="Open Bodi" aria-label="Open Bodi"><i data-icon="arrow"></i></button>
   </header>
 
   <section id="idle" hidden>
-    <div class="card">
-      <label class="label" for="task">What are you getting done?</label>
-      <input id="task" class="field" maxlength="60" placeholder="the intro" autocomplete="off">
-      <p class="hint">Bodi watches this whole window while you're locked in.</p>
-      <label class="label" style="margin-top:12px">How long</label>
-      <div class="chips" id="lens" role="radiogroup" aria-label="Block length">
+    <div class="card pad">
+      <input id="task" class="field big" maxlength="60" placeholder="What are you getting done?" autocomplete="off">
+      <div class="seg wide-seg" id="lens" role="radiogroup" aria-label="Block length">
         <button class="chip" data-len="25" role="radio">25 min</button>
         <button class="chip" data-len="45" role="radio">45 min</button>
         <button class="chip" data-len="90" role="radio">90 min</button>
       </div>
-      <button id="go" class="btn pri wide">Lock in</button>
+      <button id="go" class="btn pri lg wide"><i data-icon="play"></i>Lock in</button>
+      <p class="hint center">Bodi watches this whole window. Mode: <b id="mode"></b></p>
     </div>
-    <button id="to-setup" class="btn wide" style="margin-top:8px">Set me up for an essay</button>
-  </section>
-
-  <section id="setup" hidden>
-    <div class="card">
-      <h2 class="label" style="margin-bottom:8px">Set me up for an essay</h2>
-      <label class="label" for="e-task">Essay name <span class="opt">(optional)</span></label>
-      <input id="e-task" class="field" maxlength="60" placeholder="Econ essay" autocomplete="off">
-      <label class="label" for="e-prompt" style="margin-top:12px">Paste the prompt or rubric</label>
-      <textarea id="e-prompt" class="field" rows="5" placeholder="Discuss the main causes of inflation in the 2020s. 1200 words. Use three sources."></textarea>
-      <div class="two">
-        <div><label class="label" for="e-author" style="margin-top:12px">Your name</label><input id="e-author" class="field" maxlength="60" autocomplete="name" placeholder="Maya Chen"></div>
-        <div><label class="label" for="e-style" style="margin-top:12px">Style</label><select id="e-style" class="field"><option>MLA</option><option>APA</option></select></div>
-      </div>
-      <div class="two">
-        <div><label class="label" for="e-instr" style="margin-top:12px">Instructor</label><input id="e-instr" class="field" maxlength="60" placeholder="Prof. Alvarez"></div>
-        <div><label class="label" for="e-course" style="margin-top:12px">Course</label><input id="e-course" class="field" maxlength="60" placeholder="ENGL 102"></div>
-      </div>
-      <label class="label" for="e-src" style="margin-top:12px">Source links <span class="opt">(one per line)</span></label>
-      <textarea id="e-src" class="field" rows="3" placeholder="https://..."></textarea>
-      <label class="check"><input type="checkbox" id="e-block" checked> Start a 45 minute block too</label>
-      <p id="e-err" class="err" aria-live="polite"></p>
-      <div id="e-ask" class="ask" hidden>
-        <p id="e-ask-text"></p>
-        <div class="row"><button id="e-yes" class="btn pri sm">Yes</button><button id="e-always" class="btn sm">Just do it from now on</button><button id="e-no" class="btn ghost sm">Not now</button></div>
-      </div>
-      <div class="row" id="e-btns"><button id="e-go" class="btn pri">Set me up</button><button id="e-back" class="btn ghost">Back</button></div>
-    </div>
+    <button id="to-setup" class="btn wide" style="margin-top:8px"><i data-icon="sparkle"></i>Set me up for something</button>
   </section>
 
   <section id="active" hidden>
-    <div class="card clock">
-      <bodi-sprite class="timer-bodi" moment="timer" size="52"></bodi-sprite>
-      <div id="left" class="big serif">0:00</div>
+    <div class="card pad clock">
+      <div class="ring"><svg viewBox="0 0 120 120"><circle class="track" cx="60" cy="60" r="54"/><circle class="prog" id="prog" cx="60" cy="60" r="54"/></svg><div class="ring-c"><b id="left" class="num">0:00</b><small id="of"></small></div></div>
       <div id="what" class="what"></div>
-      <div class="bar"><i id="barfill"></i></div>
-      <div class="row">
-        <button id="pause" class="btn sm">Pause</button>
-        <button id="end" class="btn sm ghost">End block</button>
-      </div>
+      <div class="row"><button id="pause" class="btn sm"></button><button id="end" class="btn sm ghost">End block</button></div>
     </div>
   </section>
 
   <section class="stats" aria-label="Today">
-    <div><b id="s-locked">0</b><span>min locked in</span></div>
-    <div><b id="s-off">0</b><span>min off task</span></div>
-    <div><b id="s-streak">0</b><span id="s-streak-l">day streak</span></div>
+    <div><b id="s-locked" class="num">0</b><span>min locked in</span></div>
+    <div><b id="s-off" class="num">0</b><span>min off task</span></div>
+    <div><b id="s-streak" class="num">0</b><span id="s-streak-l">day streak</span></div>
   </section>
 
   <section id="now" class="card nowcard" hidden>
-    <div class="nowline"><span class="dot" aria-hidden="true"></span><span id="now-text"></span></div>
+    <div class="nowline"><span class="dot on" id="now-dot" aria-hidden="true"></span><span id="now-text"></span></div>
     <ul id="top-sites" aria-label="Where today's time went"></ul>
   </section>
 
   <section id="logsec" hidden>
-    <h2 class="label">What I closed</h2>
-    <button id="undo-all" class="btn sm wide" hidden style="margin-bottom:8px">Undo it all</button>
+    <div class="logh"><span class="label">What I closed</span><button id="undo-all" class="btn sm ghost" hidden>Undo it all</button></div>
     <ul id="log"></ul>
   </section>
 
-  <footer><bodi-sprite moment="corner" size="44" still></bodi-sprite><br><a href="#" id="openapp">Open Bodi</a> &nbsp;·&nbsp; <a href="#" id="chat">Talk to Bodi <kbd id="chatkey"></kbd></a> &nbsp;·&nbsp; <a href="#" id="settings">Settings</a></footer>
+  <footer><a href="#" id="chat"><i data-icon="chat" data-size="14"></i>Talk to Bodi <kbd id="chatkey"></kbd></a><a href="#" id="settings"><i data-icon="settings" data-size="14"></i>Settings</a></footer>
 </main>
 <script type="module" src="popup.js"></script>
 </body></html>
