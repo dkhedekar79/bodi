@@ -1,1576 +1,449 @@
 {
-  "version": 1,
-  "generated_by": "scripts/slice_bodi.py",
-  "sizes": {
-    "png": [
-      512,
-      256
-    ],
-    "webp": [
-      512,
-      256
-    ]
+ "version": 2,
+ "character": "The Midnight Penguin",
+ "generated_by": "scripts/slice_penguin.py",
+ "sizes": [
+  512,
+  256
+ ],
+ "moments": {
+  "idle": {
+   "primary": "mood-watch"
   },
-  "moments": {
-    "idle": {
-      "label": "Idle",
-      "primary": "mood-watch",
-      "fallback": null
-    },
-    "block-running": {
-      "label": "Block running",
-      "primary": "mood-watch",
-      "fallback": null
-    },
-    "setup": {
-      "label": "Setting up work",
-      "primary": "mood-setup",
-      "fallback": null
-    },
-    "ai-thinking": {
-      "label": "AI thinking",
-      "primary": "state-loading",
-      "fallback": "mood-setup"
-    },
-    "nudge": {
-      "label": "Drift detected",
-      "primary": "mood-nudge",
-      "fallback": null
-    },
-    "redirect": {
-      "label": "Redirect: closing the distracting tab",
-      "primary": "act-close-tab",
-      "fallback": null
-    },
-    "push-video": {
-      "label": "Pushing away a video site",
-      "primary": "act-push-video",
-      "fallback": null
-    },
-    "lock": {
-      "label": "Sites locked",
-      "primary": "mood-lock",
-      "fallback": "mood-watch"
-    },
-    "break": {
-      "label": "Halfway break",
-      "primary": "mood-break",
-      "fallback": null
-    },
-    "block-done": {
-      "label": "Block done",
-      "primary": "mood-proud",
-      "fallback": null
-    },
-    "streak": {
-      "label": "Streak milestone",
-      "primary": "state-streak",
-      "fallback": null
-    },
-    "speaking": {
-      "label": "Bodi speaking a line (bubble UI)",
-      "primary": "talk-bubble",
-      "fallback": null
-    },
-    "chat-thinking": {
-      "label": "Chat open, thinking",
-      "primary": "talk-think",
-      "fallback": null
-    },
-    "off-task": {
-      "label": "Off task too long",
-      "primary": "eyes-unimpressed",
-      "fallback": null
-    },
-    "snooze-twice": {
-      "label": "Snooze used twice",
-      "primary": "react-facepalm",
-      "fallback": null
-    },
-    "error": {
-      "label": "Error, can't do that",
-      "primary": "react-shrug",
-      "fallback": null
-    },
-    "agreed": {
-      "label": "Action done / user agreed",
-      "primary": "react-thumbs-up",
-      "fallback": null
-    },
-    "hello": {
-      "label": "Onboarding hello",
-      "primary": "react-wave",
-      "fallback": null
-    },
-    "discord-welcome": {
-      "label": "Discord welcome",
-      "primary": "react-wave",
-      "fallback": null
-    },
-    "weekly-win": {
-      "label": "Weekly win recap",
-      "primary": "react-clap",
-      "fallback": "react-high-five"
-    },
-    "waitlist-success": {
-      "label": "Waitlist success",
-      "primary": "react-high-five",
-      "fallback": "react-clap"
-    },
-    "away": {
-      "label": "Away or idle detected",
-      "primary": "state-asleep",
-      "fallback": null
-    },
-    "offline": {
-      "label": "Offline",
-      "primary": "state-offline",
-      "fallback": null
-    },
-    "budget-out": {
-      "label": "AI budget used up",
-      "primary": "state-offline",
-      "fallback": null
-    },
-    "rough-day": {
-      "label": "Bad day, missed blocks",
-      "primary": "state-rough-day",
-      "fallback": null
-    },
-    "abandoned": {
-      "label": "Block abandoned",
-      "primary": "state-walk-away",
-      "fallback": null
-    },
-    "timer": {
-      "label": "Countdown and timer UI",
-      "primary": "act-point-timer",
-      "fallback": null
-    },
-    "corner": {
-      "label": "Corner presence in the extension",
-      "primary": "act-peek-corner",
-      "fallback": null
-    },
-    "recipe-saved": {
-      "label": "Setup recipe saved",
-      "primary": "act-pin-doc",
-      "fallback": null
-    },
-    "tab-groups": {
-      "label": "Tab groups",
-      "primary": "act-tab-stack",
-      "fallback": null
-    },
-    "hero": {
-      "label": "Landing hero",
-      "primary": "act-lean-window",
-      "fallback": "pose-front"
-    },
-    "social": {
-      "label": "Social posts",
-      "primary": "pose-front",
-      "fallback": "act-lean-window"
-    }
+  "block-running": {
+   "primary": "mood-focus"
   },
-  "aliases": {
-    "watch": "idle",
-    "proud": "block-done",
-    "done": "block-done",
-    "thinking": "ai-thinking",
-    "hi": "hello",
-    "wave": "hello"
+  "setup": {
+   "primary": "mood-focus"
   },
-  "assets": {
-    "brand-app-icon": {
-      "id": "brand-app-icon",
-      "category": "brand",
-      "files": {
-        "png512": "brand/brand-app-icon.png",
-        "webp512": "brand/brand-app-icon.webp",
-        "png256": "brand/brand-app-icon-256.png",
-        "webp256": "brand/brand-app-icon-256.webp",
-        "svg": "svg/brand-app-icon.svg"
-      },
-      "description": "Hooded face with headphones on a rounded sky-blue tile. The app and store icon.",
-      "use_for": [],
-      "alt": "Bodi's face, orange hood and headphones, on a rounded blue tile",
-      "source": {
-        "sheet": 1,
-        "row": 1,
-        "col": 1,
-        "box": [
-          58,
-          36,
-          287,
-          290
-        ]
-      },
-      "quality": {
-        "native_px": [
-          229,
-          252
-        ],
-        "upscale_at_512": 1.71,
-        "soft_at_512": false
-      }
-    },
-    "brand-icon-pixel": {
-      "id": "brand-icon-pixel",
-      "category": "brand",
-      "files": {
-        "png512": "brand/brand-icon-pixel.png",
-        "webp512": "brand/brand-icon-pixel.webp",
-        "png256": "brand/brand-icon-pixel-256.png",
-        "webp256": "brand/brand-icon-pixel-256.webp"
-      },
-      "description": "8-bit pixel-art version of the face. Crisp at 16px, so it is the favicon and the smallest toolbar icon.",
-      "use_for": [],
-      "alt": "Bodi as a pixel-art face",
-      "source": {
-        "sheet": 1,
-        "row": 1,
-        "col": 2,
-        "box": [
-          342,
-          36,
-          528,
-          290
-        ]
-      },
-      "quality": {
-        "native_px": [
-          179,
-          140
-        ],
-        "upscale_at_512": 2.4,
-        "soft_at_512": false,
-        "note": "pixel art, scaled with nearest-neighbour"
-      }
-    },
-    "brand-avatar": {
-      "id": "brand-avatar",
-      "category": "brand",
-      "files": {
-        "png512": "brand/brand-avatar.png",
-        "webp512": "brand/brand-avatar.webp",
-        "png256": "brand/brand-avatar-256.png",
-        "webp256": "brand/brand-avatar-256.webp",
-        "svg": "svg/brand-avatar.svg"
-      },
-      "description": "Round avatar crop, head and shoulders. For Discord, socials and profile pictures.",
-      "use_for": [],
-      "alt": "Bodi's face in a round avatar",
-      "source": {
-        "sheet": 1,
-        "row": 1,
-        "col": 3,
-        "box": [
-          594,
-          36,
-          812,
-          290
-        ]
-      },
-      "quality": {
-        "native_px": [
-          218,
-          252
-        ],
-        "upscale_at_512": 1.71,
-        "soft_at_512": false
-      }
-    },
-    "brand-silhouette": {
-      "id": "brand-silhouette",
-      "category": "brand",
-      "files": {
-        "png512": "brand/brand-silhouette.png",
-        "webp512": "brand/brand-silhouette.webp",
-        "png256": "brand/brand-silhouette-256.png",
-        "webp256": "brand/brand-silhouette-256.webp"
-      },
-      "description": "Solid navy silhouette of the standing character. For loaders, watermarks and empty states.",
-      "use_for": [],
-      "alt": "",
-      "source": {
-        "sheet": 1,
-        "row": 1,
-        "col": 4,
-        "box": [
-          906,
-          36,
-          1044,
-          290
-        ]
-      },
-      "quality": {
-        "native_px": [
-          133,
-          224
-        ],
-        "upscale_at_512": 1.92,
-        "soft_at_512": false
-      }
-    },
-    "pose-front": {
-      "id": "pose-front",
-      "category": "pose",
-      "files": {
-        "png512": "pose/pose-front.png",
-        "webp512": "pose/pose-front.webp",
-        "png256": "pose/pose-front-256.png",
-        "webp256": "pose/pose-front-256.webp"
-      },
-      "description": "Standing front view, hands in hoodie pockets, relaxed.",
-      "use_for": [
-        "hero (fallback)",
-        "social"
-      ],
-      "alt": "Bodi standing with his hands in his hoodie pockets",
-      "source": {
-        "sheet": 1,
-        "row": 1,
-        "col": 5,
-        "box": [
-          1173,
-          36,
-          1334,
-          290
-        ]
-      },
-      "quality": {
-        "native_px": [
-          156,
-          254
-        ],
-        "upscale_at_512": 1.69,
-        "soft_at_512": false
-      }
-    },
-    "pose-back": {
-      "id": "pose-back",
-      "category": "pose",
-      "files": {
-        "png512": "pose/pose-back.png",
-        "webp512": "pose/pose-back.webp",
-        "png256": "pose/pose-back-256.png",
-        "webp256": "pose/pose-back-256.webp"
-      },
-      "description": "Back view, hood up. Handy for 'walking away' and 'back soon' layouts.",
-      "use_for": [],
-      "alt": "Bodi seen from behind, hood up",
-      "source": {
-        "sheet": 1,
-        "row": 1,
-        "col": 6,
-        "box": [
-          1440,
-          36,
-          1598,
-          290
-        ]
-      },
-      "quality": {
-        "native_px": [
-          154,
-          254
-        ],
-        "upscale_at_512": 1.69,
-        "soft_at_512": false
-      }
-    },
-    "eyes-calm": {
-      "id": "eyes-calm",
-      "category": "eyes",
-      "files": {
-        "png512": "eyes/eyes-calm.png",
-        "webp512": "eyes/eyes-calm.webp",
-        "png256": "eyes/eyes-calm-256.png",
-        "webp256": "eyes/eyes-calm-256.webp"
-      },
-      "description": "Head only. Two steady cream eyes. The neutral face.",
-      "use_for": [],
-      "alt": "Bodi looking calm",
-      "source": {
-        "sheet": 1,
-        "row": 2,
-        "col": 1,
-        "box": [
-          20,
-          351,
-          211,
-          515
-        ]
-      },
-      "quality": {
-        "native_px": [
-          187,
-          147
-        ],
-        "upscale_at_512": 2.3,
-        "soft_at_512": true
-      }
-    },
-    "eyes-happy": {
-      "id": "eyes-happy",
-      "category": "eyes",
-      "files": {
-        "png512": "eyes/eyes-happy.png",
-        "webp512": "eyes/eyes-happy.webp",
-        "png256": "eyes/eyes-happy-256.png",
-        "webp256": "eyes/eyes-happy-256.webp"
-      },
-      "description": "Head only. Eyes closed in happy arcs.",
-      "use_for": [],
-      "alt": "Bodi smiling with his eyes",
-      "source": {
-        "sheet": 1,
-        "row": 2,
-        "col": 2,
-        "box": [
-          234,
-          351,
-          425,
-          515
-        ]
-      },
-      "quality": {
-        "native_px": [
-          189,
-          149
-        ],
-        "upscale_at_512": 2.28,
-        "soft_at_512": true
-      }
-    },
-    "eyes-unimpressed": {
-      "id": "eyes-unimpressed",
-      "category": "eyes",
-      "files": {
-        "png512": "eyes/eyes-unimpressed.png",
-        "webp512": "eyes/eyes-unimpressed.webp",
-        "png256": "eyes/eyes-unimpressed-256.png",
-        "webp256": "eyes/eyes-unimpressed-256.webp"
-      },
-      "description": "Head only. Flat dash eyes. Deadpan.",
-      "use_for": [
-        "off-task"
-      ],
-      "alt": "Bodi, deeply unimpressed",
-      "source": {
-        "sheet": 1,
-        "row": 2,
-        "col": 3,
-        "box": [
-          446,
-          351,
-          636,
-          515
-        ]
-      },
-      "quality": {
-        "native_px": [
-          186,
-          147
-        ],
-        "upscale_at_512": 2.31,
-        "soft_at_512": true
-      }
-    },
-    "eyes-suspicious": {
-      "id": "eyes-suspicious",
-      "category": "eyes",
-      "files": {
-        "png512": "eyes/eyes-suspicious.png",
-        "webp512": "eyes/eyes-suspicious.webp",
-        "png256": "eyes/eyes-suspicious-256.png",
-        "webp256": "eyes/eyes-suspicious-256.webp"
-      },
-      "description": "Head only. One eye narrowed, side-eye.",
-      "use_for": [],
-      "alt": "Bodi giving a suspicious side-eye",
-      "source": {
-        "sheet": 1,
-        "row": 2,
-        "col": 4,
-        "box": [
-          658,
-          351,
-          846,
-          515
-        ]
-      },
-      "quality": {
-        "native_px": [
-          185,
-          146
-        ],
-        "upscale_at_512": 2.32,
-        "soft_at_512": true
-      }
-    },
-    "eyes-surprised": {
-      "id": "eyes-surprised",
-      "category": "eyes",
-      "files": {
-        "png512": "eyes/eyes-surprised.png",
-        "webp512": "eyes/eyes-surprised.webp",
-        "png256": "eyes/eyes-surprised-256.png",
-        "webp256": "eyes/eyes-surprised-256.webp"
-      },
-      "description": "Head only. Wide-open eyes.",
-      "use_for": [],
-      "alt": "Bodi looking surprised",
-      "source": {
-        "sheet": 1,
-        "row": 2,
-        "col": 5,
-        "box": [
-          862,
-          351,
-          1044,
-          515
-        ]
-      },
-      "quality": {
-        "native_px": [
-          179,
-          146
-        ],
-        "upscale_at_512": 2.4,
-        "soft_at_512": true
-      }
-    },
-    "eyes-sleepy": {
-      "id": "eyes-sleepy",
-      "category": "eyes",
-      "files": {
-        "png512": "eyes/eyes-sleepy.png",
-        "webp512": "eyes/eyes-sleepy.webp",
-        "png256": "eyes/eyes-sleepy-256.png",
-        "webp256": "eyes/eyes-sleepy-256.webp"
-      },
-      "description": "Head only. Heavy half-closed eyes.",
-      "use_for": [],
-      "alt": "Bodi looking sleepy",
-      "source": {
-        "sheet": 1,
-        "row": 2,
-        "col": 6,
-        "box": [
-          1057,
-          351,
-          1245,
-          515
-        ]
-      },
-      "quality": {
-        "native_px": [
-          184,
-          147
-        ],
-        "upscale_at_512": 2.34,
-        "soft_at_512": true
-      }
-    },
-    "eyes-determined": {
-      "id": "eyes-determined",
-      "category": "eyes",
-      "files": {
-        "png512": "eyes/eyes-determined.png",
-        "webp512": "eyes/eyes-determined.webp",
-        "png256": "eyes/eyes-determined-256.png",
-        "webp256": "eyes/eyes-determined-256.webp"
-      },
-      "description": "Head only. Narrowed, angled eyes. Game face.",
-      "use_for": [],
-      "alt": "Bodi looking determined",
-      "source": {
-        "sheet": 1,
-        "row": 2,
-        "col": 7,
-        "box": [
-          1254,
-          351,
-          1444,
-          515
-        ]
-      },
-      "quality": {
-        "native_px": [
-          187,
-          149
-        ],
-        "upscale_at_512": 2.3,
-        "soft_at_512": true
-      }
-    },
-    "eyes-proud": {
-      "id": "eyes-proud",
-      "category": "eyes",
-      "files": {
-        "png512": "eyes/eyes-proud.png",
-        "webp512": "eyes/eyes-proud.webp",
-        "png256": "eyes/eyes-proud-256.png",
-        "webp256": "eyes/eyes-proud-256.webp"
-      },
-      "description": "Head only. Happy arcs with spark lines.",
-      "use_for": [],
-      "alt": "Bodi, proud of you",
-      "source": {
-        "sheet": 1,
-        "row": 2,
-        "col": 8,
-        "box": [
-          1453,
-          351,
-          1654,
-          515
-        ]
-      },
-      "quality": {
-        "native_px": [
-          198,
-          164
-        ],
-        "upscale_at_512": 2.17,
-        "soft_at_512": true
-      }
-    },
-    "mood-watch": {
-      "id": "mood-watch",
-      "category": "mood",
-      "files": {
-        "png512": "mood/mood-watch.png",
-        "webp512": "mood/mood-watch.webp",
-        "png256": "mood/mood-watch-256.png",
-        "webp256": "mood/mood-watch-256.webp",
-        "svg": "svg/mood-watch.svg"
-      },
-      "description": "Standing with arms crossed, keeping an eye on you. The default presence.",
-      "use_for": [
-        "idle",
-        "block-running",
-        "lock (fallback)"
-      ],
-      "alt": "Bodi watching with his arms crossed",
-      "source": {
-        "sheet": 1,
-        "row": 3,
-        "col": 1,
-        "box": [
-          64,
-          564,
-          256,
-          885
-        ]
-      },
-      "quality": {
-        "native_px": [
-          163,
-          312
-        ],
-        "upscale_at_512": 1.38,
-        "soft_at_512": false
-      }
-    },
-    "mood-setup": {
-      "id": "mood-setup",
-      "category": "mood",
-      "files": {
-        "png512": "mood/mood-setup.png",
-        "webp512": "mood/mood-setup.webp",
-        "png256": "mood/mood-setup-256.png",
-        "webp256": "mood/mood-setup-256.webp",
-        "svg": "svg/mood-setup.svg"
-      },
-      "description": "Typing on a laptop, getting your work ready.",
-      "use_for": [
-        "setup",
-        "ai-thinking (fallback)"
-      ],
-      "alt": "Bodi typing on a laptop, setting things up",
-      "source": {
-        "sheet": 1,
-        "row": 3,
-        "col": 2,
-        "box": [
-          311,
-          564,
-          533,
-          885
-        ]
-      },
-      "quality": {
-        "native_px": [
-          218,
-          312
-        ],
-        "upscale_at_512": 1.38,
-        "soft_at_512": false
-      }
-    },
-    "mood-nudge": {
-      "id": "mood-nudge",
-      "category": "mood",
-      "files": {
-        "png512": "mood/mood-nudge.png",
-        "webp512": "mood/mood-nudge.webp",
-        "png256": "mood/mood-nudge-256.png",
-        "webp256": "mood/mood-nudge-256.webp",
-        "svg": "svg/mood-nudge.svg"
-      },
-      "description": "Hand raised with motion lines. 'Hey. Over here.'",
-      "use_for": [
-        "nudge"
-      ],
-      "alt": "Bodi raising a hand to get your attention",
-      "source": {
-        "sheet": 1,
-        "row": 3,
-        "col": 3,
-        "box": [
-          557,
-          564,
-          806,
-          885
-        ]
-      },
-      "quality": {
-        "native_px": [
-          230,
-          316
-        ],
-        "upscale_at_512": 1.36,
-        "soft_at_512": false
-      }
-    },
-    "mood-lock": {
-      "id": "mood-lock",
-      "category": "mood",
-      "files": {
-        "png512": "mood/mood-lock.png",
-        "webp512": "mood/mood-lock.webp",
-        "png256": "mood/mood-lock-256.png",
-        "webp256": "mood/mood-lock-256.webp"
-      },
-      "description": "Arms crossed, sites locked. PLACEHOLDER: the sheet drawing has no padlock, so this is mood-watch with a padlock badge until it is redrawn.",
-      "use_for": [
-        "lock"
-      ],
-      "alt": "Bodi with his arms crossed and a padlock, distracting sites locked",
-      "source": {
-        "sheet": 1,
-        "row": 3,
-        "col": 1,
-        "box": [
-          64,
-          564,
-          256,
-          885
-        ]
-      },
-      "quality": {
-        "native_px": [
-          163,
-          312
-        ],
-        "upscale_at_512": 1.38,
-        "soft_at_512": false
-      },
-      "needs_redraw": true,
-      "placeholder": "mood-watch + padlock badge. The drawn mood-lock on the sheet has no padlock.",
-      "original_slice": "_unused/mood-lock-original.png"
-    },
-    "mood-proud": {
-      "id": "mood-proud",
-      "category": "mood",
-      "files": {
-        "png512": "mood/mood-proud.png",
-        "webp512": "mood/mood-proud.webp",
-        "png256": "mood/mood-proud-256.png",
-        "webp256": "mood/mood-proud-256.webp",
-        "svg": "svg/mood-proud.svg"
-      },
-      "description": "Fist raised in a win.",
-      "use_for": [
-        "block-done"
-      ],
-      "alt": "Bodi pumping his fist, proud",
-      "source": {
-        "sheet": 1,
-        "row": 3,
-        "col": 5,
-        "box": [
-          1135,
-          564,
-          1357,
-          885
-        ]
-      },
-      "quality": {
-        "native_px": [
-          216,
-          308
-        ],
-        "upscale_at_512": 1.4,
-        "soft_at_512": false
-      }
-    },
-    "mood-break": {
-      "id": "mood-break",
-      "category": "mood",
-      "files": {
-        "png512": "mood/mood-break.png",
-        "webp512": "mood/mood-break.webp",
-        "png256": "mood/mood-break-256.png",
-        "webp256": "mood/mood-break-256.webp",
-        "svg": "svg/mood-break.svg"
-      },
-      "description": "Sitting cross-legged with a coffee.",
-      "use_for": [
-        "break"
-      ],
-      "alt": "Bodi sitting down with a coffee, on a break",
-      "source": {
-        "sheet": 1,
-        "row": 3,
-        "col": 6,
-        "box": [
-          1429,
-          564,
-          1626,
-          885
-        ]
-      },
-      "quality": {
-        "native_px": [
-          191,
-          263
-        ],
-        "upscale_at_512": 1.64,
-        "soft_at_512": false
-      }
-    },
-    "act-lean-window": {
-      "id": "act-lean-window",
-      "category": "act",
-      "files": {
-        "png512": "act/act-lean-window.png",
-        "webp512": "act/act-lean-window.webp",
-        "png256": "act/act-lean-window-256.png",
-        "webp256": "act/act-lean-window-256.webp"
-      },
-      "description": "Leaning on a browser window with his chin on his arms. The hero shot.",
-      "use_for": [
-        "hero",
-        "social (fallback)"
-      ],
-      "alt": "Bodi leaning on a browser window",
-      "source": {
-        "sheet": 2,
-        "row": 1,
-        "col": 1,
-        "box": [
-          28,
-          74,
-          240,
-          298
-        ]
-      },
-      "quality": {
-        "native_px": [
-          209,
-          216
-        ],
-        "upscale_at_512": 1.99,
-        "soft_at_512": false
-      }
-    },
-    "act-close-tab": {
-      "id": "act-close-tab",
-      "category": "act",
-      "files": {
-        "png512": "act/act-close-tab.png",
-        "webp512": "act/act-close-tab.webp",
-        "png256": "act/act-close-tab-256.png",
-        "webp256": "act/act-close-tab-256.webp"
-      },
-      "description": "Reaching up to close a browser tab.",
-      "use_for": [
-        "redirect"
-      ],
-      "alt": "Bodi closing a distracting tab",
-      "source": {
-        "sheet": 2,
-        "row": 1,
-        "col": 2,
-        "box": [
-          265,
-          74,
-          506,
-          298
-        ]
-      },
-      "quality": {
-        "native_px": [
-          238,
-          220
-        ],
-        "upscale_at_512": 1.81,
-        "soft_at_512": false
-      }
-    },
-    "act-tab-stack": {
-      "id": "act-tab-stack",
-      "category": "act",
-      "files": {
-        "png512": "act/act-tab-stack.png",
-        "webp512": "act/act-tab-stack.webp",
-        "png256": "act/act-tab-stack-256.png",
-        "webp256": "act/act-tab-stack-256.webp"
-      },
-      "description": "Holding a fan of tabs.",
-      "use_for": [
-        "tab-groups"
-      ],
-      "alt": "Bodi holding a stack of tabs",
-      "source": {
-        "sheet": 2,
-        "row": 1,
-        "col": 3,
-        "box": [
-          529,
-          74,
-          752,
-          298
-        ]
-      },
-      "quality": {
-        "native_px": [
-          221,
-          224
-        ],
-        "upscale_at_512": 1.92,
-        "soft_at_512": false
-      }
-    },
-    "act-pin-doc": {
-      "id": "act-pin-doc",
-      "category": "act",
-      "files": {
-        "png512": "act/act-pin-doc.png",
-        "webp512": "act/act-pin-doc.webp",
-        "png256": "act/act-pin-doc-256.png",
-        "webp256": "act/act-pin-doc-256.webp"
-      },
-      "description": "Pinning a note to a corkboard.",
-      "use_for": [
-        "recipe-saved"
-      ],
-      "alt": "Bodi pinning a note to a board",
-      "source": {
-        "sheet": 2,
-        "row": 1,
-        "col": 4,
-        "box": [
-          773,
-          74,
-          991,
-          298
-        ]
-      },
-      "quality": {
-        "native_px": [
-          214,
-          210
-        ],
-        "upscale_at_512": 2.01,
-        "soft_at_512": true
-      }
-    },
-    "act-push-video": {
-      "id": "act-push-video",
-      "category": "act",
-      "files": {
-        "png512": "act/act-push-video.png",
-        "webp512": "act/act-push-video.webp",
-        "png256": "act/act-push-video-256.png",
-        "webp256": "act/act-push-video-256.webp"
-      },
-      "description": "Shoving a video player away.",
-      "use_for": [
-        "push-video"
-      ],
-      "alt": "Bodi pushing a video player away",
-      "source": {
-        "sheet": 2,
-        "row": 1,
-        "col": 5,
-        "box": [
-          1004,
-          74,
-          1263,
-          298
-        ]
-      },
-      "quality": {
-        "native_px": [
-          254,
-          189
-        ],
-        "upscale_at_512": 1.69,
-        "soft_at_512": false
-      }
-    },
-    "act-point-timer": {
-      "id": "act-point-timer",
-      "category": "act",
-      "files": {
-        "png512": "act/act-point-timer.png",
-        "webp512": "act/act-point-timer.webp",
-        "png256": "act/act-point-timer-256.png",
-        "webp256": "act/act-point-timer-256.webp"
-      },
-      "description": "Pointing at a clock.",
-      "use_for": [
-        "timer"
-      ],
-      "alt": "Bodi pointing at the clock",
-      "source": {
-        "sheet": 2,
-        "row": 1,
-        "col": 6,
-        "box": [
-          1282,
-          74,
-          1495,
-          298
-        ]
-      },
-      "quality": {
-        "native_px": [
-          213,
-          213
-        ],
-        "upscale_at_512": 2.02,
-        "soft_at_512": true
-      }
-    },
-    "act-peek-corner": {
-      "id": "act-peek-corner",
-      "category": "act",
-      "files": {
-        "png512": "act/act-peek-corner.png",
-        "webp512": "act/act-peek-corner.webp",
-        "png256": "act/act-peek-corner-256.png",
-        "webp256": "act/act-peek-corner-256.webp"
-      },
-      "description": "Head and hands peeking over a corner. Small and unobtrusive.",
-      "use_for": [
-        "corner"
-      ],
-      "alt": "Bodi peeking over the edge",
-      "source": {
-        "sheet": 2,
-        "row": 1,
-        "col": 7,
-        "box": [
-          1497,
-          74,
-          1657,
-          298
-        ]
-      },
-      "quality": {
-        "native_px": [
-          158,
-          125
-        ],
-        "upscale_at_512": 2.72,
-        "soft_at_512": true
-      }
-    },
-    "talk-bubble": {
-      "id": "talk-bubble",
-      "category": "talk",
-      "files": {
-        "png512": "talk/talk-bubble.png",
-        "webp512": "talk/talk-bubble.webp",
-        "png256": "talk/talk-bubble-256.png",
-        "webp256": "talk/talk-bubble-256.webp"
-      },
-      "description": "Gesturing with an empty speech bubble beside him. Put the line in the bubble.",
-      "use_for": [
-        "speaking"
-      ],
-      "alt": "Bodi about to say something",
-      "source": {
-        "sheet": 2,
-        "row": 2,
-        "col": 1,
-        "box": [
-          36,
-          335,
-          274,
-          609
-        ]
-      },
-      "quality": {
-        "native_px": [
-          233,
-          274
-        ],
-        "upscale_at_512": 1.57,
-        "soft_at_512": false
-      }
-    },
-    "talk-think": {
-      "id": "talk-think",
-      "category": "talk",
-      "files": {
-        "png512": "talk/talk-think.png",
-        "webp512": "talk/talk-think.webp",
-        "png256": "talk/talk-think-256.png",
-        "webp256": "talk/talk-think-256.webp"
-      },
-      "description": "Hand on chin with an empty thought cloud.",
-      "use_for": [
-        "chat-thinking"
-      ],
-      "alt": "Bodi thinking it over",
-      "source": {
-        "sheet": 2,
-        "row": 2,
-        "col": 2,
-        "box": [
-          295,
-          335,
-          515,
-          609
-        ]
-      },
-      "quality": {
-        "native_px": [
-          217,
-          273
-        ],
-        "upscale_at_512": 1.58,
-        "soft_at_512": false
-      }
-    },
-    "react-facepalm": {
-      "id": "react-facepalm",
-      "category": "react",
-      "files": {
-        "png512": "react/react-facepalm.png",
-        "webp512": "react/react-facepalm.webp",
-        "png256": "react/react-facepalm-256.png",
-        "webp256": "react/react-facepalm-256.webp"
-      },
-      "description": "Hand over his face.",
-      "use_for": [
-        "snooze-twice"
-      ],
-      "alt": "Bodi with a hand over his face",
-      "source": {
-        "sheet": 2,
-        "row": 2,
-        "col": 3,
-        "box": [
-          541,
-          335,
-          699,
-          609
-        ]
-      },
-      "quality": {
-        "native_px": [
-          154,
-          242
-        ],
-        "upscale_at_512": 1.78,
-        "soft_at_512": false
-      }
-    },
-    "react-shrug": {
-      "id": "react-shrug",
-      "category": "react",
-      "files": {
-        "png512": "react/react-shrug.png",
-        "webp512": "react/react-shrug.webp",
-        "png256": "react/react-shrug-256.png",
-        "webp256": "react/react-shrug-256.webp"
-      },
-      "description": "Arms out, palms up.",
-      "use_for": [
-        "error"
-      ],
-      "alt": "Bodi shrugging",
-      "source": {
-        "sheet": 2,
-        "row": 2,
-        "col": 4,
-        "box": [
-          745,
-          335,
-          964,
-          609
-        ]
-      },
-      "quality": {
-        "native_px": [
-          215,
-          246
-        ],
-        "upscale_at_512": 1.75,
-        "soft_at_512": false
-      }
-    },
-    "react-thumbs-up": {
-      "id": "react-thumbs-up",
-      "category": "react",
-      "files": {
-        "png512": "react/react-thumbs-up.png",
-        "webp512": "react/react-thumbs-up.webp",
-        "png256": "react/react-thumbs-up-256.png",
-        "webp256": "react/react-thumbs-up-256.webp"
-      },
-      "description": "Thumb up with spark lines.",
-      "use_for": [
-        "agreed"
-      ],
-      "alt": "Bodi giving a thumbs up",
-      "source": {
-        "sheet": 2,
-        "row": 2,
-        "col": 5,
-        "box": [
-          995,
-          335,
-          1201,
-          609
-        ]
-      },
-      "quality": {
-        "native_px": [
-          201,
-          252
-        ],
-        "upscale_at_512": 1.71,
-        "soft_at_512": false
-      }
-    },
-    "react-wave": {
-      "id": "react-wave",
-      "category": "react",
-      "files": {
-        "png512": "react/react-wave.png",
-        "webp512": "react/react-wave.webp",
-        "png256": "react/react-wave-256.png",
-        "webp256": "react/react-wave-256.webp"
-      },
-      "description": "Waving hello.",
-      "use_for": [
-        "hello",
-        "discord-welcome"
-      ],
-      "alt": "Bodi waving hello",
-      "source": {
-        "sheet": 2,
-        "row": 2,
-        "col": 6,
-        "box": [
-          1225,
-          335,
-          1428,
-          609
-        ]
-      },
-      "quality": {
-        "native_px": [
-          200,
-          243
-        ],
-        "upscale_at_512": 1.77,
-        "soft_at_512": false
-      }
-    },
-    "react-clap": {
-      "id": "react-clap",
-      "category": "react",
-      "files": {
-        "png512": "react/react-clap.png",
-        "webp512": "react/react-clap.webp",
-        "png256": "react/react-clap-256.png",
-        "webp256": "react/react-clap-256.webp"
-      },
-      "description": "Clapping.",
-      "use_for": [
-        "weekly-win",
-        "waitlist-success (fallback)"
-      ],
-      "alt": "Bodi clapping",
-      "source": {
-        "sheet": 2,
-        "row": 2,
-        "col": 7,
-        "box": [
-          1455,
-          335,
-          1643,
-          609
-        ]
-      },
-      "quality": {
-        "native_px": [
-          186,
-          240
-        ],
-        "upscale_at_512": 1.79,
-        "soft_at_512": false
-      }
-    },
-    "state-asleep": {
-      "id": "state-asleep",
-      "category": "state",
-      "files": {
-        "png512": "state/state-asleep.png",
-        "webp512": "state/state-asleep.webp",
-        "png256": "state/state-asleep-256.png",
-        "webp256": "state/state-asleep-256.webp"
-      },
-      "description": "Asleep on a laptop with floating zzz.",
-      "use_for": [
-        "away"
-      ],
-      "alt": "Bodi asleep on his laptop",
-      "source": {
-        "sheet": 2,
-        "row": 3,
-        "col": 1,
-        "box": [
-          21,
-          637,
-          267,
-          894
-        ]
-      },
-      "quality": {
-        "native_px": [
-          242,
-          198
-        ],
-        "upscale_at_512": 1.78,
-        "soft_at_512": false
-      }
-    },
-    "state-loading": {
-      "id": "state-loading",
-      "category": "state",
-      "files": {
-        "png512": "state/state-loading.png",
-        "webp512": "state/state-loading.webp",
-        "png256": "state/state-loading-256.png",
-        "webp256": "state/state-loading-256.webp"
-      },
-      "description": "Sitting with hands together under a spinning loader ring.",
-      "use_for": [
-        "ai-thinking"
-      ],
-      "alt": "Bodi waiting while something loads",
-      "source": {
-        "sheet": 2,
-        "row": 3,
-        "col": 2,
-        "box": [
-          314,
-          637,
-          473,
-          894
-        ]
-      },
-      "quality": {
-        "native_px": [
-          143,
-          237
-        ],
-        "upscale_at_512": 1.81,
-        "soft_at_512": false
-      }
-    },
-    "state-offline": {
-      "id": "state-offline",
-      "category": "state",
-      "files": {
-        "png512": "state/state-offline.png",
-        "webp512": "state/state-offline.webp",
-        "png256": "state/state-offline-256.png",
-        "webp256": "state/state-offline-256.webp"
-      },
-      "description": "Sitting with an unplugged cable.",
-      "use_for": [
-        "offline",
-        "budget-out"
-      ],
-      "alt": "Bodi sitting next to an unplugged cable, offline",
-      "source": {
-        "sheet": 2,
-        "row": 3,
-        "col": 3,
-        "box": [
-          526,
-          637,
-          759,
-          894
-        ]
-      },
-      "quality": {
-        "native_px": [
-          232,
-          200
-        ],
-        "upscale_at_512": 1.85,
-        "soft_at_512": false
-      }
-    },
-    "state-streak": {
-      "id": "state-streak",
-      "category": "state",
-      "files": {
-        "png512": "state/state-streak.png",
-        "webp512": "state/state-streak.webp",
-        "png256": "state/state-streak-256.png",
-        "webp256": "state/state-streak-256.webp"
-      },
-      "description": "Holding up a flame.",
-      "use_for": [
-        "streak"
-      ],
-      "alt": "Bodi holding a flame, on a streak",
-      "source": {
-        "sheet": 2,
-        "row": 3,
-        "col": 4,
-        "box": [
-          762,
-          637,
-          954,
-          894
-        ]
-      },
-      "quality": {
-        "native_px": [
-          191,
-          247
-        ],
-        "upscale_at_512": 1.74,
-        "soft_at_512": false
-      }
-    },
-    "state-rough-day": {
-      "id": "state-rough-day",
-      "category": "state",
-      "files": {
-        "png512": "state/state-rough-day.png",
-        "webp512": "state/state-rough-day.webp",
-        "png256": "state/state-rough-day-256.png",
-        "webp256": "state/state-rough-day-256.webp"
-      },
-      "description": "Hunched over with arms around his knees.",
-      "use_for": [
-        "rough-day"
-      ],
-      "alt": "Bodi hunched up, having a rough day",
-      "source": {
-        "sheet": 2,
-        "row": 3,
-        "col": 5,
-        "box": [
-          994,
-          637,
-          1176,
-          894
-        ]
-      },
-      "quality": {
-        "native_px": [
-          148,
-          200
-        ],
-        "upscale_at_512": 2.15,
-        "soft_at_512": true
-      }
-    },
-    "react-high-five": {
-      "id": "react-high-five",
-      "category": "react",
-      "files": {
-        "png512": "react/react-high-five.png",
-        "webp512": "react/react-high-five.webp",
-        "png256": "react/react-high-five-256.png",
-        "webp256": "react/react-high-five-256.webp"
-      },
-      "description": "Hand up for a high five, with spark lines.",
-      "use_for": [
-        "weekly-win (fallback)",
-        "waitlist-success"
-      ],
-      "alt": "Bodi holding up a hand for a high five",
-      "source": {
-        "sheet": 2,
-        "row": 3,
-        "col": 6,
-        "box": [
-          1227,
-          637,
-          1434,
-          894
-        ]
-      },
-      "quality": {
-        "native_px": [
-          204,
-          241
-        ],
-        "upscale_at_512": 1.78,
-        "soft_at_512": false
-      }
-    },
-    "state-walk-away": {
-      "id": "state-walk-away",
-      "category": "state",
-      "files": {
-        "png512": "state/state-walk-away.png",
-        "webp512": "state/state-walk-away.webp",
-        "png256": "state/state-walk-away-256.png",
-        "webp256": "state/state-walk-away-256.webp"
-      },
-      "description": "Walking off with motion lines.",
-      "use_for": [
-        "abandoned"
-      ],
-      "alt": "Bodi walking away",
-      "source": {
-        "sheet": 2,
-        "row": 3,
-        "col": 7,
-        "box": [
-          1480,
-          637,
-          1649,
-          894
-        ]
-      },
-      "quality": {
-        "native_px": [
-          164,
-          237
-        ],
-        "upscale_at_512": 1.81,
-        "soft_at_512": false
-      }
-    }
+  "ai-thinking": {
+   "primary": "mood-focus"
+  },
+  "nudge": {
+   "primary": "mood-encourage"
+  },
+  "redirect": {
+   "primary": "mood-unimpressed"
+  },
+  "push-video": {
+   "primary": "mood-unimpressed"
+  },
+  "lock": {
+   "primary": "mood-unimpressed"
+  },
+  "break": {
+   "primary": "mood-amused"
+  },
+  "block-done": {
+   "primary": "mood-proud"
+  },
+  "streak": {
+   "primary": "mood-celebrate"
+  },
+  "speaking": {
+   "primary": "mood-watch"
+  },
+  "chat-thinking": {
+   "primary": "mood-amused"
+  },
+  "off-task": {
+   "primary": "mood-unimpressed"
+  },
+  "snooze-twice": {
+   "primary": "mood-unimpressed"
+  },
+  "error": {
+   "primary": "mood-amused"
+  },
+  "agreed": {
+   "primary": "mood-proud"
+  },
+  "hello": {
+   "primary": "mood-encourage"
+  },
+  "discord-welcome": {
+   "primary": "mood-encourage"
+  },
+  "weekly-win": {
+   "primary": "mood-celebrate"
+  },
+  "waitlist-success": {
+   "primary": "mood-celebrate"
+  },
+  "away": {
+   "primary": "mood-sleepy"
+  },
+  "offline": {
+   "primary": "mood-sleepy"
+  },
+  "budget-out": {
+   "primary": "mood-sleepy"
+  },
+  "rough-day": {
+   "primary": "mood-sleepy"
+  },
+  "abandoned": {
+   "primary": "pose-back"
+  },
+  "timer": {
+   "primary": "mood-focus"
+  },
+  "corner": {
+   "primary": "mood-peek"
+  },
+  "recipe-saved": {
+   "primary": "mood-proud"
+  },
+  "tab-groups": {
+   "primary": "mood-focus"
+  },
+  "hero": {
+   "primary": "mood-focus"
+  },
+  "social": {
+   "primary": "pose-front"
+  },
+  "brand-avatar": {
+   "primary": "brand-app-icon"
+  },
+  "logo": {
+   "primary": "brand-app-icon"
+  },
+  "celebrate": {
+   "primary": "mood-celebrate"
+  },
+  "peek": {
+   "primary": "mood-peek"
   }
+ },
+ "aliases": {
+  "watch": "idle",
+  "proud": "block-done",
+  "done": "block-done",
+  "thinking": "ai-thinking",
+  "hi": "hello",
+  "wave": "hello"
+ },
+ "assets": {
+  "brand-app-icon": {
+   "id": "brand-app-icon",
+   "category": "brand",
+   "files": {
+    "png512": "brand/brand-app-icon.png",
+    "webp512": "brand/brand-app-icon.webp",
+    "png256": "brand/brand-app-icon-256.png",
+    "webp256": "brand/brand-app-icon-256.webp"
+   },
+   "alt": "Bodi's face, a navy penguin with headphones, on a rounded tile",
+   "description": "Bodi the penguin with headphones on a rounded navy tile. App, store and extension icon.",
+   "quality": {
+    "native_px": [
+     309,
+     296
+    ],
+    "upscale_at_512": 1.53
+   }
+  },
+  "brand-silhouette": {
+   "id": "brand-silhouette",
+   "category": "brand",
+   "files": {
+    "png512": "brand/brand-silhouette.png",
+    "webp512": "brand/brand-silhouette.webp",
+    "png256": "brand/brand-silhouette-256.png",
+    "webp256": "brand/brand-silhouette-256.webp"
+   },
+   "alt": "",
+   "description": "Cream line mark of the head and headphones. Logo, watermark, one-colour uses.",
+   "quality": {
+    "native_px": [
+     215,
+     207
+    ],
+    "upscale_at_512": 2.2
+   }
+  },
+  "brand-mark-small": {
+   "id": "brand-mark-small",
+   "category": "brand",
+   "files": {
+    "png512": "brand/brand-mark-small.png",
+    "webp512": "brand/brand-mark-small.webp",
+    "png256": "brand/brand-mark-small-256.png",
+    "webp256": "brand/brand-mark-small-256.webp"
+   },
+   "alt": "Bodi",
+   "description": "The tile simplified for 16-32px. Favicon and the smallest toolbar icon.",
+   "quality": {
+    "native_px": [
+     98,
+     89
+    ],
+    "upscale_at_512": 4.82
+   }
+  },
+  "pose-front": {
+   "id": "pose-front",
+   "category": "pose",
+   "files": {
+    "png512": "pose/pose-front.png",
+    "webp512": "pose/pose-front.webp",
+    "png256": "pose/pose-front-256.png",
+    "webp256": "pose/pose-front-256.webp"
+   },
+   "alt": "Bodi standing, facing you",
+   "description": "Turnaround: standing, front.",
+   "quality": {
+    "native_px": [
+     213,
+     249
+    ],
+    "upscale_at_512": 1.81
+   }
+  },
+  "pose-three-quarter": {
+   "id": "pose-three-quarter",
+   "category": "pose",
+   "files": {
+    "png512": "pose/pose-three-quarter.png",
+    "webp512": "pose/pose-three-quarter.webp",
+    "png256": "pose/pose-three-quarter-256.png",
+    "webp256": "pose/pose-three-quarter-256.webp"
+   },
+   "alt": "Bodi standing, turned slightly",
+   "description": "Turnaround: three-quarter view.",
+   "quality": {
+    "native_px": [
+     212,
+     249
+    ],
+    "upscale_at_512": 1.81
+   }
+  },
+  "pose-side": {
+   "id": "pose-side",
+   "category": "pose",
+   "files": {
+    "png512": "pose/pose-side.png",
+    "webp512": "pose/pose-side.webp",
+    "png256": "pose/pose-side-256.png",
+    "webp256": "pose/pose-side-256.webp"
+   },
+   "alt": "Bodi standing, side on",
+   "description": "Turnaround: side view.",
+   "quality": {
+    "native_px": [
+     169,
+     247
+    ],
+    "upscale_at_512": 1.82
+   }
+  },
+  "pose-back": {
+   "id": "pose-back",
+   "category": "pose",
+   "files": {
+    "png512": "pose/pose-back.png",
+    "webp512": "pose/pose-back.webp",
+    "png256": "pose/pose-back-256.png",
+    "webp256": "pose/pose-back-256.webp"
+   },
+   "alt": "Bodi seen from behind",
+   "description": "Turnaround: back view. For walking away and back soon.",
+   "quality": {
+    "native_px": [
+     190,
+     252
+    ],
+    "upscale_at_512": 1.79
+   }
+  },
+  "mood-watch": {
+   "id": "mood-watch",
+   "category": "mood",
+   "files": {
+    "png512": "mood/mood-watch.png",
+    "webp512": "mood/mood-watch.webp",
+    "png256": "mood/mood-watch-256.png",
+    "webp256": "mood/mood-watch-256.webp"
+   },
+   "alt": "Bodi watching",
+   "description": "Standing, eyes on you. The default presence.",
+   "quality": {
+    "native_px": [
+     150,
+     191
+    ],
+    "upscale_at_512": 2.36
+   }
+  },
+  "mood-focus": {
+   "id": "mood-focus",
+   "category": "mood",
+   "files": {
+    "png512": "mood/mood-focus.png",
+    "webp512": "mood/mood-focus.webp",
+    "png256": "mood/mood-focus-256.png",
+    "webp256": "mood/mood-focus-256.webp"
+   },
+   "alt": "Bodi working on a laptop",
+   "description": "Sitting at a laptop, working. Setup, focus blocks, thinking.",
+   "quality": {
+    "native_px": [
+     183,
+     183
+    ],
+    "upscale_at_512": 2.46
+   }
+  },
+  "mood-proud": {
+   "id": "mood-proud",
+   "category": "mood",
+   "files": {
+    "png512": "mood/mood-proud.png",
+    "webp512": "mood/mood-proud.webp",
+    "png256": "mood/mood-proud-256.png",
+    "webp256": "mood/mood-proud-256.webp"
+   },
+   "alt": "Bodi looking proud",
+   "description": "Eyes closed in happy arcs. Done, agreed, saved.",
+   "quality": {
+    "native_px": [
+     155,
+     193
+    ],
+    "upscale_at_512": 2.33
+   }
+  },
+  "mood-amused": {
+   "id": "mood-amused",
+   "category": "mood",
+   "files": {
+    "png512": "mood/mood-amused.png",
+    "webp512": "mood/mood-amused.webp",
+    "png256": "mood/mood-amused-256.png",
+    "webp256": "mood/mood-amused-256.webp"
+   },
+   "alt": "Bodi giving a sideways look",
+   "description": "Side glance, dry amusement. Thinking it over, small errors.",
+   "quality": {
+    "native_px": [
+     154,
+     192
+    ],
+    "upscale_at_512": 2.34
+   }
+  },
+  "mood-unimpressed": {
+   "id": "mood-unimpressed",
+   "category": "mood",
+   "files": {
+    "png512": "mood/mood-unimpressed.png",
+    "webp512": "mood/mood-unimpressed.webp",
+    "png256": "mood/mood-unimpressed-256.png",
+    "webp256": "mood/mood-unimpressed-256.webp"
+   },
+   "alt": "Bodi with his arms folded, unimpressed",
+   "description": "Arms folded, flat eyes. Drift, redirect, lock.",
+   "quality": {
+    "native_px": [
+     155,
+     190
+    ],
+    "upscale_at_512": 2.37
+   }
+  },
+  "mood-encourage": {
+   "id": "mood-encourage",
+   "category": "mood",
+   "files": {
+    "png512": "mood/mood-encourage.png",
+    "webp512": "mood/mood-encourage.webp",
+    "png256": "mood/mood-encourage-256.png",
+    "webp256": "mood/mood-encourage-256.webp"
+   },
+   "alt": "Bodi waving",
+   "description": "Waving a flipper with spark lines. Hello, nudges.",
+   "quality": {
+    "native_px": [
+     170,
+     207
+    ],
+    "upscale_at_512": 2.17
+   }
+  },
+  "mood-sleepy": {
+   "id": "mood-sleepy",
+   "category": "mood",
+   "files": {
+    "png512": "mood/mood-sleepy.png",
+    "webp512": "mood/mood-sleepy.webp",
+    "png256": "mood/mood-sleepy-256.png",
+    "webp256": "mood/mood-sleepy-256.webp"
+   },
+   "alt": "Bodi asleep",
+   "description": "Eyes shut, dozing. Away, offline, rough day.",
+   "quality": {
+    "native_px": [
+     141,
+     167
+    ],
+    "upscale_at_512": 2.69
+   }
+  },
+  "mood-celebrate": {
+   "id": "mood-celebrate",
+   "category": "mood",
+   "files": {
+    "png512": "mood/mood-celebrate.png",
+    "webp512": "mood/mood-celebrate.webp",
+    "png256": "mood/mood-celebrate-256.png",
+    "webp256": "mood/mood-celebrate-256.webp"
+   },
+   "alt": "Bodi celebrating",
+   "description": "Flipper up, happy eyes, sparks. Wins and streaks.",
+   "quality": {
+    "native_px": [
+     169,
+     191
+    ],
+    "upscale_at_512": 2.36
+   }
+  },
+  "mood-peek": {
+   "id": "mood-peek",
+   "category": "mood",
+   "files": {
+    "png512": "mood/mood-peek.png",
+    "webp512": "mood/mood-peek.webp",
+    "png256": "mood/mood-peek-256.png",
+    "webp256": "mood/mood-peek-256.webp"
+   },
+   "alt": "Bodi peeking over a laptop",
+   "description": "Peeking over a laptop. Corners and empty states.",
+   "quality": {
+    "native_px": [
+     148,
+     173
+    ],
+    "upscale_at_512": 2.6
+   }
+  },
+  "scene-hero": {
+   "id": "scene-hero",
+   "category": "scene",
+   "files": {
+    "webp512": "scene/scene-hero.webp",
+    "png512": "scene/scene-hero.png",
+    "webp256": "scene/scene-hero-880.webp",
+    "png256": "scene/scene-hero-880.png"
+   },
+   "alt": "Bodi sitting on a cloud at night, working on a laptop by lamplight",
+   "description": "Bodi on a cloud at night with a laptop and a lamp. Hero art.",
+   "size_px": [
+    1760,
+    584
+   ]
+  }
+ }
 }

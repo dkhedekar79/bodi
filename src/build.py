@@ -19,7 +19,7 @@ subprocess.run(['node', str(ROOT / 'scripts' / 'sync-bodi.mjs')], check=True)
 BODI_HEAD = '''<script type="module" src="bodi/bodi.js"></script>
 <link rel="modulepreload" href="bodi/bodi.js">
 <link rel="preload" href="bodi/manifest.json" as="fetch" crossorigin>'''
-HERO_PRELOAD = '<link rel="preload" href="bodi/act/act-lean-window.webp" as="image" type="image/webp">'
+HERO_PRELOAD = '<link rel="preload" href="bodi/scene/scene-hero.webp" as="image" type="image/webp">'
 
 # Keep the standalone site's endpoint if one was already pasted in.
 site_path = ROOT / 'bodi-site' / 'index.html'
