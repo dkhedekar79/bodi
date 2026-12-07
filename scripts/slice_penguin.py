@@ -76,7 +76,7 @@ MOMENTS = {
     'away': 'mood-sleepy', 'offline': 'mood-sleepy', 'budget-out': 'mood-sleepy', 'rough-day': 'mood-sleepy',
     'abandoned': 'pose-back', 'timer': 'mood-focus', 'corner': 'mood-peek', 'recipe-saved': 'mood-proud',
     'tab-groups': 'mood-focus', 'hero': 'mood-focus', 'social': 'pose-front',
-    'brand-avatar': 'brand-app-icon', 'logo': 'brand-app-icon', 'celebrate': 'mood-celebrate', 'peek': 'mood-peek',
+    'brand-avatar': 'brand-mark-small', 'logo': 'brand-app-icon', 'celebrate': 'mood-celebrate', 'peek': 'mood-peek',
 }
 ALIASES = {'watch': 'idle', 'proud': 'block-done', 'done': 'block-done', 'thinking': 'ai-thinking', 'hi': 'hello', 'wave': 'hello'}
 

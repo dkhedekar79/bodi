@@ -1654,8 +1654,8 @@ body:has(> .nt)::before{background:#12161F}
 .nt-pill svg{width:13px;height:13px}
 .nt-hero h1{margin-top:26px;font-size:clamp(46px,8.2vw,104px);line-height:1.02;letter-spacing:-.025em;text-shadow:0 2px 30px rgba(10,12,20,.4)}
 .nt-h1-row{display:flex;align-items:center;justify-content:center;gap:.22em;flex-wrap:wrap}
-.nt-tile{display:inline-grid;place-items:center;width:.98em;height:.98em;border-radius:.2em;background:linear-gradient(160deg,#8FD3FF 0%,#C9ECFF 55%,#D4F5FA 100%);box-shadow:0 .08em .3em rgba(0,0,0,.45),inset 0 0 0 .02em rgba(255,255,255,.6);overflow:hidden;transform:rotate(-3deg);flex:none}
-.nt-tile bodi-sprite{width:.9em!important;height:.9em!important;margin-top:.12em}
+.nt-tile{display:inline-grid;place-items:center;width:1.02em;height:1.02em;border-radius:.22em;box-shadow:0 .1em .35em rgba(0,0,0,.5),0 0 .5em rgba(110,150,255,.18);overflow:hidden;transform:rotate(-3deg);flex:none}
+.nt-tile bodi-sprite{width:1.02em!important;height:1.02em!important}
 .nt-rot-row{min-height:1.08em}
 .nt-rot{display:inline-block;transition:opacity .35s ease,transform .45s cubic-bezier(.2,.8,.2,1),filter .35s}
 .nt-rot.out{opacity:0;transform:translateY(.25em);filter:blur(6px)}
@@ -2486,6 +2486,12 @@ body:has(> .nt)::before{background:#12161F}
 .nt-ticks li::before{background:none;color:var(--cyan);width:auto;margin-right:7px}
 /* Young Serif has one weight: keep headings at it and never fake bold */
 .nt h1,.nt h2,.nt h3,.nt h1 *,.nt h2 *,.nt h3 *,#funnel .ob-head h3,#funnel .ob-brand{font-synthesis:none}
+
+/* penguin hero scene beside the features heading */
+.nt-head-art{max-width:none;display:grid;grid-template-columns:1fr minmax(0,560px);gap:28px 64px;align-items:center}
+.nt-scene-card{margin:0!important;padding:0!important;background:none!important;border-radius:22px;overflow:hidden;border:1px solid rgba(255,255,255,.09);box-shadow:0 30px 60px -20px rgba(0,0,0,.6),0 0 80px -30px rgba(120,150,255,.35)}
+.nt-scene-card img{display:block;width:100%;height:auto}
+@media (max-width:899px){.nt-head-art{grid-template-columns:1fr}}
 
 body{margin:0} img{max-width:100%} :root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}</style>
 </head>
