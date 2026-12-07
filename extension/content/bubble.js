@@ -34,7 +34,7 @@
       background:rgba(22,27,39,.94);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
       box-shadow:inset 0 0 0 1px rgba(255,255,255,.1),0 24px 50px -14px rgba(0,0,0,.65);animation:in .28s cubic-bezier(.2,.9,.3,1.2)}
     @keyframes in{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}
-    .face{flex:none;width:64px;height:64px;margin:-6px 0 -8px -2px;border-radius:16px;background:linear-gradient(160deg,#8FD3FF 0%,#C9ECFF 55%,#D4F5FA 100%);overflow:hidden;padding-top:8px}
+    .face{flex:none;width:64px;height:64px;margin:-6px 0 -8px -2px;border-radius:16px;background:linear-gradient(160deg,#2A3A62 0%,#18213A 60%,#121A2C 100%);box-shadow:inset 0 0 0 1px rgba(120,150,255,.28);overflow:hidden;padding-top:8px}
     .txt{flex:1;min-width:0}
     p{font-size:14px;line-height:1.45;font-weight:500;letter-spacing:-.005em;color:#F4F1EA}
     .row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}

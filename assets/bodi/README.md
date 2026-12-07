@@ -1,23 +1,22 @@
-# Bodi assets
+# Bodi assets: The Midnight Penguin
 
-41 transparent sprites cut from the two character sheets in `assets/source/`.
+16 transparent sprites and one hero scene, cut from `assets/source/bodi-penguin-sheet.png`.
 
 | File | What |
 | --- | --- |
-| `manifest.json` | Source of truth: every asset (files, alt, description, `use_for`, quality flags) and the product-moment map. |
+| `manifest.json` | Source of truth: every asset (files, alt, description) and the product-moment map (`idle`, `nudge`, `lock`, `block-done`, ...). |
 | `bodi.js` | Dependency-free ES module: `bodiAsset(moment, {size})`, `<bodi-sprite moment="nudge" size="96">`, `bodiHTML()` for content scripts. |
-| `contact-sheet.png` | Every asset on a checkerboard with its id and flags. |
-| `svg/`, `svg-compare.png` | vtracer SVG traces (icon, avatar, five moods) and a side-by-side check. |
-| `_unused/` | The sheet's original `mood-lock` drawing, kept until the redraw replaces the placeholder. |
+| `contact-sheet.png` | Every asset on a checkerboard with its id. |
 
-Regenerate everything after changing a sheet or `assets/source/bodi-meta.json`:
+Sets: `brand-` (app icon, cream line mark, small mark for 16-32px), `pose-` (front, three-quarter, side, back),
+`mood-` (watch, focus, proud, amused, unimpressed, encourage, sleepy, celebrate, peek), `scene/scene-hero` (cloud, laptop, lamp; 1760 and 880 wide).
+
+Regenerate after changing the sheet, boxes or moment map (all in `scripts/slice_penguin.py`):
 
 ```bash
-python3 scripts/slice_bodi.py          # slice, export, manifest, contact sheets (needs pillow numpy scipy vtracer cairosvg)
-python3 scripts/make_brand_outputs.py  # extension icons, favicon, og.png
-node scripts/sync-bodi.mjs             # copy runtime files into bodi-site/bodi and extension/bodi
+python3 scripts/slice_penguin.py       # needs pillow numpy scipy; rembg (isnet-general-use) sharpens the matte when installed
+python3 scripts/make_brand_outputs.py  # extension icons, favicon, apple-touch-icon, og.png (needs fonttools brotli)
+python3 src/build.py                   # syncs into bodi-site/bodi and extension/bodi, rebuilds the site
 ```
 
-`python3 src/build.py` runs the sync for you. Sizes: PNG and WebP at 512 and 256, named `<id>.png`, `<id>-256.png`, `<id>.webp`, `<id>-256.webp`.
-
-To replace a placeholder (`mood-lock`): redraw it on the sheet, then remove its entry from `PLACEHOLDER` in `scripts/slice_bodi.py`.
+The old hoodie set and `scripts/slice_bodi.py` are kept in git history only; `slice_bodi.py` no longer matches this folder.

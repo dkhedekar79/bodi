@@ -105,7 +105,7 @@ async function finish(start) {
 
 $('skip').addEventListener('click', () => finish(false));
 (async () => {
-  sprite('hello', 34).then((h) => ($('logo').innerHTML = h));
+  sprite('logo', 34).then((h) => ($('logo').innerHTML = h));
   const d = await store.get(['settings', 'onboardStep']);
   settings = { ...DEFAULT_SETTINGS, ...(d.settings || {}) };
   A.mode = settings.mode || 'redirect'; A.nudge = settings.nudgeLevel || 'normal'; A.companion = settings.companion !== false;

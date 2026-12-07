@@ -997,7 +997,7 @@ async function runAction(name, rawArgs, ctx = {}) {
       for (const u of args.urls) tabs.push(await chrome.tabs.create({ url: u, active: false }));
       if (args.group_title && tabs.length) {
         const gid = await chrome.tabs.group({ tabIds: tabs.map((t) => t.id) });
-        await chrome.tabGroups.update(gid, { title: shortTitle(args.group_title), color: 'orange' });
+        await chrome.tabGroups.update(gid, { title: shortTitle(args.group_title), color: 'blue' });
       }
       logAction(st, now, batch, name, `${tabs.length} ${tabs.length === 1 ? 'tab' : 'tabs'} opened`, { kind: 'close_tabs', tabIds: tabs.map((t) => t.id) });
       reply = `Opened ${tabs.length} ${tabs.length === 1 ? 'tab' : 'tabs'}.`;
@@ -1140,7 +1140,7 @@ async function setupEssay(msg) {
     if (srcTabs.length) {
       try {
         groupId = await chrome.tabs.group({ tabIds: srcTabs.map((t) => t.id), createProperties: docTab ? { windowId: docTab.windowId } : undefined });
-        await chrome.tabGroups.update(groupId, { title: shortTitle(task), color: 'orange' });
+        await chrome.tabGroups.update(groupId, { title: shortTitle(task), color: 'blue' });
       } catch (e) { groupId = null; }
       logAction(st, now, batch, 'open_tabs', `${srcTabs.length} source ${srcTabs.length === 1 ? 'tab' : 'tabs'}`, { kind: 'close_tabs', tabIds: srcTabs.map((t) => t.id) });
     }

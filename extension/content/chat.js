@@ -39,7 +39,7 @@
     @keyframes in{from{opacity:0;transform:translateX(-50%) translateY(-10px) scale(.97)}}
     @keyframes bob{50%{transform:translateY(-2px)}}
     header{display:flex;align-items:center;gap:11px;padding:14px 16px 8px}
-    header .f{width:40px;height:40px;border-radius:11px;background:linear-gradient(160deg,#8FD3FF 0%,#C9ECFF 55%,#D4F5FA 100%);overflow:hidden;padding-top:6px}.bodi-img{display:block;width:100%;height:100%;object-fit:contain;transform-origin:50% 100%;animation:bob 3.2s ease-in-out infinite}
+    header .f{width:40px;height:40px;border-radius:11px;background:linear-gradient(160deg,#2A3A62 0%,#18213A 60%,#121A2C 100%);box-shadow:inset 0 0 0 1px rgba(120,150,255,.28);overflow:hidden;padding-top:6px}.bodi-img{display:block;width:100%;height:100%;object-fit:contain;transform-origin:50% 100%;animation:bob 3.2s ease-in-out infinite}
     header b{font-family:"Bodi Serif","Young Serif",Georgia,serif;font-weight:400;font-size:21px;letter-spacing:-.01em}
     header small{margin-left:auto;color:#9BA2B1;font:500 10.5px/1.3 "Bodi Mono",ui-monospace,monospace;letter-spacing:.07em;text-transform:uppercase;text-align:right}
     .msgs{max-height:280px;overflow:auto;padding:6px 16px;display:flex;flex-direction:column;gap:8px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.15) transparent}

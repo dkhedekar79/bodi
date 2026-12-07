@@ -2,8 +2,8 @@
 body{min-height:100vh}
 main{padding:18px 16px;display:flex;flex-direction:column;gap:12px;max-width:560px;margin:0 auto}
 header{display:flex;align-items:center;gap:12px}
-#face{width:56px;height:56px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(160deg,#8FD3FF 0%,#C9ECFF 55%,#D4F5FA 100%);overflow:hidden;flex:none}
-#face bodi-sprite{margin-top:10px}
+#face{width:56px;height:56px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(160deg,#2A3A62 0%,#18213A 60%,#121A2C 100%);box-shadow:inset 0 0 0 1px rgba(120,150,255,.28);overflow:hidden;flex:none}
+#face bodi-sprite{margin-top:8px}
 header h1{font-size:26px;line-height:1.1}header p{color:var(--mut);font-size:12.5px;margin-top:3px}
 .card{padding:16px}
 .big{font-size:20px;margin-bottom:6px}

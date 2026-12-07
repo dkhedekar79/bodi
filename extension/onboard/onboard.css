@@ -8,7 +8,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradi
 .ob-top .btn{justify-self:end}
 .ob-brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
 .ob-brand b{font:400 24px/1 var(--serif)}
-.logo{width:34px;height:34px;display:grid;place-items:center;border-radius:10px;background:linear-gradient(160deg,#8FD3FF 0%,#C9ECFF 55%,#D4F5FA 100%);overflow:hidden}
+.logo{width:34px;height:34px;display:grid;place-items:center;border-radius:10px;background:linear-gradient(160deg,#2A3A62 0%,#18213A 60%,#121A2C 100%);box-shadow:inset 0 0 0 1px rgba(120,150,255,.28);overflow:hidden}
 .logo img{width:30px;height:30px;object-fit:contain;margin-top:6px}
 .ob-dots{display:flex;gap:6px}
 .ob-dots i{width:22px;height:4px;border-radius:2px;background:rgba(255,255,255,.18);transition:background .3s,width .3s}

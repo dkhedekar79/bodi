@@ -44,7 +44,7 @@ function sideNow() {
 addEventListener('hashchange', route);
 hydrateIcons(document);
 (async () => {
-  sprite('hello', 34).then((h) => ($('logo').innerHTML = h));
+  sprite('logo', 34).then((h) => ($('logo').innerHTML = h));
   await loadAll();
   if (!S.onboarded && !location.hash) { location.href = chrome.runtime.getURL('onboard/onboard.html'); return; }
   await route(); sideNow();
