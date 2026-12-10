@@ -11,7 +11,7 @@ The only path from the extension to a model. The model is **Groq** (open gpt-oss
 | `GET /admin/errors` | The last 50 AI failures with the real cause (3 days). Admin token. | none |
 | `GET /usage` | Today's calls and limits for this install | none |
 | `GET /costs?days=7` | Cost per user per day. Admin token. | none |
-| `PUT /admin/plan` | Put an install on `free` or `pilot`. Admin token. | none |
+| `PUT /admin/plan` | Put an install on `free`, `pro`, `founding`, `lifetime` or `pilot`. Admin token. | none |
 
 Models, prices, budgets and limits all live in `src/config.js`. `src/groq.js` is the only file that knows about Groq.
 
@@ -28,7 +28,7 @@ It redeploys itself whenever `worker/` changes on `main`.
 
 - **Auth.** Each request carries `X-Bodi-Install` (a random UUID the extension makes on install) and `X-Bodi-Secret` (a shared secret). Heads up: a secret inside an extension can be extracted by someone determined. It stops casual abuse. The real protection is the per-install budgets below, and you can rotate the secret if it leaks.
 - **Rate limits.** 12 calls per install per minute, then a daily budget per plan.
-- **Daily budgets (UTC day).** Free: 20 classify, 0 chat, 0 outline. Pilot: 200 classify, 50 chat, 5 outline (5 deep chats). New installs are `free`. Each plan also has a daily dollar ceiling (`maxCostUsd`), so one day can't pass about $1/month pace.
+- **Plans and daily budgets (UTC day), in `src/config.js`.** Free: 30 page checks, 10 chats, 1 setup (outline or plan), about 1p of AI a day. Pro (also `trial`, `founding`, `lifetime`, `pilot`): 300 checks, 200 chats, 30 setups, 15 deep chats, capped at $0.06 a day. A plan set with `/admin/plan` wins. Before launch (`PILOT = true`) everyone else is `pilot`. At launch set `PILOT = false` (or the `LAUNCHED=true` var): each install gets 7 days of `trial` from its first call, then `free`. Every answer carries `plan`, `pro` and `trialEndsAt`, and a Free install that hits a limit gets a line pointing at Pro with `upgrade: true`.
 - **Over budget** returns HTTP 429 with `{"ok":false,"code":"budget","line":"I'm out of juice for today. Timer and blocking still work."}`. The extension shows `line`. Other failures (rate limit, model refusal, API error) also return a friendly `line`. Failed calls aren't charged to the user's budget.
 - **No prompt caching** on Groq. The persona is sent each call; at about 800 tokens on the 8B model that costs a fraction of a cent per thousand calls.
 - **Logging.** Every call writes input, output, cache read and cache write tokens plus dollars to Workers logs and to KV (`u:<day>:<install>`). `GET /costs` reads that back.

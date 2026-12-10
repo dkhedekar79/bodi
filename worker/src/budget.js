@@ -1,7 +1,7 @@
 // Budgets, rate limits and the cost log, all in Workers KV.
 // KV is not atomic, so two calls in the same instant can both slip under a limit. The per-minute
 // limit keeps that overshoot tiny. For hard guarantees later, move this to a Durable Object.
-import { PRICES, PLANS, DEFAULT_PLAN, RATE_LIMIT } from './config.js';
+import { PRICES, PLANS, DEFAULT_PLAN, PILOT, TRIAL_DAYS, RATE_LIMIT } from './config.js';
 
 export const dayKey = (ms) => new Date(ms).toISOString().slice(0, 10); // UTC day
 
@@ -19,10 +19,22 @@ export function costOf(model, u) {
 
 export const emptyUsage = () => ({ calls: { classify: 0, chat: 0, outline: 0, deep: 0, plan: 0, vision: 0 }, in: 0, out: 0, cr: 0, cw: 0, cost: 0 });
 
-export async function getPlan(kv, id) {
+// Which plan an install is on: one set by /admin/plan wins. Before launch everyone else is a pilot tester.
+// After launch (PILOT off, or LAUNCHED=true on the Worker) an install gets TRIAL_DAYS of Pro from the first
+// time it calls, then Free. Returns { plan, trialEndsAt? }.
+export async function getPlan(kv, id, now = Date.now(), launched = !PILOT) {
   const p = await kv.get(`plan:${id}`);
-  return PLANS[p] ? p : DEFAULT_PLAN;
+  if (PLANS[p]) return { plan: p };
+  if (!launched) return { plan: DEFAULT_PLAN };
+  let seen = Number(await kv.get(`seen:${id}`));
+  if (!seen) { seen = now; await kv.put(`seen:${id}`, String(now)); }
+  const trialEndsAt = seen + TRIAL_DAYS * 86400000;
+  return now < trialEndsAt ? { plan: 'trial', trialEndsAt } : { plan: 'free', trialEndsAt };
 }
+
+// outline and plan share one "setup" allowance.
+const SETUP_KINDS = new Set(['outline', 'plan']);
+export const setupsUsed = (usage) => (usage.calls.outline || 0) + (usage.calls.plan || 0);
 
 export async function getUsage(kv, id, day) {
   const raw = await kv.get(`u:${day}:${id}`, 'json');
@@ -40,6 +52,7 @@ export async function check(kv, id, plan, kind, now, deep) {
   const limits = PLANS[plan];
   const usage = await getUsage(kv, id, dayKey(now));
   if (usage.calls[kind] >= limits[kind]) return { reason: 'budget', usage };
+  if (SETUP_KINDS.has(kind) && setupsUsed(usage) >= limits.setup) return { reason: 'budget', usage };
   if (usage.cost >= limits.maxCostUsd) return { reason: 'budget', usage };
   // Sonnet chat has its own, smaller allowance. When it's used up the call quietly drops to the small model.
   return { reason: null, usage, deepOk: usage.calls.deep < limits.deep };
@@ -66,5 +79,6 @@ export async function record(kv, id, plan, kind, model, apiUsage, now, deep) {
 }
 
 export function quota(plan, usage, kind) {
+  if (SETUP_KINDS.has(kind)) return { used: setupsUsed(usage), limit: PLANS[plan].setup };
   return { used: usage.calls[kind], limit: PLANS[plan][kind] };
 }

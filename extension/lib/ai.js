@@ -2,6 +2,7 @@
 import { WORKER_URL, SHARED_SECRET } from './config.js';
 import { dayKey } from './core.js';
 import { track } from './track.js';
+import { fromAnswer, savePlan } from './plan.js';
 
 const store = chrome.storage.local;
 
@@ -33,6 +34,8 @@ async function call(path, body, timeoutMs = 9000) {
       signal: ctl.signal,
     });
     const j = await res.json().catch(() => null);
+    const p = fromAnswer(j);
+    if (p) await savePlan(p);
     if (j && j.ok && j.meta) track('ai_call', { endpoint: path.slice(1), model: j.meta.model, input_tokens: j.meta.input_tokens, output_tokens: j.meta.output_tokens, cost_usd: j.meta.cost_usd });
     return j || { ok: false, code: 'upstream' };
   } catch (e) {
@@ -54,7 +57,10 @@ export async function classifyPage({ task, url, title, excerpt, image }) {
 // For the settings page: "AI checks used today: 7 of 20".
 export async function refreshUsage() {
   const r = await call('/usage');
-  if (r && r.ok) await saveQuota({ used: r.used.classify, limit: r.limits.classify });
+  if (r && r.ok) {
+    await saveQuota({ used: r.used.classify, limit: r.limits.classify });
+    await store.set({ aiUsage: { day: dayKey(Date.now()), used: r.used, limits: r.limits } });
+  }
   return r;
 }
 

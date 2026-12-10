@@ -196,3 +196,15 @@ body[data-view=focus] .view,body[data-view=recap] .view{max-width:none}
 
 @media (max-width:980px){.g-main,.g3{grid-template-columns:1fr}.g4{grid-template-columns:repeat(2,1fr)}.set-sec{grid-template-columns:1fr;gap:14px}.recap-num{grid-template-columns:repeat(2,1fr)}}
 @media (max-width:760px){.shell{grid-template-columns:1fr}.side{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;gap:10px}#nav{flex-direction:row;flex-wrap:wrap}#nav a span{display:none}.nav-gap,.side-now{display:none}.g2{grid-template-columns:1fr}}
+
+/* Free vs Pro */
+.pro-chip{display:inline-flex;align-items:center;font:500 10px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;padding:4px 7px;border-radius:6px;background:var(--cyan-soft);color:var(--cyan);vertical-align:middle;margin-left:6px}
+.pro-lock{display:grid;gap:8px;justify-items:start;padding:18px;border-radius:14px;background:linear-gradient(160deg,rgba(139,227,240,.08),rgba(255,255,255,.02));box-shadow:inset 0 0 0 1px rgba(139,227,240,.22)}
+.pro-lock .pro-chip{margin-left:0}
+.pro-lock h3{font:400 20px/1.25 var(--serif)}
+.pro-lock p{color:var(--ink2);font-size:13.5px;max-width:520px}
+.note.locked h3,.note.locked p{filter:blur(5px);user-select:none}
+.choice.locked{opacity:.55;cursor:not-allowed}
+.plan-card{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.plan-card b{font:400 24px/1.2 var(--serif)}
+.meters{display:grid;gap:12px;margin-top:14px}

@@ -1,6 +1,6 @@
 import { GroqClient } from './groq.js';
-import { LINES, PLANS, MODELS } from './config.js';
-import { dayKey, getPlan, getUsage, check, record, quota } from './budget.js';
+import { LINES, PLANS, MODELS, PRO_PLANS } from './config.js';
+import { dayKey, getPlan, getUsage, check, record, quota, setupsUsed } from './budget.js';
 import { classify, chat, outline, plan, AiFail } from './ai.js';
 
 const CORS = {
@@ -41,11 +41,13 @@ export async function handle(req, env, deps = {}) {
     return fail(401, 'auth', LINES.auth);
   }
   const kv = env.BODI_KV;
-  const plan = await getPlan(kv, id);
+  const { plan, trialEndsAt } = await getPlan(kv, id, now, env.LAUNCHED === 'true' || undefined);
+  // Every answer says which plan this install is on, so the extension can unlock or lock Pro features.
+  const planInfo = { plan, pro: PRO_PLANS.includes(plan), ...(trialEndsAt ? { trialEndsAt } : {}) };
 
   if (path === '/usage') {
     const u = await getUsage(kv, id, dayKey(now));
-    return json({ ok: true, plan, limits: PLANS[plan], used: u.calls });
+    return json({ ok: true, ...planInfo, limits: PLANS[plan], used: { ...u.calls, setup: setupsUsed(u) } });
   }
   if (req.method !== 'POST') return fail(405, 'method', LINES.badInput);
 
@@ -63,7 +65,12 @@ export async function handle(req, env, deps = {}) {
   const deep = kind === 'chat' && !!body.deep && gate.deepOk;
   if (kind === 'chat') body.deep = deep;
   if (gate.reason === 'rate') return fail(429, 'rate', LINES.rate);
-  if (gate.reason === 'budget') return fail(429, 'budget', LINES.budget);
+  if (gate.reason === 'budget') {
+    // Free hits its daily limits on purpose: say so in Bodi's voice and point at Pro. Pro only ever hits the cost brake.
+    const fk = kind === 'outline' || kind === 'plan' ? 'setup' : kind;
+    const line = plan === 'free' && LINES.freeLimit[fk] ? LINES.freeLimit[fk] : LINES.budget;
+    return json({ ok: false, code: 'budget', line, upgrade: plan === 'free', ...planInfo }, 429);
+  }
 
   let result;
   try {
@@ -87,7 +94,7 @@ export async function handle(req, env, deps = {}) {
     cost_usd: callCost,
   }));
   const meta = { model: result.model, input_tokens: result.usage.input_tokens || 0, output_tokens: result.usage.output_tokens || 0, cost_usd: callCost };
-  return json({ ok: true, ...result.data, quota: quota(plan, usage, kind), meta });
+  return json({ ok: true, ...result.data, quota: quota(plan, usage, kind), meta, ...planInfo });
 }
 
 // Every AI failure is logged (Workers Logs) and kept in KV for 3 days, so GET /admin/errors can show the real cause.

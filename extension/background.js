@@ -6,13 +6,14 @@ import {
   dayKey, streak, minLeft, msToMin, emptyDay, addActivity, activitySummary, urlKey, isAllowlisted, topSites, neverSend, aiDriftLine, parseSources, deriveTask, shortTitle, siteCategory,
 } from './lib/core.js';
 import { ready as bodiReady, bodiAsset } from './bodi/bodi.js';
-import { classifyPage, chatReply, outlineRequest, planRequest, installId } from './lib/ai.js';
+import { classifyPage, chatReply, outlineRequest, planRequest, installId, refreshUsage } from './lib/ai.js';
 import { parseCommand, tabMatches, wantsDeep } from './lib/commands.js';
 import { track } from './lib/track.js';
 import { loadSetups, saveSetups, relevant, forWire, learn } from './lib/setups.js';
 import { dueSchedule } from './lib/insights.js';
 import { localVerdict, pickReturnTab, blocklistToRules, fmtHMS, casualLine, parseTaskList, NUDGE_EVERY_MIN, relevance } from './lib/focus.js';
 import { SITE_URL } from './lib/config.js';
+import { effectiveSettings, isPro, getPlan, DEFAULT as DEFAULT_PLAN, UPGRADE_URL } from './lib/plan.js';
 import { validate, sanitize, KINDS, ASK, consented, remember } from './lib/actions.js';
 import { createDoc, createFile, fileUrlFor, trashDoc, batchUpdate, getDoc, docUrlFor, GoogleError } from './lib/google.js';
 import { paragraphs, bodyRequests, headerText, headerRequests, firstHeadingId, dateText } from './lib/docformat.js';
@@ -23,10 +24,11 @@ const MIN = 60000;
 
 // ---------- state ----------
 async function load() {
-  const d = await store.get(['block', 'settings', 'stats', 'days', 'log', 'track', 'activity']);
+  const d = await store.get(['block', 'settings', 'stats', 'days', 'log', 'track', 'activity', 'plan']);
   return {
     block: d.block || null,
-    settings: { ...DEFAULT_SETTINGS, ...(d.settings || {}) },
+    // Free gets Nudge only and no scheduled blocks (see lib/plan.js). The saved settings are untouched.
+    settings: effectiveSettings({ ...DEFAULT_SETTINGS, ...(d.settings || {}) }, d.plan || DEFAULT_PLAN),
     stats: d.stats || {},
     days: d.days || [],
     log: d.log || [],
@@ -354,7 +356,7 @@ async function askAi(tabId, key) {
     // Fail open: if the AI can't help, Bodi treats the page as fine. Timer and blocking still work.
     if (r.code === 'budget') {
       await store.set({ aiOffDay: dayKey(now) });
-      await showOnTab(tabId, { kind: 'info', moment: 'budget-out', text: r.line, ttl: 9, buttons: [{ id: 'dismiss', label: 'Ok' }] });
+      await showOnTab(tabId, { kind: 'info', moment: 'budget-out', text: r.line, ttl: 9, buttons: r.upgrade ? [{ id: 'dismiss', label: 'Ok', primary: true }, { id: 'upgrade', label: 'See Pro' }] : [{ id: 'dismiss', label: 'Ok' }] });
     } else if (r.code === 'rate') aiBackoffUntil = now + 60000;
     else if (r.code !== 'unconfigured') aiBackoffUntil = now + 5 * 60000;
     else aiBackoffUntil = now + 10 * 60000;
@@ -600,6 +602,7 @@ chrome.windows.onFocusChanged.addListener(() => serial(() => onTabEvent(null)));
 chrome.alarms.onAlarm.addListener((a) => serial(async () => {
   const now = Date.now();
   if (a.name === 'tick' || a.name === 'end' || a.name === 'half') return tick(now);
+  if (a.name === 'plan') return refreshUsage().catch(() => {});
   if (a.name === 'snoozeEnd' || a.name === 'breakEnd') {
     if (a.name === 'breakEnd') notify('Bodi', LINES.back, 'idle');
     const st = await load();
@@ -615,7 +618,9 @@ const OWN_LISTENER = new Set(['chat-send', 'setup-essay', 'run-action', 'unblock
 
 function boot() {
   chrome.alarms.create('tick', { periodInMinutes: 0.5 });
+  chrome.alarms.create('plan', { periodInMinutes: 360 }); // trials end and upgrades land without a restart
   installId(); // make the anonymous install ID now, once
+  refreshUsage().catch(() => {});
   return serial(async () => {
     const st = await load();
     if (st.block && !st.block.paused) scheduleBlockAlarms(st.block);
@@ -720,6 +725,10 @@ async function bubbleAction(st, id, tabId, now, auto) {
         chrome.alarms.create('snoozeEnd', { when: b.snoozeUntil });
         if (tabId != null) { delete seen[tabId]; await setShown(seen); }
       }
+      break;
+    case 'upgrade':
+      track('upgrade_click', { from: 'bubble' });
+      await chrome.tabs.create({ url: UPGRADE_URL, active: true }).catch(() => {});
       break;
     case 'ontask': {
       // "It's for the task": the user overrides the AI for this page, for the rest of the block.
@@ -1387,7 +1396,8 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
     const request = String(msg.text || '').slice(0, 400);
     const feedback = String(msg.feedback || '').slice(0, 500);
     // What Bodi has learned about how this person likes things set up: the most related saved setups go with the request.
-    const habits = relevant(await loadSetups(store), request).map(forWire);
+    // Saved recipes are Pro: on Free each setup starts from scratch.
+    const habits = isPro(await getPlan(store)) ? relevant(await loadSetups(store), request).map(forWire) : [];
     const r = await planRequest({ request, tabs, today: new Date().toDateString(), habits, feedback, previous: feedback && Array.isArray(msg.previous) ? msg.previous.slice(0, 8) : undefined });
     if (!r.ok) return reply({ ok: false, line: r.code === 'unconfigured' ? "I can't reach my brain yet, so I can't plan this. Try again once I'm connected." : r.line || 'I lost my train of thought. Try me again in a minute.' });
     if (r.nothing) return reply({ ok: true, nothing: true, reply: String(r.reply || '').slice(0, 300) });

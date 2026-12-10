@@ -1,6 +1,7 @@
 // Shared state and helpers for the app's views. One snapshot from the background, refreshed every second;
 // the full history (activity, stats, log, recaps) every few seconds. Nothing here talks to the network.
 import { DEFAULT_SETTINGS } from '../lib/core.js';
+import { DEFAULT as DEFAULT_PLAN, isPro, UPGRADE_URL } from '../lib/plan.js';
 
 export const $ = (id) => document.getElementById(id);
 export const store = chrome.storage.local;
@@ -10,13 +11,13 @@ export const clock = (ms) => { const s = Math.max(0, Math.ceil(ms / 1000)); cons
 export const short = (ms) => { const m = Math.round((ms || 0) / 60000); if (m < 60) return `${m}m`; const h = Math.floor(m / 60); return `${h}h ${m % 60}m`; };
 export const timeOf = (ts) => new Date(ts).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
 
-export const S = { snap: null, snapAt: 0, activity: {}, stats: {}, days: [], log: [], settings: { ...DEFAULT_SETTINGS }, recaps: [], memoryNotes: [], hiddenNotes: [], siteCats: {}, ready: false };
+export const S = { snap: null, snapAt: 0, activity: {}, stats: {}, days: [], log: [], settings: { ...DEFAULT_SETTINGS }, recaps: [], memoryNotes: [], hiddenNotes: [], siteCats: {}, plan: DEFAULT_PLAN, ready: false };
 
 export async function loadAll() {
   const r = await send({ type: 'snapshot', full: true });
   if (r && r.ok) Object.assign(S, { snap: r.snap, snapAt: Date.now(), activity: r.activity || {}, stats: r.stats || {}, days: r.days || [], log: r.log || [] });
-  const d = await store.get(['settings', 'recaps', 'memoryNotes', 'hiddenNotes', 'siteCats', 'onboarded']);
-  Object.assign(S, { settings: { ...DEFAULT_SETTINGS, ...(d.settings || {}) }, recaps: d.recaps || [], memoryNotes: d.memoryNotes || [], hiddenNotes: d.hiddenNotes || [], siteCats: d.siteCats || {}, onboarded: !!d.onboarded, ready: true });
+  const d = await store.get(['settings', 'recaps', 'memoryNotes', 'hiddenNotes', 'siteCats', 'onboarded', 'plan']);
+  Object.assign(S, { settings: { ...DEFAULT_SETTINGS, ...(d.settings || {}) }, recaps: d.recaps || [], memoryNotes: d.memoryNotes || [], hiddenNotes: d.hiddenNotes || [], siteCats: d.siteCats || {}, onboarded: !!d.onboarded, plan: (d.plan && d.plan.plan) ? d.plan : DEFAULT_PLAN, ready: true });
 }
 export async function tickSnap() {
   const r = await send({ type: 'snapshot' });
@@ -59,3 +60,9 @@ export async function startBlock({ task, length }) {
   await send({ type: 'start', task, length, windowId });
   await tickSnap();
 }
+
+// Free or Pro (lib/plan.js). pro() is true on a trial, Founding, Lifetime and for pilot testers too.
+export const pro = () => isPro(S.plan);
+export const PRO_CHIP = '<span class="pro-chip">Pro</span>';
+// A locked card in Bodi's voice, with the way to Pro.
+export const proLock = (title, body) => `<div class="pro-lock"><span class="pro-chip">Pro</span><h3>${esc(title)}</h3><p>${esc(body)}</p><a class="btn sm pri" href="${UPGRADE_URL}" target="_blank" rel="noopener" data-upgrade>See Pro</a></div>`;

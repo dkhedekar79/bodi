@@ -215,8 +215,8 @@
   const ov=$('#funnel'),body=$('#f-body');
   const PLAN={
     free:{name:'Free',price:()=>money(0),per:'',tag:'Waitlist spot'},
-    founding:{name:'Founding member',price:()=>money(7),per:'/month for life',tag:'Price rises at launch'},
-    pro:{name:'Pro',price:()=>money(12),per:'/month',tag:''},
+    founding:{name:'Founding member',price:()=>money(3.99),per:'/month for life',tag:'Half price, for life'},
+    pro:{name:'Pro',price:()=>money(7.99),per:'/month',tag:''},
     lifetime:{name:'Lifetime',price:()=>money(69.99),per:'one-time',tag:'Unlimited usage, forever (fair use)'}};
   const ICO={
     check:'<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 8.4l2.6 2.6L12 5.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',

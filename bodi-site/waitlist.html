@@ -2606,14 +2606,15 @@ body{margin:0} img{max-width:100%} :root{padding-top:env(safe-area-inset-top,0px
   let JOINED=null;try{JOINED=JSON.parse(localStorage.getItem('bodi-joined')||'null');}catch(e){}
   const markJoined=(plan,email)=>{JOINED={plan,at:new Date().toISOString()};try{localStorage.setItem('bodi-joined',JSON.stringify(JOINED));if(email)localStorage.setItem('bodi-email',email);}catch(e){}};
   const inviteLink=()=>location.origin+location.pathname.replace(/[^/]*$/,'')+'?ref='+MYCODE;
-  // Prices are set in GBP. USD is shown converted at CONFIG.GBP_USD; Stripe still charges GBP.
+  // Prices are set in GBP, with set USD prices for each plan (USD_PRICE). Anything else converts at CONFIG.GBP_USD.
   let CUR='GBP';try{CUR=localStorage.getItem('bodi-cur')||((navigator.language||'').startsWith('en-US')?'USD':'GBP');}catch(e){}
-  const money=gbp=>{const v=CUR==='USD'?gbp*CONFIG.GBP_USD:gbp;const sym=CUR==='USD'?'$':'£';
-    return sym+(v%1===0&&CUR==='GBP'?v:(CUR==='USD'&&gbp%1===0?Math.round(v):v.toFixed(2)));};
+  const USD_PRICE={3.99:4.99,7.99:9.99,49.99:59.99,69.99:89};
+  const money=gbp=>{if(CUR!=='USD')return '£'+(gbp%1===0?gbp:gbp.toFixed(2));
+    const v=USD_PRICE[gbp]!=null?USD_PRICE[gbp]:gbp*CONFIG.GBP_USD;return '$'+(v%1===0?v:(USD_PRICE[gbp]!=null?v.toFixed(2):Math.round(v)));};
   function initCurrency(){
     const paint=()=>{document.querySelectorAll('[data-gbp]').forEach(el=>el.textContent=money(+el.dataset.gbp));
       document.querySelectorAll('[data-cur]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.cur===CUR)));
-      document.querySelectorAll('[data-curname]').forEach(n=>n.textContent=CUR==='USD'?'USD, converted from GBP':'GBP');};
+      document.querySelectorAll('[data-curname]').forEach(n=>n.textContent=CUR==='USD'?'USD':'GBP');};
     document.querySelectorAll('[data-cur]').forEach(b=>b.addEventListener('click',()=>{CUR=b.dataset.cur;try{localStorage.setItem('bodi-cur',CUR);}catch(e){}paint();}));
     paint();}
   async function getJSON(q){
@@ -2711,7 +2712,7 @@ body{margin:0} img{max-width:100%} :root{padding-top:env(safe-area-inset-top,0px
     $('#wl-form').hidden=true;$('#wl-howto').hidden=true;$('#wl-status').hidden=false;$('#wl-share').hidden=false;share();
     if(qp.get('welcome')){if(!$('#wl-bodi'))$('#wl-title').insertAdjacentHTML('beforebegin','<bodi-sprite id="wl-bodi" moment="waitlist-success" size="132" loading="eager" style="display:block;margin:0 auto 6px"></bodi-sprite>');$('#wl-title').textContent='You’re in. Now climb.';$('#wl-lead').textContent='Your spot is saved. Share your link below. The more friends who join, the sooner you get Bodi.';}
     if(qp.get('back')){$('#wl-note').hidden=false;$('#wl-note').textContent='That email is already on the waitlist, so we’ve brought you back to your spot.';}
-    if(JOINED&&JOINED.plan&&JOINED.plan!=='free'){$('#wl-note').hidden=false;$('#wl-note').textContent=({founding:'Founding spot held at '+money(7)+'/month for life. The price rises at launch. Nothing to pay today.',lifetime:'You’re down for Lifetime access. We’ll be in touch before launch. Nothing to pay today.',pro:'You’re down for Pro. Nothing to pay today.'})[JOINED.plan]+($('#wl-note').textContent&&qp.get('back')?' '+$('#wl-note').textContent:'');}
+    if(JOINED&&JOINED.plan&&JOINED.plan!=='free'){$('#wl-note').hidden=false;$('#wl-note').textContent=({founding:'Founding spot held: Pro at '+money(3.99)+'/month for life, half the launch price. Nothing to pay today.',lifetime:'You’re down for Lifetime access. We’ll be in touch before launch. Nothing to pay today.',pro:'You’re down for Pro. Nothing to pay today.'})[JOINED.plan]+($('#wl-note').textContent&&qp.get('back')?' '+$('#wl-note').textContent:'');}
     me=await status(MYCODE);
     if(!me){
       // New signups can take a moment to land in the sheet.

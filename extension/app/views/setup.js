@@ -1,6 +1,6 @@
 // Set up: tell Bodi the job, see the plan, say yes once, undo it all in one click.
 // Three tabs: Anything (the planner), Essay (the MLA/APA recipe) and Recipes (how Bodi learned you like things).
-import { $, S, esc, send, store, loadAll, toast, timeOf } from '../state.js';
+import { $, S, esc, send, store, loadAll, toast, timeOf, pro, proLock } from '../state.js';
 import { loadSetups, saveSetups, forget, edit } from '../../lib/setups.js';
 import { icon } from '../../shared/icons.js';
 
@@ -139,7 +139,8 @@ async function essay() {
 
 async function recipes() {
   const list = await loadSetups(store);
-  $('s-body').innerHTML = `<div class="card"><div class="card-h"><div><h2 class="t">How I set you up</h2><p class="hint">Each new kind of job teaches me how you like it. Next time I do it your way, even for a different subject. This stays in your browser; only the few that look related go with a plan.</p></div>${list.length ? '<button class="btn sm danger" id="rc-wipe">Forget all</button>' : ''}</div>
+  const lock = pro() ? '' : `<div style="margin-bottom:16px">${proLock('One-tap recipes are on Pro', list.length ? `I've saved ${list.length} ${list.length === 1 ? 'recipe' : 'recipes'} for how you like things. On Free each setup starts from scratch. Pro uses them, so every setup comes out your way.` : 'Every setup teaches me how you like that kind of job. Pro uses what I learn, so the next one comes out your way.')}</div>`;
+  $('s-body').innerHTML = lock + `<div class="card"><div class="card-h"><div><h2 class="t">How I set you up</h2><p class="hint">Each new kind of job teaches me how you like it. Next time I do it your way, even for a different subject. This stays in your browser; only the few that look related go with a plan.</p></div>${list.length ? '<button class="btn sm danger" id="rc-wipe">Forget all</button>' : ''}</div>
     <div class="grid" style="gap:10px" id="rc-list">${list.map((s) => `<div class="note" data-id="${esc(s.id)}"><span class="ic">${icon('setup')}</span><h3>${esc(s.title)}</h3><div class="acts"><button class="ibtn" data-edit aria-label="Edit">${icon('edit')}</button><button class="ibtn" data-del aria-label="Forget">${icon('trash')}</button></div><p class="how">${s.how ? esc(s.how) : '<span class="muted">No special instructions. I use my own judgement.</span>'}</p><small>Done ${s.uses || 1} ${(s.uses || 1) === 1 ? 'time' : 'times'} · ${esc(s.steps ? s.steps.map(stepLine).join(' · ') : '')}</small></div>`).join('') || '<div class="empty">Nothing yet. Set me up for something and I\'ll learn how you like it.</div>'}</div></div>`;
   if ($('rc-wipe')) $('rc-wipe').addEventListener('click', async () => { if (!confirm('Forget everything I have learned about how you like things set up?')) return; await saveSetups(store, []); recipes(); });
   $('rc-list').addEventListener('click', async (e) => {

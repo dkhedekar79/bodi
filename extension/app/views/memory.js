@@ -1,7 +1,8 @@
 // Memory: Bodi's notes on you. What he worked out from your data (with how he knows it), and notes you
 // write yourself. You can hide anything he learned and edit or delete anything you wrote. Your notes go to
 // chat as context, capped at 2,000 characters; the learned ones never leave this device.
-import { $, S, esc, store, loadAll, saveSettings, toast } from '../state.js';
+import { $, S, esc, store, loadAll, saveSettings, toast, pro, proLock } from '../state.js';
+import { FREE_LEARNED_SHOWN } from '../../lib/plan.js';
 import { learnedNotes } from '../../lib/insights.js';
 import { cleanList } from '../../lib/core.js';
 import { icon } from '../../shared/icons.js';
@@ -13,13 +14,17 @@ const newId = () => Math.random().toString(36).slice(2, 10);
 export async function render(root) {
   const learned = learnedNotes({ activity: S.activity, stats: S.stats, recaps: S.recaps, blocklist: S.settings.blocklist || [] }).filter((n) => !S.hiddenNotes.includes(n.id));
   const mine = S.memoryNotes;
+  // Free sees the first thing he noticed; the rest stay blurred until Pro. The hook grows the longer you use him.
+  const open = pro() ? learned.length : FREE_LEARNED_SHOWN;
+  const locked = Math.max(0, learned.length - open);
   const used = mine.map((n) => n.text).join('\n').length;
   root.innerHTML = `
   <header class="vh"><div><span class="eyebrow">Memory</span><h1>Bodi's notes on you.</h1><p>He keeps score so you don't have to. Everything here is about how you work, how he knows it, and what he does with it. Change or delete anything.</p></div></header>
   <div class="grid g-main">
     <div class="stack">
       <div class="card"><div class="card-h"><span class="label">What I've noticed</span><span class="hint">${learned.length ? 'Plain math on your own data. Never sent anywhere.' : ''}</span></div>
-        <div class="grid" style="gap:10px" id="m-learned">${learned.map((n) => `<div class="note" data-id="${esc(n.id)}"><span class="ic ${n.kind === 'drift' ? 'drift' : n.kind === 'trap' ? 'trap' : ''}">${icon(KIND_ICON[n.kind] || 'sparkle')}</span><h3>${esc(n.title)}</h3><div class="acts">${n.kind === 'trap' && !n.listed ? `<button class="btn sm" data-block="${esc(n.site)}">${icon('shield', 14)}Block it</button>` : ''}<button class="ibtn" data-hide aria-label="Hide this">${icon('x')}</button></div><p>${esc(n.detail)}</p><small>${esc(n.source)}</small></div>`).join('') || '<div class="empty">Nothing yet. Give me a few days and a few blocks, and I\'ll start noticing things about how you work.</div>'}</div>
+        <div class="grid" style="gap:10px" id="m-learned">${learned.map((n, i) => i >= open ? `<div class="note locked" aria-hidden="true"><span class="ic">${icon(KIND_ICON[n.kind] || 'sparkle')}</span><h3>${esc(n.title.replace(/[A-Za-z0-9]/g, 'x'))}</h3><div class="acts"></div><p>${esc(n.detail.replace(/[A-Za-z0-9]/g, 'x'))}</p><small>${esc(n.source)}</small></div>` : `<div class="note" data-id="${esc(n.id)}"><span class="ic ${n.kind === 'drift' ? 'drift' : n.kind === 'trap' ? 'trap' : ''}">${icon(KIND_ICON[n.kind] || 'sparkle')}</span><h3>${esc(n.title)}</h3><div class="acts">${n.kind === 'trap' && !n.listed ? `<button class="btn sm" data-block="${esc(n.site)}">${icon('shield', 14)}Block it</button>` : ''}<button class="ibtn" data-hide aria-label="Hide this">${icon('x')}</button></div><p>${esc(n.detail)}</p><small>${esc(n.source)}</small></div>`).join('') || '<div class="empty">Nothing yet. Give me a few days and a few blocks, and I\'ll start noticing things about how you work.</div>'}</div>
+        ${locked ? `<div style="margin-top:12px">${proLock(`I've noticed ${locked} more ${locked === 1 ? 'thing' : 'things'} about you.`, 'Your best hour, your traps, which length you actually finish. Pro shows you all of it and I use it to push you the right way.')}</div>` : ''}
         ${S.hiddenNotes.length ? `<button class="btn sm ghost" id="m-unhide" style="margin-top:12px">Show ${S.hiddenNotes.length} hidden</button>` : ''}
       </div>
     </div>

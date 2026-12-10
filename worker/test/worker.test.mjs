@@ -38,7 +38,7 @@ test('classify: JSON in, JSON out, Haiku, low effort, structured output, excerpt
   const res = await run(req('/classify', CL), e, fakeClient(textRes({ on_task: true, why: 'macro lecture on the essay topic' }), calls));
   const j = await res.json();
   assert.equal(j.ok, true); assert.equal(j.on_task, true);
-  assert.deepEqual(j.quota, { used: 1, limit: 20 });
+  assert.deepEqual(j.quota, { used: 1, limit: PLANS.free.classify });
   const p = calls[0];
   assert.equal(p.model, MODELS.fast);
     assert.equal(p.output_config.format.type, 'json_schema');
@@ -46,18 +46,52 @@ test('classify: JSON in, JSON out, Haiku, low effort, structured output, excerpt
   assert.ok(!JSON.stringify(p).includes('opus'));
 });
 
-test('free plan: 20 classify calls, then the friendly line; outline is 0', async () => {
+test('free plan: daily classify allowance, then a line that points at Pro', async () => {
   const e = env('free'); const c = fakeClient(textRes({ on_task: false, why: 'x' }));
   for (let i = 0; i < PLANS.free.classify; i++) assert.equal((await run(req('/classify', CL), e, c, NOW + i * 6000)).status, 200);
-  const over = await run(req('/classify', CL), e, c, NOW + 25 * 6000 + 60000);
+  const over = await run(req('/classify', CL), e, c, NOW + 40 * 6000 + 60000);
   assert.equal(over.status, 429);
   const j = await over.json();
   assert.equal(j.code, 'budget');
-  assert.equal(j.line, "I'm out of juice for today. Timer and blocking still work.");
-  const o = await run(req('/outline', { prompt: 'Write about inflation in 1500 words.' }), e, c);
-  assert.equal((await o.json()).code, 'budget');
+  assert.equal(j.line, LINES.freeLimit.classify);
+  assert.equal(j.upgrade, true); assert.equal(j.plan, 'free'); assert.equal(j.pro, false);
   // next UTC day resets
   assert.equal((await run(req('/classify', CL), e, c, NOW + 86400000)).status, 200);
+});
+
+test('free plan: one setup a day, shared by outline and plan', async () => {
+  const e = env('free');
+  const out = { thesis: 'T', sections: [{ heading: 'A', points: ['b'] }], first_step: 'Open the doc.' };
+  const first = await run(req('/outline', { prompt: 'Write about inflation in 1500 words.' }), e, fakeClient(toolRes('insert_outline', out)));
+  const fj = await first.json();
+  assert.equal(fj.ok, true); assert.deepEqual(fj.quota, { used: 1, limit: 1 });
+  const second = await (await run(req('/plan', { request: 'calc homework' }), e, fakeClient(textRes({})), NOW + 61000)).json();
+  assert.equal(second.code, 'budget'); assert.equal(second.line, LINES.freeLimit.setup);
+});
+
+test('free plan: 10 chat messages a day, then the Pro line', async () => {
+  const e = env('free'); const c = fakeClient(textRes('Ok.'));
+  for (let i = 0; i < PLANS.free.chat; i++) assert.equal((await run(req('/chat', { messages: [{ role: 'user', content: 'hi' }] }), e, c, NOW + i * 6000)).status, 200);
+  const j = await (await run(req('/chat', { messages: [{ role: 'user', content: 'hi' }] }), e, c, NOW + 20 * 6000)).json();
+  assert.equal(j.code, 'budget'); assert.equal(j.line, LINES.freeLimit.chat);
+});
+
+test('after launch: 7-day Pro trial from first call, then Free; admin plan wins', async () => {
+  const e = env(); e.LAUNCHED = 'true';
+  const usage = async (t) => (await run(req('/usage', null, {}, 'GET'), e, fakeClient({}), t)).json();
+  const u1 = await usage(NOW);
+  assert.equal(u1.plan, 'trial'); assert.equal(u1.pro, true); assert.equal(u1.trialEndsAt, NOW + 7 * 86400000);
+  assert.equal((await usage(NOW + 6 * 86400000)).plan, 'trial');
+  const u2 = await usage(NOW + 7 * 86400000 + 1);
+  assert.equal(u2.plan, 'free'); assert.equal(u2.pro, false); assert.equal(u2.limits.setup, 1);
+  await run(req('/admin/plan', { id: ID, plan: 'founding' }, { authorization: 'Bearer adm' }, 'PUT'), e, fakeClient({}));
+  const u3 = await usage(NOW + 8 * 86400000);
+  assert.equal(u3.plan, 'founding'); assert.equal(u3.pro, true);
+});
+
+test('before launch: installs without a plan are pilot testers', async () => {
+  const u = await (await run(req('/usage', null, {}, 'GET'), env(), fakeClient({}))).json();
+  assert.equal(u.plan, 'pilot'); assert.equal(u.pro, true);
 });
 
 test('pilot plan: set via admin, chat 50 / outline 5 / classify 200', async () => {
@@ -273,7 +307,8 @@ test('plan: retries once on bad JSON or no steps, then logs both reasons', async
   const bad = () => { const x = new Error('groq 400'); x.status = 400; x.detail = 'tool_use_failed'; throw x; };
   assert.equal((await (await run(req('/plan', { request: 'x y z' }), e3, fakeClient(bad))).json()).fallback, true);
   const free = env('free');
-  assert.equal((await (await run(req('/plan', { request: 'calc homework' }), free, fakeClient(textRes(PLAN_OK)))).json()).code, 'budget');
+  assert.equal((await (await run(req('/plan', { request: 'calc homework' }), free, fakeClient(textRes(PLAN_OK)))).json()).ok, true);
+  assert.equal((await (await run(req('/plan', { request: 'calc homework' }), free, fakeClient(textRes(PLAN_OK)), NOW + 61000)).json()).code, 'budget');
 });
 
 test('groq: tool_use_failed on a forced tool is retried once with tool_choice auto', async () => {

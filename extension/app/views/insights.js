@@ -1,6 +1,6 @@
 // Insights: the numbers, for people who like numbers. Today, 7 or 30 days. A weekly three-liner up top,
 // a shareable streak card, and your data to export or delete. Counted on this device; nothing is uploaded.
-import { $, S, esc, short, live, store, loadAll, download, toast } from '../state.js';
+import { $, S, esc, short, live, store, loadAll, download, toast, pro, PRO_CHIP, proLock } from '../state.js';
 import { dayKey, emptyDay, siteCategory } from '../../lib/core.js';
 import { weekly, lastDays, fmtMin } from '../../lib/insights.js';
 import { icon } from '../../shared/icons.js';
@@ -27,14 +27,15 @@ function totals(days) {
 }
 
 export async function render(root) {
+  if (!pro() && range > 7) range = 7; // 30 days is Pro
   const w = weekly({ activity: S.activity, stats: S.stats, recaps: S.recaps });
   root.innerHTML = `
   <header class="vh"><div><span class="eyebrow">Insights</span><h1>Where your time really goes.</h1><p>Counted to the second, kept on this device. Bodi reads these so you don't have to; they're here if you want them.</p></div>
-    <div class="seg" role="tablist" id="i-range">${[[1, 'Today'], [7, '7 days'], [30, '30 days']].map(([n, l]) => `<button role="tab" data-r="${n}" aria-selected="${range === n}">${l}</button>`).join('')}</div></header>
+    <div class="seg" role="tablist" id="i-range">${[[1, 'Today'], [7, '7 days'], [30, '30 days']].map(([n, l]) => `<button role="tab" data-r="${n}" aria-selected="${range === n}">${l}${n === 30 && !pro() ? PRO_CHIP : ''}</button>`).join('')}</div></header>
   <div class="grid g-main" style="margin-bottom:16px">
     <div class="stack">
       <div class="card"><div class="card-h"><span class="label">This week, in three lines</span><span class="hint">${w.blocks} ${w.blocks === 1 ? 'block' : 'blocks'}</span></div>
-        <div class="three"><div><span>Win</span><p>${esc(w.win)}</p></div><div><span>Pattern</span><p>${esc(w.pattern)}</p></div><div><span>Change</span><p>${esc(w.change)}</p></div></div></div>
+        ${pro() ? `<div class="three"><div><span>Win</span><p>${esc(w.win)}</p></div><div><span>Pattern</span><p>${esc(w.pattern)}</p></div><div><span>Change</span><p>${esc(w.change)}</p></div></div>` : proLock('Your week, in three lines', 'One win, one pattern, one thing to change. I write it every week on Pro.')}</div>
       <div class="grid g2" id="i-tiles"></div>
     </div>
     <div class="card"><div class="card-h"><span class="label">Your streak card</span><button class="btn sm" id="i-share">${icon('download', 14)}Download</button></div><canvas id="i-card" class="share-prev" width="1080" height="1350"></canvas></div>
@@ -46,7 +47,7 @@ export async function render(root) {
     <div class="stack"><div class="card"><div class="card-h"><span class="label">By kind of site</span></div><div id="i-cats"></div></div><div class="card"><div class="card-h"><span class="label">Time per task</span></div><ul class="bars" id="i-tasks"></ul></div></div>
   </div>
   <div class="card"><div class="card-h"><div><span class="label">Your data</span><p class="hint">Everything here lives in this browser. Nothing is uploaded.</p></div><div class="row"><button class="btn sm" id="x-csv">${icon('download', 14)}CSV</button><button class="btn sm" id="x-json">${icon('download', 14)}JSON</button><button class="btn sm danger" id="x-wipe">${icon('trash', 14)}Delete my stats</button></div></div></div>`;
-  root.querySelectorAll('#i-range button').forEach((b) => b.addEventListener('click', () => { range = +b.dataset.r; root.querySelectorAll('#i-range button').forEach((x) => x.setAttribute('aria-selected', String(x === b))); paint(); }));
+  root.querySelectorAll('#i-range button').forEach((b) => b.addEventListener('click', () => { if (+b.dataset.r === 30 && !pro()) return toast('30 days is on Pro. Free keeps your last 7.'); range = +b.dataset.r; root.querySelectorAll('#i-range button').forEach((x) => x.setAttribute('aria-selected', String(x === b))); paint(); }));
   $('i-share').addEventListener('click', () => { download(`bodi-streak-${dayKey(Date.now())}.png`, $('i-card').toDataURL('image/png')); track('share_card', {}); toast('Saved. Post it, tag a friend.'); });
   $('x-json').addEventListener('click', () => download('bodi-data.json', JSON.stringify({ activity: S.activity, stats: S.stats, days: S.days, recaps: S.recaps }, null, 2), 'application/json'));
   $('x-csv').addEventListener('click', () => {
