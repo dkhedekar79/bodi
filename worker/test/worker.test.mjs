@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { handle } from '../src/app.js';
-import { costOf } from '../src/budget.js';
-import { MODELS, PLANS, LINES } from '../src/config.js';
+import { costOf, newTotals } from '../src/budget.js';
+import { MODELS, PLANS, LINES, DAILY_CAP_USD } from '../src/config.js';
 
 class FakeKV {
   constructor() { this.m = new Map(); }
@@ -334,4 +334,27 @@ test('plan: "nothing" gets a reassurance with no steps and no model call', async
   assert.equal(j.nothing, true); assert.equal(j.reply, 'No rush. I am here when you want me.');
   const real = await (await run(req('/plan', { request: 'revise physics' }), env('pilot'), fakeClient(textRes(PLAN_OK)))).json();
   assert.ok(!real.nothing && real.steps.length);
+});
+
+test('daily cap across everyone: new install IDs do not get round it, and it resets at midnight UTC', async () => {
+  const e = env(); const calls = []; const totals = newTotals();
+  const c = fakeClient(textRes({ on_task: true, why: 'x' }), calls);
+  const ask = (n, now = NOW) => handle(req('/classify', CL, { 'x-bodi-install': `123e4567-e89b-42d3-a456-${String(n).padStart(12, '0')}` }), e, { makeClient: c, now: () => now, totals });
+  const spend = (id, cost) => e.BODI_KV.put(`u:2026-12-02:${id}`, '{}', { metadata: { cost } });
+  await spend('a', DAILY_CAP_USD / 2);
+  assert.equal((await ask(1)).status, 200);
+  await spend('b', DAILY_CAP_USD / 2);
+  assert.equal((await ask(2, NOW + 60000)).status, 200, 'the sum is reused for a few minutes');
+  const over = await ask(3, NOW + 6 * 60000);
+  assert.equal(over.status, 429);
+  const j = await over.json(); assert.equal(j.code, 'budget'); assert.equal(j.line, LINES.budget); assert.equal(j.upgrade, false);
+  assert.equal(calls.length, 2, 'the model is not called past the cap');
+  assert.equal((await ask(4, NOW + 86400000)).status, 200);
+});
+
+test('daily cap counts this instance\'s own calls straight away, and can be set on the Worker', async () => {
+  const e = { ...env(), DAILY_CAP_USD: '0.00001' }; const totals = newTotals();
+  const go = () => handle(req('/classify', CL), e, { makeClient: fakeClient(textRes({ on_task: true, why: 'x' })), now: () => NOW, totals });
+  assert.equal((await go()).status, 200);
+  assert.equal((await go()).status, 429);
 });

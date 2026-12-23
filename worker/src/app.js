@@ -1,6 +1,6 @@
 import { GroqClient } from './groq.js';
-import { LINES, PLANS, MODELS, PRO_PLANS } from './config.js';
-import { dayKey, getPlan, getUsage, check, record, quota, setupsUsed } from './budget.js';
+import { LINES, PLANS, MODELS, PRO_PLANS, DAILY_CAP_USD } from './config.js';
+import { dayKey, getPlan, getUsage, check, record, quota, setupsUsed, spentToday, addSpend } from './budget.js';
 import { classify, chat, outline, plan, AiFail } from './ai.js';
 
 const CORS = {
@@ -72,6 +72,10 @@ export async function handle(req, env, deps = {}) {
     return json({ ok: false, code: 'budget', line, upgrade: plan === 'free', ...planInfo }, 429);
   }
 
+  // Everyone together: past the day's cap nobody gets AI until midnight UTC. Timer and blocking don't need it.
+  const cap = Number(env.DAILY_CAP_USD) > 0 ? Number(env.DAILY_CAP_USD) : DAILY_CAP_USD;
+  if (await spentToday(kv, now, deps.totals) >= cap) return json({ ok: false, code: 'budget', line: LINES.budget, upgrade: false, ...planInfo }, 429);
+
   let result;
   try {
     const client = (deps.makeClient || defaultClient)(env);
@@ -87,6 +91,7 @@ export async function handle(req, env, deps = {}) {
 
   if (result.note) await logError(kv, now, { kind, model: result.model, code: 'fallback', detail: String(result.note).slice(0, 300) });
   const { usage, callCost } = await record(kv, id, plan, kind, result.model, result.usage, now, deep);
+  addSpend(callCost, now, deps.totals);
   console.log(JSON.stringify({
     evt: 'ai', id, plan, kind, model: result.model,
     in: result.usage.input_tokens, out: result.usage.output_tokens,

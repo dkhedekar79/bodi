@@ -41,6 +41,32 @@ export async function getUsage(kv, id, day) {
   return raw ? { ...emptyUsage(), ...raw, calls: { ...emptyUsage().calls, ...raw.calls } } : emptyUsage();
 }
 
+// What every install together has spent today. One shared KV counter would go over KV's one write a second
+// per key, so this adds up the per-install totals (they sit in the list metadata), at most every 5 minutes,
+// and counts this Worker instance's own calls in between. Other instances' calls show up at the next sum.
+const TOTAL_EVERY_MS = 5 * 60000;
+export const newTotals = () => ({ day: '', at: 0, usd: 0 });
+const shared = newTotals();
+
+export async function spentToday(kv, now, totals = shared) {
+  const day = dayKey(now);
+  if (totals.day === day && now - totals.at < TOTAL_EVERY_MS) return totals.usd;
+  if (totals.day !== day) { totals.day = day; totals.usd = 0; }
+  totals.at = now;
+  try {
+    let usd = 0, cursor;
+    do {
+      const page = await kv.list({ prefix: `u:${day}:`, cursor });
+      for (const k of page.keys) usd += (k.metadata && k.metadata.cost) || 0;
+      cursor = page.list_complete ? undefined : page.cursor;
+    } while (cursor);
+    // A list can lag behind by a minute; never let it lower what this instance already knows.
+    totals.usd = Math.max(totals.usd, usd);
+  } catch (e) { console.error(JSON.stringify({ evt: 'cap_list_failed', detail: String(e && e.message).slice(0, 200) })); }
+  return totals.usd;
+}
+export function addSpend(usd, now, totals = shared) { if (totals.day === dayKey(now)) totals.usd += usd; }
+
 // Returns null if the call is allowed, else 'rate' or 'budget'.
 export async function check(kv, id, plan, kind, now, deep) {
   const bucket = Math.floor(now / 60000);

@@ -37,6 +37,10 @@ export const TRIAL_DAYS = 7;
 export const PILOT = true;
 export const DEFAULT_PLAN = 'pilot';
 
+// The most all installs together may spend in a UTC day. Install IDs are free to make up, so the per-install
+// caps alone don't protect the bill. Set DAILY_CAP_USD on the Worker to change it without a code change.
+export const DAILY_CAP_USD = 1;
+
 export const RATE_LIMIT = { perMinute: 12 };
 
 // Hard caps on what we accept, so nobody can run up the bill with a giant request.
