@@ -28,6 +28,25 @@ const pages = {
     <label>Password <input type="password" name="password"></label>
     <p id="k">not paused</p><script>addEventListener("keydown",e=>{if(e.key==="k"&&e.isTrusted)document.getElementById("k").textContent="paused by real key"});</script>`,
 };
+// A stand-in for Google Docs: a title box that only saves on Enter, a drawn page, and a hidden frame that takes the keys.
+const googleDoc = `<title>Untitled document - Google Docs</title><input class="docs-title-input" aria-label="Rename" value="Untitled document" style="width:300px">
+  <div class="kix-appview-editor" style="height:600px;width:800px;margin:20px auto;border:1px solid #ccc;overflow:auto"></div>
+  <iframe class="docs-texteventtarget-iframe" style="position:absolute;top:-1000px;width:1px;height:1px"></iframe>
+  <script>
+    const title = document.querySelector(".docs-title-input"), page = document.querySelector(".kix-appview-editor"), frame = document.querySelector("iframe");
+    frame.contentDocument.body.innerHTML = '<div contenteditable="true" role="textbox"></div>';
+    const keys = frame.contentDocument.querySelector("div");
+    window.saved = "Untitled document"; window.paras = [{ level: 0, text: "" }];
+    const draw = () => page.replaceChildren(...paras.map((p) => Object.assign(document.createElement(p.level ? "h" + p.level : "p"), { textContent: p.text })));
+    title.addEventListener("keydown", (e) => { if (e.key === "Enter") { saved = title.value; document.title = saved + " - Google Docs"; keys.focus(); e.preventDefault(); } });
+    page.addEventListener("mousedown", (e) => { e.preventDefault(); keys.focus(); });
+    keys.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") { paras.push({ level: 0, text: "" }); e.preventDefault(); }
+      else if ((e.ctrlKey || e.metaKey) && e.altKey && /^[0-6]$/.test(String.fromCharCode(e.keyCode))) { paras.at(-1).level = +String.fromCharCode(e.keyCode); e.preventDefault(); }
+      draw();
+    });
+    keys.addEventListener("input", () => { paras.at(-1).text += keys.textContent.replace(/\\u00a0/g, " "); keys.textContent = ""; draw(); });
+  </script>`;
 const server = createServer((req, res) => {
   const u = new URL(req.url, origin);
   res.setHeader("content-type", "text/html");
@@ -57,6 +76,39 @@ try {
     try { await fn(); console.log("ok  ", label); }
     catch (e) { failures++; console.log("FAIL", label, "\n     ", e.message.split("\n").slice(0, 6).join("\n      ")); }
   };
+
+  await ctx.route(/^https:\/\/(docs\.new|docs\.google\.com)\//, (r) => /docs\.new/.test(r.request().url())
+    ? r.fulfill({ status: 302, headers: { location: "https://docs.google.com/document/d/test/edit" } })
+    : r.fulfill({ contentType: "text/html", body: googleDoc }));
+
+  // 0. A new essay: a real document name, headings and paragraphs, never typed onto "Untitled document".
+  const TITLE = "World War II: Causes, Major Events and Consequences";
+  const docAt = () => ctx.pages().find((p) => p.url().startsWith("https://docs.google.com/document/"));
+  let essay;
+  await step("essay: names the Doc and writes it with headings", async () => {
+    essay = await call("new_document", { kind: "doc", title: TITLE, content: "Introduction\nThe Second World War lasted from 1939 to 1945 and drew in most of the world's nations, on every continent.\n\n## Causes\nThe **Treaty of Versailles** left Germany resentful.\nExpansion went unchecked.\n- Poland, 1939\n- France, 1940" });
+    assert.equal(essay.ok && essay.titled && essay.wrote, true, JSON.stringify(essay));
+    const p = docAt();
+    assert.equal(await p.evaluate("saved"), TITLE);
+    assert.deepEqual(await p.evaluate("paras.map((x) => [x.level, x.text])"), [
+      [1, TITLE], [2, "Introduction"], [0, "The Second World War lasted from 1939 to 1945 and drew in most of the world's nations, on every continent."],
+      [2, "Causes"], [0, "The Treaty of Versailles left Germany resentful."], [0, ""], [0, "Expansion went unchecked."], [0, ""], [0, "• Poland, 1939"], [0, "• France, 1940"]]);
+    if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT });
+  });
+  await step("essay: more text goes in the page even when the keyboard was left in the name box", async () => {
+    const p = docAt();
+    await p.evaluate(() => document.querySelector(".docs-title-input").focus());
+    const r = await call("type_text", { tabId: essay.tabId, text: "## Conclusion\nIt reshaped the century." });
+    assert.equal(r.ok, true, JSON.stringify(r));
+    assert.equal(await p.evaluate("document.querySelector('.docs-title-input').value"), TITLE);
+    assert.deepEqual(await p.evaluate("paras.slice(-2).map((x) => [x.level, x.text])"), [[2, "Conclusion"], [0, "It reshaped the century."]]);
+  });
+  await step("essay: typing in the name box replaces the name and saves it", async () => {
+    const box = (await call("inspect_page", { tabId: essay.tabId, query: "rename" })).controls[0];
+    await call("type_text", { tabId: essay.tabId, ref: box.ref, text: "WW2 essay" });
+    assert.equal(await docAt().evaluate("saved"), "WW2 essay");
+  });
+  await docAt()?.close();
 
   // 1. Infinite feed: the target is not on the first screen; scroll until it loads, then open it.
   const feed = await call("open_url", { url: `${origin}/feed`, background: true });

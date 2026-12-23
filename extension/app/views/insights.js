@@ -94,7 +94,9 @@ async function drawCard() {
   const grad = g.createLinearGradient(0, 0, 0, H); grad.addColorStop(0, 'rgba(18,22,31,.35)'); grad.addColorStop(.5, 'rgba(18,22,31,.55)'); grad.addColorStop(1, 'rgba(18,22,31,.95)'); g.fillStyle = grad; g.fillRect(0, 0, W, H);
   const streak = (S.snap && S.snap.streak) || 0, w = weekly({ activity: S.activity, stats: S.stats, recaps: S.recaps });
   g.fillStyle = '#8BE3F0'; g.font = '500 30px Compagnon'; g.fillText('MY FOCUS STREAK', 90, 150);
-  g.fillStyle = '#F4F1EA'; g.font = '400 360px "Young Serif"'; g.fillText(String(streak), 80, 520);
+  g.fillStyle = '#F4F1EA'; g.font = '400 360px "Young Serif"'; 
+  // Young Serif's figures hang below the line (3, 4, 5, 7 and 9 do), so sit the number on its real bottom edge.
+  g.fillText(String(streak), 80, 530 - g.measureText(String(streak)).actualBoundingBoxDescent);
   g.font = '400 84px "Young Serif"'; g.fillText(streak === 1 ? 'day locked in.' : 'days locked in.', 90, 640);
   g.fillStyle = 'rgba(244,241,234,.75)'; g.font = '500 40px "Mona Sans"';
   g.fillText(`${fmtMin(w.locked)} focused this week`, 90, 1040); g.fillText(`${w.finished} ${w.finished === 1 ? 'block' : 'blocks'} finished`, 90, 1100);

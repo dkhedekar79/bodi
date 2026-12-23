@@ -48,7 +48,7 @@ export async function interactiveReply(provider: InteractiveProvider, instructio
   const started = performance.now();
   const elapsed = () => Math.max(1, Math.round(performance.now() - started));
   if (provider.name === "elevenlabs") {
-    const timeout = flow === "text" ? 6000 : flow === "agent" ? (images.length ? 22_000 : 15_000) : 14_000;
+    const timeout = flow === "text" ? 6000 : flow === "agent" ? (images.length ? 22_000 : 24_000) : 14_000;
     const content = await elevenLabsReply(provider.config, instructions, input, timeout, images);
     const telemetry: InteractiveTelemetry = {
       provider: "elevenlabs", model: null, latencyMs: elapsed(),

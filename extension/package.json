@@ -2,9 +2,9 @@
   "name": "bodi-extension",
   "private": true,
   "type": "module",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "scripts": {
-    "test": "node --test test/core.test.mjs test/focus.test.mjs test/setups.test.mjs test/insights.test.mjs test/plan.test.mjs",
+    "test": "node --test test/core.test.mjs test/focus.test.mjs test/setups.test.mjs test/insights.test.mjs test/plan.test.mjs test/typing.test.mjs test/docwrite.test.mjs",
     "e2e": "node test/e2e.mjs",
     "e2e-ai": "node test/e2e-ai.mjs",
     "e2e-chat": "node test/e2e-chat.mjs",

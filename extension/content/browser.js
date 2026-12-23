@@ -114,6 +114,7 @@
 
   async function pageSurface({ id, mode }) {
     if (typeof id !== "string") return { ok: false };
+    globalThis.__bodiPet?.hold(id, mode);
     clearTimeout(captures.get(id));
     captures.delete(id);
     if (mode === "capture") {
@@ -405,7 +406,11 @@
     const Ev = type.startsWith("pointer") ? PointerEvent : MouseEvent;
     el.dispatchEvent(new Ev(type, type.startsWith("pointer") ? { ...init, pointerId: 1, pointerType: "mouse", isPrimary: true } : init));
   }
+  // The floating Bodi (content/companion.js) lets clicks through for a moment, so he is never in the way.
+  const stepAside = (mode = "click") => globalThis.__bodiPet?.hold("action", mode);
+
   async function prepare(ref) {
+    stepAside();
     const el = byRef(ref);
     if (!el) return { error: "That element is gone or the page changed. Inspect the page again." };
     if (!visible(el)) return { error: "That element is hidden right now. Scroll or inspect again." };
@@ -443,6 +448,42 @@
     return inner || (el.getAttribute("role") === "textbox" || el.getAttribute("role") === "searchbox" || el.getAttribute("role") === "combobox" ? el : null);
   }
 
+  // Google Docs, Sheets and Slides. Docs draws its page on a canvas and takes the typing in a hidden frame.
+  const TITLE_BOX = "input.docs-title-input";
+  const inDoc = () => location.hostname === "docs.google.com" && /^\/document\//.test(location.pathname);
+  const docFrame = () => document.querySelector("iframe.docs-texteventtarget-iframe");
+  const docPage = () => document.querySelector(".kix-appview-editor");
+  const docTyping = () => !!docFrame() && document.activeElement === docFrame();
+
+  function docState() {
+    const title = document.querySelector(TITLE_BOX);
+    return { ok: true, doc: inDoc(), ready: !!title && visible(title) && (!inDoc() || !!(docFrame() && docPage())), title: title?.value ?? null, typing: docTyping() };
+  }
+  /** Select the whole title, so typing replaces "Untitled document". */
+  async function docTitle() {
+    const title = document.querySelector(TITLE_BOX);
+    if (!title) return { ok: false, error: "This page has no title box." };
+    stepAside("keyboard");
+    const p = point(title);
+    await showPointer(p.x, p.y, "click");
+    title.focus();
+    title.select();
+    return { ok: true };
+  }
+  /** Put the keyboard in the page itself. The caret stays where it was. */
+  async function docBody() {
+    const page = docPage();
+    if (!inDoc() || !page) return { ok: false, error: "This isn't an open Google Doc." };
+    stepAside("keyboard");
+    const box = page.getBoundingClientRect();
+    const at = { x: Math.round(box.left + box.width / 2), y: Math.round(Math.min(innerHeight - 40, Math.max(box.top, 0) + 180)) };
+    await showPointer(box.left + box.width * 0.88, at.y, "click");
+    if (!docTyping()) {
+      try { docFrame()?.contentDocument?.querySelector("[contenteditable]")?.focus(); } catch { /* clicked for real instead */ }
+    }
+    return { ok: true, typing: docTyping(), ...at };
+  }
+
   /** Focus a field (and select its contents when clearing) so the next keystrokes land there. */
   async function focusField({ ref, clear }) {
     const { el: picked, error } = await prepare(ref);
@@ -451,6 +492,9 @@
     if (!el) return { ok: false, error: "That element doesn't take text. Inspect the page and pick an input, search box or editor." };
     if (sensitive(el)) return { ok: false, error: "Bodi doesn't type into password, payment or security-code fields. Ask the user to fill that in." };
     if (el instanceof HTMLInputElement && /^(checkbox|radio|file|range|color|submit|button|image|reset)$/.test(el.type)) return { ok: false, error: "That input doesn't take typed text." };
+    // A file's name box: a new name replaces the old one ("Untitled document"), and Google saves it on Enter.
+    const rename = el.matches(TITLE_BOX);
+    if (rename || (el instanceof HTMLInputElement && /^untitled\b/i.test(el.value))) clear = true;
     // Rest near the end of the field, so the cursor doesn't cover the words as they appear.
     const box = el.getBoundingClientRect();
     await showPointer(box.left + box.width * 0.85, box.top + Math.min(box.height * 0.6, 40), "click");
@@ -464,11 +508,12 @@
     } else if ("setSelectionRange" in el) {
       try { el.setSelectionRange(el.value.length, el.value.length); } catch { /* some input types */ }
     }
-    return { ok: true, ref: refOf(el), plain: !el.isContentEditable && !(el.getAttribute("role") && !(el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement)) };
+    return { ok: true, ref: refOf(el), clear: !!clear, rename, plain: !rename && !el.isContentEditable && !(el.getAttribute("role") && !(el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement)) };
   }
 
   // While Bodi types a piece at a time the user can still click elsewhere. Then he stops, so the rest
   // of the words never land in the wrong place.
+  const COMPANION_ID = "bodi-companion-9e2";
   let clicks = 0;
   addEventListener("pointerdown", (e) => { if (e.isTrusted) clicks++; }, true);
   const CLICKED_AWAY = "The user clicked on the page while Bodi was typing, so he stopped partway. Look at the field before typing again.";
@@ -476,6 +521,8 @@
   /** Asked before each real keystroke: is it still safe to carry on typing here? */
   function typing({ since }) {
     keepPointer();
+    // Never type the page's words into Bodi's own chat box.
+    if (document.activeElement?.id === COMPANION_ID) { if (since != null) return { ok: false, error: CLICKED_AWAY }; stepAside("keyboard"); }
     const el = document.activeElement;
     if (el && el !== document.body && sensitive(el)) return { ok: false, error: "Bodi doesn't type into password or payment fields." };
     if (since != null && clicks !== since) return { ok: false, error: CLICKED_AWAY };
@@ -631,6 +678,9 @@
     "bodi:text": pageText,
     "bodi:focus-field": focusField,
     "bodi:insert": insertDom,
+    "bodi:doc": docState,
+    "bodi:doc-title": docTitle,
+    "bodi:doc-body": docBody,
     "bodi:typing": typing,
     "bodi:value": fieldValue,
     "bodi:key": keyDom,

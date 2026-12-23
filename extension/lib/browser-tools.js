@@ -3,6 +3,7 @@
 // this is where things actually happen. Each tool returns { ok, summary?, ...data } for the model.
 import * as cdp from "./cdp.js";
 import { research, previewPage } from "./research.js";
+import { docLines } from "./docwrite.js";
 import { TICK_MS, MAX_MS, typingPieces } from "./typing.js";
 
 const domainOf = (h) => h.toLowerCase().replace(/^www\./, "");
@@ -24,6 +25,8 @@ export function tabInfo(t) {
   try { const u = new URL(t.url || t.pendingUrl || ""); url = /^https?:$/.test(u.protocol) ? `${u.origin}${u.pathname}`.slice(0, 200) : u.protocol.replace(":", "") + " page"; } catch { /* blank */ }
   return { id: t.id, title: (t.title || "").slice(0, 120), host: hostOf(t.url || t.pendingUrl || ""), url, active: !!t.active, audible: !!t.audible, muted: !!t.mutedInfo?.muted, pinned: !!t.pinned, groupId: t.groupId ?? -1, windowId: t.windowId };
 }
+
+const words = (s) => { const n = (String(s).match(/[\p{L}\p{N}][\p{L}\p{N}'’-]*/gu) || []).length; return `${n} word${n === 1 ? "" : "s"}`; };
 
 const SEARCH = {
   google: (q) => `https://www.google.com/search?q=${q}`, youtube: (q) => `https://www.youtube.com/results?search_query=${q}`,
@@ -159,9 +162,8 @@ async function acting(tab, fn) {
 }
 
 /** Type with real input, piece by piece while the user can see it. Returns a result only if it had to stop. */
-async function typeKeys(tabId, value, pieces) {
+async function typeKeys(tabId, value, pieces, until = Date.now() + MAX_MS) {
   let since, typed = 0;
-  const until = Date.now() + MAX_MS;
   for (let i = 0; i < pieces.length; i++) {
     const page = await toPage(tabId, { type: "bodi:typing", since });
     if (page?.ok === false && page.error) return { ok: false, error: page.error };
@@ -173,6 +175,56 @@ async function typeKeys(tabId, value, pieces) {
     typed += pieces[i].length;
     await sleep(TICK_MS);
   }
+  return null;
+}
+
+// ---------- writing in Google Docs ----------
+const DOC_READY_MS = 20_000, DOC_TYPE_MS = 16_000;
+const wroteIn = new Set(); // tabs where Bodi's caret is at the end of what he wrote
+const isMac = () => chrome.runtime.getPlatformInfo().then((p) => p.os === "mac", () => false);
+
+async function docReady(tabId) {
+  const until = Date.now() + DOC_READY_MS;
+  while (Date.now() < until) {
+    const s = await toPage(tabId, { type: "bodi:doc" });
+    if (s?.ready) return s;
+    await sleep(300);
+  }
+  return null;
+}
+
+async function nameDoc(tabId, title) {
+  const box = await toPage(tabId, { type: "bodi:doc-title" });
+  if (!box?.ok) return false;
+  if (await typeKeys(tabId, title, typingPieces(title))) return false;
+  await cdp.pressKey(tabId, "Enter"); // Google keeps the name on Enter
+  await sleep(300);
+  return (await toPage(tabId, { type: "bodi:doc" }))?.title === title;
+}
+
+/** Type lines into the open Doc at the caret, with real headings. Returns a result only if it had to stop. */
+async function writeDoc(tabId, lines, { fresh = false } = {}) {
+  let body = await toPage(tabId, { type: "bodi:doc-body" });
+  if (body?.ok && !body.typing) {
+    await cdp.clickAt(tabId, body.x, body.y);
+    await sleep(150);
+    body = await toPage(tabId, { type: "bodi:doc" });
+  }
+  if (!body?.typing) return { ok: false, error: body?.error || "Couldn't put the cursor in the document. It may be view-only, or still loading." };
+  // Google's own shortcuts: Ctrl+Alt+1 to 6 for headings and 0 for body text (Command+Option on a Mac).
+  const chord = (await isMac()) ? "Meta+Alt+" : "Ctrl+Alt+";
+  const size = typingPieces(lines.map((l) => l.text).join("")).map((p) => p.length).reduce((a, b) => Math.max(a, b), 1);
+  const until = Date.now() + DOC_TYPE_MS;
+  const styled = fresh || lines.length > 1 || lines.some((l) => l.level);
+  if (wroteIn.has(tabId) && styled) await cdp.pressKey(tabId, "Enter");
+  for (const [i, line] of lines.entries()) {
+    if (i) await cdp.pressKey(tabId, "Enter");
+    if (styled && (i || fresh || line.level || wroteIn.has(tabId))) await cdp.pressKey(tabId, `${chord}${line.level}`);
+    if (!line.text) continue;
+    const stopped = await typeKeys(tabId, line.text, typingPieces(line.text, size), until);
+    if (stopped) { wroteIn.delete(tabId); return stopped; }
+  }
+  wroteIn.add(tabId);
   return null;
 }
 
@@ -213,11 +265,21 @@ function pageTools() {
       const { tab, error } = await pageTab(tabId);
       if (error) return { ok: false, error };
       const value = String(text ?? "");
-      let field = null, plain = false;
+      let field = null, plain = false, rename = false;
+      if (!ref && value.trim() && /^https:\/\/docs\.google\.com\/document\//.test(tab.url || "") && (await toPage(tab.id, { type: "bodi:doc" }))?.ready) {
+        // Typing in a Doc always goes in the page, never in whatever box the keyboard was left in (its name, say).
+        const lines = /\n\s*\S/.test(value.trimEnd()) || /^#{1,3}\s/.test(value) ? docLines(value) : [{ level: 0, text: value.trimEnd() }];
+        let stopped;
+        try { stopped = await writeDoc(tab.id, lines); }
+        catch { stopped = { ok: false, error: "Chrome wouldn't let Bodi type there (DevTools may be open on that tab)." }; }
+        if (stopped) return stopped;
+        if (submit) await cdp.pressKey(tab.id, "Enter").catch(() => {});
+        return { ok: true, summary: `Wrote ${words(value)} in the document.` };
+      }
       if (ref) {
         const f = await toPage(tab.id, { type: "bodi:focus-field", ref, clear });
         if (!f?.ok) return f;
-        field = f.ref; plain = f.plain;
+        field = f.ref; plain = f.plain; rename = !!f.rename; clear = f.clear;
       }
       let typed = false;
       const pieces = typingPieces(value);
@@ -237,6 +299,7 @@ function pageTools() {
           typed = true;
         }
       }
+      if (rename) await cdp.pressKey(tab.id, "Enter").catch(() => {});
       const shown = value.length > 60 ? value.slice(0, 57) + "…" : value;
       if (!submit) {
         const v = await toPage(tab.id, { type: "bodi:value", ref: field });
@@ -377,10 +440,24 @@ export function makeTools(deps) {
       return previewPage(u);
     },
 
-    async new_document({ kind, background }) {
+    async new_document({ kind, title, content, background }) {
       const [url, label] = DOCS[kind] || DOCS.doc;
       const t = await chrome.tabs.create({ url, active: !background });
-      return { ok: true, tabId: t.id, summary: `Opened a new ${label}.` };
+      const opened = { ok: true, tabId: t.id, summary: `Opened a new ${label}.` };
+      if (!title && !content) return opened;
+      const by = (note) => ({ ...opened, titled: false, wrote: false, note });
+      if (!["doc", "sheet", "slides"].includes(kind || "doc")) return by("Only opened it. Bodi names and fills Google files; for this one inspect the page and type into its own title and text boxes.");
+      if (background) await cdp.wake(t.id).catch(() => {});
+      const page = await docReady(t.id);
+      if (!page) return by("The file didn't finish opening, or Google is asking the user to sign in. Nothing was named or written. Look at the tab before trying again; don't create another file.");
+      try {
+        const titled = title ? await nameDoc(t.id, title) : false;
+        let stopped = null, wrote = false;
+        if (content && page.doc) { stopped = await writeDoc(t.id, docLines(content, title), { fresh: true }); wrote = !stopped; }
+        const name = titled ? `Made a new ${label} called “${title}”` : opened.summary.slice(0, -1);
+        return { ...opened, titled, wrote, summary: `${name}${wrote ? ` and wrote ${words(content)} in it` : ""}.`,
+          ...(stopped && { note: stopped.error }), ...(wrote && { next: "The caret is at the end of the text. To add more sections, call type_text on this tab without a ref." }) };
+      } catch { return by("The file is open, but Chrome wouldn't let Bodi type in it (DevTools may be open on that tab)."); }
     },
 
     async open_workspace({ title, color, documents, urls, searches, background }) {

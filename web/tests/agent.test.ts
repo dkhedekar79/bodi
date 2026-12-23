@@ -69,6 +69,8 @@ describe("agent tool validation", () => {
   it("marks destructive tools for confirmation and keeps invalid calls with a reason", () => {
     expect(toAction("a", "close_tabs", '{"tabIds":[2]}')).toMatchObject({ confirm: true, args: { tabIds: [2] } });
     expect(toAction("b", "open_url", "{not json")).toMatchObject({ rejected: expect.stringContaining("JSON") });
+    expect(toAction("d", "new_document", { kind: "doc", title: '"Ambition in Macbeth"', content: "## Intro\r\nText.\u0007" }).args).toEqual({ kind: "doc", title: "Ambition in Macbeth", content: "## Intro\nText." });
+    expect(toAction("e", "new_document", { kind: "doc", title: "Untitled document" }).args).toEqual({ kind: "doc" });
     expect(toAction("c", "format_disk", {})).toMatchObject({ rejected: expect.stringContaining("unknown tool") });
   });
   it("drops unknown tools from the client transcript", () => {

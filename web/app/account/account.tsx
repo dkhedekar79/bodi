@@ -8,6 +8,7 @@ import { planKey } from "../planner/plans";
 import Devices from "../devices/devices";
 import ServiceConnections from "./service-connections";
 import GoogleDrivePanel from "./google-drive";
+import AiUsagePanel from "./ai-usage";
 import PersonalityPanel from "./personality";
 import { BodiPetPanel, ExtensionSettings } from "./extension-settings";
 
@@ -49,7 +50,7 @@ export default function Account() {
           <nav aria-label="Settings sections">
             <a href="#devices">Devices</a><a href="#blocking">Site blocking</a>
             <a href="#bodi">Companion</a><a href="#profile">Profile</a>
-            <a href="#persona-title">Personality</a><a href="#data">Your data</a>
+            <a href="#persona-title">Personality</a><a href="#usage">AI usage</a><a href="#data">Your data</a>
           </nav>
         </header>
         <div className="preferences-content">
@@ -69,6 +70,8 @@ export default function Account() {
         </section>
 
         <PersonalityPanel saved={me.personality ?? ""} onSaved={reload} />
+
+        <AiUsagePanel />
 
         <section className="panel" id="data">
           <div className="panel-head"><h2>Your data</h2></div>

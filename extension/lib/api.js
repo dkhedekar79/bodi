@@ -43,5 +43,6 @@ export const api = {
   ack: (token, id, status, error) => call('/commands/ack', { method: 'POST', token, body: { id, status, error } }),
   agentStep: (token, body) => call('/agent', { method: 'POST', token, body }),
   agentReply: (token, body) => call('/agent/reply', { method: 'POST', token, body }),
+  usage: (token, dayStart) => call(`/usage?dayStart=${dayStart}`, { token }),
   disconnect: (token) => call('/disconnect', { method: 'POST', token, body: {} }),
 };

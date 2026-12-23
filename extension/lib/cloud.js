@@ -221,6 +221,11 @@ export function createCloud(host) {
     'cloud:unpair': async (m, s) => { await trusted(s); return unpair(); },
     'cloud:poll': async (m, s) => { await trusted(s); watch(); return poll(); },
     'cloud:state': async (m, s) => { await trusted(s); return { paired: !!(await pairing()), site: await webUrl() }; },
+    'cloud:usage': async (m, s) => {
+      if (!own(s)) throw new Error('Open Bodi settings to see this.');
+      const p = await pairing();
+      return p ? api.usage(p.token, Math.floor(new Date().setHours(0, 0, 0, 0) / 1000)) : null;
+    },
     'cloud:set-site': async (m, s) => {
       if (!own(s)) throw new Error('Change this in Bodi settings.');
       const url = cleanUrl(m.url);

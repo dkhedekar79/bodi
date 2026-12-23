@@ -22,7 +22,7 @@ export async function render(root) {
     <p class="hint" style="margin-top:12px">${pro() ? 'Unlimited Lock-ins, setups, chat, redirect and lock, scheduled blocks, recipes and everything I learn about you.' : 'Free: unlimited Lock-ins and blocking, 1 setup and 10 messages a day, page checks, your last 7 days. Resets every day.'}</p>
   </div></section>
   <section class="set-sec"><div><h2>Bodi on screen</h2><p>The little guy in the corner of every page.</p></div><div class="card">
-    ${toggle('c-on', 'Show Bodi on every page', 'Drag him anywhere. Hover for today\'s numbers. Click to chat.', s.companion !== false)}
+    ${toggle('c-on', 'Show Bodi on every page', 'Drag him anywhere. Hover for today\'s numbers and the timer. Click to chat.', s.companion !== false)}
     <div class="fl"><span>When nothing is due, he checks in</span><select id="c-nudge" class="field" style="max-width:300px"><option value="off">Never</option><option value="gentle">Gently (every 90 min)</option><option value="normal">Normally (every 45 min)</option><option value="pushy">A lot (every 20 min)</option></select></div>
     <div class="row hint">${icon('chat', 15)} Talk to Bodi from any page: ${key ? `<kbd>${key}</kbd>` : 'no shortcut set'} · <a href="#" id="c-keys">Change shortcut</a></div>
   </div></section>
@@ -39,6 +39,10 @@ export async function render(root) {
     <div id="w-on" class="row" hidden><div style="flex:1"><b>Connected</b><br><small class="hint" id="w-site"></small></div><button id="w-disconnect" class="btn sm">Disconnect</button></div>
     <p class="hint" id="w-msg" role="status"></p>
     <p class="hint">When connected, the site gets your block names, times, breaks and the names of sites you drifted to. When you ask me to do something in Chrome, it also gets your request and what I read on the tabs I use for it. I always ask before closing tabs.</p>
+  </div></section>
+  <section class="set-sec" id="usage-sec" hidden><div><h2>AI usage</h2><p>What I've used on ElevenLabs through Bodi's website, by everyone on it.</p></div><div class="card">
+    <table class="tbl" id="u-table"></table>
+    <p class="hint" id="u-note" style="margin-top:10px"></p>
   </div></section>
   <section class="set-sec"><div><h2>Google</h2><p>So Set up can make your docs.</p></div><div class="card">
     <div class="row"><span style="color:var(--ink2)">${icon('google', 18)}</span><div class="grow" style="flex:1"><b>Google Drive</b><br><small class="hint" id="g-state">Checking…</small></div><button id="g-connect" class="btn sm">Connect</button></div>
@@ -68,7 +72,19 @@ export async function render(root) {
     if (!$('w-url').value) $('w-url').value = w.site;
   };
   paintW();
-  const w = (fn) => async (e) => { e.preventDefault(); $('w-msg').textContent = ''; try { await fn(); } catch (err) { $('w-msg').textContent = err.message; } paintW(); };
+  const paintSpend = async () => {
+    const u = await ask('cloud:usage').catch(() => null);
+    if (!$('usage-sec')) return;
+    $('usage-sec').hidden = !u;
+    if (!u) return;
+    const n = (x) => Math.round(x).toLocaleString(), usd = (x) => (x > 0 && x < 0.01 ? 'under $0.01' : `$${x.toFixed(2)}`);
+    $('u-table').innerHTML = !u.available ? '' : `<tr><th></th><th>Requests</th><th>Tokens</th><th>Credits</th><th>Est. cost</th></tr>` +
+      [['Today', u.today], ['Last 7 days', u.week], ['Last 30 days', u.month]].map(([l, s]) => `<tr><td>${l}</td><td>${n(s.requests)}</td><td>${n(s.tokensIn + s.tokensOut)}</td><td>${n(s.credits)}</td><td>${usd(s.usd)}</td></tr>`).join('');
+    $('u-note').textContent = u.available ? "Cost is what ElevenLabs lists for these credits. If your plan already includes them, you don't pay it on top."
+      : u.reason === 'key_cannot_read' ? "The website's ElevenLabs key isn't allowed to read usage. Give it Read access to ElevenAgents." : u.reason === 'not_configured' ? "ElevenLabs isn't set up on the website." : "Couldn't reach ElevenLabs just now.";
+  };
+  paintSpend();
+  const w = (fn) => async (e) => { e.preventDefault(); $('w-msg').textContent = ''; try { await fn(); } catch (err) { $('w-msg').textContent = err.message; } paintW(); paintSpend(); };
   const setSite = async () => { const url = $('w-url').value.trim(); if (!url) throw new Error('Type the website address first.'); return ask('cloud:set-site', { url }); };
   $('w-connect').addEventListener('click', w(async () => { if (!$('w-code').value.trim()) throw new Error('Type the pairing code from the website.'); await setSite(); await ask('cloud:pair', { code: $('w-code').value.trim() }); $('w-code').value = ''; toast('Connected.'); }));
   $('w-open').addEventListener('click', w(async () => { chrome.tabs.create({ url: `${await setSite()}/onboarding?step=chrome` }); }));

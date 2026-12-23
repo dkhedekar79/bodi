@@ -53,7 +53,7 @@ If Chrome says the shortcut is taken (Alt+Space is the window menu on some Windo
 
 ## Bodi on your screen
 
-A small Bodi sits on every page (turn him off in Settings). **Drag him anywhere**; he stays there on every page. **Hover** for today's numbers, to the second: locked in, off task, time on this tab, streak, the running block, your top sites and what's on today's list. **Click** to pin the card open.
+A small Bodi sits on every page (turn him off in Settings). **Drag him anywhere**; he stays there on every page. **Hover** for the live timer, today's locked-in time, sessions, streak and how much of it was on task. **Click** to chat with him; the conversation follows you from tab to tab until Chrome closes. **Hide** in the chat turns him off everywhere.
 
 - **He speaks up on his own, even with nothing due.** The first time each day he asks "What do you need to get done by the end of today?" and turns your answer into today's list. After that, every so often (you choose: never, gently, normally, a lot), he checks in: "Can we do something more productive?" when you're drifting, "Still on the list: econ essay. Want me to set it up?" when you've got tasks, or "What needs to get done?" when you don't. He never interrupts you while you're actually working.
 - A green dot means he's watching your window. Orange means you're off task.

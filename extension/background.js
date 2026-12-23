@@ -208,7 +208,7 @@ function account(st, now) {
     } else t.stretch = 0;
     if (t.off) {
       if (!t.offSince) t.offSince = now;
-      if (running && !onBreak) { day.off += dt; b.offMs = (b.offMs || 0) + dt; }
+      if (running && !onBreak) { day.off += dt; day.offIn = (day.offIn || 0) + dt; b.offMs = (b.offMs || 0) + dt; }
       else if (!b) { day.off += dt; t.offOutside = (t.offOutside || 0) + dt; }
     }
   }
@@ -700,7 +700,7 @@ chrome.alarms.onAlarm.addListener((a) => serial(async () => {
   }
 }));
 
-const OWN_LISTENER = new Set(['chat-send', 'setup-essay', 'run-action', 'unblock-rule', 'snapshot', 'companion-stats', 'engagement', 'today-add', 'today-toggle', 'today-remove', 'today-get', 'today-asked', 'companion-action', 'plan-request', 'plan-run']);
+const OWN_LISTENER = new Set(['chat-send', 'pet-state', 'pet-ask', 'pet-confirm', 'pet-hide', 'setup-essay', 'run-action', 'unblock-rule', 'snapshot', 'companion-stats', 'engagement', 'today-add', 'today-toggle', 'today-remove', 'today-get', 'today-asked', 'companion-action', 'plan-request', 'plan-run']);
 
 function boot() {
   chrome.alarms.create('tick', { periodInMinutes: 0.5 });
@@ -990,29 +990,83 @@ async function chatAi(msg, senderTab) {
   return { ok: false, reply: line };
 }
 
+const LOST = 'I lost my train of thought. Try me again in a minute.';
+
+/** Answer one message, from the chat box or the floating Bodi: { ok, reply, confirm? }. history ends with the message itself. */
+async function answerChat(text, history, tab) {
+  const local = await serial(() => localCommand(text, tab));
+  track('chat_sent', { local: !!local, deep: wantsDeep(text), command: local ? (parseCommand(text) || {}).type : undefined });
+  if (local) return local;
+  // Connected to Bodi's website: the agent can use the whole browser. If it can't be reached, the simpler chat below answers.
+  if (await cloud.pairing()) {
+    try {
+      const conversation = history.slice(-9, -1).map((m) => ({ from: m.role === 'user' ? 'them' : 'bodi', text: String(m.content || '') }));
+      return { ok: true, reply: (await cloud.ask(text, { source: 'popup', conversation })).reply, engine: 'agent' };
+    } catch (e) { console.warn('[bodi] agent', e); }
+  }
+  const ai = await chatAi({ history, text }, tab);
+  if (!ai.action) return ai;
+  // The model picked a tool. We check it, then ask first the first time. The model runs nothing.
+  const v = validate(ai.action.name, ai.action.args);
+  const kind = KINDS[ai.action.name];
+  if (!v.ok || !kind) return { ok: true, reply: ai.reply };
+  if (await consented(kind)) return { ok: true, reply: `${ai.reply}\n${(await runAction(ai.action.name, ai.action.args, { senderTab: tab })).reply}` };
+  return { ok: true, reply: ai.reply, confirm: { name: ai.action.name, args: ai.action.args, text: ASK[kind] } };
+}
+
 chrome.runtime.onMessage.addListener((msg, sender, reply) => {
   if (!msg || msg.type !== 'chat-send') return;
-  (async () => {
-    const text = String(msg.text || '').slice(0, 800);
-    const local = await serial(() => localCommand(text, sender.tab));
-    track('chat_sent', { local: !!local, deep: wantsDeep(text), command: local ? (parseCommand(text) || {}).type : undefined });
-    if (local) return reply(local);
-    // Connected to Bodi's website: the agent can use the whole browser. If it can't be reached, the simpler chat below answers.
-    if (await cloud.pairing()) {
-      try {
-        const conversation = (Array.isArray(msg.history) ? msg.history : []).slice(-9, -1).map((m) => ({ from: m.role === 'user' ? 'them' : 'bodi', text: String(m.content || '') }));
-        return reply({ ok: true, reply: (await cloud.ask(text, { source: 'popup', conversation })).reply, engine: 'agent' });
-      } catch (e) { console.warn('[bodi] agent', e); }
-    }
-    const ai = await chatAi({ ...msg, text }, sender.tab);
-    if (!ai.action) return reply(ai);
-    // The model picked a tool. We check it, then ask first the first time. The model runs nothing.
-    const v = validate(ai.action.name, ai.action.args);
-    const kind = KINDS[ai.action.name];
-    if (!v.ok || !kind) return reply({ ok: true, reply: ai.reply });
-    if (await consented(kind)) return reply({ ok: true, reply: `${ai.reply}\n${(await runAction(ai.action.name, ai.action.args, { senderTab: sender.tab })).reply}` });
-    reply({ ok: true, reply: ai.reply, confirm: { name: ai.action.name, args: ai.action.args, text: ASK[kind] } });
-  })().catch(() => reply({ ok: false, reply: 'I lost my train of thought. Try me again in a minute.' }));
+  answerChat(String(msg.text || '').slice(0, 800), Array.isArray(msg.history) ? msg.history : [], sender.tab)
+    .then(reply, () => reply({ ok: false, reply: LOST }));
+  return true;
+});
+
+// ---- the floating Bodi's chat ----
+// One conversation that follows you from tab to tab until Chrome closes. An incognito tab gets no history and leaves none.
+const PET_KEEP = 16;
+let petBusy = false;
+const petChat = async () => ({ messages: [], confirm: null, ...(await sess.get('petChat')).petChat });
+async function petSay(role, content, confirm = null) {
+  const { messages } = await petChat();
+  const next = [...messages, { role, content: String(content || '') }].slice(-PET_KEEP);
+  await sess.set({ petChat: { messages: next, confirm } });
+  return next;
+}
+const petHandlers = {
+  'pet-state': async (msg, tab) => {
+    const st = await load(), now = Date.now();
+    const chat = tab.incognito ? { messages: [], confirm: null } : await petChat();
+    return { ok: true, snap: snapshot(st, now, await getToday(now)), messages: chat.messages, confirm: chat.confirm && { text: chat.confirm.text }, busy: petBusy };
+  },
+  'pet-ask': async (msg, tab) => {
+    const text = String(msg.text || '').trim().slice(0, 800);
+    if (!text || petBusy || tab.incognito) return { ok: false };
+    petBusy = true;
+    try {
+      const history = await petSay('user', text);
+      const r = await answerChat(text, history, tab).catch(() => ({ reply: LOST }));
+      await petSay('assistant', r.reply || LOST, r.confirm || null);
+      return { ok: true };
+    } finally { petBusy = false; }
+  },
+  'pet-confirm': async (msg, tab) => {
+    const { messages, confirm } = await petChat();
+    if (!confirm || petBusy) return { ok: false };
+    await sess.set({ petChat: { messages, confirm: null } });
+    petBusy = true;
+    try {
+      await petSay('assistant', (await confirmAction({ name: confirm.name, args: confirm.args, consent: msg.consent }, tab)).reply);
+      return { ok: true };
+    } finally { petBusy = false; }
+  },
+  'pet-hide': () => serial(async () => {
+    await store.set({ settings: { ...((await store.get('settings')).settings || {}), companion: false } });
+    return { ok: true };
+  }),
+};
+chrome.runtime.onMessage.addListener((msg, sender, reply) => {
+  if (!msg || !Object.hasOwn(petHandlers, msg.type) || !sender.tab) return;
+  petHandlers[msg.type](msg, sender.tab).then(reply, () => reply({ ok: false }));
   return true;
 });
 
@@ -1134,15 +1188,18 @@ async function runAction(name, rawArgs, ctx = {}) {
 }
 
 // A page asked (through chat) to run an action after the user said yes. We validate again: never trust the sender.
+async function confirmAction({ name, args, consent }, tab) {
+  if (consent === 'no') return { ok: true, reply: 'Ok. Left it alone.' };
+  const kind = KINDS[name];
+  if (!kind || !['once', 'always'].includes(consent)) return { ok: false, reply: 'I need a yes first.' };
+  try {
+    if (consent === 'always') await remember([kind]);
+    return await runAction(name, args, { senderTab: tab });
+  } catch { return { ok: false, reply: 'That did not work. Nothing was changed.' }; }
+}
 chrome.runtime.onMessage.addListener((msg, sender, reply) => {
   if (!msg || msg.type !== 'run-action') return;
-  (async () => {
-    if (msg.consent === 'no') return reply({ ok: true, reply: 'Ok. Left it alone.' });
-    const kind = KINDS[msg.name];
-    if (!kind || !['once', 'always'].includes(msg.consent)) return reply({ ok: false, reply: 'I need a yes first.' });
-    if (msg.consent === 'always') await remember([kind]);
-    reply(await runAction(msg.name, msg.args, { senderTab: sender.tab }));
-  })().catch(() => reply({ ok: false, reply: 'That did not work. Nothing was changed.' }));
+  confirmAction(msg, sender.tab).then(reply);
   return true;
 });
 
@@ -1331,6 +1388,8 @@ function snapshot(st, now, today) {
   return {
     asOf: now, host: t.host || '', cat: t.cat || '', off: !!t.off, idle: idleState !== 'active',
     lockedMs: L.locked, offMs: L.off, openMs: L.open, activeMs: L.active, tabMs: L.tab,
+    // How much of today's locked-in time was on task. Null before the first minute.
+    focusPercent: L.locked >= MIN ? Math.max(0, Math.round(100 * (1 - (day.offIn || 0) / L.locked))) : null,
     longestMs: day.longest || 0, drifts: day.drifts || 0, blocksDone: day.finished || 0,
     streak: streak(st.days, now),
     block: b ? { task: b.task, leftMs: b.paused ? b.remainingMs : Math.max(0, b.endsAt - now), paused: !!b.paused, mode: st.settings.mode, length: b.length, startedAt: b.startedAt, drifts: b.drifts || 0, offMs: b.offMs || 0 } : null,

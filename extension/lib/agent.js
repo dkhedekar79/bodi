@@ -6,7 +6,8 @@ export const MAX_TURNS = 30;
 const RESULT_MAX = 8000;
 // A stuck page must never freeze Bodi: every action gets a deadline, then the loop moves on.
 export const TOOL_TIMEOUT_MS = 30_000;
-const SLOW_TOOLS = { close_tabs: 50_000, research: 45_000 }; // close_tabs waits up to 45 s for the user's OK
+// close_tabs waits up to 45 s for the user's OK; new_document and type_text may write a whole page, line by line.
+const SLOW_TOOLS = { close_tabs: 50_000, research: 45_000, new_document: 75_000, type_text: 45_000 };
 const IMAGE_MAX_CHARS = 1_400_000; // base64; the server rejects larger screenshots
 
 function compact(result) {

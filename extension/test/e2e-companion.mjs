@@ -36,30 +36,65 @@ await sw.evaluate(async () => chrome.storage.local.set({ dev: { noWelcome: true 
 const ext = await ctx.newPage(); await ext.goto(`chrome-extension://${id}/popup/popup.html`);
 const send = (m) => ext.evaluate((m) => new Promise((r) => chrome.runtime.sendMessage(m, r)), m);
 const comp = (p) => p.locator('#bodi-companion-9e2');
-const inShadow = (p, fn, arg) => p.evaluate(([src, a]) => (0, eval)(`(${src})`)(document.getElementById('bodi-companion-9e2').shadowRoot, a), [fn.toString(), arg]);
+// His shadow root is closed to pages, so look at it from the extension's own world.
+const inShadow = async (p, fn, arg) => {
+  const cdp = await ctx.newCDPSession(p);
+  try {
+    let world;
+    cdp.on('Runtime.executionContextCreated', ({ context }) => { if (context.origin === `chrome-extension://${id}` && context.auxData?.type === 'isolated') world = context.id; });
+    await cdp.send('Runtime.enable');
+    for (let i = 0; i < 20 && !world; i++) await sleep(50);
+    const r = await cdp.send('Runtime.evaluate', { contextId: world, returnByValue: true, awaitPromise: true, userGesture: true, expression: `(${fn})(globalThis.__bodiPet.root, ${JSON.stringify(arg ?? null)})` });
+    if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text);
+    return r.result.value;
+  } finally { await cdp.detach().catch(() => {}); }
+};
 
 // 1. He's on the page
 const page = await ctx.newPage(); await page.goto(at('127.0.0.1', '/docs', 'Econ notes')); await page.bringToFront();
 await comp(page).waitFor({ state: 'attached', timeout: 8000 });
-assert.ok(await inShadow(page, (r) => !!r.querySelector('#sp img')), 'sprite image');
-ok('Bodi sits on the page');
+assert.ok(await inShadow(page, (r) => !!r.querySelector('#sp img').naturalWidth), 'mascot image');
+assert.equal(await page.evaluate(() => document.getElementById('bodi-companion-9e2').shadowRoot), null, 'the page cannot look inside');
+ok('Bodi sits on the page, closed to it');
 
-// 2. Hover shows today's numbers
-const box = await inShadow(page, (r) => { const b = r.getElementById('sp').getBoundingClientRect(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; });
-await page.mouse.move(box.x, box.y); await page.waitForTimeout(900);
-const card = await inShadow(page, (r) => r.getElementById('card') && r.getElementById('card').innerText);
-assert.match(card, /locked in/i); assert.match(card, /off task/i); assert.match(card, /on this tab/i); assert.match(card, /streak/i);
-assert.match(card, /\d+m \d\ds|\d+s/, 'times down to the second');
-await shot(page, 'comp-01-hover'); ok('hover shows locked in, off task, time on this tab, streak, to the second');
-await page.mouse.move(5, 5); await page.waitForTimeout(700);
+// 2. Hover shows today's numbers; clicking opens the chat; Esc closes it
+const where = (p, sel = '#sp') => inShadow(p, (r, sel) => { const b = r.querySelector(sel).getBoundingClientRect(); return { x: b.x + b.width / 2, y: b.y + b.height / 2, w: b.width }; }, sel);
+const box = await where(page);
+await page.mouse.move(box.x, box.y); await page.waitForTimeout(700);
+const card = await inShadow(page, (r) => (r.getElementById('card').hidden ? '' : r.getElementById('card').innerText));
+for (const label of [/today/i, /sessions/i, /streak/i, /focused/i, /Click to chat with Bodi/]) assert.match(card, label);
+await shot(page, 'comp-01-hover'); ok('hover shows today, sessions, streak and focused');
+await page.mouse.down(); await page.mouse.up(); await sleep(300);
+assert.equal(await inShadow(page, (r) => r.activeElement?.id), 'msg', 'the message box has the keyboard');
+await send({ type: 'start', task: 'econ notes', length: 25 });
+await page.keyboard.type('how long left'); await page.keyboard.press('Enter'); await sleep(1500);
+const chat = await inShadow(page, (r) => r.getElementById('pet-chat').innerText);
+assert.match(chat, /how long left/); assert.match(chat, /2[45] min/); assert.match(chat, /Focusing on econ notes/i); assert.doesNotMatch(chat, /working…/);
+await shot(page, 'comp-01b-chat'); ok('click opens the chat, and Bodi answers there');
+{ const p = await ctx.newPage(); await p.goto(at('127.0.0.1', '/second', 'Second tab')); await p.bringToFront(); await sleep(900);
+  const c = await where(p); await p.mouse.move(c.x, c.y); await sleep(500);
+  assert.match(await inShadow(p, (r) => r.querySelector('.live').innerText), /Focusing · econ notes[\s\S]*2[45]:\d\d/i); await shot(p, 'comp-01c-hover-timer');
+  await p.mouse.down(); await p.mouse.up(); await sleep(400);
+  assert.match(await inShadow(p, (r) => r.getElementById('list').innerText), /how long left/); ok('the timer and the conversation follow you to another tab'); await p.close(); }
+await page.bringToFront(); await where(page, '#msg').then((m) => page.mouse.click(m.x, m.y)); await page.keyboard.press('Escape'); await sleep(200);
+assert.equal(await inShadow(page, (r) => r.getElementById('pet-chat').hidden), true); ok('Esc closes the chat');
+await send({ type: 'end' }); await sleep(400);
+await page.mouse.move(5, 5); await page.waitForTimeout(400);
 
 // 3. Drag him; he stays put on the next page
 await page.mouse.move(box.x, box.y); await page.mouse.down(); await page.mouse.move(300, 200, { steps: 8 }); await page.mouse.up(); await sleep(400);
 const saved = await get('companionPos'); assert.ok(saved && saved.x < 0.4 && saved.y < 0.4, JSON.stringify(saved));
 const p2 = await ctx.newPage(); await p2.goto(at('127.0.0.1', '/other', 'Another page')); await p2.bringToFront(); await comp(p2).waitFor({ state: 'attached' }); await sleep(500);
-const b2 = await inShadow(p2, (r) => { const b = r.getElementById('sp').getBoundingClientRect(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; });
+const b2 = await where(p2);
 assert.ok(Math.abs(b2.x - 300) < 30 && Math.abs(b2.y - 200) < 30, JSON.stringify(b2));
-ok('drag Bodi anywhere, and he stays there on every page'); await p2.close();
+ok('drag Bodi anywhere, and he stays there on every page');
+await p2.mouse.click(b2.x, b2.y); await sleep(400); await shot(p2, 'comp-01d-top-left');
+const at2 = await inShadow(p2, (r) => { const b = r.getElementById('pet-chat').getBoundingClientRect(); return b.left >= 0 && b.top >= 0 && b.right <= innerWidth && b.bottom <= innerHeight; });
+assert.ok(at2, 'the chat opens towards the middle, fully on screen');
+const h = await where(p2, '#hide'); await p2.mouse.click(h.x, h.y); await sleep(700);
+assert.equal((await get('settings')).companion, false); assert.equal(await inShadow(p2, (r) => r.querySelector('.pet').hidden), true);
+await patch('settings', { companion: true }, true); await sleep(500); assert.equal(await inShadow(p2, (r) => r.querySelector('.pet').hidden), false);
+ok('Hide turns him off everywhere, Settings turns him back on'); await p2.close();
 
 // 4. Nothing due: he asks what needs to get done, then offers to set it up
 await patch('nudgeState', { lastAt: 0 });
@@ -87,7 +122,7 @@ await patch('track', { engagedAt: 0 }, true);
 await sw.evaluate(() => chrome.alarms.create('tick', { when: Date.now() + 200 })); await page.waitForTimeout(1500);
 const casual = await inShadow(page, (r) => r.getElementById('say') && r.getElementById('say').innerText);
 assert.match(casual, /econ essay on inflation/); ok('casual nudge with nothing due: "' + casual.split('\n')[0] + '"');
-await inShadow(page, (r) => r.querySelector('.x').click());
+await inShadow(page, (r) => r.querySelector('.say .x').click());
 const off = await ctx.newPage(); await off.goto(at('localhost', '/feed', 'Cat feed')); await off.bringToFront(); await comp(off).waitFor({ state: 'attached' });
 await patch('nudgeState', { lastAt: 0 });
 await patch('track', { tabSince: Date.now() - 4 * 60000, engagedAt: 0 }, true);
