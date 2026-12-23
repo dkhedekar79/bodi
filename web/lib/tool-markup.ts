@@ -26,3 +26,21 @@ export function toolMarkupToJson(text: string): string | null {
   }
   return actions.length ? JSON.stringify({ actions }) : null;
 }
+
+/**
+ * The first complete JSON object in a reply. Models sometimes carry on after it with stray words or a second
+ * answer ("{…}I set up a doc"); those claim things that haven't happened yet, so they are dropped.
+ */
+export function firstJsonObject(text: string): string | null {
+  const start = text.indexOf("{");
+  if (start < 0) return null;
+  let depth = 0, quoted = false;
+  for (let i = start; i < text.length; i++) {
+    const c = text[i];
+    if (quoted) { if (c === "\\") i++; else if (c === '"') quoted = false; }
+    else if (c === '"') quoted = true;
+    else if (c === "{") depth++;
+    else if (c === "}" && --depth === 0) return text.slice(start, i + 1);
+  }
+  return null;
+}

@@ -34,3 +34,13 @@ describe("tool-call markup", () => {
     expect(() => parseTurn('<invoke name="rm -rf"></invoke>', 6, [])).toThrow();
   });
 });
+
+describe("stray words around the JSON", () => {
+  it("runs the actions and drops what follows them", () => {
+    const doc = JSON.stringify({ actions: [{ name: "new_document", args: { kind: "doc", title: "Ambition in Macbeth", content: "## Intro\nA \"quote\" and a } brace." } }] });
+    const turn = parseTurn(`${doc}imuhamed\nI set up a Google Doc.`, 6, []);
+    expect(turn).toMatchObject({ done: false, actions: [{ name: "new_document", args: { title: "Ambition in Macbeth" } }] });
+    expect(parseTurn('```json\n{"reply":"Done."}\n```', 6, [])).toEqual({ done: true, reply: "Done." });
+    expect(() => parseTurn("I set up a Google Doc.", 6, [])).toThrow();
+  });
+});
