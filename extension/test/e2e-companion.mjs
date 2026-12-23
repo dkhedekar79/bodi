@@ -128,7 +128,7 @@ await patch('nudgeState', { lastAt: 0 });
 await patch('track', { tabSince: Date.now() - 4 * 60000, engagedAt: 0 }, true);
 await sw.evaluate(() => chrome.alarms.create('tick', { when: Date.now() + 200 })); await off.waitForTimeout(1500);
 const offSay = await inShadow(off, (r) => r.getElementById('say') && r.getElementById('say').innerText);
-assert.ok(offSay && /I'm in/.test(offSay) && /localhost|productive|meant|what/i.test(offSay), offSay);
+assert.ok(offSay && /I'm in/.test(offSay) && /localhost|productive|meant|what|nice break/i.test(offSay), offSay);
 ok('on a distracting site with no block: "' + offSay.split('\n')[0] + '"'); await shot(off, 'comp-04-offtask-nudge');
 await off.close();
 

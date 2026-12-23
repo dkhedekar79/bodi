@@ -68,7 +68,7 @@ export default function Chat({ live, draft = "" }: { live: Live; draft?: string 
         {(waiting || sending) && <span className="typing" aria-label="Bodi is working"><i /><i /><i /></span>}
       </div>
       {online && (!shown.length || draft) && <div className="chat-suggest">
-        {draft && <button type="submit" form="start-orbit">Start orbit</button>}
+        {draft && <button type="submit" form="start-orbit">See what Bodi can do for you</button>}
         {!shown.length && suggestions.map((s) => <button key={s} type="button" onClick={() => void send(s)}>{s}</button>)}
       </div>}
       {!online && <p className="chat-off"><Link className="link" href="/onboarding?step=chrome">Connect Chrome</Link></p>}

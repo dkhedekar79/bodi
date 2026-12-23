@@ -109,6 +109,7 @@
     return node;
   }
   const art = (name) => chrome.runtime.getURL(`bodi/mood/mood-${name}-256.webp`);
+  const STATE = { working: 'Focusing', distracted: 'Distracted', idle: 'Idle', away: 'Away' };
   const POSE = { hello: 'encourage', nudge: 'unimpressed', agreed: 'proud' };
 
   // ---- what's on screen ----
@@ -192,7 +193,7 @@
     live.hidden = !b;
     if (!b) return;
     const s = Math.ceil(leftMs() / 1000);
-    liveTask.textContent = `${b.paused ? 'Paused' : 'Focusing'} · ${b.task || 'Focus block'}`;
+    liveTask.textContent = `${b.paused ? 'Paused' : STATE[state.snap.state] || 'Focusing'} · ${b.task || 'Focus block'}`;
     liveTime.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
   }
   function renderCard() {
@@ -203,7 +204,7 @@
     blocks.textContent = String(s.blocksDone);
     streak.textContent = `${s.streak} d`;
     focus.textContent = s.focusPercent == null ? '–' : `${s.focusPercent}%`;
-    focusRow.title = "Share of today's locked-in time spent on task";
+    focusRow.title = "Share of today's locked-in time you were really working, not idle or distracted";
   }
   function messageRow({ role, content }) {
     const row = el('div', { className: role === 'user' ? 'message me' : 'message' });
@@ -285,7 +286,7 @@
   function endBubble() { clearTimeout(bubbleTimer); bubble?.remove(); bubble = null; pose = null; render(); }
   function say(m) {
     endBubble();
-    const act = (x) => { if (x.id !== 'dismiss') void request({ type: 'companion-action', id: x.id, task: x.task }); endBubble(); };
+    const act = (x) => { if (x.id !== 'dismiss') void request({ type: 'companion-action', id: x.id, task: x.task, key: x.key }); endBubble(); };
     const x = el('button', { type: 'button', className: 'x', textContent: '✕' });
     x.setAttribute('aria-label', 'Dismiss');
     x.addEventListener('click', endBubble);

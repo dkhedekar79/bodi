@@ -488,7 +488,7 @@
 .seg-pick label:has(input:not(:placeholder-shown)) input { width:24px; }
 .start-row .btn-main { min-height:46px; gap:16px; }
 .blocking-note { font-size:13px; color:#b6bdd9; }
-.bodi-plan-btn { background:#131637df; font-size:14px; min-height:38px; }
+.just-start { background:#131637df; font-size:14px; min-height:38px; }
 .queue-link,.systems { display:inline-flex; align-items:center; gap:9px; font-size:14px; font-weight:500; color:#e1e5ff; }
 .queue-link { max-width:90%; margin-top:22px; }
 .queue-link svg { flex:none; }
@@ -625,9 +625,42 @@
 @media(max-width:390px) {
   .app-nav a { font-size:10px; }
   .app-nav { padding-left:2px; }
-  .launch-form .bodi-plan-btn { font-size:13px; }
+  .launch-form .just-start { font-size:13px; }
 }
 @media(max-width:359px) {
   .app-nav a { font-size:9px; }
   .seg-pick button,.seg-pick label { padding-inline:6px; font-size:12px; }
+}
+
+/* Planner: the week ahead */
+.agenda { margin-bottom:26px; background:#0b1026d9; border:1px solid var(--line); border-radius:22px; backdrop-filter:blur(22px); }
+.agenda-day + .agenda-day { margin-top:20px; }
+.agenda-day h3 { font-size:14px; color:var(--mut); font-weight:500; margin:8px 0 4px; }
+.agenda-row { display:grid; grid-template-columns:76px minmax(0,1fr) auto auto; gap:12px; align-items:center; padding:11px 0; border-bottom:1px solid var(--line); }
+.agenda-row:last-child { border-bottom:0; }
+.agenda-time { font-size:14px; color:var(--mut); font-variant-numeric:tabular-nums; }
+.agenda-what { border-left:3px solid #7f88a8; padding-left:12px; min-width:0; }
+.agenda-what strong { display:block; font-weight:500; overflow-wrap:anywhere; }
+.agenda-what small,.cal-settings small { display:block; color:var(--mut); font-size:13px; margin-top:2px; }
+.agenda-what em { font-style:normal; color:var(--accent); }
+.agenda-row[data-kind=work] .agenda-what { border-color:var(--accent); }
+.agenda-row[data-kind=break] .agenda-what { border-color:var(--good); }
+.agenda select { min-height:36px; padding:0 10px; font:inherit; font-size:13px; color:inherit; background:#171932; border:1px solid var(--line2); border-radius:12px; }
+.agenda .btn-quiet { min-height:36px; font-size:13px; }
+.agenda > .link { margin-top:12px; }
+.cal-settings { margin-top:20px; border-top:1px solid var(--line); padding-top:14px; }
+.cal-settings summary { cursor:pointer; color:var(--mut); font-size:14px; }
+.cal-settings :is(li,label) { display:flex; justify-content:space-between; align-items:center; gap:16px; padding:11px 0; }
+.cal-settings input[type=checkbox] { width:18px; height:18px; flex:none; accent-color:var(--accent); }
+.connect-cal { display:grid; gap:16px; padding:8px 0; }
+.connect-pick { display:flex; flex-wrap:wrap; gap:10px; }
+.connect-cal form { display:grid; gap:14px; justify-items:start; }
+.connect-cal form .field { width:100%; }
+.connect-cal ol { list-style:decimal; padding-left:20px; display:grid; gap:7px; font-size:15px; }
+.plan-add .plan-when input { background:none; border:0; color:inherit; font:inherit; font-size:13px; color-scheme:dark; max-width:178px; }
+@media(max-width:760px) {
+  .agenda-row { grid-template-columns:62px minmax(0,1fr); }
+  .agenda-row > :is(select,.btn-quiet) { grid-column:2; justify-self:start; }
+  .plan-add { flex-wrap:wrap; }
+  .plan-add .task-input { flex-basis:100%; }
 }

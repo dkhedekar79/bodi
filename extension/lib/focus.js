@@ -114,7 +114,7 @@ export function nudgeGapMs(shownSoFar) { return [45, 120][shownSoFar - 1] * 1000
 export function takeReport(meter) {
   const out = {};
   for (const k of ['working', 'distracted', 'idle', 'away']) {
-    out[k] = Math.floor((meter[k] || 0) / 1000);
+    out[k] = Math.max(0, Math.floor((meter[k] || 0) / 1000));
     meter[k] = (meter[k] || 0) - out[k] * 1000;
   }
   return Object.values(out).some(Boolean) ? out : null;

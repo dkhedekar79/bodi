@@ -111,7 +111,7 @@ body[data-view=focus] .view,body[data-view=recap] .view{max-width:none}
 .idle-card{width:100%;max-width:560px;text-align:left}
 
 /* recap */
-.recap-num{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;width:100%;max-width:640px}
+.recap-num{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px;width:100%;max-width:720px}
 .recap-num .tile{background:rgba(22,27,39,.72);backdrop-filter:blur(14px);text-align:left}
 .recap-bodi{width:130px;height:130px}.recap-bodi img{width:100%;height:100%;object-fit:contain}
 .recap-h{font-size:clamp(40px,5vw,62px)}
@@ -208,3 +208,5 @@ body[data-view=focus] .view,body[data-view=recap] .view{max-width:none}
 .plan-card{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .plan-card b{font:400 24px/1.2 var(--serif)}
 .meters{display:grid;gap:12px;margin-top:14px}
+.focus-split{width:min(460px,100%);margin:18px auto 10px}
+.focus-split .cl{justify-content:center}

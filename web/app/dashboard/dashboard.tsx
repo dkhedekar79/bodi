@@ -11,8 +11,11 @@ import StartForm from "../start-form";
 export default function Dashboard() {
   const { me, live, offline, reload } = useLive(4000);
   const { plans } = usePlans(me?.id ?? "");
-  const selected = useSearchParams().get("plan");
-  const plan = plans.find(p => !p.done && p.id === selected);
+  const params = useSearchParams();
+  const plan = plans.find(p => !p.done && p.id === params.get("plan"));
+  // From a calendar event on the planner: fills the box in, nothing starts by itself.
+  const asked = params.get("task")?.trim().slice(0, 200);
+  const event = asked ? { task: asked, minutes: Math.min(90, Math.max(1, Math.round(Number(params.get("minutes"))) || 25)) } : undefined;
   const next = plans.find(p => !p.done);
   const router = useRouter();
   useEffect(() => { if (me && !me.onboarded) router.replace("/onboarding"); }, [me, router]);
@@ -27,7 +30,7 @@ export default function Dashboard() {
           <p className="eyebrow">{new Date().toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long"})}</p>
           <h1>{greeting()}{me.firstName ? <>, {me.firstName}</> : null}.</h1>
           {running ? <LiveSession live={live} /> : <>
-            <StartForm key={plan?.id} initial={plan} conns={live.connections} onStarted={async (task) => {
+            <StartForm key={plan?.id ?? asked} initial={plan ?? event} conns={live.connections} onStarted={async (task) => {
               await reload();
               router.push(plan && task === plan.task ? `/lockin?plan=${plan.id}` : "/lockin");
             }}/>

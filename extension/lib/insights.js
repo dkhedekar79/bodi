@@ -103,6 +103,7 @@ export function weekly({ activity = {}, stats = {}, recaps = [] } = {}, now = Da
 export function recapLine(r) {
   if (!r) return '';
   if (!r.completed) return r.focusMs >= 10 * MIN ? `${fmtMin(r.focusMs)} still counts. Pick it back up when you're ready.` : 'Ended early. No drama. Try a shorter one?';
+  if (!r.drifts && r.quality != null && r.quality < 60) return `No drifts, but only ${r.quality}% of it was real work. Try a shorter one next?`;
   if (!r.drifts) return 'Not one drift. That was a clean block.';
   if (r.drifts === 1) return 'One drift, and you came straight back. Proud of you.';
   return `${r.drifts} drifts, and you still finished. That's the whole game.`;

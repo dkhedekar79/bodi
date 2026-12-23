@@ -15,7 +15,7 @@ const clip = (s, n) => String(s || '').replace(/\s+/g, ' ').trim().slice(0, n);
 
 /**
  * host: { notify(title, message), focusStatus(), startFocus(task, minutes), startBreak(minutes), stopFocus(),
- *         closeTabs(tabs), addSteps(items), lists(), setLists({ block, allow }), settings(), setSettings(patch), badge() }
+ *         planner, closeTabs(tabs), addSteps(items), lists(), setLists({ block, allow }), settings(), setSettings(patch), badge() }
  */
 export function createCloud(host) {
   const pairing = () => get('pairing').then((p) => p || null);
@@ -162,6 +162,12 @@ export function createCloud(host) {
     return run;
   }
 
+  /** Titles only: is each one work, a meeting, a break or an activity? null when this browser isn't connected. */
+  async function askKinds(items) {
+    const p = await pairing();
+    return p ? (await api.kinds(p.token, items)).kinds : null;
+  }
+
   // ---------- yes or no before tabs close ----------
   // The question shows on every open page and as a notification. The first answer wins. Silence is "unanswered", never "no".
   let approval = null;
@@ -245,6 +251,7 @@ export function createCloud(host) {
       }
       return siteSettings();
     },
+    'cloud:planner': async (m, s) => { await trusted(s); return host.planner.handle(m.request); },
     'cloud:approval-get': async (m, s) => view(own(s) || (await fromSite(s))),
     'cloud:approval-answer': async (m) => answer(String(m.id || ''), m.approved === true),
   };
@@ -255,5 +262,5 @@ export function createCloud(host) {
     return true;
   });
 
-  return { pairing, event, tick, ask, reminder: (name) => fireReminder(name, host.notify) };
+  return { pairing, event, tick, ask, askKinds, reminder: (name) => fireReminder(name, host.notify) };
 }

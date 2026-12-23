@@ -1,7 +1,7 @@
 // Insights: the numbers, for people who like numbers. Today, 7 or 30 days. A weekly three-liner up top,
 // a shareable streak card, and your data to export or delete. Counted on this device; nothing is uploaded.
-import { $, S, esc, short, live, store, loadAll, download, toast, pro, PRO_CHIP, proLock } from '../state.js';
-import { dayKey, emptyDay, siteCategory } from '../../lib/core.js';
+import { $, S, esc, short, live, store, loadAll, download, toast, pro, PRO_CHIP, proLock, focusSplit } from '../state.js';
+import { dayKey, emptyDay, focusQuality, siteCategory } from '../../lib/core.js';
 import { weekly, lastDays, fmtMin } from '../../lib/insights.js';
 import { icon } from '../../shared/icons.js';
 import { fmtHMS } from '../../lib/focus.js';
@@ -13,17 +13,18 @@ const recat = (h, c) => (c && c !== 'other' ? c : S.siteCats[h] || siteCategory(
 
 function totals(days) {
   let open = 0, active = 0, locked = 0, off = 0, drifts = 0, blocks = 0, longest = 0;
-  const sites = {}, cats = {}, tasks = {}, hours = Array.from({ length: 24 }, () => ({ ms: 0, locked: 0, off: 0 }));
+  const focus = {}, sites = {}, cats = {}, tasks = {}, hours = Array.from({ length: 24 }, () => ({ ms: 0, locked: 0, off: 0 }));
   for (const d of days) {
     const a = S.activity[d], st = S.stats[d] || emptyDay();
     locked += st.locked || 0; off += st.off || 0; drifts += st.drifts || 0; blocks += st.finished || 0; longest = Math.max(longest, st.longest || 0);
+    for (const [k, ms] of Object.entries(st.focus || {})) focus[k] = (focus[k] || 0) + ms;
     if (!a) continue;
     for (const [h, v] of Object.entries(a.sites || {})) { const c = recat(h, v.cat); const e = sites[h] || (sites[h] = { ms: 0, active: 0, clicks: 0, cat: c }); e.ms += v.ms; e.active += v.active || 0; e.clicks += v.clicks || 0; open += v.ms; active += v.active || 0; cats[c] = (cats[c] || 0) + v.ms; }
     for (const [t, ms] of Object.entries(a.tasks || {})) tasks[t] = (tasks[t] || 0) + ms;
     for (const [h, v] of Object.entries(a.hours || {})) { const x = hours[+h]; x.ms += v.ms; x.locked += v.locked; x.off += v.off; }
   }
   if (range === 1) { const L = live(); if (L) { open = L.open; locked = L.locked; off = L.off; active = L.active; } }
-  return { open, active, locked, off, drifts, blocks, longest, sites, cats, tasks, hours };
+  return { open, active, locked, off, drifts, blocks, longest, focus, sites, cats, tasks, hours };
 }
 
 export async function render(root) {
@@ -40,6 +41,7 @@ export async function render(root) {
     </div>
     <div class="card"><div class="card-h"><span class="label">Your streak card</span><button class="btn sm" id="i-share">${icon('download', 14)}Download</button></div><canvas id="i-card" class="share-prev" width="1080" height="1350"></canvas></div>
   </div>
+  <div class="card" style="margin-bottom:16px"><div class="card-h"><span class="label">Inside your blocks</span><span class="hint">Idle means no typing, clicking or scrolling for 90 seconds</span></div><div id="i-focus"></div></div>
   <div class="card" style="margin-bottom:16px"><div class="card-h"><span class="label" id="i-hours-t">By the hour</span><div class="legend"><span><i class="lk"></i>locked in</span><span><i class="of"></i>off task</span><span><i class="ot"></i>other</span></div></div><div class="hours" id="i-hours"></div></div>
   <div class="card" id="i-trend-c" style="margin-bottom:16px"><div class="card-h"><span class="label">Day by day</span></div><div class="trend" id="i-trend"></div></div>
   <div class="grid g-main" style="margin-bottom:16px">
@@ -62,10 +64,11 @@ export async function render(root) {
 
 function paint() {
   const days = lastDays(range), t = totals(days);
-  const focus = t.open ? Math.max(0, Math.round((1 - t.off / t.open) * 100)) : 0;
+  const quality = focusQuality(t.focus);
   const tile = (k, v, s, c = '') => `<div class="tile ${c}"><span class="k">${k}</span><span class="v">${v}</span><span class="s">${s}</span></div>`;
   const T = range === 1 ? fmtHMS : short; // today runs to the second, live
-  $('i-tiles').innerHTML = tile('Locked in', T(t.locked), `${t.blocks} ${t.blocks === 1 ? 'block' : 'blocks'} finished`, 'accent') + tile('Off task', T(t.off), `${t.drifts} ${t.drifts === 1 ? 'drift' : 'drifts'}`) + tile('On the web', T(t.open), `${short(t.active)} really working`) + tile('Focus', `${focus}%`, t.longest ? `longest stretch ${short(t.longest)}` : 'of your time on task');
+  $('i-tiles').innerHTML = tile('Locked in', T(t.locked), `${t.blocks} ${t.blocks === 1 ? 'block' : 'blocks'} finished`, 'accent') + tile('Off task', T(t.off), `${t.drifts} ${t.drifts === 1 ? 'drift' : 'drifts'}`) + tile('On the web', T(t.open), `${short(t.active)} really working`) + tile('Focus quality', quality == null ? '–' : `${quality}%`, t.longest ? `longest stretch ${short(t.longest)}` : 'real work in your blocks');
+  $('i-focus').innerHTML = quality == null ? '<div class="empty">Run a block and I\'ll show how much of it was real work.</div>' : focusSplit(t.focus);
   $('i-hours-t').textContent = range === 1 ? 'By the hour, today' : `By the hour, last ${range} days`;
   const maxH = Math.max(1, ...t.hours.map((h) => h.ms));
   $('i-hours').innerHTML = t.hours.map((h, i) => `<div class="h" title="${i}:00 · ${short(h.ms)} (${short(h.locked)} locked in, ${short(h.off)} off task)"><div class="stack-b" style="height:${Math.round((h.ms / maxH) * 100)}%"><i class="lk" style="height:${h.ms ? (h.locked / h.ms) * 100 : 0}%"></i><i class="of" style="height:${h.ms ? (h.off / h.ms) * 100 : 0}%"></i><i class="ot" style="flex:1"></i></div><small>${i % 3 === 0 ? (i === 0 ? '12a' : i < 12 ? i + 'a' : i === 12 ? '12p' : i - 12 + 'p') : ''}</small></div>`).join('');

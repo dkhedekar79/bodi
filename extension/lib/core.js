@@ -151,6 +151,12 @@ export function minLeft(block, now = Date.now()) {
 
 export function msToMin(ms) { return Math.round((ms || 0) / 60000); }
 
+/** Share of measured focus time (ms per kind) that was real work, 0 to 100. null before the first minute. */
+export function focusQuality(focus) {
+  const total = ['working', 'distracted', 'idle', 'away'].reduce((n, k) => n + ((focus && focus[k]) || 0), 0);
+  return total >= 60000 ? Math.round((100 * (focus.working || 0)) / total) : null;
+}
+
 export function emptyDay() { return { locked: 0, off: 0, blocks: 0, finished: 0, drifts: 0, longest: 0 }; }
 
 // ---------- smart drift (Task 3) ----------

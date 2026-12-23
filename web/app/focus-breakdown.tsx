@@ -8,7 +8,7 @@ import { api } from "./lib-client";
 export const KINDS: { key: keyof Activity; label: string; hint: string }[] = [
   { key: "working", label: "Working", hint: "Typing, clicking, scrolling or reading" },
   { key: "distracted", label: "Distracted", hint: "Off-task pages" },
-  { key: "idle", label: "Idle", hint: "No activity for 90 seconds or more" },
+  { key: "idle", label: "Idle", hint: "No typing, clicking or scrolling for 90 seconds, unless an on-task video is playing" },
   { key: "away", label: "Away", hint: "Screen locked" },
 ];
 

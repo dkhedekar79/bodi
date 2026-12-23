@@ -55,6 +55,8 @@ function nextUp() {
   const n = nextSchedule(S.settings.schedules || []);
   const last = S.recaps[0];
   const rows = [];
+  const c = S.next;
+  if (c) rows.push(`<li class="item"><span class="ibtn" style="color:var(--cyan)">${icon('calendar')}</span><div class="grow"><b>${esc(c.title)}</b><small>${new Date(c.start).toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' })} · ${esc(c.calendar)}${c.kind === 'work' ? ' · focus mode' : ''}</small></div></li>`);
   if (n) rows.push(`<li class="item"><span class="ibtn" style="color:var(--cyan)">${icon('calendar')}</span><div class="grow"><b>${esc(n.s.task || 'Scheduled block')}</b><small>${new Date(n.at).toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' })} · ${n.s.length} min</small></div></li>`);
   if (last) rows.push(`<li class="item"><span class="ibtn" style="color:var(--mint)">${icon(last.completed ? 'check' : 'clock')}</span><div class="grow"><b>${esc(last.task)}</b><small>Last block · ${short(last.focusMs)} focused · ${last.drifts} ${last.drifts === 1 ? 'drift' : 'drifts'}</small></div><a class="btn sm ghost" href="#recap?id=${esc(last.id)}">Recap</a></li>`);
   if (!rows.length) return '<div class="empty">No scheduled blocks. <a href="#rules?tab=schedule">Schedule one</a> and it starts by itself.</div>';

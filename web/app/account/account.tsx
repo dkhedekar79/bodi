@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { AppShell, PageSkeleton } from "../app-shell";
-import { useLive } from "../app-client";
+import { askExtension, extensionVersion, useLive } from "../app-client";
 import { api, ApiError } from "../lib-client";
 import { planKey } from "../planner/plans";
 import Devices from "../devices/devices";
@@ -34,6 +34,7 @@ export default function Account() {
     try {
       await api("/api/me", { method: "DELETE", body: { confirm: "delete" } });
       try { localStorage.removeItem(planKey(owner)); } catch { /* Storage disabled */ }
+      if (extensionVersion()) await askExtension("planner", { request: { op: "forget" } }, 3000);
       location.replace("/");
     } catch (err) {
       setDelErr(err instanceof ApiError && err.status === 429 ? "Too many tries. Wait a little and try again." : "Couldn’t delete right now. Try again.");

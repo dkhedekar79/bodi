@@ -21,7 +21,8 @@
       const m = d.type === 'pair' ? { type: 'cloud:pair', code: String(d.code || '').slice(0, 64) }
         : d.type === 'poll' || d.type === 'sync_session' ? { type: 'cloud:poll' }
         : d.type === 'get_settings' ? { type: 'cloud:settings' }
-        : d.type === 'set_settings' ? { type: 'cloud:settings', settings: d.settings || {} } : null;
+        : d.type === 'set_settings' ? { type: 'cloud:settings', settings: d.settings || {} }
+        : d.type === 'planner' ? { type: 'cloud:planner', request: d.request || {} } : null;
       if (!m) return;
       const r = await send(m);
       window.postMessage({ source: 'bodi-extension', id: d.id, ok: !!(r && r.ok), data: r && r.data, error: r && r.ok ? undefined : (r && r.error) || 'Reload the page to reconnect Bodi.' }, location.origin);

@@ -67,7 +67,7 @@ function StatTiles({ stats }: { stats?: Stats }) {
     { label: "Sessions", value: stats ? String(stats.weekBlocks) : "–", note: "last 7 days" },
     { label: "Streak", value: stats ? `${stats.streakDays} day${stats.streakDays === 1 ? "" : "s"}` : "–", note: "in a row" },
     stats?.week.focusPercent != null
-      ? { label: "Focused", value: `${stats.week.focusPercent}%`, note: `${minutesLabel(stats.week.workingMinutes)} actually working` }
+      ? { label: "Focus quality", value: `${stats.week.focusPercent}%`, note: `${minutesLabel(stats.week.workingMinutes)} actually working` }
       : { label: "Focus score", value: stats?.focusScore != null ? `${stats.focusScore}%` : "–", note: "sessions with no drift" },
   ];
   return <div className="stats">{tiles.map((t) => <div className="stat" key={t.label}><span>{t.label}</span><strong>{t.value}</strong><small>{t.note}</small></div>)}</div>;
@@ -98,15 +98,15 @@ function WeekChart({ days }: { days: Stats["days"] }) {
             <div className="waypoint" data-active={!!d.minutes} style={{ bottom: `${100 * d.minutes / top}%` }} />
             {tip === i && (
               <div className={`chart-tip${i >= days.length - 2 ? " edge" : ""}`} style={{ left: "50%", bottom: `calc(${Math.max(3, (d.minutes / top) * 100)}% + 8px)` }}>
-                <b>{minutesLabel(d.minutes)}</b>{d.blocks} session{d.blocks === 1 ? "" : "s"} · {d.label}
+                <b>{minutesLabel(d.minutes)}</b>{d.blocks} session{d.blocks === 1 ? "" : "s"}{d.focusPercent != null && ` · ${d.focusPercent}% focused`} · {d.label}
               </div>
             )}
           </div>
         ))}
       </div>
       <div className="chart-x" aria-hidden="true">{days.map((d) => <span key={d.date}>{d.label}</span>)}</div>
-      <table className="sr-only"><caption>Focus minutes by day</caption><thead><tr><th>Day</th><th>Minutes</th><th>Sessions</th></tr></thead>
-        <tbody>{days.map((d) => <tr key={d.date}><td>{d.label}</td><td>{d.minutes}</td><td>{d.blocks}</td></tr>)}</tbody></table>
+      <table className="sr-only"><caption>Focus minutes by day</caption><thead><tr><th>Day</th><th>Minutes</th><th>Sessions</th><th>Focus quality</th></tr></thead>
+        <tbody>{days.map((d) => <tr key={d.date}><td>{d.label}</td><td>{d.minutes}</td><td>{d.blocks}</td><td>{d.focusPercent == null ? "Not measured" : `${d.focusPercent}%`}</td></tr>)}</tbody></table>
     </div>
   );
 }

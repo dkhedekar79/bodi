@@ -7,6 +7,7 @@ import Link from "next/link";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { type Me } from "./app-client";
 import BodiPet from "./bodi-pet";
+import { usePlanSync } from "./planner/plans";
 import "./app.css";
 
 const pages = [
@@ -15,6 +16,7 @@ const pages = [
 ] as const;
 
 export function AppShell({ me, active, children, wide }: { me: Me | null; active?: typeof pages[number][0]; children: ReactNode; wide?: boolean }) {
+  usePlanSync(me?.id);
   const [open, setOpen] = useState(false);
   const menu = useRef<HTMLDivElement>(null);
   useEffect(() => {

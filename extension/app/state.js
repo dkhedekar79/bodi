@@ -15,7 +15,7 @@ export const S = { snap: null, snapAt: 0, activity: {}, stats: {}, days: [], log
 
 export async function loadAll() {
   const r = await send({ type: 'snapshot', full: true });
-  if (r && r.ok) Object.assign(S, { snap: r.snap, snapAt: Date.now(), activity: r.activity || {}, stats: r.stats || {}, days: r.days || [], log: r.log || [] });
+  if (r && r.ok) Object.assign(S, { snap: r.snap, snapAt: Date.now(), activity: r.activity || {}, stats: r.stats || {}, days: r.days || [], log: r.log || [], next: r.next || null });
   const d = await store.get(['settings', 'recaps', 'memoryNotes', 'hiddenNotes', 'siteCats', 'onboarded', 'plan']);
   Object.assign(S, { settings: { ...DEFAULT_SETTINGS, ...(d.settings || {}) }, recaps: d.recaps || [], memoryNotes: d.memoryNotes || [], hiddenNotes: d.hiddenNotes || [], siteCats: d.siteCats || {}, onboarded: !!d.onboarded, plan: (d.plan && d.plan.plan) ? d.plan : DEFAULT_PLAN, ready: true });
 }
@@ -66,3 +66,10 @@ export const pro = () => isPro(S.plan);
 export const PRO_CHIP = '<span class="pro-chip">Pro</span>';
 // A locked card in Bodi's voice, with the way to Pro.
 export const proLock = (title, body) => `<div class="pro-lock"><span class="pro-chip">Pro</span><h3>${esc(title)}</h3><p>${esc(body)}</p><a class="btn sm pri" href="${UPGRADE_URL}" target="_blank" rel="noopener" data-upgrade>See Pro</a></div>`;
+
+// Where a block's time went: one bar and its key.
+const SPLIT = [['working', 'Working', '#8BE3F0'], ['distracted', 'Distracted', '#F0A59A'], ['idle', 'Idle', '#F4D58D'], ['away', 'Away', '#6F7687']];
+export function focusSplit(focus) {
+  const rows = SPLIT.map(([k, label, c]) => ({ label, c, ms: (focus && focus[k]) || 0 })).filter((x) => x.ms > 0), total = rows.reduce((n, x) => n + x.ms, 0) || 1;
+  return `<div class="catbar">${rows.map((x) => `<i style="width:${(x.ms / total) * 100}%;background:${x.c}"></i>`).join('')}</div><div class="cl">${rows.map((x) => `<span style="--c:${x.c}">${x.label} ${x.ms < 60000 ? `${Math.round(x.ms / 1000)}s` : short(x.ms)}</span>`).join('')}</div>`;
+}

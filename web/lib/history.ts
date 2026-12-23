@@ -20,7 +20,7 @@ export interface ActivitySummary { activity: Activity; focusPercent: number | nu
 export interface HistoryStats {
   weekMinutes: number; weekBlocks: number; totalMinutes: number; totalBlocks: number;
   streakDays: number; focusScore: number | null; completedRate: number | null;
-  days: { date: string; label: string; minutes: number; blocks: number }[];
+  days: { date: string; label: string; minutes: number; blocks: number; focusPercent: number | null }[];
   topTasks: { task: string; minutes: number }[];
   /** Measured working, distracted, idle and away time for today and the last 7 days. */
   today: ActivitySummary; week: ActivitySummary;
@@ -145,7 +145,8 @@ export function buildStats(blocks: FocusBlock[], now = Date.now(), tzOffsetMinut
     const ms = now - i * 86400_000;
     const k = keyOf(ms);
     const d = local(ms);
-    days.push({ date: k, label: i === 0 ? "Today" : ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][d.getUTCDay()], ...(byDay.get(k) ?? { minutes: 0, blocks: 0 }) });
+    days.push({ date: k, label: i === 0 ? "Today" : ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][d.getUTCDay()], ...(byDay.get(k) ?? { minutes: 0, blocks: 0 }),
+      focusPercent: summarize(blocks.filter((b) => keyOf(b.startedAt) === k)).focusPercent });
   }
   // Streak: consecutive days with focus, counting back from today (or yesterday if today has none yet).
   let streakDays = 0;

@@ -1,5 +1,5 @@
 // Recap: what just happened, in four numbers and one line from Bodi. Then the next move.
-import { $, S, esc, short, sprite, startBlock, send } from '../state.js';
+import { $, S, esc, short, sprite, startBlock, send, focusSplit } from '../state.js';
 import { recapLine } from '../../lib/insights.js';
 import { icon } from '../../shared/icons.js';
 import { track } from '../../lib/track.js';
@@ -15,7 +15,8 @@ export async function render(root, params) {
     <span class="eyebrow">${r.completed ? 'Block done' : 'Block ended'} · ${new Date(r.endedAt).toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' })}</span>
     <h1 class="recap-h">${r.completed ? 'Nice work.' : 'That still counts.'}</h1>
     <p class="focus-say" style="font-size:18px">${esc(r.task)}. ${esc(recapLine(r))}</p>
-    <div class="recap-num">${tile('Focused', short(r.focusMs))}${tile('Drifts', r.drifts)}${tile('Tabs closed', r.closed)}${tile('Streak', `${r.streak}d`)}</div>
+    <div class="recap-num">${tile('Focused', short(r.focusMs))}${r.quality != null ? tile('Focus quality', `${r.quality}%`) : ''}${tile('Drifts', r.drifts)}${tile('Tabs closed', r.closed)}${tile('Streak', `${r.streak}d`)}</div>
+    ${r.quality != null ? `<div class="focus-split">${focusSplit(r.focus)}</div>` : ''}
     <div class="row" style="justify-content:center;margin-top:8px">
       <button class="btn pri lg" id="r-again">${icon('play')}Another ${r.length} min</button>
       <button class="btn lg" id="r-break">${icon('clock')}Take 5</button>
