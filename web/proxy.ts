@@ -2,6 +2,8 @@ import { NextResponse, type NextRequest } from "next/server";
 
 // Cheap routing by cookie presence only. Every API call still checks the workspace for real,
 // and app pages send you to /onboarding if the cookie turns out to be stale.
+// Until launch the public site is only the waitlist: app pages send strangers to the landing page, and
+// /onboarding works for people who know it but is linked from nowhere public.
 export function proxy(req: NextRequest) {
   const known = req.cookies.has("bodi_auth");
   const home = req.nextUrl.pathname === "/";
@@ -12,7 +14,7 @@ export function proxy(req: NextRequest) {
     url.pathname = "/landing.html";
     return NextResponse.rewrite(url);
   }
-  url.pathname = known ? "/dashboard" : "/onboarding";
+  url.pathname = known ? "/dashboard" : "/";
   url.search = "";
   return NextResponse.redirect(url);
 }
