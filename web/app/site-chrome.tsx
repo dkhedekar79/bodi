@@ -1,0 +1,44 @@
+import { Brand } from "./brand";
+import Link from "next/link";
+import { HeaderAuth } from "./auth-links";
+
+export function Arrow({ direction = "up" }: { direction?: "up" | "down" | "left" | "right" }) {
+  return <span className={`arrow-icon arrow-${direction}`} aria-hidden="true" />;
+}
+
+export function Wordmark({ href = "/" }: { href?: string }) {
+  return (
+    <Link className="wordmark" href={href} aria-label="Bodi home">
+      <Brand />
+    </Link>
+  );
+}
+
+export function SiteHeader() {
+  return (
+    <header className="site-header">
+      <div className="site-width header-inner">
+        <Wordmark />
+        <nav className="site-nav" aria-label="Main navigation">
+          <Link href="/privacy">Privacy</Link>
+          <Link href="/terms">Terms</Link>
+        </nav>
+        <HeaderAuth />
+      </div>
+    </header>
+  );
+}
+
+export function SiteFooter() {
+  return (
+    <footer className="site-footer">
+      <div className="site-width footer-inner">
+        <Wordmark />
+        <nav aria-label="Footer navigation">
+          <Link href="/privacy">Privacy</Link>
+          <Link href="/terms">Terms</Link>
+        </nav>
+      </div>
+    </footer>
+  );
+}
