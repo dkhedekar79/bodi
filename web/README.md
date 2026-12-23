@@ -1,6 +1,6 @@
 # Bodi website and API
 
-Next.js 16 app: onboarding, a dashboard of every study session, the lock-in tab, progress, group challenges, and the API the Chrome extension pairs with. The marketing site and waitlist are separate, in `bodi-site/`. Bodi Vision and texting are not part of this build.
+Next.js 16 app: onboarding, a dashboard of every study session, the lock-in tab, progress, group challenges, and the API the Chrome extension pairs with. The landing page and waitlist are built into `bodi-site/`; `scripts/sync-landing.mjs` copies them to `public/`, and `/` shows them to anyone without a workspace. Bodi Vision and texting are not part of this build.
 
 ## Run it
 
@@ -26,7 +26,7 @@ Copy `.env.example` to `.env.local` for keys. Without any AI key, Bodi falls bac
 1. Create a database. Either run `supabase/schema.sql` in a Supabase project's SQL editor and set `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`, or run `psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f postgres/schema.sql` on PostgreSQL 13+ and set `DATABASE_URL`. Without one, serverless instances lose sessions.
 2. Host `web/` as a Next.js app (Vercel: set Root Directory to `web`). Set every variable server-side, never with `NEXT_PUBLIC_`.
 3. Point the extension at the site: see `extension/lib/config.js`.
-4. Check `GET /api/status`. It reports the database, the preferred AI provider and whether the last AI call worked.
+4. Check `GET /api/status`. It reports the database and what is wrong with it, if anything, the preferred AI provider and whether the last AI call worked.
 
 ### Enable ElevenLabs
 

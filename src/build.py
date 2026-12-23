@@ -214,3 +214,6 @@ print('built welcome.html')
 # ---- sitemap ----
 (ROOT / 'bodi-site' / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join('  <url><loc>%s%s</loc></url>\n' % (SITE_URL, u) for u in ['', 'waitlist.html', 'privacy.html']) + '</urlset>\n', encoding='utf-8')
 print('built sitemap.xml')
+
+# ---- the same pages on the app's own address: web/public/ ----
+subprocess.run(['node', str(ROOT / 'scripts' / 'sync-landing.mjs')], check=True)

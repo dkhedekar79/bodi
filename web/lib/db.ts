@@ -146,7 +146,8 @@ class SupaStore implements Store {
   }
   async lastAiHealth() {
     const r = await this.sb.from("ai_health").select("flow,result,received_at");
-    return r.error ? null : (r.data as { flow: string; result: string; received_at: string }[]);
+    if (r.error) throw Object.assign(new Error(r.error.message), { code: r.error.code });
+    return r.data as { flow: string; result: string; received_at: string }[];
   }
   async insertEvent(r: any) {
     const res = await this.sb.from("events").insert(r);

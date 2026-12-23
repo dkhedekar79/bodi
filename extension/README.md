@@ -85,7 +85,7 @@ Bodi counts time per site (names only, on your device, nothing while you're idle
 
 ## Connected to Bodi's website: the browser agent
 
-Run `web/` (see `web/README.md`), sign in there, open **Devices** for a one-time code, and enter the address and code under **Settings > Bodi's website**. `WEB_URL` in `lib/config.js` holds the address once the site is hosted. Connected, chat can use the whole browser: search, open and read pages, click, type, scroll, group and close tabs, and manage focus blocks. Without a connection, chat works as described above.
+Run `web/` (see `web/README.md`), sign in there, open **Devices** for a one-time code, and enter the address and code under **Settings > Bodi's website**. `WEB_URL` in `lib/config.js` is the address filled in by default. Connected, chat can use the whole browser: search, open and read pages, click, type, scroll, group and close tabs, and manage focus blocks. Without a connection, chat works as described above.
 
 - **You can watch him work.** A cyan cursor labelled Bodi glides to each thing he clicks, and what he types appears a letter at a time from left to right (`lib/typing.js`; long text speeds up to finish in about 8 seconds). Click on the page while he types and he stops.
 - **He asks before closing tabs.** A Yes/No card, 45 seconds, and no answer means nothing closes. Closed tabs can be undone.

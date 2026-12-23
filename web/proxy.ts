@@ -7,6 +7,11 @@ export function proxy(req: NextRequest) {
   const home = req.nextUrl.pathname === "/";
   if (known && !home) return NextResponse.next();
   const url = req.nextUrl.clone();
+  // The landing page: a copy of bodi-site/, made by scripts/sync-landing.mjs.
+  if (home && !known) {
+    url.pathname = "/landing.html";
+    return NextResponse.rewrite(url);
+  }
   url.pathname = known ? "/dashboard" : "/onboarding";
   url.search = "";
   return NextResponse.redirect(url);
