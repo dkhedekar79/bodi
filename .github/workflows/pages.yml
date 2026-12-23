@@ -49,3 +49,8 @@ jobs:
       - id: retry
         if: steps.deployment.outcome == 'failure'
         uses: actions/deploy-pages@v4
+      # Ask Bing and friends to look again. Never fails the deploy.
+      - name: Tell search engines
+        if: steps.deployment.outcome == 'success' || steps.retry.outcome == 'success'
+        continue-on-error: true
+        run: sleep 20 && node scripts/indexnow.mjs
