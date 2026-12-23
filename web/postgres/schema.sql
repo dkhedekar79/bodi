@@ -5,6 +5,15 @@
 -- with, so that user owns the tables:
 --   psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f web/postgres/schema.sql
 
+-- Stop before touching anything if this database already belongs to another app.
+do $$ begin
+  if to_regclass('public.users') is not null and not exists (
+    select 1 from information_schema.columns where table_schema = 'public' and table_name = 'users' and column_name = 'current_session_id'
+  ) then
+    raise exception 'This project already has a "users" table from another app. Nothing was changed. Create a new, empty project for Bodi and run this there.';
+  end if;
+end $$;
+
 create table if not exists sessions (
   id uuid primary key default gen_random_uuid(),
   web_token_hash text unique not null,

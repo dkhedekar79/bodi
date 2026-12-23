@@ -1,4 +1,13 @@
--- Bodi schema. Run in the Supabase SQL editor for new or existing Bodi databases.
+-- Bodi schema. Run in the SQL editor of a Supabase project used only for Bodi. Safe to rerun.
+-- Stop before touching anything if this database already belongs to another app.
+do $$ begin
+  if to_regclass('public.users') is not null and not exists (
+    select 1 from information_schema.columns where table_schema = 'public' and table_name = 'users' and column_name = 'current_session_id'
+  ) then
+    raise exception 'This project already has a "users" table from another app. Nothing was changed. Create a new, empty project for Bodi and run this there.';
+  end if;
+end $$;
+
 create extension if not exists pgcrypto;
 
 create table if not exists sessions (
@@ -93,11 +102,6 @@ create table if not exists users (
   current_session_id uuid references sessions(id) on delete set null,
   created_at timestamptz not null default now()
 );
--- Earlier drafts of this table had email and password columns.
-drop index if exists users_email;
-alter table users drop column if exists email;
-alter table users drop column if exists password_hash;
-alter table users alter column name drop not null;
 
 -- How the user wants Bodi to sound (Settings → Bodi's personality). Optional; Bodi's default voice when null.
 alter table users add column if not exists personality text check (personality is null or char_length(personality) between 1 and 300);
