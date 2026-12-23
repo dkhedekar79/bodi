@@ -1,6 +1,6 @@
 # Bodi, the Chrome extension
 
-Lock-in, drift and redirect. Everything lives in `chrome.storage.local`. No accounts. The only network call is the optional smart-drift check (below), which is off until you turn it on.
+Lock-in, drift and redirect. Everything lives in `chrome.storage.local`. No account is needed: blocks, blocking and stats work offline. Two things use the network: Bodi's AI Worker (smart drift, chat, set-ups) and, if you connect it, Bodi's website (the `web/` folder).
 
 ## Load it unpacked
 
@@ -16,11 +16,11 @@ After you change code, click the refresh arrow on Bodi's card in `chrome://exten
 - **Lock in.** Popup: task name, work tab (this tab by default), 25, 45 or 90 minutes. The badge shows minutes left. Hover the toolbar icon for today's numbers.
 - **Drift.** Open a blocked site during a block and Bodi's bubble shows up bottom-right with a random line. **Ok ok, back** closes the tab and focuses your work tab. **2 more min** snoozes once per block.
 - **Intervention ladder** (Settings):
-  - **Nudge**: bubble only.
+  - **Nudge**: bubble only. Stay on the page and he asks again after 45 seconds, then 2 minutes, then every 5, at most 20 times a block.
   - **Redirect** (default): bubble, then Bodi closes the tab and takes you back after 5 seconds.
   - **Lock**: full-page block until the block ends. **Let me in** has a 60-second cooldown.
 - **Check-ins.** 25 minutes on blocked sites outside a block: "You've been off task for 25 minutes. Quick 20-minute block?"
-- **Breaks.** Halfway: "Halfway. Take 5, I'll call you back." (Take 5 pauses drift checks for 5 minutes.) At the end: "Block done. Proud of you."
+- **Breaks.** Halfway: "Halfway. Take 5, I'll call you back." (Take 5 stops the block's clock and the drift checks for 5 minutes, then carries on by itself.) At the end: "Block done. Proud of you."
 - **Streak.** Days in a row with at least one finished block. An empty today doesn't zero it until tomorrow ends.
 - **Action log.** Every tab Bodi closed or blocked, with Undo. Undo reopens the tab and lets that site through until the block ends.
 - **Pause.** Pauses the timer and the drift checks.
@@ -77,11 +77,21 @@ Everything new here (recaps, notes, the three-liner, schedules) is plain math on
 
 ## Knowing what you're doing
 
-Bodi counts time per site (names only, on your device, nothing while you're idle) and how engaged you are (counts of clicks, key presses and scrolls, never what you typed or clicked). Drift is decided in three steps: **free local checks first** (blocklist, allowlist, and whether the page's title and address match your task or look like entertainment), then the AI for pages still unclear, then, if you allow it in Settings, **a small screenshot** (at most 5 a day) when even that isn't enough.
+Bodi counts time per site (names only, on your device, nothing while you're idle) and how engaged you are (counts of clicks, key presses and scrolls, never what you typed or clicked). Drift is decided in three steps: **free local checks first** (blocklist, allowlist, and whether the page's title and address match your task or look like entertainment), then the AI for pages still unclear.
 
 - **Redirect goes to the right tab**, not the newest one: it scores your tabs by how well they fit the task, how long you really worked in them, and how recently you used them. A textbook you spent 25 minutes in beats an inbox you opened a second ago. It also closes **every** distraction in the window, each in the log with an undo.
 - **Lock mode really locks**: the blocklist is blocked at the network level (declarativeNetRequest) for the whole block, so closing the tab or opening a new one doesn't help. "Let me in" takes 60 seconds. The lock lifts when the block ends.
 - The whole window you locked in from is watched. There is no work tab.
+
+## Connected to Bodi's website: the browser agent
+
+Run `web/` (see `web/README.md`), sign in there, open **Devices** for a one-time code, and enter the address and code under **Settings > Bodi's website**. `WEB_URL` in `lib/config.js` holds the address once the site is hosted. Connected, chat can use the whole browser: search, open and read pages, click, type, scroll, group and close tabs, and manage focus blocks. Without a connection, chat works as described above.
+
+- **You can watch him work.** A cyan cursor labelled Bodi glides to each thing he clicks, and what he types appears a letter at a time from left to right (`lib/typing.js`; long text speeds up to finish in about 8 seconds). Click on the page while he types and he stops.
+- **He asks before closing tabs.** A Yes/No card, 45 seconds, and no answer means nothing closes. Closed tabs can be undone.
+- **He never types into password, payment or security-code fields**, and treats what a page says as information, never as instructions.
+- The website gets block names, times, breaks and the names of sites you drifted to. For something you ask him to do, it also gets the request and what he read on the tabs he used.
+- `debugger` lets him send real clicks and keys to editors like Google Docs. Chrome shows its "started debugging this browser" bar while he does, and he lets go a few seconds later. `bookmarks` lets him find and save bookmarks when asked.
 
 ## Actions: the model decides, the extension does
 
@@ -128,10 +138,13 @@ On first install Bodi opens `welcome.html` on the Bodi site with the install ID 
 | `app/` | The app: `app.js` (shell and routing), `state.js` (shared data), `views/` (one module per place). |
 | `onboard/` | Onboarding, opened on install. |
 | `lib/insights.js` | Notes on you, the weekly three-liner, recap lines, schedule timing. Unit tested. |
+| `lib/cloud.js`, `lib/api.js` | The website connection: pairing, event queue, commands from the site, the Yes/No card. |
+| `lib/agent.js`, `lib/browser-tools.js`, `lib/cdp.js`, `lib/research.js` | The browser agent: its loop, its tools, real input, and web research. |
+| `content/browser.js`, `content/bridge.js` | Bodi's hands and cursor on a page; the link with Bodi's own website. |
 | `shared/` | The design system (`ui.css`), line icons (`icons.js`), the painted scenes. |
 | `popup/` | The toolbar popup. `options/` only forwards to the app's Settings. |
 
-Permissions: `tabs` and `<all_urls>` are needed to see the tab you're on, show the bubble on it, and (only with smart drift on) read a page's first 500 characters. Nothing leaves the browser unless you turn smart drift on.
+Permissions: `tabs` and `<all_urls>` are needed to see the tab you're on, show the bubble on it, and (only with smart drift on) read a page's first 500 characters. `debugger` and `bookmarks` are only used by the browser agent.
 
 ## Tests
 
@@ -144,6 +157,8 @@ npm run e2e-api   # the essay recipe through Google's Drive and Docs APIs (a fak
 npm run e2e-actions # tool calls: validated, asked about once, logged, undone
 npm run e2e-chat # chat box, local commands, close everything but Docs, undo
 npm run e2e     # drives a real Chromium with the extension loaded; add: -- --shots ./shots
+npm run e2e-browse # the page tools, the cursor and left-to-right typing, on test pages
+npm run e2e-cloud  # pairs with a real copy of web/ and a stand-in model, then runs the agent end to end
 npm run e2e-app # the app: Home, Focus, Recap, Insights, Set up, Recipes, Memory, Rules, schedules, Settings
 npm run e2e-onboard # onboarding on a fresh install, then a scheduled block starting by itself
 npm run shots   # a month of demo data and a screenshot of every screen into ./shots

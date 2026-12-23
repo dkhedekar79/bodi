@@ -11,7 +11,7 @@ export const viewport: Viewport = { themeColor: "#020610", width: "device-width"
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className="h-full antialiased">
+    <html lang="en" suppressHydrationWarning className="h-full antialiased">
       <body className="min-h-full">{children}</body>
     </html>
   );

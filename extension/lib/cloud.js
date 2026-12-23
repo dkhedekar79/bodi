@@ -1,0 +1,254 @@
+// The link to Bodi's backend: pairing, the event queue, the command queue, the browser agent and the yes/no before closing tabs.
+// The block and its timer live in background.js. This file only reports them, and asks background.js (through `host`) to change them.
+import { api, ApiError, webUrl, cleanUrl } from './api.js';
+import { runAgent } from './agent.js';
+import { makeTools, fireReminder } from './browser-tools.js';
+
+const store = chrome.storage.local;
+const get = async (k) => (await store.get(k))[k];
+const APPROVAL_SECONDS = 45;
+const CHAT_WINDOW_MS = 180000; // poll quickly for this long after the site asks
+const EVENT_MAX_AGE_MS = 23 * 3600000; // the server refuses events older than a day
+
+const retryable = (e) => e.status === 0 || e.status >= 500 || e.status === 429;
+const clip = (s, n) => String(s || '').replace(/\s+/g, ' ').trim().slice(0, n);
+
+/**
+ * host: { notify(title, message), focusStatus(), startFocus(task, minutes), startBreak(minutes), stopFocus(),
+ *         closeTabs(tabs), addSteps(items), lists(), setLists({ block, allow }), settings(), setSettings(patch), badge() }
+ */
+export function createCloud(host) {
+  const pairing = () => get('pairing').then((p) => p || null);
+
+  // ---------- pairing ----------
+  async function pair(code) {
+    const r = await api.pair(clip(code, 64));
+    await store.set({ pairing: { token: r.token, sessionId: r.sessionId, site: await webUrl(), pairedAt: Date.now() } });
+    await store.remove(['eventQueue', 'commandReceipts']);
+    await heartbeat();
+    const f = await host.focusStatus();
+    if (f.session) await event('session_started', { task: f.session.task, duration: Math.max(1, f.session.minutesLeft) });
+    watch();
+    return true;
+  }
+  async function unpair({ remote = true } = {}) {
+    const p = await pairing();
+    if (p && remote) await api.disconnect(p.token).catch(() => {});
+    await store.remove(['pairing', 'eventQueue', 'commandReceipts']);
+    return true;
+  }
+  // The site can revoke this browser at any time. A 401 means it did.
+  async function dropIfRevoked(e, token) {
+    if (!(e instanceof ApiError) || e.status !== 401 || (await pairing())?.token !== token) return;
+    await unpair({ remote: false });
+  }
+
+  // ---------- events: sent in order, kept while offline ----------
+  let sending = Promise.resolve();
+  function event(type, data = {}) {
+    const ev = { eventId: crypto.randomUUID(), type, data, occurredAt: new Date().toISOString() };
+    const run = sending.then(async () => {
+      if (!(await pairing())) return false;
+      await store.set({ eventQueue: [...((await get('eventQueue')) || []), ev].slice(-60) });
+      return flush();
+    });
+    sending = run.catch(() => {});
+    return run;
+  }
+  async function flush() {
+    const p = await pairing();
+    let queue = (await get('eventQueue')) || [];
+    if (!p) return false;
+    while (queue.length) {
+      if (Date.now() - Date.parse(queue[0].occurredAt) < EVENT_MAX_AGE_MS) {
+        try { await api.event(p.token, queue[0]); }
+        catch (e) {
+          await dropIfRevoked(e, p.token);
+          if (retryable(e) || e.status === 401) return false;
+        }
+      }
+      queue = queue.slice(1);
+      await store.set({ eventQueue: queue });
+    }
+    return true;
+  }
+  async function heartbeat() {
+    const p = await pairing();
+    if (!p) return;
+    try { await api.event(p.token, { eventId: crypto.randomUUID(), type: 'heartbeat', data: {}, occurredAt: new Date().toISOString() }); }
+    catch (e) { await dropIfRevoked(e, p.token); }
+  }
+  /** Every 30 seconds, from the alarm. */
+  async function tick() {
+    if (!(await pairing())) return;
+    await heartbeat();
+    const run = sending.then(flush);
+    sending = run.catch(() => {});
+    await run;
+    await poll();
+  }
+
+  // ---------- commands queued on the website ----------
+  let watchUntil = 0, watchTimer = null, polling = null;
+  function watch() {
+    watchUntil = Date.now() + CHAT_WINDOW_MS;
+    if (!watchTimer) next(2500);
+  }
+  function next(delay) {
+    watchTimer = setTimeout(async () => {
+      watchTimer = null;
+      if (Date.now() >= watchUntil || !(await pairing())) return;
+      next((await poll().catch(() => false)) ? 2500 : 10000);
+    }, delay);
+  }
+  function poll() {
+    if (!polling) polling = drain().finally(() => { polling = null; });
+    return polling;
+  }
+  async function drain() {
+    const p = await pairing();
+    if (!p) return false;
+    let commands;
+    try { commands = (await api.commands(p.token)).commands || []; }
+    catch (e) { await dropIfRevoked(e, p.token); return false; }
+    // Remember finished work until the server confirms it, so a restart never runs a command twice.
+    const receipts = (await get('commandReceipts')) || {};
+    for (const c of commands) {
+      if ((await pairing())?.token !== p.token) return false;
+      if ((c.status && c.status !== 'pending') || Date.parse(c.expiresAt) <= Date.now()) continue;
+      if (!receipts[c.id]) {
+        try { receipts[c.id] = { status: 'executed', report: await runCommand(c) }; }
+        catch (e) { receipts[c.id] = { status: 'failed', error: clip(e?.message || e, 200) }; }
+        await store.set({ commandReceipts: receipts });
+      }
+      const r = receipts[c.id];
+      try {
+        if (r.report) { await api.agentReply(p.token, r.report); delete r.report; await store.set({ commandReceipts: receipts }); }
+        await api.ack(p.token, c.id, r.status, r.error);
+      } catch { return false; } // only the report is retried, never the browser action
+      delete receipts[c.id];
+      await store.set({ commandReceipts: receipts });
+    }
+    return true;
+  }
+  async function runCommand(c) {
+    const d = c.payload || {};
+    if (c.type === 'setup_workspace') { await host.startFocus(d.task, d.duration); if (d.outline?.length) await host.addSteps(d.outline); }
+    else if (c.type === 'start_focus') await host.startFocus(d.task, d.duration);
+    else if (c.type === 'start_break') { if (!(await host.startBreak(d.duration ?? 5))) throw new Error('No block is running.'); }
+    else if (c.type === 'stop_focus') await host.stopFocus();
+    else if (c.type === 'agent_task') {
+      const r = await ask(d.text, { source: c.source || 'web', commandId: c.id });
+      host.notify('Bodi', r.reply.slice(0, 180));
+      return { reply: r.reply, goal: r.goal, steps: r.steps.length, engine: r.engine, commandId: c.id };
+    } else throw new Error('unsupported command');
+  }
+
+  // ---------- the agent: the server picks the next actions, this browser runs them ----------
+  let agentChain = Promise.resolve();
+  function ask(text, { source, commandId = null, conversation = [] }) {
+    const run = agentChain.then(async () => {
+      const p = await pairing();
+      if (!p) throw new Error('not paired');
+      const goal = clip(text, 1000);
+      if (!goal) throw new Error('empty request');
+      try {
+        const r = await runAgent(goal, { token: p.token, tools: makeTools({ ...host, confirm }), source, commandId, conversation, step: api.agentStep });
+        if (!commandId) await api.agentReply(p.token, { reply: r.reply, goal, steps: r.steps.length, engine: r.engine }).catch(() => {});
+        return { ...r, goal };
+      } catch (e) { await dropIfRevoked(e, p.token); throw e; }
+    });
+    agentChain = run.catch(() => {});
+    return run;
+  }
+
+  // ---------- yes or no before tabs close ----------
+  // The question shows on every open page and as a notification. The first answer wins. Silence is "unanswered", never "no".
+  let approval = null;
+  // Only Bodi's own site and extension pages see tab titles. Other pages see just the site names.
+  const view = (full) => approval && { id: approval.id, text: full ? approval.text : approval.publicText, expiresAt: approval.expiresAt };
+  async function broadcast() {
+    const site = await webUrl();
+    for (const t of await chrome.tabs.query({ url: ['http://*/*', 'https://*/*'] }).catch(() => [])) {
+      chrome.tabs.sendMessage(t.id, { type: 'cloud:approval', approval: view(!!site && cleanUrl(t.url) === site) }, { frameId: 0 }).catch(() => {});
+    }
+  }
+  function answer(id, yes) {
+    if (!approval || approval.id !== id) return false;
+    approval.finish(yes ? 'yes' : 'no');
+    return true;
+  }
+  function confirm(text, { publicText = text } = {}) {
+    approval?.finish('unanswered');
+    const id = 'bodi-approval-' + crypto.randomUUID();
+    return new Promise((resolve) => {
+      const finish = (result) => {
+        if (approval?.id !== id) return;
+        approval = null;
+        clearTimeout(timer); clearInterval(keepAlive);
+        chrome.notifications.clear(id).catch(() => {});
+        host.badge();
+        broadcast();
+        resolve(result);
+      };
+      const timer = setTimeout(() => finish('unanswered'), APPROVAL_SECONDS * 1000);
+      // Waiting makes no extension calls, and Chrome stops an idle worker after 30 seconds.
+      const keepAlive = setInterval(() => chrome.runtime.getPlatformInfo().catch(() => {}), 20000);
+      approval = { id, text, publicText, expiresAt: Date.now() + APPROVAL_SECONDS * 1000, finish };
+      chrome.action.setBadgeBackgroundColor({ color: '#F5B301' });
+      chrome.action.setBadgeText({ text: '?' });
+      broadcast();
+      chrome.notifications.create(id, {
+        type: 'basic', iconUrl: chrome.runtime.getURL('icons/icon128.png'), title: 'Bodi: close tabs?', message: text.slice(0, 300),
+        buttons: [{ title: 'Keep open' }, { title: 'Close tabs' }], requireInteraction: true,
+      }).catch(() => {});
+    });
+  }
+  chrome.notifications.onButtonClicked.addListener((id, i) => answer(id, i === 1));
+
+  // ---------- messages from Bodi's site, other pages and the extension's own pages ----------
+  const own = (s) => !!s.url && s.url.startsWith(chrome.runtime.getURL(''));
+  async function fromSite(s) { const site = await webUrl(); return !!site && s.frameId === 0 && cleanUrl(s.url) === site; }
+  const trusted = async (s) => { if (!own(s) && !(await fromSite(s))) throw new Error("Only Bodi's own site can do that."); };
+  const listText = (v) => v.split(/[\n,]/).map((x) => x.trim().toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/+$/, '')).filter((x) => /^[a-z0-9-]+(\.[a-z0-9-]+)+(\/\S*)?$/.test(x)).slice(0, 300);
+  async function siteSettings() {
+    const [s, l] = await Promise.all([host.settings(), host.lists()]);
+    return { smartAI: s.aiEnabled, petEnabled: s.companion !== false, alwaysAllow: l.allow, alwaysBlock: l.block };
+  }
+
+  const handlers = {
+    'cloud:pair': async (m, s) => { await trusted(s); return pair(m.code); },
+    'cloud:unpair': async (m, s) => { await trusted(s); return unpair(); },
+    'cloud:poll': async (m, s) => { await trusted(s); watch(); return poll(); },
+    'cloud:state': async (m, s) => { await trusted(s); return { paired: !!(await pairing()), site: await webUrl() }; },
+    'cloud:set-site': async (m, s) => {
+      if (!own(s)) throw new Error('Change this in Bodi settings.');
+      const url = cleanUrl(m.url);
+      if (m.url && !url) throw new Error('That needs to be an https address.');
+      if (url !== (await webUrl())) { await unpair(); await store.set({ webUrl: url }); }
+      return url;
+    },
+    'cloud:settings': async (m, s) => {
+      await trusted(s);
+      const v = m.settings;
+      if (v) {
+        await host.setSettings({ ...(typeof v.smartAI === 'boolean' && { aiEnabled: v.smartAI }), ...(typeof v.petEnabled === 'boolean' && { companion: v.petEnabled }) });
+        const l = await host.lists();
+        const allow = typeof v.allowText === 'string' ? listText(v.allowText) : l.allow;
+        const block = typeof v.blockText === 'string' ? listText(v.blockText) : l.block;
+        if (typeof v.allowText === 'string' || typeof v.blockText === 'string') await host.setLists({ allow, block: block.filter((x) => !allow.includes(x)) });
+      }
+      return siteSettings();
+    },
+    'cloud:approval-get': async (m, s) => view(own(s) || (await fromSite(s))),
+    'cloud:approval-answer': async (m) => answer(String(m.id || ''), m.approved === true),
+  };
+  chrome.runtime.onMessage.addListener((msg, sender, reply) => {
+    const h = msg && handlers[msg.type];
+    if (!h || sender.id !== chrome.runtime.id) return;
+    h(msg, sender).then((data) => reply({ ok: true, data }), (e) => reply({ ok: false, error: e?.message || String(e) }));
+    return true;
+  });
+
+  return { pairing, event, tick, ask, reminder: (name) => fireReminder(name, host.notify) };
+}

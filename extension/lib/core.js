@@ -20,7 +20,6 @@ export const DEFAULT_SETTINGS = {
   nudgeLevel: 'normal', // how often Bodi speaks up on his own when nothing is due: off, gentle, normal, pushy
   companion: true, // the floating Bodi on every page
   redirectClosesAll: true, // Redirect closes every distraction in the window, not just the one you opened
-  visionOn: false, // when a page is a toss-up, send a small screenshot (a few a day) instead of guessing
   chatActivity: true, // lets Bodi's chat know which sites you've spent time on today (site names only)
   shareUsage: true, // anonymous usage events. Never URLs or page text. Switch off in Settings.
   aiEnabled: false, // off until the user turns it on: it sends page text to Bodi's server

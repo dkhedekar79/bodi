@@ -48,8 +48,8 @@ async function saveQuota(q) {
 }
 
 // One page, once. Returns {ok, on_task, why} or {ok:false, code, line}.
-export async function classifyPage({ task, url, title, excerpt, image }) {
-  const r = await call('/classify', { task, url, title, excerpt, image });
+export async function classifyPage({ task, url, title, excerpt }) {
+  const r = await call('/classify', { task, url, title, excerpt });
   if (r.ok) await saveQuota(r.quota);
   return r;
 }

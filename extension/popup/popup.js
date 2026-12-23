@@ -41,15 +41,15 @@ function render() {
   if (b) {
     const msLeft = b.paused ? b.remainingMs : b.endsAt - now;
     $('left').textContent = fmt(msLeft);
-    $('what').textContent = b.paused ? `Paused. ${b.task}` : b.task;
+    const onBreak = now < (b.breakUntil || 0);
+    $('what').textContent = onBreak ? `Break. ${b.task}` : b.paused ? `Paused. ${b.task}` : b.task;
     const total = b.length * 60000;
     $('prog').style.strokeDashoffset = String(339.3 * (1 - Math.min(1, Math.max(0, msLeft / total))));
     $('of').textContent = `of ${b.length} min`;
     $('pause').innerHTML = b.paused ? `${icon('play', 14)}Resume` : `${icon('pause', 14)}Pause`;
-    $('state').textContent = b.paused ? 'Paused' : 'Locked in';
-    const onBreak = now < (b.breakUntil || 0);
+    $('state').textContent = onBreak ? 'On a break' : b.paused ? 'Paused' : 'Locked in';
     setFace(onBreak ? 'break' : 'block-running');
-    $('say').textContent = b.paused ? 'Paused. Say when.' : onBreak ? 'Break. I\'ll call you back.' : `${minLeft(b, now)} min left. I've got you.`;
+    $('say').textContent = onBreak ? 'Break. I\'ll call you back.' : b.paused ? 'Paused. Say when.' : `${minLeft(b, now)} min left. I've got you.`;
   } else {
     setFace([3, 7, 14, 30, 50, 100, 365].includes(st) ? 'streak' : 'idle');
     $('say').textContent = LINES.idle;

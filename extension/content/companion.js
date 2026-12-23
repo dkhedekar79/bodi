@@ -189,6 +189,7 @@
 
   chrome.runtime.onMessage.addListener((msg, _s, reply) => {
     if (!msg || msg.target !== 'companion') return;
+    if (!host) return reply({ ok: false });
     if (msg.type === 'say' || msg.type === 'ask') { if (host && host.style.display !== 'none') { say(msg); reply({ ok: true }); } else reply({ ok: false }); }
     else if (msg.type === 'hide') { host.style.display = 'none'; reply({ ok: true }); }
   });
@@ -206,7 +207,11 @@
   }, 8000);
 
   (async () => {
-    try { const d = await chrome.storage.local.get('companionPos'); if (d.companionPos) pos = d.companionPos; } catch (e) {}
+    try {
+      const d = await chrome.storage.local.get(['companionPos', 'webUrl']);
+      if (d.companionPos) pos = d.companionPos;
+      if (d.webUrl && d.webUrl === location.origin) return; // Bodi's own site has its own Bodi
+    } catch (e) {}
     if (document.readyState === 'loading') await new Promise((r) => addEventListener('DOMContentLoaded', r, { once: true }));
     build();
   })();

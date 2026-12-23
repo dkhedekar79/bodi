@@ -111,6 +111,16 @@ await sleep(3500);
 assert.equal(await bubble(d2).count(), 1);
 await shot(d2, '04-bubble-nudge');
 ok('nudge mode leaves the bubble up');
+const nudged = () => sw.evaluate(async () => { const [t] = await chrome.tabs.query({ active: true, lastFocusedWindow: true }); return (await chrome.storage.session.get('shown')).shown[t.id].n; });
+const driftsBefore = (await get('block')).drifts;
+await sw.evaluate(async () => { // 46 seconds later, still on the page
+  const [t] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
+  const { shown } = await chrome.storage.session.get('shown'); shown[t.id].at -= 46000; await chrome.storage.session.set({ shown });
+});
+for (let i = 0; i < 70 && (await nudged()) !== 2; i++) await sleep(500);
+assert.equal(await nudged(), 2); assert.equal(await bubble(d2).count(), 1);
+assert.equal((await get('block')).drifts, driftsBefore);
+ok('staying on the page brings a second nudge after 45 seconds, counted as one drift');
 await d2.evaluate(() => document.getElementById('bodi-root-7f3a').shadowRoot.querySelector('[data-id=snooze]').click());
 await sleep(600);
 block = await get('block');

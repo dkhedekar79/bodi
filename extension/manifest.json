@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Bodi",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Bodi keeps you locked in. He times your focus blocks and pulls you back when you drift. Got your back.",
   "icons": {
     "16": "icons/icon16.png",
@@ -46,7 +46,9 @@
     "sidePanel",
     "identity",
     "declarativeNetRequest",
-    "idle"
+    "idle",
+    "bookmarks",
+    "debugger"
   ],
   "oauth2": {
     "client_id": "YOUR_OAUTH_CLIENT_ID.apps.googleusercontent.com",
@@ -78,6 +80,7 @@
         "https://*/*"
       ],
       "js": [
+        "content/bridge.js",
         "content/companion.js"
       ],
       "run_at": "document_idle",

@@ -29,7 +29,16 @@ export async function render(root) {
   <section class="set-sec"><div><h2>Smart help</h2><p>AI that runs on Bodi's server, with a daily cap so it stays cheap and private.</p></div><div class="card">
     ${toggle('ai-on', 'Check pages I\'m unsure about', 'For a page on neither list, Bodi sends your task, the page address, its title and the first 500 characters to his server, once per page, to ask if it\'s on task. Never private windows, mail, banking or messaging.', !!s.aiEnabled)}
     <div class="meter"><span id="ai-usage">AI checks used today: 0 of 30</span><div class="bar"><i id="ai-bar"></i></div></div>
-    ${toggle('c-vision', 'Look at a small screenshot when a page is a toss-up', 'Only when the title and text can\'t tell. At most 5 a day, never kept.', !!s.visionOn)}
+  </div></section>
+  <section class="set-sec" id="web-sec"><div><h2>Bodi's website</h2><p>Connect it and I can use the whole browser for you, and keep your history and groups in one place.</p></div><div class="card">
+    <div id="w-off">
+      <div class="fl"><span>Website address</span><input id="w-url" class="field" type="url" inputmode="url" placeholder="https://" autocomplete="off" spellcheck="false"></div>
+      <div class="fl"><span>Pairing code</span><input id="w-code" class="field" type="text" maxlength="40" placeholder="From Devices on the website" autocomplete="off" spellcheck="false"></div>
+      <div class="row"><button id="w-connect" class="btn pri sm">Connect</button><a href="#" id="w-open" class="hint">Get a code</a></div>
+    </div>
+    <div id="w-on" class="row" hidden><div style="flex:1"><b>Connected</b><br><small class="hint" id="w-site"></small></div><button id="w-disconnect" class="btn sm">Disconnect</button></div>
+    <p class="hint" id="w-msg" role="status"></p>
+    <p class="hint">When connected, the site gets your block names, times, breaks and the names of sites you drifted to. When you ask me to do something in Chrome, it also gets your request and what I read on the tabs I use for it. I always ask before closing tabs.</p>
   </div></section>
   <section class="set-sec"><div><h2>Google</h2><p>So Set up can make your docs.</p></div><div class="card">
     <div class="row"><span style="color:var(--ink2)">${icon('google', 18)}</span><div class="grow" style="flex:1"><b>Google Drive</b><br><small class="hint" id="g-state">Checking…</small></div><button id="g-connect" class="btn sm">Connect</button></div>
@@ -44,12 +53,26 @@ export async function render(root) {
   </div></section>`;
   $('c-nudge').value = s.nudgeLevel || 'normal';
   const bindT = (id, k) => $(id).addEventListener('change', async () => { await saveSettings({ [k]: $(id).checked }); saved(); });
-  bindT('c-on', 'companion'); bindT('ai-on', 'aiEnabled'); bindT('c-vision', 'visionOn'); bindT('chat-act', 'chatActivity'); bindT('share', 'shareUsage');
+  bindT('c-on', 'companion'); bindT('ai-on', 'aiEnabled'); bindT('chat-act', 'chatActivity'); bindT('share', 'shareUsage');
   $('c-nudge').addEventListener('change', async () => { await saveSettings({ nudgeLevel: $('c-nudge').value }); saved(); });
   $('c-keys').addEventListener('click', (e) => { e.preventDefault(); chrome.tabs.create({ url: 'chrome://extensions/shortcuts' }); });
   const paintG = async () => { const on = await isConnected().catch(() => false); $('g-state').textContent = on ? 'Connected' : 'Not connected'; $('g-connect').textContent = on ? 'Reconnect' : 'Connect'; };
   paintG();
   $('g-connect').addEventListener('click', async () => { try { await getToken(true); track('google_connected'); toast('Google connected.'); } catch (e) { $('g-state').textContent = "Couldn't connect. Try again."; return; } paintG(); });
+  // Bodi's website: pairing with a one-time code
+  const ask = async (type, extra = {}) => { const r = await chrome.runtime.sendMessage({ type, ...extra }); if (!r || !r.ok) throw new Error((r && r.error) || 'That did not work. Try again.'); return r.data; };
+  const paintW = async () => {
+    const w = await ask('cloud:state').catch(() => ({ paired: false, site: '' }));
+    if (!$('w-on')) return;
+    $('w-off').hidden = w.paired; $('w-on').hidden = !w.paired; $('w-site').textContent = w.site;
+    if (!$('w-url').value) $('w-url').value = w.site;
+  };
+  paintW();
+  const w = (fn) => async (e) => { e.preventDefault(); $('w-msg').textContent = ''; try { await fn(); } catch (err) { $('w-msg').textContent = err.message; } paintW(); };
+  const setSite = async () => { const url = $('w-url').value.trim(); if (!url) throw new Error('Type the website address first.'); return ask('cloud:set-site', { url }); };
+  $('w-connect').addEventListener('click', w(async () => { if (!$('w-code').value.trim()) throw new Error('Type the pairing code from the website.'); await setSite(); await ask('cloud:pair', { code: $('w-code').value.trim() }); $('w-code').value = ''; toast('Connected.'); }));
+  $('w-open').addEventListener('click', w(async () => { chrome.tabs.create({ url: `${await setSite()}/onboarding?step=chrome` }); }));
+  $('w-disconnect').addEventListener('click', w(async () => { await ask('cloud:unpair'); toast('Disconnected.'); }));
   const paintUsage = async () => { const { aiQuota } = await store.get('aiQuota'); const q = aiQuota && aiQuota.day === dayKey(Date.now()) ? aiQuota : { used: 0, limit: 30 }; if (!$('ai-usage')) return; $('ai-usage').textContent = `AI checks used today: ${q.used} of ${q.limit}`; $('ai-bar').style.width = `${Math.min(100, (q.used / (q.limit || 1)) * 100)}%`; };
   // Today's allowances, from the Worker's last /usage answer.
   const paintPlan = async () => {

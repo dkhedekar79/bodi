@@ -105,3 +105,17 @@ export function casualLine(kind, ctx = {}, rnd = Math.random) {
 export function parseTaskList(text) {
   return String(text || '').split(/\n|;|(?:,\s+(?=[A-Za-z]))/).map((s) => s.replace(/^[-*\d.)\s]+/, '').trim()).filter((s) => s.length >= 3).slice(0, 12).map((s) => s.slice(0, 120));
 }
+
+// Nudges you ignore come back, further apart each time: 45 seconds, 2 minutes, then every 5. At most 20 in a block.
+export const MAX_NUDGES = 20;
+export function nudgeGapMs(shownSoFar) { return [45, 120][shownSoFar - 1] * 1000 || 300000; }
+
+// Where a block's time went, in whole seconds. Leaves the leftovers in the meter for next time.
+export function takeReport(meter) {
+  const out = {};
+  for (const k of ['working', 'distracted', 'idle', 'away']) {
+    out[k] = Math.floor((meter[k] || 0) / 1000);
+    meter[k] = (meter[k] || 0) - out[k] * 1000;
+  }
+  return Object.values(out).some(Boolean) ? out : null;
+}

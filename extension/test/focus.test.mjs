@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { tokens, relevance, localVerdict, pickReturnTab, blocklistToRules, fmtHMS, casualLine, parseTaskList, NUDGE_EVERY_MIN } from '../lib/focus.js';
+import { tokens, relevance, localVerdict, pickReturnTab, blocklistToRules, fmtHMS, casualLine, parseTaskList, NUDGE_EVERY_MIN, nudgeGapMs, takeReport } from '../lib/focus.js';
 import { matchBlocklist, DEFAULT_BLOCKLIST, urlKey } from '../lib/core.js';
 
 test('relevance: task words found in the title or address', () => {
@@ -40,4 +40,14 @@ test('durations to the second, and Bodi\'s casual lines', () => {
   for (const k of ['off', 'list', 'none']) for (let i = 0; i < 5; i++) assert.ok(!banned.test(casualLine(k, { site: 'YouTube', minutes: 12, task: 'the essay', left: 2 }, () => i / 5)));
   assert.deepEqual(parseTaskList('econ essay; calc problem set 4\n- email prof'), ['econ essay', 'calc problem set 4', 'email prof']);
   assert.ok(NUDGE_EVERY_MIN.pushy < NUDGE_EVERY_MIN.normal && NUDGE_EVERY_MIN.normal < NUDGE_EVERY_MIN.gentle);
+});
+
+test('nudges back off: 45 seconds, 2 minutes, then every 5', () => {
+  assert.deepEqual([1, 2, 3, 4, 12].map((n) => nudgeGapMs(n) / 1000), [45, 120, 300, 300, 300]);
+});
+test('a report takes whole seconds and keeps the rest for next time', () => {
+  const meter = { working: 61500, idle: 400 };
+  assert.deepEqual(takeReport(meter), { working: 61, distracted: 0, idle: 0, away: 0 });
+  assert.equal(meter.working, 500); assert.equal(meter.idle, 400);
+  assert.equal(takeReport(meter), null);
 });

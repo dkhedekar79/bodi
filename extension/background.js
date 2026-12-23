@@ -11,8 +11,9 @@ import { parseCommand, tabMatches, wantsDeep } from './lib/commands.js';
 import { track } from './lib/track.js';
 import { loadSetups, saveSetups, relevant, forWire, learn } from './lib/setups.js';
 import { dueSchedule } from './lib/insights.js';
-import { localVerdict, pickReturnTab, blocklistToRules, fmtHMS, casualLine, parseTaskList, NUDGE_EVERY_MIN, relevance } from './lib/focus.js';
-import { SITE_URL } from './lib/config.js';
+import { localVerdict, pickReturnTab, blocklistToRules, fmtHMS, casualLine, parseTaskList, NUDGE_EVERY_MIN, relevance, nudgeGapMs, MAX_NUDGES, takeReport } from './lib/focus.js';
+import { SITE_URL, WEB_URL } from './lib/config.js';
+import { createCloud } from './lib/cloud.js';
 import { effectiveSettings, isPro, getPlan, DEFAULT as DEFAULT_PLAN, UPGRADE_URL } from './lib/plan.js';
 import { validate, sanitize, KINDS, ASK, consented, remember } from './lib/actions.js';
 import { createDoc, createFile, fileUrlFor, trashDoc, batchUpdate, getDoc, docUrlFor, GoogleError } from './lib/google.js';
@@ -59,6 +60,39 @@ function serial(fn) {
 async function shown() { return (await sess.get('shown')).shown || {}; }
 async function setShown(s) { await sess.set({ shown: s }); }
 
+// ---------- Bodi's backend (lib/cloud.js) ----------
+// Everything it can ask this file to do. Each one goes through the queue like any other change.
+const change = (fn) => serial(async () => { const st = await load(); const now = Date.now(); account(st, now); const r = await fn(st, now); await commit(st); return r; });
+const cloud = createCloud({
+  notify: (title, message) => notify(title, message),
+  badge: () => load().then((st) => updateBadge(st)),
+  focusStatus: async () => {
+    const st = await load(); const b = st.block; const { today } = await store.get('today');
+    return {
+      session: b ? { task: b.task, status: b.paused ? 'break' : 'active', minutesLeft: minLeft(b, Date.now()) } : null,
+      todaysList: ((today && today.date === dayKey(Date.now()) && today.tasks) || []).map((t) => ({ text: t.text, done: t.done })),
+      alwaysBlock: st.settings.blocklist, alwaysAllow: st.settings.allowlist || DEFAULT_ALLOWLIST,
+    };
+  },
+  startFocus: (task, minutes) => change(async (st, now) => { if (st.block) await finishBlock(st, now, false); await startBlock(st, { task: clip(task, 200), length: minutes }, now); return true; }),
+  startBreak: (minutes) => change((st, now) => startBreak(st, minutes, now)),
+  stopFocus: () => change(async (st, now) => { if (!st.block) return false; await finishBlock(st, now, false); return true; }),
+  closeTabs: (tabs) => change(async (st, now) => {
+    const batch = newId();
+    for (const t of tabs) st.log.unshift({ id: newId(), ts: now, type: 'closed', cmd: true, batch, url: t.url, title: t.title || hostOf(t.url), host: hostOf(t.url), entry: hostOf(t.url), tabId: t.id, blockAt: st.block ? st.block.startedAt : 0 });
+    await chrome.tabs.remove(tabs.map((t) => t.id));
+  }),
+  addSteps: (items) => serial(async () => {
+    const t = await getToday();
+    for (const text of items) if (!t.tasks.some((x) => x.text.toLowerCase() === text.toLowerCase())) t.tasks.push({ id: newId(), text, done: false });
+    await saveToday({ ...t, asked: true });
+  }),
+  settings: async () => (await load()).settings,
+  setSettings: (patch) => serial(async () => store.set({ settings: { ...((await store.get('settings')).settings || {}), ...patch } })),
+  lists: async () => { const { settings: s } = await load(); return { block: s.blocklist, allow: s.allowlist || DEFAULT_ALLOWLIST }; },
+  setLists: ({ block, allow }) => serial(async () => store.set({ settings: { ...((await store.get('settings')).settings || {}), blocklist: block, allowlist: allow } })),
+});
+
 // ---------- badge and hover stats ----------
 function updateBadge(st, now = Date.now()) {
   const today = st.stats[dayKey(now)] || emptyDay();
@@ -83,7 +117,15 @@ function updateBadge(st, now = Date.now()) {
 // Attributes the time since the last event to whatever was true then.
 // Away detection: no activity is counted while the computer is idle or locked.
 let idleState = 'active';
-try { chrome.idle.setDetectionInterval(60); chrome.idle.onStateChanged.addListener((s) => { idleState = s; }); } catch (e) { /* idle API unavailable */ }
+try { chrome.idle.setDetectionInterval(60); chrome.idle.onStateChanged.addListener((s) => serial(async () => {
+  const st = await load(); const now = Date.now();
+  account(st, now);
+  // Chrome says "idle" a minute late, so the last minute it counted as work wasn't.
+  const m = st.block && st.block.meter;
+  if (s === 'idle' && idleState === 'active' && m) { const late = Math.min(m.working || 0, 60000); m.working -= late; m.idle = (m.idle || 0) + late; }
+  idleState = s;
+  await commit(st);
+})); } catch (e) { /* idle API unavailable */ }
 
 // Which tab is in front right now. Only the site's name is kept (never the full address), and it stays on this device.
 function setTrackTab(st, tab, now) {
@@ -138,7 +180,11 @@ function account(st, now) {
     const b = st.block;
     const running = b && !b.paused && now <= b.endsAt + 5000;
     const onBreak = b && now < (b.breakUntil || 0);
-    if (running && !onBreak) day.locked += dt;
+    if (running && !onBreak) {
+      day.locked += dt;
+      const kind = idleState === 'locked' ? 'away' : idleState === 'idle' ? 'idle' : t.off ? 'distracted' : 'working';
+      b.meter = b.meter || {}; b.meter[kind] = (b.meter[kind] || 0) + dt;
+    }
     if (t.host && idleState === 'active') {
       addActivity(st.activity, dayKey(now), t.host, t.cat, dt, running && !onBreak ? b.task : null);
       // "Engaged" means you clicked, typed or scrolled in the last 20 seconds, or the tab is playing sound.
@@ -248,11 +294,20 @@ async function intervene(st, tab, now, force = false) {
   const host = hostOf(tab.url);
   const entry = entryFor(st, tab);
   if ((b.unlocked || []).includes(entry)) return;
-  if (!force && seen[tab.id] && seen[tab.id].url === tab.url) return;
+  const nudging = st.settings.mode === 'nudge';
+  const before = seen[tab.id] && seen[tab.id].url === tab.url ? seen[tab.id] : null;
+  const again = !!(before && nudging && !before.acted && now - before.at >= nudgeGapMs(before.n || 1));
+  if (!force && before && !again) return;
+  if (nudging && (b.nudges || 0) >= MAX_NUDGES) return;
+  if (nudging) b.nudges = (b.nudges || 0) + 1;
 
-  seen[tab.id] = { url: tab.url, at: now, kind: st.settings.mode === 'lock' ? 'lock' : 'drift' };
-  (st.stats[dayKey(now)] || (st.stats[dayKey(now)] = emptyDay())).drifts = ((st.stats[dayKey(now)] || {}).drifts || 0) + 1;
-  b.drifts = (b.drifts || 0) + 1;
+  seen[tab.id] = { url: tab.url, at: now, kind: st.settings.mode === 'lock' ? 'lock' : 'drift', n: again ? (before.n || 1) + 1 : 1 };
+  if (!again) { // the same visit nudged twice is still one drift
+    const day = st.stats[dayKey(now)] || (st.stats[dayKey(now)] = emptyDay());
+    day.drifts = (day.drifts || 0) + 1;
+    b.drifts = (b.drifts || 0) + 1;
+    cloud.event('browser_distraction', { domain: hostOf(tab.url).replace(/^www\./, '') }); // the site's name, never the page
+  }
   await setShown(seen);
 
   const site = siteName(tab.url);
@@ -328,15 +383,7 @@ async function askAi(tabId, key) {
     const [r] = await chrome.scripting.executeScript({ target: { tabId }, func: () => (document.body ? document.body.innerText : '').replace(/\s+/g, ' ').trim().slice(0, 500) });
     excerpt = (r && r.result) || '';
   } catch (e) { /* page won't let us read it: title and URL are still enough */ }
-  let r = await classifyPage({ task: pre.task, url: key, title: pre.title, excerpt });
-  if (r.ok && r.unsure) {
-    // Text wasn't enough. If the user allowed it, take one small screenshot of this tab and look again.
-    const { settings: cfg } = await store.get('settings');
-    if (cfg && cfg.visionOn) {
-      const image = await grabShot(tabId);
-      if (image) { const r2 = await classifyPage({ task: pre.task, url: key, title: pre.title, excerpt, image }); if (r2.ok) r = r2; }
-    }
-  }
+  const r = await classifyPage({ task: pre.task, url: key, title: pre.title, excerpt });
 
   await serial(async () => {
     const now = Date.now();
@@ -395,22 +442,54 @@ async function closeAndReturn(st, tabId, now) {
 }
 
 // ---------- blocks ----------
-async function pauseBlock(st, now) {
+async function pauseBlock(st, now, quiet = false) {
   const b = st.block;
   if (!b || b.paused) return false;
   b.paused = true; b.remainingMs = Math.max(0, b.endsAt - now); b.pausedAt = now;
   clearBlockAlarms();
   for (const id of Object.keys(await shown())) hideOnTab(+id);
   await setShown({});
+  reportTime(b, now);
+  if (!quiet) cloud.event('break_started', { duration: 30 }); // the backend has no pause, so it sees an open-ended break
   return true;
 }
 
-function resumeBlock(st, now) {
+// A break stops the block's clock. It starts again by itself when the break is over.
+async function startBreak(st, minutes, now) {
+  const b = st.block;
+  if (!b) return false;
+  const mins = Math.min(30, Math.max(1, Math.round(minutes) || 5));
+  if (!b.paused) await pauseBlock(st, now, true);
+  b.breakUntil = now + mins * MIN;
+  chrome.alarms.create('breakEnd', { when: b.breakUntil });
+  cloud.event('break_started', { duration: mins });
+  return true;
+}
+async function endBreakIfDue(st, now) {
+  const b = st.block;
+  if (!b || !b.paused || !b.breakUntil || now < b.breakUntil) return false;
+  await resumeBlock(st, now);
+  notify('Bodi', LINES.back, 'idle');
+  return true;
+}
+
+// Sends the seconds spent working, distracted, idle and away since the last report.
+function reportTime(b, now) {
+  const r = b.meter && takeReport(b.meter);
+  b.reportedAt = now;
+  if (r) cloud.event('activity', r);
+}
+
+async function resumeBlock(st, now) {
   const b = st.block;
   if (!b || !b.paused) return false;
   const shift = now - b.pausedAt;
   b.endsAt += shift; b.halfAt += shift; b.paused = false; delete b.remainingMs; delete b.pausedAt;
+  b.breakUntil = 0;
+  chrome.alarms.clear('breakEnd');
   scheduleBlockAlarms(b);
+  if (st.settings.mode === 'lock') await installLock(st, b); // the lock page shows when the block ends, and that just moved
+  cloud.event('session_started', { task: clip(b.task, 200), duration: Math.min(90, Math.max(1, minLeft(b, now))) });
   return true;
 }
 
@@ -463,6 +542,7 @@ async function startBlock(st, { task, length, windowId }, now) {
   if (st.settings.mode === 'lock') await installLock(st, st.block);
   const day = st.stats[dayKey(now)] || (st.stats[dayKey(now)] = emptyDay());
   day.blocks += 1;
+  cloud.event('session_started', { task: clip(st.block.task, 200), duration: Math.min(90, len) });
   track('lock_in_start', { length: len });
   track('action_run', { tool: 'start_block', success: true });
 }
@@ -484,6 +564,8 @@ async function finishBlock(st, now, completed) {
   }
   if (completed) track('block_complete', { length: b.length, minutes_off: msToMin(b.offMs || 0) });
   else track('block_abandon', { minutes_done: msToMin(Math.max(0, now - b.startedAt)), length: b.length });
+  reportTime(b, now);
+  cloud.event(completed ? 'session_completed' : 'session_stopped', {});
   await saveRecap(st, b, now, completed);
   st.block = null;
   st.track.offOutside = 0;
@@ -524,7 +606,9 @@ async function saveRecap(st, b, now, completed) {
 async function tick(now = Date.now()) {
   const st = await load();
   account(st, now);
+  await endBreakIfDue(st, now);
   const b = st.block;
+  if (b && !b.paused && now - (b.reportedAt || b.startedAt) >= MIN) reportTime(b, now);
   if (b && !b.paused && now >= b.endsAt) {
     await finishBlock(st, now, true);
   } else if (b && !b.paused && !b.halfShown && now >= b.halfAt) {
@@ -601,12 +685,14 @@ chrome.windows.onFocusChanged.addListener(() => serial(() => onTabEvent(null)));
 
 chrome.alarms.onAlarm.addListener((a) => serial(async () => {
   const now = Date.now();
+  if (a.name === 'tick') cloud.tick().catch((e) => console.warn('[bodi] backend', e));
   if (a.name === 'tick' || a.name === 'end' || a.name === 'half') return tick(now);
+  if (a.name.startsWith('bodi-remind-')) return cloud.reminder(a.name);
   if (a.name === 'plan') return refreshUsage().catch(() => {});
   if (a.name === 'snoozeEnd' || a.name === 'breakEnd') {
-    if (a.name === 'breakEnd') notify('Bodi', LINES.back, 'idle');
     const st = await load();
     account(st, now);
+    if (a.name === 'breakEnd') await endBreakIfDue(st, now);
     const tab = await activeTab();
     setTrackTab(st, tab, now);
     if (tab && st.block) await intervene(st, tab, now, true);
@@ -621,6 +707,8 @@ function boot() {
   chrome.alarms.create('plan', { periodInMinutes: 360 }); // trials end and upgrades land without a restart
   installId(); // make the anonymous install ID now, once
   refreshUsage().catch(() => {});
+  // Pages read the backend's address from storage, to know Bodi's own site when they see it.
+  if (WEB_URL) store.get('webUrl').then((d) => { if (!d.webUrl) store.set({ webUrl: WEB_URL }); });
   return serial(async () => {
     const st = await load();
     if (st.block && !st.block.paused) scheduleBlockAlarms(st.block);
@@ -647,7 +735,7 @@ boot();
 
 // ---------- messages from the popup and from pages ----------
 chrome.runtime.onMessage.addListener((msg, sender, reply) => {
-  if (!msg || !msg.type || OWN_LISTENER.has(msg.type)) return; // these have their own listeners below
+  if (!msg || !msg.type || OWN_LISTENER.has(msg.type) || msg.type.startsWith('cloud:')) return; // these have their own listeners below
   serial(async () => {
     const now = Date.now();
     const st = await load();
@@ -664,7 +752,7 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
         await pauseBlock(st, now);
         break;
       case 'resume':
-        resumeBlock(st, now);
+        await resumeBlock(st, now);
         break;
       case 'open-chat':
         await openChat();
@@ -737,10 +825,7 @@ async function bubbleAction(st, id, tabId, now, auto) {
       break;
     }
     case 'break':
-      if (b) {
-        b.breakUntil = now + st.settings.breakMinutes * MIN;
-        chrome.alarms.create('breakEnd', { when: b.breakUntil });
-      }
+      await startBreak(st, st.settings.breakMinutes, now);
       break;
     case 'start20': {
       if (b) break;
@@ -831,7 +916,7 @@ async function localCommand(text, senderTab) {
       break;
     case 'resume':
       reply = !b ? 'No block running.' : !b.paused ? `Already going. ${minLeft(b, now)} ${plural(minLeft(b, now))} left.`
-        : (resumeBlock(st, now), `Back at it. ${minLeft(b, now)} ${plural(minLeft(b, now))} left.`);
+        : (await resumeBlock(st, now), `Back at it. ${minLeft(b, now)} ${plural(minLeft(b, now))} left.`);
       break;
     case 'close_but':
       reply = await closeAllBut(st, cmd.arg, senderTab, now);
@@ -912,6 +997,13 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
     const local = await serial(() => localCommand(text, sender.tab));
     track('chat_sent', { local: !!local, deep: wantsDeep(text), command: local ? (parseCommand(text) || {}).type : undefined });
     if (local) return reply(local);
+    // Connected to Bodi's website: the agent can use the whole browser. If it can't be reached, the simpler chat below answers.
+    if (await cloud.pairing()) {
+      try {
+        const conversation = (Array.isArray(msg.history) ? msg.history : []).slice(-9, -1).map((m) => ({ from: m.role === 'user' ? 'them' : 'bodi', text: String(m.content || '') }));
+        return reply({ ok: true, reply: (await cloud.ask(text, { source: 'popup', conversation })).reply, engine: 'agent' });
+      } catch (e) { console.warn('[bodi] agent', e); }
+    }
     const ai = await chatAi({ ...msg, text }, sender.tab);
     if (!ai.action) return reply(ai);
     // The model picked a tool. We check it, then ask first the first time. The model runs nothing.
@@ -1209,28 +1301,6 @@ function googleMessage(e) {
     google_forbidden: "Google said no to making the doc. Check that you're signed in and that Bodi is allowed in your Google account.",
     google_busy: 'Google is busy right now. Try again in a minute.',
   })[c] || "I couldn't make the doc just now. Your tabs are set up.";
-}
-
-// A small, low-quality picture of the visible tab. Sent only when a page is a real toss-up, a few times a day at most,
-// and never kept. The Worker discards it after the answer.
-async function grabShot(tabId) {
-  try {
-    const tab = await chrome.tabs.get(tabId);
-    if (!tab.active || tab.incognito) return '';
-    const full = await chrome.tabs.captureVisibleTab(tab.windowId, { format: 'jpeg', quality: 50 });
-    const bmp = await createImageBitmap(await (await fetch(full)).blob());
-    for (const [w, q] of [[768, 0.5], [512, 0.4], [384, 0.35]]) {
-      const width = Math.min(w, bmp.width), height = Math.round((bmp.height * width) / bmp.width);
-      const c = new OffscreenCanvas(width, height);
-      c.getContext('2d').drawImage(bmp, 0, 0, width, height);
-      const buf = new Uint8Array(await (await c.convertToBlob({ type: 'image/jpeg', quality: q })).arrayBuffer());
-      let bin = '';
-      for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode.apply(null, buf.subarray(i, i + 0x8000));
-      const url = 'data:image/jpeg;base64,' + btoa(bin);
-      if (url.length <= 250000) return url;
-    }
-  } catch (e) { /* no permission or page can't be captured: fall back to text */ }
-  return '';
 }
 
 // ---------- the companion: Bodi on your screen ----------

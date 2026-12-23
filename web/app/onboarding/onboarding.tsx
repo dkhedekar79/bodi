@@ -259,9 +259,9 @@ function ChromeStep({ conns, done, onNext, onSkip }: { conns: Conns | null; done
           </ol>
           <div className="onb-status"><span className="spin" aria-hidden="true" />Looking for the extension in this browser…</div>
           <details>
-            <summary className="link" style={{ textDecoration: "none", fontSize: 14 }}>Installed it in a different browser profile? Pair with a code</summary>
+            <summary className="link" style={{ textDecoration: "none", fontSize: 14 }}>Installed it, but this page doesn’t see it? Pair with a code</summary>
             <div style={{ display: "grid", gap: 10, marginTop: 12 }}>
-              <p style={{ fontSize: 14, color: "var(--ink2)" }}>Click the Bodi icon in that browser, choose <em>Pair with a code</em> and paste this. It works once and lasts five minutes.</p>
+              <p style={{ fontSize: 14, color: "var(--ink2)" }}>In Bodi’s Settings, find <strong>Bodi’s website</strong>, then enter this site’s address and the code below. The code works once and lasts five minutes.</p>
               <div className="code-box">
                 {code && !expired ? <code>{code.pairingCode}</code> : <span style={{ color: "var(--mut)", fontSize: 14 }}>No code yet</span>}
                 {code && !expired

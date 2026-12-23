@@ -2,7 +2,7 @@
   "name": "bodi-extension",
   "private": true,
   "type": "module",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "scripts": {
     "test": "node --test test/core.test.mjs test/focus.test.mjs test/setups.test.mjs test/insights.test.mjs test/plan.test.mjs",
     "e2e": "node test/e2e.mjs",
@@ -18,6 +18,8 @@
     "icons": "python3 ../scripts/make_brand_outputs.py",
     "bodi:sync": "node ../scripts/sync-bodi.mjs",
     "e2e-onboard": "node test/e2e-onboard.mjs",
+    "e2e-browse": "node test/e2e-browse.mjs",
+    "e2e-cloud": "node test/e2e-cloud.mjs",
     "e2e-plan": "node test/e2e-plan.mjs",
     "shots": "node test/shots.mjs ./shots"
   },
