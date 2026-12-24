@@ -2,7 +2,7 @@
 // Build: node film/build.mjs  ->  bodi-site/film/film.js. Time `t` is measured in screens scrolled.
 import { WebGLRenderer, Scene, PerspectiveCamera, Color, Fog, Group, Mesh, Vector3, Quaternion, Euler, Matrix4, MeshBasicMaterial, MeshStandardMaterial, MeshPhysicalMaterial, ShadowMaterial,
   DirectionalLight, HemisphereLight, TextureLoader, SRGBColorSpace, CanvasTexture, PlaneGeometry, BoxGeometry, TorusGeometry, SphereGeometry, CylinderGeometry, TubeGeometry, CatmullRomCurve3, Curve,
-  ExtrudeGeometry, Shape, ShapeGeometry, InstancedMesh, BufferGeometry, BufferAttribute, Points, ShaderMaterial, DoubleSide, BackSide, MirroredRepeatWrapping, RepeatWrapping, PMREMGenerator, NeutralToneMapping, PCFShadowMap, Raycaster } from 'three';
+  ExtrudeGeometry, Shape, ShapeGeometry, InstancedMesh, BufferGeometry, BufferAttribute, Points, ShaderMaterial, DoubleSide, BackSide, MirroredRepeatWrapping, RepeatWrapping, PMREMGenerator, NeutralToneMapping, PCFShadowMap } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import SIZES from './cards.json';
@@ -175,7 +175,13 @@ export async function start(canvas, { onReady, still } = {}) {
       // close-up snow grain, so the ground stays crisp under the camera
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vW;uniform sampler2D grain;').replace('#include <map_fragment>', '#include <map_fragment>\nfloat gn=texture2D(grain,vW.xz*.11).r*.6+texture2D(grain,vW.zx*.47).r*.4;float gd=1.-smoothstep(6.,46.,distance(cameraPosition,vW));diffuseColor.rgb*=1.+(gn-.5)*.16*gd*(1.-smoothstep(2.5,6.,vW.y));\nvec3 tn=abs(normalize(cross(dFdx(vW),dFdy(vW))));tn/=tn.x+tn.y+tn.z;float rk=0.;for(int o=0;o<2;o++){float f=o==0?.045:.17;rk+=(texture2D(grain,vW.zy*f).r*tn.x+texture2D(grain,vW.xz*f).r*tn.y+texture2D(grain,vW.xy*f).r*tn.z)*(o==0?.6:.4);}float rs=smoothstep(4.,9.,vW.y)*(1.-smoothstep(30.,110.,distance(cameraPosition,vW)));diffuseColor.rgb*=1.+(smoothstep(.36,.64,rk)-.5)*.34*rs;'); }; });
   world.add(land); land.updateMatrixWorld(true);
-  const ray = new Raycaster(), groundY = (x, z) => { ray.set(v2.set(x, 200, z), new Vector3(0, -1, 0)); const h = ray.intersectObject(land, true)[0]; return h ? h.point.y : 0; };
+  // ground height at a point: triangles sorted into squares once, so a lookup only tests a handful of them
+  const CELL = 6, cells = new Map(), tri = [];
+  land.traverse((o) => { if (!o.isMesh) return; const p = o.geometry.attributes.position, ix = o.geometry.index, P3 = new Float32Array(p.count * 3); for (let i = 0; i < p.count; i++) v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld).toArray(P3, i * 3);
+    for (let i = 0; i < ix.count; i += 3) { const a = ix.getX(i) * 3, b = ix.getX(i + 1) * 3, c = ix.getX(i + 2) * 3, id = tri.length / 9; for (const k of [a, b, c]) tri.push(P3[k], P3[k + 1], P3[k + 2]);
+      const lo = (k) => Math.floor(Math.min(P3[a + k], P3[b + k], P3[c + k]) / CELL), hi = (k) => Math.floor(Math.max(P3[a + k], P3[b + k], P3[c + k]) / CELL); for (let x = lo(0); x <= hi(0); x++) for (let z = lo(2); z <= hi(2); z++) { const key = x * 65536 + z, l = cells.get(key); l ? l.push(id) : cells.set(key, [id]); } } });
+  const groundY = (x, z) => { let y = -Infinity; for (const id of cells.get(Math.floor(x / CELL) * 65536 + Math.floor(z / CELL)) || []) { const [ax, ay, az, bx, by, bz, cx, cy, cz] = tri.slice(id * 9, id * 9 + 9), d = (bz - cz) * (ax - cx) + (cx - bx) * (az - cz); if (!d) continue;
+      const u = ((bz - cz) * (x - cx) + (cx - bx) * (z - cz)) / d, w = ((cz - az) * (x - cx) + (ax - cx) * (z - cz)) / d; if (u >= -1e-6 && w >= -1e-6 && u + w <= 1.000001) y = Math.max(y, u * ay + w * by + (1 - u - w) * cy); } return y === -Infinity ? 0 : y; };
   // far range: a ring that travels with the camera
   const farM = new MeshBasicMaterial({ map: farT, transparent: true, fog: false, side: BackSide, depthWrite: false, toneMapped: false }); farT.repeat.set(2, 1);
   farM.onBeforeCompile = (sh) => { sh.uniforms.haze = { value: sky }; sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 haze;').replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb=mix(diffuseColor.rgb,haze,.5);diffuseColor.a*=smoothstep(.07,.3,vMapUv.y);'); };
