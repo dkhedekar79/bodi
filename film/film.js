@@ -165,7 +165,7 @@ export async function start(canvas, { onReady, still } = {}) {
   // ---------- load ----------
   const gl = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), tl = new TextureLoader(), glb = (f) => gl.loadAsync(url(f));
   const tex = async (f, wrap) => { const x = await tl.loadAsync(url(f)); x.colorSpace = SRGBColorSpace; x.anisotropy = 8; if (wrap) x.wrapS = MirroredRepeatWrapping; return x; };
-  const [bodiG, terrG, t0, t1, t2, farT, cloudT] = await Promise.all([glb('bodi.glb'), glb('terrain.glb'), tex('terrain0.webp'), tex('terrain1.webp'), tex('terrain2.webp'), tex('far.webp', true), tex('cloud.webp')]);
+  const [bodiG, terrG, t0, t1, t2, farT, cloudT, bankT] = await Promise.all([glb('bodi.glb'), glb('terrain.glb'), tex('terrain0.webp'), tex('terrain1.webp'), tex('terrain2.webp'), tex('range.webp', true), tex('cloud.webp'), tex('bank.webp')]);
 
   // ---------- land ----------
   const land = terrG.scene; const grain = grainTexture();
@@ -183,9 +183,9 @@ export async function start(canvas, { onReady, still } = {}) {
   const groundY = (x, z) => { let y = -Infinity; for (const id of cells.get(Math.floor(x / CELL) * 65536 + Math.floor(z / CELL)) || []) { const [ax, ay, az, bx, by, bz, cx, cy, cz] = tri.slice(id * 9, id * 9 + 9), d = (bz - cz) * (ax - cx) + (cx - bx) * (az - cz); if (!d) continue;
       const u = ((bz - cz) * (x - cx) + (cx - bx) * (z - cz)) / d, w = ((cz - az) * (x - cx) + (ax - cx) * (z - cz)) / d; if (u >= -1e-6 && w >= -1e-6 && u + w <= 1.000001) y = Math.max(y, u * ay + w * by + (1 - u - w) * cy); } return y === -Infinity ? 0 : y; };
   // far range: a ring that travels with the camera
-  const farM = new MeshBasicMaterial({ map: farT, transparent: true, fog: false, side: BackSide, depthWrite: false, toneMapped: false }); farT.repeat.set(2, 1);
-  farM.onBeforeCompile = (sh) => { sh.uniforms.haze = { value: sky }; sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 haze;').replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb=mix(diffuseColor.rgb,haze,.5);diffuseColor.a*=smoothstep(.07,.3,vMapUv.y);'); };
-  const FR = 900, fa = (d) => Math.tan(d * Math.PI / 180) * FR, far = new Mesh(new CylinderGeometry(FR, FR, fa(22) + fa(2), 72, 1, true, 0), farM); far.renderOrder = -10; farT.offset.x = .5; scene.add(far);
+  const farM = new MeshBasicMaterial({ map: farT, transparent: true, fog: false, side: BackSide, depthWrite: false, toneMapped: false }); farT.repeat.set(4, 1);
+  farM.onBeforeCompile = (sh) => { sh.uniforms.haze = { value: sky }; sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 haze;').replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb=mix(diffuseColor.rgb,haze,.3);diffuseColor.a*=smoothstep(.07,.3,vMapUv.y);'); };
+  const FR = 900, fa = (d) => Math.tan(d * Math.PI / 180) * FR, far = new Mesh(new CylinderGeometry(FR, FR, fa(12) + fa(2), 72, 1, true, 0), farM); far.renderOrder = -10; farT.offset.x = .5; scene.add(far);
 
   // ---------- Bodi ----------
   const mats = {};
@@ -252,10 +252,10 @@ export async function start(canvas, { onReady, still } = {}) {
   const pole = new Mesh(new CylinderGeometry(.03, .03, 2.9, 12), new MeshStandardMaterial({ color: '#F4F8FD', roughness: .4 })), flagG = new PlaneGeometry(1.3, .8, 24, 8), flag = new Mesh(flagG, new MeshStandardMaterial({ map: flagFace(), side: DoubleSide, roughness: .7 })); pole.position.set(1.25, 1.35, -.5); flag.position.set(1.9, 2.36, -.5); pole.castShadow = flag.castShadow = true; S.top.add(pole, flag); const fp = flagG.attributes.position, fp0 = fp.array.slice();
 
   // ---------- clouds, snow in the air ----------
-  const cloudM = new MeshBasicMaterial({ map: cloudT, transparent: true, depthWrite: false, toneMapped: false, fog: true }), clouds = []; const cg = new PlaneGeometry(1, .5);
-  const addCloud = (x, y, z, s, fl) => { const c = new Mesh(cg, cloudM); c.position.set(x, y, z); c.scale.set(s * (fl ? -1 : 1), s, 1); c.userData.x = x; c.material.side = DoubleSide; c.renderOrder = 3; world.add(c); clouds.push(c); };
-  [[-34, 26, -90, 40], [40, 30, -150, 46, 1], [-44, 34, -250, 50], [38, 28, -330, 40], [-40, 30, -430, 46, 1]].forEach((c) => addCloud(...c));
-  for (let i = 0; i < 20; i++) { const a = i / 20 * Math.PI * 2, r = 120 + (i * 37 % 90); addCloud(SUMMIT.x + Math.cos(a) * r, SUMMIT.y - 16 - (i % 3) * 5, SUMMIT.z + Math.sin(a) * r, 95 + (i % 4) * 22, i % 2); }
+  const cloudM = new MeshBasicMaterial({ map: cloudT, transparent: true, depthWrite: false, toneMapped: false, fog: true }), bankM = cloudM.clone(), clouds = []; bankM.map = bankT; const cg = new PlaneGeometry(1, .5), bg = new PlaneGeometry(1.7, .345);
+  const addCloud = (x, y, z, s, fl, bank) => { const c = new Mesh(bank ? bg : cg, bank ? bankM : cloudM); c.position.set(x, y, z); c.scale.set(s * (fl ? -1 : 1), s, 1); c.userData.x = x; c.material.side = DoubleSide; c.renderOrder = 3; world.add(c); clouds.push(c); };
+  [[-34, 26, -90, 40], [40, 30, -150, 46, 1], [-44, 34, -250, 50], [38, 28, -330, 40], [-40, 30, -430, 46, 1]].forEach(([x, y, z, s, fl]) => addCloud(x, y, z, s, fl, 1));
+  for (let i = 0; i < 20; i++) { const a = i / 20 * Math.PI * 2, r = 120 + (i * 37 % 90); addCloud(SUMMIT.x + Math.cos(a) * r, SUMMIT.y - 16 - (i % 3) * 5, SUMMIT.z + Math.sin(a) * r, 95 + (i % 4) * 22, i % 2, i % 3); }
   for (let i = 0; i < 16; i++) { const a = i * 2.399, r = 26 + i * 7; addCloud(SUMMIT.x + Math.cos(a) * r, SUMMIT.y - 13 - (i % 4) * 4, SUMMIT.z - 8 + Math.sin(a) * r * .9, 44 + (i % 3) * 14, i % 2); }
   const N = small() ? 500 : 1100, sg = new BufferGeometry(), sp = new Float32Array(N * 3), sr = new Float32Array(N); for (let i = 0; i < N; i++) { sp.set([Math.random() * 40, Math.random() * 24, Math.random() * 40], i * 3); sr[i] = Math.random(); } sg.setAttribute('position', new BufferAttribute(sp, 3)); sg.setAttribute('r', new BufferAttribute(sr, 1));
   const snowM = new ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { c: { value: new Vector3() }, time: { value: 0 }, px: { value: 1 }, op: { value: 1 } },
@@ -297,7 +297,7 @@ export async function start(canvas, { onReady, still } = {}) {
     camera.fov = tall ? 46 : 38; const sx = tall || still ? 0 : c[7], sy = tall ? c[8] : 0; camera.setViewOffset(W, H, -sx * W, -sy * H, W, H); camera.updateProjectionMatrix(); camera.updateMatrixWorld();
     // light and haze
     let i = 0; while (i < LOOK.length - 2 && t > LOOK[i + 1][0]) i++; const lk = ss(t, LOOK[i][0], LOOK[i + 1][0]); sky.set(LOOK[i][1]).lerp(ca.set(LOOK[i + 1][1]), lk); scene.fog.color.copy(sky); scene.fog.near = 14; scene.fog.far = mix(LOOK[i][2], LOOK[i + 1][2], lk);
-    far.position.set(camera.position.x, camera.position.y * .82 + (fa(22) - fa(2)) / 2, camera.position.z); snowM.uniforms.c.value.copy(camera.position); snowM.uniforms.time.value = now * .001; snowM.uniforms.op.value = 1 - ss(t, 14.5, 15.2) * .6;
+    far.position.set(camera.position.x, camera.position.y * .82 + (fa(17) - fa(2)) / 2, camera.position.z); snowM.uniforms.c.value.copy(camera.position); snowM.uniforms.time.value = now * .001; snowM.uniforms.op.value = 1 - ss(t, 14.5, 15.2) * .6;
     // Bodi
     i = 0; while (i < BODI.length - 2 && t > BODI[i + 1][0]) i++; const a = BODI[i], b = BODI[i + 1], k = seg(t, a[0], b[0]), kk = sm(k); frameOf(a, A); frameOf(b, B);
     bodi.wrap.position.lerpVectors(A.p, B.p, kk); bodi.wrap.scale.setScalar(mix(a[4], b[4], kk));

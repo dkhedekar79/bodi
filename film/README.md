@@ -8,6 +8,7 @@ The home page is one 3D scene that scrolling plays. Everything here builds into 
 | `cards.html`, `cards.mjs` | The app screens seen in the film, drawn in HTML and saved as pictures |
 | `blender/` | Python for Blender: Bodi (`bodi.py`), the valley (`terrain.py`), clouds (`cloud.py`) |
 | `assets.mjs` | Shrinks Blender's output for the web and writes `world.json` (where the summit is) |
+| `art/`, `art.mjs` | The painted far mountains and cloud bank, and the script that cuts them out for the film |
 | `build.mjs`, `stills.mjs` | Bundles `film.js`. Renders the stills shown when the film can't run |
 
 Words, scroll length and timing live in `src/home.html` (`data-t` is when each beat shows) and `src/home.js` (`WARP`: how much scrolling each moment gets).
