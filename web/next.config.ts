@@ -14,7 +14,13 @@ const nextConfig: NextConfig = {
   // The app isn't public until launch, so keep its pages out of search results. The landing page and guides are in public/.
   async headers() {
     const app = "account|challenges|dashboard|devices|lockin|onboarding|orbit|planner|privacy|progress|terms";
-    return [`/:page(${app})`, `/:page(${app})/:rest*`].map((source) => ({ source, headers: [{ key: "X-Robots-Tag", value: "noindex" }] }));
+    const keep = [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }];
+    return [
+      ...[`/:page(${app})`, `/:page(${app})/:rest*`].map((source) => ({ source, headers: [{ key: "X-Robots-Tag", value: "noindex" }] })),
+      // The film's files carry their content hash as ?v=, so a browser can keep them for good. Fonts never change.
+      { source: "/film/:path*", has: [{ type: "query" as const, key: "v" }], headers: keep },
+      { source: "/fonts/:path*", headers: keep },
+    ];
   },
   turbopack: {
     rules: {

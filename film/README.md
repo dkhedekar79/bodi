@@ -25,3 +25,5 @@ After a change: `node film/build.mjs`, `node film/stills.mjs`, then `python3 src
 - `digits.py` turns Mona Sans numerals into outlines (`digits.json`) for the ice timer in the lock-in scene. `level` in `film.js` is how full of blue they are.
 - The menu (`#dock` in `src/home.html`) is a list of chapters. Each link points at a `.mark` whose `--at` is the screen it starts on.
 - `faces.mjs` cuts the three podium portraits for the leaderboard page (`src/waitlist.*`).
+- `stills.mjs` also renders `poster.webp` / `poster-tall.webp`, the opening shot the page shows while the 3D loads. Re-run it after changing the first scene.
+- `small-maps.mjs` halves the land maps for phones; run it after `blender/terrain.py`.

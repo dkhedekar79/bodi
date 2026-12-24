@@ -29,7 +29,7 @@
 <link rel="preload" href="bodi/manifest.json" as="fetch" crossorigin>
 <link rel="preload" href="fonts/MonaSans-SemiBold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/MonaSans-Regular.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="modulepreload" href="film/film.js?v=b41f031e">
+<link rel="modulepreload" href="film/film.js?v=696cbd60">
 <!-- Cloudflare Web Analytics goes here once CF_ANALYTICS_TOKEN is set in src/build.py (see docs/analytics.md) -->
 <style>/* Home page: a scroll-driven 3D film (film/) with the words on top. White, ice blue, one accent. Flat colour only. */
 @font-face{font-family:Mona;src:url(fonts/MonaSans-Regular.woff2) format('woff2');font-weight:400;font-display:swap}
@@ -64,7 +64,7 @@ bodi-sprite{display:inline-block;line-height:0}
 .dock a:hover{color:var(--blue-d)}
 .drop{position:absolute;left:0;top:5px;height:44px;border-radius:22px;opacity:0;background:linear-gradient(180deg,rgba(255,255,255,.96),rgba(255,255,255,.76));box-shadow:inset 0 1px 0 #fff,inset 0 -2px 3px rgba(150,190,240,.35),0 1px 2px rgba(11,30,63,.16),0 6px 14px rgba(11,30,63,.14);will-change:transform,width}
 
-#film{display:none}
+#film,#poster{display:none}
 .mark{position:absolute;left:0;width:1px;height:100vh;height:100lvh;pointer-events:none}
 .beat>p{font-size:clamp(17px,1.45vw,21px);line-height:1.42;color:var(--mid);text-wrap:balance}
 .beat small{display:block;font-size:15px;color:var(--mid)}
@@ -76,6 +76,8 @@ bodi-sprite{display:inline-block;line-height:0}
 /* ---- film: canvas behind, one beat of words at a time ---- */
 .film #film{display:block;position:fixed;inset:0;width:100vw;height:100vh;height:100lvh;opacity:0;transition:opacity .7s}
 .film #film.ready{opacity:1}
+/* the opening shot as a picture, up at once; the live scene fades in over it */
+.film #poster{display:block;position:fixed;inset:0;width:100vw;height:100vh;height:100lvh;transition:opacity .4s}.film #poster img{display:block;width:100%;height:100%;object-fit:cover}
 .film .run{position:relative;height:calc((var(--film) + 1)*100vh);height:calc((var(--film) + 1)*100lvh)}
 .film .mark{top:calc(var(--at)*100vh);top:calc(var(--at)*100lvh)}
 .film .still{display:none}
@@ -208,6 +210,7 @@ html:not(.film) .run{position:relative}
 </style>
 </head>
 <body>
+<picture id="poster" aria-hidden="true"><source media="(max-aspect-ratio: 41/50)" srcset="film/poster-tall.webp?v=696cbd60"><img src="film/poster.webp?v=696cbd60" alt="" fetchpriority="high" decoding="async"></picture>
 <canvas id="film" aria-hidden="true"></canvas>
 
 <header class="nav" id="nav">
@@ -483,7 +486,7 @@ html:not(.film) .run{position:relative}
     const beats=$$('.beat').map(el=>({el,t:el.dataset.t.split(' ').map(Number),on:null}));let shown='';
     const say=t=>{for(const b of beats){const on=t>=b.t[0]&&t<b.t[1],past=t>=b.t[1];if(on===b.on&&past===b.past)continue;b.on=on;b.past=past;b.el.classList.toggle('on',on);b.el.classList.toggle('past',past);b.el.inert=!on;}
       if(t>.9&&t<2.4){const k=Math.min(1,Math.max(0,(t-1.12)/.85)),m=Math.round((k*k*(3-2*k))*194);const s=(7+Math.floor(m/60))+':'+String(m%60).padStart(2,'0');if(s!==shown){shown=s;s.padStart(5,' ').replace(':','').split('').forEach((d,i)=>{const c=reels[i];c.classList.toggle('off',d===' ');c.style.setProperty('--d',d===' '?0:d);});}late.classList.toggle('now',t>1.6);}};
-    let H=1,end=1,p=0,last=0,eng=null,auto=0,autoY=0;
+    const poster=$('#poster');let H=1,end=1,p=0,last=0,eng=null,auto=0,autoY=0;
     const measure=()=>{H=run.offsetHeight/(FILM+1);end=Math.max(H*(FILM+1),root.scrollHeight-innerHeight);if(eng)eng.size();
       const sy=scrollY;links.forEach(l=>{l.s=(l.to.getBoundingClientRect().top+sy)/H;l.x=l.a.offsetLeft;l.w=l.a.offsetWidth;});};
     const target=()=>Math.max(0,scrollY)/H;
@@ -505,13 +508,14 @@ html:not(.film) .run{position:relative}
       if(Math.abs(gap)<4)move=Math.sign(move)*Math.min(Math.abs(move),dt*3.2);      // never faster than this, except on a long jump from the menu
       p=Math.abs(gap)<.0002?g:p+move;
       const t=timeAt(p);say(t);slide(p);
+      if(!eng)poster.style.opacity=p>.6?0:1;       // the picture is only the opening shot
       if(eng&&ov.hidden)eng.render(t,now);};
     // "Watch him work": plays the film by scrolling. Any input hands the scroll back.
     $('#watch').onclick=()=>{autoY=scrollY;auto=1;track('cta_click',{location:'hero',label:'Watch him work'});};
     ['wheel','touchstart','keydown','pointerdown'].forEach(e=>addEventListener(e,stop,{passive:true}));
     addEventListener('resize',measure);new ResizeObserver(measure).observe(document.body);
     requestAnimationFrame(frame);
-    import(new URL('film/film.js?v=b41f031e',document.baseURI).href).then(m=>m.start(cv,{onReady:()=>cv.classList.add('ready')})).then(e=>{eng=e;measure();}).catch(err=>{
+    import(new URL('film/film.js?v=696cbd60',document.baseURI).href).then(m=>m.start(cv,{onReady:()=>cv.classList.add('ready')})).then(e=>{eng=e;measure();}).catch(err=>{
       console.warn('[Bodi] no 3D here, showing the still version',err);root.classList.remove('film');plain();beats.forEach(b=>{b.el.inert=false;});});
   })();
 

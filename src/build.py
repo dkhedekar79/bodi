@@ -21,6 +21,8 @@ home_css = (SRC / 'home.css').read_text(encoding='utf-8')
 _film = ROOT / 'bodi-site' / 'film'
 FILM_V = hashlib.sha1(b''.join(f.read_bytes() for f in sorted(_film.rglob('*')) if f.is_file() and f.name != '.DS_Store')).hexdigest()[:8]
 home_js = (SRC / 'home.js').read_text(encoding='utf-8').replace('/*@FUNNEL@*/', funnel).replace('@FILMV@', FILM_V)
+for _p in ('poster', 'poster-tall'):
+    home_body = home_body.replace(f'film/{_p}.webp"', f'film/{_p}.webp?v={FILM_V}"')
 # The old 3D character (bodi3d.js + Three.js) is kept in src/legacy/ and no longer built in.
 # Bodi is now 2D sprites: assets/bodi/ -> bodi-site/bodi/ (and extension/bodi/) via scripts/sync-bodi.mjs.
 import subprocess

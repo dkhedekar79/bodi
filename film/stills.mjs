@@ -8,4 +8,8 @@ const b = await chromium.launch({ channel: 'chrome', args: ['--use-angle=metal']
 await p.goto('http://localhost:' + srv.address().port); await p.waitForFunction('window.ready'); await p.waitForTimeout(1500); fs.mkdirSync(path.join(root, 'film/still'), { recursive: true });
 for (const [n, t] of Object.entries({ hero: 0.4, setup: 4.0, lockin: 5.45, nudge: 7.6, block: 9.7, memory: 11.9, planner: 13.8, stakes: 15.35, groups: 17.2, summit: 19.1 })) {
   const d = await p.evaluate(([t]) => { f.render(t, 9000); return document.querySelector('canvas').toDataURL('image/webp', .82); }, [t]); fs.writeFileSync(path.join(root, 'film/still', n + '.webp'), Buffer.from(d.split(',')[1], 'base64')); }
+// the opening shot, shown while the live scene loads: wider than any common screen, so it can be cropped to line up exactly
+for (const [n, w, h, d] of [['poster', 1680, 720, 1.25], ['poster-tall', 560, 690, 1.6]]) {
+  const q = await b.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: d }); await q.goto('http://localhost:' + srv.address().port); await q.waitForFunction('window.ready'); await q.waitForTimeout(1500);
+  const u = await q.evaluate(() => { f.render(0, 0); return document.querySelector('canvas').toDataURL('image/webp', .8); }); fs.writeFileSync(path.join(root, 'film', n + '.webp'), Buffer.from(u.split(',')[1], 'base64')); await q.close(); }
 await b.close(); srv.close();

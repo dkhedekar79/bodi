@@ -30,7 +30,7 @@
     const beats=$$('.beat').map(el=>({el,t:el.dataset.t.split(' ').map(Number),on:null}));let shown='';
     const say=t=>{for(const b of beats){const on=t>=b.t[0]&&t<b.t[1],past=t>=b.t[1];if(on===b.on&&past===b.past)continue;b.on=on;b.past=past;b.el.classList.toggle('on',on);b.el.classList.toggle('past',past);b.el.inert=!on;}
       if(t>.9&&t<2.4){const k=Math.min(1,Math.max(0,(t-1.12)/.85)),m=Math.round((k*k*(3-2*k))*194);const s=(7+Math.floor(m/60))+':'+String(m%60).padStart(2,'0');if(s!==shown){shown=s;s.padStart(5,' ').replace(':','').split('').forEach((d,i)=>{const c=reels[i];c.classList.toggle('off',d===' ');c.style.setProperty('--d',d===' '?0:d);});}late.classList.toggle('now',t>1.6);}};
-    let H=1,end=1,p=0,last=0,eng=null,auto=0,autoY=0;
+    const poster=$('#poster');let H=1,end=1,p=0,last=0,eng=null,auto=0,autoY=0;
     const measure=()=>{H=run.offsetHeight/(FILM+1);end=Math.max(H*(FILM+1),root.scrollHeight-innerHeight);if(eng)eng.size();
       const sy=scrollY;links.forEach(l=>{l.s=(l.to.getBoundingClientRect().top+sy)/H;l.x=l.a.offsetLeft;l.w=l.a.offsetWidth;});};
     const target=()=>Math.max(0,scrollY)/H;
@@ -52,6 +52,7 @@
       if(Math.abs(gap)<4)move=Math.sign(move)*Math.min(Math.abs(move),dt*3.2);      // never faster than this, except on a long jump from the menu
       p=Math.abs(gap)<.0002?g:p+move;
       const t=timeAt(p);say(t);slide(p);
+      if(!eng)poster.style.opacity=p>.6?0:1;       // the picture is only the opening shot
       if(eng&&ov.hidden)eng.render(t,now);};
     // "Watch him work": plays the film by scrolling. Any input hands the scroll back.
     $('#watch').onclick=()=>{autoY=scrollY;auto=1;track('cta_click',{location:'hero',label:'Watch him work'});};

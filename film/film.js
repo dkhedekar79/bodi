@@ -193,7 +193,7 @@ export async function start(canvas, { onReady, still } = {}) {
   // ---------- load ----------
   const gl = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), tl = new TextureLoader(), glb = (f) => gl.loadAsync(url(f));
   const tex = async (f, wrap) => { const x = await tl.loadAsync(url(f)); x.colorSpace = SRGBColorSpace; x.anisotropy = 8; if (wrap) x.wrapS = MirroredRepeatWrapping; return x; };
-  const [bodiG, terrG, farT, cloudT, bankT, iceT, ...landT] = await Promise.all([glb('bodi.glb'), glb('terrain.glb'), tex('range.webp', true), tex('cloud.webp'), tex('bank.webp'), tex('ice.webp'), ...LAND_MAPS.map((f) => tex(f))]);
+  const [bodiG, terrG, farT, cloudT, bankT, iceT, ...landT] = await Promise.all([glb('bodi.glb'), glb('terrain.glb'), tex('range.webp', true), tex('cloud.webp'), tex('bank.webp'), tex('ice.webp'), ...LAND_MAPS.map((f) => tex(small() ? f.replace(/^(land_\w+)/, '$1_s') : f))]);
 
   // ---------- land ----------
   const land = terrG.scene, landM = landMaterial(landT, small()); landM.userData.u.mist.value = 1; land.traverse((o) => { if (o.isMesh) o.material = landM; }); tiling(iceT);
@@ -424,12 +424,16 @@ export async function start(canvas, { onReady, still } = {}) {
   let slow = 0, last = 0;
   function render(t, now) { update(t, now); renderer.render(scene, camera);
     if (still) return; const dt = now - last; last = now; if (dt < 200) { slow = slow * .97 + (dt > 21 ? 1 : 0) * .03; if (slow > .55 && dpr > .9) { dpr = Math.max(.9, dpr - .25); slow = 0; size(); } else if (slow > .55 && glassM.transmission) { slow = 0; plainGlass(); } } }
-  // the opening shot first, then the rest of the screens in the background
+  // the opening shot first, then the rest of the screens in the background. Compiling before the first draw keeps the page responsive.
+  update(0, 0); try { await renderer.compileAsync(scene, camera); } catch (err) { /* older browsers */ }
   render(0, 0); onReady?.();
   const rest = (async () => { const next = async () => { for (let f; (f = pending.shift());) { try { await f(); } catch (err) { console.warn('[film]', err); } if (!still) await new Promise((r) => setTimeout(r, 16)); } }; await Promise.all(Array.from({ length: 6 }, next)); })(); // six at a time, so a fast scroller never meets a blank card
   if (still) await rest;
-  // compile everything early so no scene stutters the first time it appears
-  { const seen = []; world.traverse((o) => { if (!o.visible) { seen.push(o); o.visible = true; } }); try { await renderer.compileAsync(scene, camera); renderer.setRenderTarget(lake.mesh.getRenderTarget()); const again = renderer.compileAsync(scene, camera); renderer.setRenderTarget(null); await again; } catch (err) { /* older browsers */ } seen.forEach((o) => { o.visible = false; }); }
+  // compile everything early so no scene stutters the first time it appears, without holding up scrolling while it happens
+  const warm = async () => { const seen = []; world.traverse((o) => { if (!o.visible) { seen.push(o); o.visible = true; } }); let jobs = [];
+    try { jobs.push(renderer.compileAsync(scene, camera)); renderer.setRenderTarget(lake.mesh.getRenderTarget()); jobs.push(renderer.compileAsync(scene, camera)); renderer.setRenderTarget(null); } catch (err) { /* older browsers */ }
+    seen.forEach((o) => { o.visible = false; }); await Promise.allSettled(jobs); };
+  if (still) await warm(); else warm();
   return { render, size, camera, info: renderer.info, dbg: () => ({ groundY, cx, G, b: bodi.wrap.position }) };
 }
 
