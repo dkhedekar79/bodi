@@ -214,7 +214,9 @@ site = site.replace('<!--@LDJSON@-->\n', '')
 # Home keeps the shared titles and share previews, then goes its own way: own css, no Google fonts, and one line that
 # turns the film on. Without it (reduced motion, no WebGL, no JavaScript) the page is plain text with stills.
 # Proves to Google Search Console that the site is ours. Keep it on the home page: removing it un-verifies the site.
-GOOGLE_VERIFY = '<meta name="google-site-verification" content="hdMzvTaiYtzyAptfRScsQdtL2Jdc1qqmf1xi43bmigk">'
+# Search Console tags: the first is for daiwikkhedekar.me/bodi/, the second for usebodi.vercel.app. Google re-checks them, so keep both.
+GOOGLE_VERIFY = '\n'.join(f'<meta name="google-site-verification" content="{t}">' for t in (
+    'hdMzvTaiYtzyAptfRScsQdtL2Jdc1qqmf1xi43bmigk', 'LyiJaoZD-z6D1MtEKGRLA7IDfeWZBODe8-n38yxAHn0'))
 site_home = site[:site.index('<meta name="theme-color"')] + f"""{GOOGLE_VERIFY}
 {LD_HOME}
 <meta name="theme-color" content="#BED5EE">
