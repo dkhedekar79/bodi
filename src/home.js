@@ -6,7 +6,7 @@
   // ---------- the film: scroll position -> film time -> one 3D frame plus the words for that moment ----------
   // Film time is the clock every scene in film/film.js is keyed to. WARP says how many screens of scrolling each
   // moment gets, [screens, film time], so a scene can be slowed down here without touching its keys.
-  const WARP=[[0,0],[2.6,2.6],[4.1,4.15],[6.2,6.1],[8.4,8.3],[10.4,10.15],[13,12.6],[14.5,14],[16.1,15.2],[17,16]],FILM=17;
+  const WARP=[[0,0],[2.6,2.6],[4.1,4.15],[6.2,6.1],[8.4,8.3],[10.4,10.15],[13,12.6],[14.5,14],[17,15.9],[19,17.4],[20.6,18.6],[21.5,19.4]],FILM=21.5;
   const filmTime=s=>{let i=0;while(i<WARP.length-2&&s>WARP[i+1][0])i++;const [a,b]=[WARP[i],WARP[i+1]];return a[1]+(s-a[0])/(b[0]-a[0])*(b[1]-a[1]);};
   const film=()=>root.classList.contains('film');
   if(film())(function(){
@@ -19,7 +19,7 @@
     let H=1,end=1,p=0,last=0,eng=null,auto=0,autoY=0;
     const measure=()=>{H=run.offsetHeight/(FILM+1);end=Math.max(H*(FILM+1),root.scrollHeight-innerHeight);if(eng)eng.size();};
     const target=()=>Math.max(0,scrollY)/H;
-    const timeAt=s=>s<=FILM?filmTime(s):s<FILM+1?16+(s-FILM)*2:18+(s-FILM-1)/Math.max(.5,end/H-FILM-1)*4;
+    const timeAt=s=>s<=FILM?filmTime(s):s<FILM+1?19.4+(s-FILM)*2:21.4+(s-FILM-1)/Math.max(.5,end/H-FILM-1)*4;
     measure();p=target();say(timeAt(p));
     const stop=()=>{auto=0;};
     const frame=now=>{requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);last=now;

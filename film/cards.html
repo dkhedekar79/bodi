@@ -32,6 +32,11 @@
 .ev.w{background:#1F6FE0;color:#fff}.ev.o{background:#D8E5F3;color:#1D3350}
 .st{width:560px;height:330px;border-radius:40px;padding:36px 40px}.st b{display:block;font-size:112px;font-weight:600;letter-spacing:-.055em;line-height:1}.st span{position:absolute;left:42px;bottom:36px;font-size:36px;color:#42556E;font-weight:500;letter-spacing:-.02em}
 .bars{position:absolute;left:40px;right:40px;top:38px;height:176px;display:flex;align-items:flex-end;gap:14px}.bars i{flex:1;background:#CFE0F3;border-radius:10px}.bars i.k{background:#1F6FE0}
+/* stakes and groups */
+.deal{width:520px;height:560px;border-radius:36px;padding:38px 40px}.deal span{font-size:21px;color:#5D6F86}.deal h3{font-size:50px;line-height:1.02;font-weight:600;letter-spacing:-.038em;margin-top:10px}.deal p{position:absolute;left:40px;top:152px;font-size:21px;color:#5D6F86}
+.opt{width:500px;height:92px;border-radius:26px;padding:0 26px;display:flex;align-items:center;justify-content:space-between;font-size:28px;font-weight:600;letter-spacing:-.025em}.opt i{width:30px;height:30px;border-radius:50%;box-shadow:inset 0 0 0 3px #C4D3E4}.opt.on{background:#1F6FE0;color:#fff}.opt.on i{background:#fff;box-shadow:inset 0 0 0 9px #1F6FE0,0 0 0 3px #fff}
+.kept{width:520px;height:176px;border-radius:32px;padding:30px 34px}.kept b{display:block;font-size:40px;line-height:1.05;font-weight:600;letter-spacing:-.035em}.kept span{display:block;font-size:22px;color:#42556E;margin-top:12px}
+.pl{width:380px;height:128px;border-radius:30px;padding:0 30px;display:flex;align-items:center;justify-content:space-between;font-weight:600;letter-spacing:-.03em}.pl span{font-size:38px}.pl b{font-size:64px;letter-spacing:-.05em}.pl.me{background:#1F6FE0;color:#fff}
 </style>
 <!-- set up -->
 <div class="c ask" id="ask"><div class="f">English essay, intro first</div><div class="r"><span class="seg on">25 min</span><span class="seg">45 min</span><span class="seg">90 min</span><span class="btn p">Lock in</span></div></div>
@@ -80,3 +85,16 @@
 <div class="c st" id="n1"><b>1h 19m</b><span>locked in today</span></div>
 <div class="c st" id="n2"><b>5 days</b><span>in a row</span></div>
 <div class="c st" id="n3"><div class="bars"><i style="height:44%"></i><i style="height:60%"></i><i style="height:52%"></i><i class="k" style="height:100%"></i><i style="height:72%"></i><i style="height:38%"></i><i style="height:30%"></i></div><span>your week, to the minute</span></div>
+<!-- stakes -->
+<div class="c deal" id="deal"><span>Chem revision, 2 hours</span><h3>Done by 9 pm.</h3><p>If I don’t finish:</p></div>
+<div class="c opt" id="k1">£5 goes to charity<i></i></div>
+<div class="c opt" id="k2">Sam gets a text<i></i></div>
+<div class="c opt" id="k3">No TikTok tomorrow<i></i></div>
+<div class="c opt on" id="k1on">£5 goes to charity<i></i></div>
+<div class="c kept" id="kept"><b>Done at 8:41 pm.</b><span>You keep your £5.</span></div>
+<!-- groups -->
+<div class="c pl" id="p1"><span>Leo</span><b>74</b></div>
+<div class="c pl" id="p2"><span>Maya</span><b>92</b></div>
+<div class="c pl me" id="y1"><span>You</span><b>84</b></div>
+<div class="c pl me" id="y2"><span>You</span><b>95</b></div>
+<div class="c pl" id="p3"><span>Sam</span><b>81</b></div>

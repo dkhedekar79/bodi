@@ -3,7 +3,7 @@
 @font-face{font-family:Mona;src:url(fonts/MonaSans-Medium.woff2) format('woff2');font-weight:500;font-display:swap}
 @font-face{font-family:Mona;src:url(fonts/MonaSans-SemiBold.woff2) format('woff2');font-weight:600;font-display:swap}
 @font-face{font-family:'Young Serif';src:url(fonts/YoungSerif-Regular.woff2) format('woff2');font-display:swap}
-:root{--ink:#0E1B2E;--mid:#22354D;--soft:#5D6F86;--line:#DCE6F1;--ice:#EFF5FB;--sky:#BED5EE;--blue:#1F6FE0;--blue-d:#175BBC;--film:17;--gut:max(24px,calc((100vw - 1240px)/2))}
+:root{--ink:#0E1B2E;--mid:#22354D;--soft:#5D6F86;--line:#DCE6F1;--ice:#EFF5FB;--sky:#BED5EE;--blue:#1F6FE0;--blue-d:#175BBC;--film:21.5;--gut:max(24px,calc((100vw - 1240px)/2))}
 *{box-sizing:border-box}
 html{background:var(--sky);-webkit-text-size-adjust:100%;scroll-padding-top:96px}
 body{margin:0;font:400 17px/1.5 Mona,-apple-system,'Segoe UI',sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;overflow-x:clip}

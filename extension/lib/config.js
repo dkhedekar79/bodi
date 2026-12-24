@@ -11,4 +11,4 @@ export const POSTHOG_HOST = 'https://eu.i.posthog.com';
 // Settings can point one browser at another address, such as http://localhost:3000.
 export const WEB_URL = 'https://bodi-gamma.vercel.app';
 // The Bodi site, for the "you're in" page that links a site visitor to their install.
-export const SITE_URL = 'https://daiwikkhedekar.me/bodi/';
+export const SITE_URL = 'https://usebodi.vercel.app/';

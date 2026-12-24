@@ -6,7 +6,7 @@
 // lock, scheduled blocks, recipes, everything he has learned about you, 30-day insights, unlimited AI.
 
 export const PRO_PLANS = ['trial', 'pro', 'founding', 'lifetime', 'pilot'];
-export const UPGRADE_URL = 'https://daiwikkhedekar.me/bodi/#pricing';
+export const UPGRADE_URL = 'https://usebodi.vercel.app/#pricing';
 export const FREE_LEARNED_SHOWN = 1; // Memory shows one learned note on Free, the rest locked
 export const FREE_INSIGHT_DAYS = 7;
 

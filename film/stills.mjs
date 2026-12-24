@@ -6,6 +6,6 @@ const page = '<style>@font-face{font-family:Mona;src:url(/fonts/MonaSans-SemiBol
 const srv = http.createServer((q, r) => { const f = path.join(root, q.url.split('?')[0]); if (q.url === '/') { r.setHeader('content-type', 'text/html'); return r.end(page); } if (!fs.existsSync(f)) { r.statusCode = 404; return r.end(); } r.setHeader('content-type', { '.js': 'text/javascript', '.webp': 'image/webp', '.woff2': 'font/woff2' }[path.extname(f)] || 'application/octet-stream'); r.end(fs.readFileSync(f)); }).listen(0);
 const b = await chromium.launch({ channel: 'chrome', args: ['--use-angle=metal'] }), p = await b.newPage({ viewport: { width: 1280, height: 800 } });
 await p.goto('http://localhost:' + srv.address().port); await p.waitForFunction('window.ready'); await p.waitForTimeout(1500); fs.mkdirSync(path.join(root, 'film/still'), { recursive: true });
-for (const [n, t] of Object.entries({ hero: 0.4, setup: 4.0, lockin: 5.45, nudge: 7.6, block: 9.7, memory: 11.9, planner: 13.8, summit: 15.7 })) {
+for (const [n, t] of Object.entries({ hero: 0.4, setup: 4.0, lockin: 5.45, nudge: 7.6, block: 9.7, memory: 11.9, planner: 13.8, stakes: 15.35, groups: 17.2, summit: 19.1 })) {
   const d = await p.evaluate(([t]) => { f.render(t, 9000); return document.querySelector('canvas').toDataURL('image/webp', .82); }, [t]); fs.writeFileSync(path.join(root, 'film/still', n + '.webp'), Buffer.from(d.split(',')[1], 'base64')); }
 await b.close(); srv.close();

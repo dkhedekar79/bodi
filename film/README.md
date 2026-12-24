@@ -4,7 +4,8 @@ The home page is one 3D scene that scrolling plays. Everything here builds into 
 
 | File | What it is |
 |---|---|
-| `film.js` | The film: camera path, Bodi's moves, every scene. All keyed to one clock, film time `t` (0 to 16, then 16 to 22 behind pricing and the FAQ) |
+| `film.js` | The film: camera path, Bodi's moves, every scene. All keyed to one clock, film time `t` (0 to 19.4, then up to 25.4 behind pricing and the FAQ) |
+| `bodi.js` | Bodi: loads the sculpt, grows his down (22 thin shells of it), bends his neck and flippers |
 | `cards.html`, `cards.mjs` | The app screens seen in the film, drawn in HTML and saved as pictures |
 | `blender/` | Python for Blender: Bodi (`bodi.py`), the valley (`terrain.py`), clouds (`cloud.py`) |
 | `assets.mjs` | Shrinks Blender's output for the web and writes `world.json` (where the summit is) |
