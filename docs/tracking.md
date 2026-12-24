@@ -27,7 +27,7 @@ If someone installs from the Chrome Web Store without ever visiting the site, th
 |---|---|---|
 | `page_view` | Page load | |
 | `ref_landing` | Arrived through someone's invite link | `ref_code` |
-| `section_view` | A section is 35% visible, once per page load | `section`: hero, features, how, who, pricing, faq, cta |
+| `section_view` | A section is 35% visible, once per page load | `section`: hero, features, how, pricing, faq, cta |
 | `scroll_depth` | First time the visitor passes 25, 50, 75, 100% | `percent` |
 | `cta_click` | Any join button or nav link | `location`: nav, hero, pricing, closing, other. `label`: button text |
 | `currency_toggle` | £ / $ switch | `currency` |

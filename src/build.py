@@ -11,7 +11,16 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / 'src'
 css = (SRC / 'style.css').read_text(encoding='utf-8') + (SRC / 'extra.css').read_text(encoding='utf-8') + (SRC / 'v6.css').read_text(encoding='utf-8') + (SRC / 'v7.css').read_text(encoding='utf-8') + (SRC / 'v8.css').read_text(encoding='utf-8') + (SRC / 'v9.css').read_text(encoding='utf-8') + (SRC / 'v10.css').read_text(encoding='utf-8') + (SRC / 'v11.css').read_text(encoding='utf-8') + (SRC / 'v12.css').read_text(encoding='utf-8') + (SRC / 'v13.css').read_text(encoding='utf-8') + (SRC / 'v14.css').read_text(encoding='utf-8') + (SRC / 'v15.css').read_text(encoding='utf-8') + (SRC / 'night.css').read_text(encoding='utf-8')
 body = (SRC / 'body.html').read_text(encoding='utf-8')
-js = (SRC / 'main.js').read_text(encoding='utf-8')
+funnel = (SRC / 'funnel.js').read_text(encoding='utf-8')
+js = (SRC / 'main.js').read_text(encoding='utf-8').replace('/*@FUNNEL@*/', funnel)
+# The home page is its own thing: a scroll-driven 3D film (film/, built into bodi-site/film/) with its own html, css and js.
+# body.html, main.js and the css files above are the previous design. They still make bodi.html, and the css still styles the other pages.
+import hashlib
+home_body = (SRC / 'home.html').read_text(encoding='utf-8')
+home_css = (SRC / 'home.css').read_text(encoding='utf-8')
+_film = ROOT / 'bodi-site' / 'film'
+FILM_V = hashlib.sha1(b''.join(f.read_bytes() for f in sorted(_film.rglob('*')) if f.is_file() and f.name != '.DS_Store')).hexdigest()[:8]
+home_js = (SRC / 'home.js').read_text(encoding='utf-8').replace('/*@FUNNEL@*/', funnel).replace('@FILMV@', FILM_V)
 # The old 3D character (bodi3d.js + Three.js) is kept in src/legacy/ and no longer built in.
 # Bodi is now 2D sprites: assets/bodi/ -> bodi-site/bodi/ (and extension/bodi/) via scripts/sync-bodi.mjs.
 import subprocess
@@ -132,13 +141,13 @@ import guides as _guides
 # Shown in search results and share previews. The other pages swap these for their own.
 HOME_TITLE = 'Bodi: the AI focus app and focus buddy for Chrome'
 HOME_DESC = 'Bodi is an AI focus buddy for Chrome. He sets up your work, times your focus and brings you back when you drift. Free to join the waitlist.'
-HOME_UPDATED = '2026-12-23'  # change this when the home page text changes
+HOME_UPDATED = '2026-12-24'  # change this when the home page text changes
 OG_ALT = 'Bodi, a penguin in headphones, working on a laptop at night, under the words: The AI buddy that keeps you locked in'
 def head_for(h, file, title, desc):
     """The shared <head>, with this page's own title, description and address."""
     return (h.replace(HERO_PRELOAD, '').replace(HOME_TITLE, title).replace(HOME_DESC, desc)
             .replace('href="' + SITE_URL + '"', 'href="' + SITE_URL + file + '"').replace('content="' + SITE_URL + '"', 'content="' + SITE_URL + file + '"'))
-_faq = re.findall(r'<details[^>]*><summary>(.*?)</summary><p>(.*?)</p></details>', body, re.S)
+_faq = re.findall(r'<details[^>]*><summary>(.*?)</summary><p>(.*?)</p></details>', home_body, re.S)
 _strip = lambda t: _html.unescape(re.sub(r'<[^>]+>', '', t)).strip()
 ORG_LD = {"@type": "Organization", "@id": SITE_URL + "#org", "name": "Bodi", "alternateName": ["Bodi AI", "Bodi focus buddy"], "url": SITE_URL,
   "logo": SITE_URL + "apple-touch-icon.png", "slogan": "Got your back.", "description": "Bodi makes an AI focus buddy for Chrome.",
@@ -197,8 +206,28 @@ body{{margin:0}} img{{max-width:100%}} :root{{padding-top:env(safe-area-inset-to
 </body>
 </html>
 """
-site_home = site.replace('<!--@LDJSON@-->', LD_HOME)
 site = site.replace('<!--@LDJSON@-->\n', '')
+# Home keeps the shared titles and share previews, then goes its own way: own css, no Google fonts, and one line that
+# turns the film on. Without it (reduced motion, no WebGL, no JavaScript) the page is plain text with stills.
+site_home = site[:site.index('<meta name="theme-color"')] + f"""{LD_HOME}
+<meta name="theme-color" content="#BED5EE">
+{FAV}
+<script>if(window.WebGL2RenderingContext&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.className='film'</script>
+{BODI_HEAD}
+<link rel="preload" href="fonts/MonaSans-SemiBold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/MonaSans-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="modulepreload" href="film/film.js?v={FILM_V}">
+{ANALYTICS}
+<style>{home_css}</style>
+</head>
+<body>
+{home_body}
+<script>
+{home_js.replace('/*@SAVE@*/', SAVE_SITE)}
+</script>
+</body>
+</html>
+"""
 site_path.write_text(site_home, encoding='utf-8')
 
 # ---- waitlist page: bodi-site/waitlist.html ----

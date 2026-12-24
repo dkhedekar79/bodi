@@ -142,7 +142,7 @@
     track('page_view');
     if(qp.get('ref'))track('ref_landing',{ref_code:qp.get('ref').slice(0,20)});
     // sections
-    const SECTIONS={hero:'.hero9',features:'#features',how:'#how',who:'#who',pricing:'#pricing',faq:'#faq',cta:'.end11'};
+    const SECTIONS={hero:'#s-hero',features:'#features',how:'#how',pricing:'#pricing',faq:'#faq',cta:'#s-cta'};
     if('IntersectionObserver' in window){
       const seen=new Set();
       const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const n=e.target.dataset.trackSection;if(seen.has(n))return;seen.add(n);track('section_view',{section:n});io.unobserve(e.target);}),{threshold:.35});
@@ -153,7 +153,7 @@
     addEventListener('scroll',()=>{const h=document.documentElement,max=h.scrollHeight-innerHeight;if(max<=0)return;const p=Math.round(scrollY/max*100);
       marks.forEach(m=>{if(p>=m&&!hit.has(m)){hit.add(m);track('scroll_depth',{percent:m});}});},{passive:true});
     // clicks
-    const where=el=>el.closest('header.nav')?'nav':el.closest('.hero9')?'hero':el.closest('#pricing')?'pricing':el.closest('.end11')?'closing':'other';
+    const where=el=>el.closest('header.nav')?'nav':el.closest('.hero')?'hero':el.closest('#pricing')?'pricing':el.closest('.end')?'closing':'other';
     document.addEventListener('click',ev=>{
       const t=ev.target.closest&&ev.target.closest('[data-join],.js-cta,header.nav a,[data-cur],[data-share]');if(!t)return;
       if(t.dataset.cur){track('currency_toggle',{currency:t.dataset.cur});return;}

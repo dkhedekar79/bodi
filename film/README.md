@@ -1,0 +1,15 @@
+# The home page film
+
+The home page is one 3D scene that scrolling plays. Everything here builds into `bodi-site/film/`, which is committed, so the Pages build needs none of these tools.
+
+| File | What it is |
+|---|---|
+| `film.js` | The film: camera path, Bodi's moves, every scene. All keyed to one clock, film time `t` (0 to 16, then 16 to 22 behind pricing and the FAQ) |
+| `cards.html`, `cards.mjs` | The app screens seen in the film, drawn in HTML and saved as pictures |
+| `blender/` | Python for Blender: Bodi (`bodi.py`), the valley (`terrain.py`), clouds (`cloud.py`) |
+| `assets.mjs` | Shrinks Blender's output for the web and writes `world.json` (where the summit is) |
+| `build.mjs`, `stills.mjs` | Bundles `film.js`. Renders the stills shown when the film can't run |
+
+Words, scroll length and timing live in `src/home.html` (`data-t` is when each beat shows) and `src/home.js` (`WARP`: how much scrolling each moment gets).
+
+After a change: `node film/build.mjs`, `node film/stills.mjs`, then `python3 src/build.py`. The tools are `three`, `esbuild`, `playwright` and `@gltf-transform/cli`; install them in any folder and pass it as `KIT=<folder>`. Test with `KIT=<folder> node --test tests/home.test.mjs`.

@@ -11,4 +11,5 @@ node_modules/
 .dev.vars
 
 !scripts/*.py
+!film/blender/*.py
 __pycache__/
