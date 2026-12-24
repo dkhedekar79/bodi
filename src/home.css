@@ -39,6 +39,7 @@ bodi-sprite{display:inline-block;line-height:0}
 .film .beat{position:fixed;z-index:2;display:grid;gap:20px;pointer-events:none;visibility:hidden;transition:visibility 0s .5s}
 .film .beat.on{visibility:visible;transition-delay:0s}
 .film .beat.on .btn{pointer-events:auto}
+.film .beat>p,.film .beat small{color:var(--ink);font-weight:500}
 .film .left,.film .right{top:50%;width:min(400px,27vw);translate:0 -50%}
 .film .left{left:var(--gut)}.film .right{right:var(--gut)}
 .film .prob{width:min(560px,40vw)}.film [aria-labelledby=h-mem]{width:min(440px,31vw)}

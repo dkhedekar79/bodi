@@ -1,4 +1,5 @@
-"""Builds the Arctic valley Bodi flies through: height field, erosion, snow and rock, sunlight baked in.
+"""Builds the Arctic valley Bodi flies through: height field, erosion, and the maps film/land.js lights it with
+(slope, sun and shadow, occlusion), plus tiling close-up textures (rock, wind-blown snow, lake ice; add 'tiles' to make only those).
    blender -b -P film/blender/terrain.py -- <outdir> [quick]
 Web axes: x right, y up, camera flies towards -z. Blender: (x, -z, y). The valley floor follows cx(z), same as in film.js."""
 import bpy, sys, math, os, time
@@ -35,6 +36,33 @@ def height(X, D):
     h = np.maximum(h, 0) + pk
     end = smooth(655, 700, D); h = h * (1 - end * .5)
     return h + .5 * noise(X / 18, D / 18) + .12 * noise(X / 5, D / 5)
+def save(name, a):
+    a = np.clip(a, 0, 1)[::-1]; h, w = a.shape; im = bpy.data.images.new(name, w, h); im.colorspace_settings.name = 'Non-Color'; px = np.ones((h, w, 4), np.float32); px[..., :3] = a[..., None]
+    im.pixels.foreach_set(px.ravel()); im.filepath_raw = os.path.join(OUT, name + '.png'); im.file_format = 'PNG'; im.save()
+
+# ---- tiling close-ups, as height
+n = 512; u, v = np.meshgrid(np.arange(n) / n, np.arange(n) / n)
+def tnoise(x, y, px, py, sd):
+    xi, yi = np.floor(x).astype(int), np.floor(y).astype(int); fx, fy = x - xi, y - yi; a, b = fx**3 * (fx * (fx * 6 - 15) + 10), fy**3 * (fy * (fy * 6 - 15) + 10)
+    def g(i, j): I, J = ((xi + i) % px + sd * 37) & 255, ((yi + j) % py + sd * 91) & 255; return GX[J, I] * (fx - i) + GY[J, I] * (fy - j)
+    return ((g(0, 0) * (1 - a) + g(1, 0) * a) * (1 - b) + (g(0, 1) * (1 - a) + g(1, 1) * a) * b) * 1.5
+def fbm(fx, fy, o, sd, f=lambda q: q): return sum(f(tnoise(u * fx * 2**i, v * fy * 2**i, fx * 2**i, fy * 2**i, sd + i)) * .5**i for i in range(o))
+def cracks(m, sd):     # distance to the nearest edge between cells, which wander like real joints
+    r2 = np.random.default_rng(sd); P = r2.random((m, m, 2)); uu, vv = u * m + .55 * tnoise(u * 6, v * 6, 6, 6, sd), v * m + .55 * tnoise(u * 6, v * 6, 6, 6, sd + 5); d1 = np.full_like(u, 9.); d2 = d1.copy(); cell = np.zeros_like(u); C = r2.random((m, m)); i0, j0 = np.floor(uu).astype(int), np.floor(vv).astype(int)
+    for j in range(-2, 3):
+        for i in range(-2, 3):
+            I, J = (i0 + i) % m, (j0 + j) % m; d = np.hypot((i0 + i + P[J, I, 0] - uu), (j0 + j + P[J, I, 1] - vv) * .7); near = d < d1; d2 = np.where(near, d1, np.minimum(d2, d)); cell = np.where(near, C[J, I], cell); d1 = np.minimum(d1, d)
+    return d2 - d1, cell
+def norm(a): lo, hi = np.percentile(a, [.5, 99.5]); return (a - lo) / (hi - lo)
+e1, c1 = cracks(5, 3); e2, c2 = cracks(13, 8)
+rock = .55 * c1 + .22 * c2 + .55 * smooth(0, .12, e1) + .22 * smooth(0, .14, e2) + .5 * fbm(4, 7, 6, 2, lambda q: 1 - 2 * np.abs(q)) + .25 * fbm(3, 14, 5, 11)
+wx = u * 6 + .5 * tnoise(u * 3, v * 3, 3, 3, 4); drift = 1 - np.abs(tnoise(wx, v * 14, 6, 14, 21))
+snow = .8 * drift + .4 * (1 - np.abs(tnoise(u * 14, v * 34, 14, 34, 23))) + .22 * fbm(24, 24, 4, 31)
+save('rock', norm(rock)); save('snow', norm(snow))
+e3, c3 = cracks(3, 12); e4, c4 = cracks(8, 17)     # lake ice: long pale fractures, finer ones between, trapped cloudiness
+save('ice', .85 * (1 - smooth(0, .035, e3)) + .5 * (1 - smooth(0, .03, e4)) * smooth(.35, .6, c3) + .16 * c3 + .22 * np.clip(fbm(4, 4, 5, 41) + .3, 0, 1))
+if 'tiles' in args: sys.exit()
+
 H = height(X, D)
 
 def erode(H, drops, steps=48, batch=6000, k=1.):
@@ -70,6 +98,32 @@ near = np.where((np.abs(X - cx(D)) < 25) & (np.abs(D - 590) < 30), H, -1); r_, c
 print('SUMMIT', X[r_, c_], H[r_, c_], -D[r_, c_])
 import json; json.dump({'SUMMIT': {'x': round(float(X[r_, c_]), 3), 'y': round(float(H[r_, c_]), 3), 'z': round(float(-D[r_, c_]), 3)}}, open(os.path.join(OUT, 'world.json'), 'w'))
 
+
+# ---- maps, one pixel every 25 cm. Crags and rock layers too fine for the mesh go into these
+def up(a):
+    for ax in (0, 1):
+        a = np.moveaxis(a, ax, 0); p = np.pad(a, [(1, 2)] + [(0, 0)] * (a.ndim - 1), mode='edge'); mid = (-p[:-3] + 9 * p[1:-2] + 9 * p[2:-1] - p[3:]) / 16
+        o = np.empty((a.shape[0] * 2,) + a.shape[1:]); o[0::2] = a; o[1::2] = mid; a = np.moveaxis(o, 0, ax)
+    return a
+Q = STEP / 2; F = up(H); X2, D2 = np.meshgrid(-W / 2 + np.arange(F.shape[1]) * Q, -OFF + np.arange(F.shape[0]) * Q)
+gy, gx = np.gradient(F, Q); steep = smooth(.55, 1.15, np.hypot(gx, gy)); bend = 1.6 * noise(X2 / 11, D2 / 11)
+F = F + steep * (1.5 * (ridged(X2 / 7.5 + bend * .3, D2 / 7.5, 4) - .55) + .42 * np.abs(np.modf((F + bend * 1.4) / 2.3)[0] * 2 - 1))
+gy, gx = np.gradient(F, Q); nz = 1 / np.sqrt(gx * gx + gy * gy + 1); save('land_nx', -gx * nz * .5 + .5); save('land_nz', gy * nz * .5 + .5)    # web axes: z is minus D
+def at(a, dx, dd):
+    iy = np.clip(np.arange(a.shape[0]) + int(round(dd / Q)), 0, a.shape[0] - 1); ix = np.clip(np.arange(a.shape[1]) + int(round(dx / Q)), 0, a.shape[1] - 1); return a[iy][:, ix]
+sun = np.ones_like(F); dist = .5
+while dist < 150:
+    sun = np.minimum(sun, (F + dist * .70 - at(F, -dist * .903, -dist * .429)) / (dist * .075) + .35); dist *= 1.07
+save('land_sun', smooth(0, 1, sun))
+ao = np.zeros_like(F)
+for k in range(12):
+    a = k / 12 * 2 * math.pi; hz = np.zeros_like(F)
+    for r in (.5, 1, 2, 4, 7, 12, 20, 34): hz = np.maximum(hz, (at(F, math.cos(a) * r, math.sin(a) * r) - F) / r)
+    ao += 1 - hz / np.sqrt(1 + hz * hz)
+save('land_ao', ao / 12)
+
+print('maps done')
+
 bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; col = sc.collection
 def gridmesh(name, V, ny, nxx):
     me = bpy.data.meshes.new(name); me.vertices.add(len(V)); me.vertices.foreach_set('co', V.astype(np.float32).ravel())
@@ -78,51 +132,6 @@ def gridmesh(name, V, ny, nxx):
     me.update(calc_edges=True); me.validate(); me.polygons.foreach_set('use_smooth', np.ones(len(q), bool)); o = bpy.data.objects.new(name, me); col.objects.link(o); return o
 hi = gridmesh('hi', np.stack([X.ravel(), D.ravel(), H.ravel()], 1), nl, nx)
 
-# snow lies on anything not too steep; steep faces show pale slate
-m = bpy.data.materials.new('snow'); m.use_nodes = True; N = m.node_tree.nodes; K = m.node_tree.links; N.clear()
-out = N.new('ShaderNodeOutputMaterial'); bs = N.new('ShaderNodeBsdfDiffuse'); K.new(bs.outputs[0], out.inputs[0])
-geo = N.new('ShaderNodeNewGeometry'); sep = N.new('ShaderNodeSeparateXYZ'); K.new(geo.outputs['Normal'], sep.inputs[0])
-tc = N.new('ShaderNodeTexCoord'); no = N.new('ShaderNodeTexNoise'); no.inputs['Scale'].default_value = .35; no.inputs['Detail'].default_value = 9; no.inputs['Roughness'].default_value = .62; K.new(tc.outputs['Object'], no.inputs['Vector'])
-ad = N.new('ShaderNodeMath'); ad.operation = 'MULTIPLY_ADD'; K.new(no.outputs[0], ad.inputs[0]); ad.inputs[1].default_value = .42; K.new(sep.outputs['Z'], ad.inputs[2])
-rp = N.new('ShaderNodeValToRGB'); K.new(ad.outputs[0], rp.inputs[0]); e = rp.color_ramp.elements
-e[0].position = .70; e[0].color = (.20, .27, .385, 1); e[1].position = .80; e[1].color = (.86, .91, .97, 1); K.new(rp.outputs[0], bs.inputs[0])
-bp = N.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = .35; bp.inputs['Distance'].default_value = .8; K.new(no.outputs[0], bp.inputs['Height'])
-K.new(bp.outputs[0], bs.inputs['Normal']); hi.data.materials.append(m)
-
-w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; bg = w.node_tree.nodes['Background']; bg.inputs[0].default_value = (.46, .68, 1, 1); bg.inputs[1].default_value = .62
-s = bpy.data.lights.new('s', 'SUN'); s.energy = 3.3; s.angle = .02; s.color = (1, .965, .92); so = bpy.data.objects.new('s', s); col.objects.link(so)
-from mathutils import Vector
-so.rotation_euler = Vector((-.80, -.38, .62)).to_track_quat('Z', 'Y').to_euler()    # from the left, a little behind the camera
-sc.render.engine = 'CYCLES'; sc.cycles.samples = 24 if QUICK else 64; sc.cycles.max_bounces = 3
-try:
-    pr = bpy.context.preferences.addons['cycles'].preferences; pr.compute_device_type = 'METAL'; pr.get_devices(); [setattr(d, 'use', True) for d in pr.devices]; sc.cycles.device = 'GPU'
-except Exception as ex: print('cpu', ex)
-sc.view_settings.view_transform = 'Standard'
-
-lo = hi.copy(); lo.data = hi.data.copy(); lo.name = 'Terrain'; col.objects.link(lo); lo.data.materials.clear()
-dm = lo.modifiers.new('d', 'DECIMATE'); dm.ratio = (90000 if not QUICK else 60000) / (len(lo.data.polygons) * 2)
-bpy.context.view_layer.objects.active = lo; bpy.ops.object.select_all(action='DESELECT'); lo.select_set(True); bpy.ops.object.modifier_apply(modifier='d'); print('low tris', len(lo.data.polygons))
-PADD, T, RES = 8., L / 3, (1024 if QUICK else 2048); imgs = []
-for t_ in range(3):
-    mt = bpy.data.materials.new('T%d' % t_); mt.use_nodes = True; im = bpy.data.images.new('terrain%d' % t_, RES, RES); tn = mt.node_tree.nodes.new('ShaderNodeTexImage'); tn.image = im; mt.node_tree.nodes.active = tn; lo.data.materials.append(mt); imgs.append(im)
-uv = lo.data.uv_layers.new(name='UVMap'); me = lo.data
-for p in me.polygons:
-    t_ = min(2, max(0, int((p.center.y + OFF) // T))); p.material_index = t_; p.use_smooth = True
-    for li in p.loop_indices:
-        c = me.vertices[me.loops[li].vertex_index].co; uv.data[li].uv = ((c.x + 120) / 240, (c.y + OFF - t_ * T + PADD) / (T + 2 * PADD))
-hi.select_set(True); lo.select_set(True); bpy.context.view_layer.objects.active = lo; sc.render.bake.use_selected_to_active = True; sc.render.bake.cage_extrusion = 3; sc.render.bake.margin = 8
-t = time.time(); bpy.ops.object.bake(type='COMBINED', use_selected_to_active=True, cage_extrusion=3, margin=8); print('baked', time.time() - t)
-for im in imgs: im.filepath_raw = os.path.join(OUT, im.name + '.png'); im.file_format = 'PNG'; im.save()
-for mt in lo.data.materials: mt.node_tree.nodes.clear()
-bpy.ops.object.select_all(action='DESELECT'); lo.select_set(True)
-bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, 'terrain.glb'), export_format='GLB', use_selection=True, export_yup=True, export_normals=False, export_materials='EXPORT', export_apply=True)
-
-# ---- the far range, as a half panorama with a clear sky
-hi.hide_render = lo.hide_render = True
-na, nr = (1500, 90) if QUICK else (3600, 220); A = np.linspace(-math.pi * .52, math.pi * .52, na); R = np.linspace(300, 560, nr); AA, RR = np.meshgrid(A, R); PX, PY = RR * np.sin(AA), RR * np.cos(AA)
-hh = ridged(PX / 105 + 40, PY / 105 + 12) * 135 * np.sin(np.clip((RR - 300) / 260, 0, 1) * math.pi) ** .8 * (.75 + .5 * noise(PX / 170, PY / 170 + 7)) - 6
-far = gridmesh('far', np.stack([PX.ravel(), PY.ravel(), hh.ravel()], 1), nr, na); far.data.materials.append(m)
-cam = bpy.data.cameras.new('c'); cam.type = 'PANO'; co = bpy.data.objects.new('c', cam); col.objects.link(co); co.location = (0, 0, 4); co.rotation_euler = (math.pi / 2, 0, 0); sc.camera = co; cam.clip_end = 5000
-tgt = cam if hasattr(cam, 'panorama_type') else cam.cycles
-tgt.panorama_type = 'EQUIRECTANGULAR'; tgt.latitude_min = math.radians(-2); tgt.latitude_max = math.radians(22); tgt.longitude_min = -math.pi / 2; tgt.longitude_max = math.pi / 2
-sc.render.resolution_x = 1024 if QUICK else 4096; sc.render.resolution_y = int(sc.render.resolution_x * 24 / 180); sc.render.film_transparent = True; sc.render.image_settings.color_mode = 'RGBA'; sc.render.filepath = os.path.join(OUT, 'far.png'); bpy.ops.render.render(write_still=True)
+dm = hi.modifiers.new('d', 'DECIMATE'); dm.ratio = (90000 if not QUICK else 60000) / (len(hi.data.polygons) * 2); hi.name = 'Terrain'
+bpy.context.view_layer.objects.active = hi; hi.select_set(True); bpy.ops.object.modifier_apply(modifier='d'); print('low tris', len(hi.data.polygons))
+bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, 'terrain.glb'), export_format='GLB', use_selection=True, export_yup=True, export_normals=False, export_materials='NONE', export_apply=True)

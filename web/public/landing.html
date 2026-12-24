@@ -29,7 +29,7 @@
 <link rel="preload" href="bodi/manifest.json" as="fetch" crossorigin>
 <link rel="preload" href="fonts/MonaSans-SemiBold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/MonaSans-Regular.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="modulepreload" href="film/film.js?v=8940eae7">
+<link rel="modulepreload" href="film/film.js?v=0018ab65">
 <!-- Cloudflare Web Analytics goes here once CF_ANALYTICS_TOKEN is set in src/build.py (see docs/analytics.md) -->
 <style>/* Home page: a scroll-driven 3D film (film/) with the words on top. White, ice blue, one accent. Flat colour only. */
 @font-face{font-family:Mona;src:url(fonts/MonaSans-Regular.woff2) format('woff2');font-weight:400;font-display:swap}
@@ -72,6 +72,7 @@ bodi-sprite{display:inline-block;line-height:0}
 .film .beat{position:fixed;z-index:2;display:grid;gap:20px;pointer-events:none;visibility:hidden;transition:visibility 0s .5s}
 .film .beat.on{visibility:visible;transition-delay:0s}
 .film .beat.on .btn{pointer-events:auto}
+.film .beat>p,.film .beat small{color:var(--ink);font-weight:500}
 .film .left,.film .right{top:50%;width:min(400px,27vw);translate:0 -50%}
 .film .left{left:var(--gut)}.film .right{right:var(--gut)}
 .film .prob{width:min(560px,40vw)}.film [aria-labelledby=h-mem]{width:min(440px,31vw)}
@@ -463,7 +464,7 @@ html:not(.film) .run{position:relative}
     ['wheel','touchstart','keydown','pointerdown'].forEach(e=>addEventListener(e,stop,{passive:true}));
     addEventListener('resize',measure);new ResizeObserver(measure).observe(document.body);
     requestAnimationFrame(frame);
-    import(new URL('film/film.js?v=8940eae7',document.baseURI).href).then(m=>m.start(cv,{onReady:()=>cv.classList.add('ready')})).then(e=>{eng=e;measure();}).catch(err=>{
+    import(new URL('film/film.js?v=0018ab65',document.baseURI).href).then(m=>m.start(cv,{onReady:()=>cv.classList.add('ready')})).then(e=>{eng=e;measure();}).catch(err=>{
       console.warn('[Bodi] no 3D here, showing the still version',err);root.classList.remove('film');beats.forEach(b=>{b.el.inert=false;});});
   })();
 
