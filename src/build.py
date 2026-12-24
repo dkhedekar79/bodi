@@ -209,7 +209,10 @@ body{{margin:0}} img{{max-width:100%}} :root{{padding-top:env(safe-area-inset-to
 site = site.replace('<!--@LDJSON@-->\n', '')
 # Home keeps the shared titles and share previews, then goes its own way: own css, no Google fonts, and one line that
 # turns the film on. Without it (reduced motion, no WebGL, no JavaScript) the page is plain text with stills.
-site_home = site[:site.index('<meta name="theme-color"')] + f"""{LD_HOME}
+# Proves to Google Search Console that the site is ours. Keep it on the home page: removing it un-verifies the site.
+GOOGLE_VERIFY = '<meta name="google-site-verification" content="hdMzvTaiYtzyAptfRScsQdtL2Jdc1qqmf1xi43bmigk">'
+site_home = site[:site.index('<meta name="theme-color"')] + f"""{GOOGLE_VERIFY}
+{LD_HOME}
 <meta name="theme-color" content="#BED5EE">
 {FAV}
 <script>if(window.WebGL2RenderingContext&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.className='film'</script>
