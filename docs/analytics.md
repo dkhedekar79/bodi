@@ -34,8 +34,8 @@ Because the site is under `daiwikkhedekar.me/bodi/`, filter by path `/bodi/` in 
 Add tags to every link you post:
 
 ```
-https://daiwikkhedekar.me/bodi/?utm_source=reddit&utm_campaign=r-adhd
-https://daiwikkhedekar.me/bodi/?utm_source=tiktok&utm_campaign=video-1
+https://usebodi.vercel.app/?utm_source=reddit&utm_campaign=r-adhd
+https://usebodi.vercel.app/?utm_source=tiktok&utm_campaign=video-1
 ```
 
 Each signup saves `utm_source`, `utm_medium`, `utm_campaign`, `ref` (who invited them) and the referring site. They're remembered in the visitor's browser, so a signup later, or on the waitlist page, still carries the original source. Find them in the `Users` and `Events` tabs of the sheet.

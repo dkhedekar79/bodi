@@ -53,4 +53,4 @@ jobs:
       - name: Tell search engines
         if: steps.deployment.outcome == 'success' || steps.retry.outcome == 'success'
         continue-on-error: true
-        run: sleep 20 && node scripts/indexnow.mjs
+        run: node scripts/indexnow.mjs

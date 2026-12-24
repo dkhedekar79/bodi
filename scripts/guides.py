@@ -170,6 +170,9 @@ def build(c):
     (out / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(
         '  <url><loc>%s%s</loc>%s</url>\n' % (base, u, '<lastmod>%s</lastmod>' % d if d else '') for u, d in urls) + '</urlset>\n', encoding='utf-8')
 
+    # Everyone may crawl, AI search included. App pages are kept out of results by a noindex header in web/next.config.ts.
+    (out / 'robots.txt').write_text('User-agent: *\nAllow: /\n\nSitemap: %ssitemap.xml\n' % base, encoding='utf-8')
+
     # ---- llms.txt: a plain summary some AI tools read. Google says it doesn't use it, so nothing depends on it. ----
     facts = next(p for p in pages if p['slug'] == 'what-is-bodi')
     rows = re.findall(r'<th scope="row">(.*?)</th><td>(.*?)</td>', facts['body'])

@@ -133,8 +133,10 @@ FAV = '''<link rel="icon" href="favicon.ico" sizes="16x16 32x32">
 <link rel="icon" href="favicon.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">'''
 
+# Public address of the site (sp chose it on 2026-12-24). Vercel serves it from web/public/. The GitHub Pages copy at
+# daiwikkhedekar.me/bodi/ stays up, and its canonical links point here.
 # Public address of the site. Used for canonical links, share previews, structured data and the sitemap.
-SITE_URL = os.environ.get('SITE_URL') or 'https://daiwikkhedekar.me/bodi/'
+SITE_URL = os.environ.get('SITE_URL') or 'https://usebodi.vercel.app/'
 import json as _json, html as _html
 sys.path.insert(0, str(ROOT / 'scripts'))
 import guides as _guides

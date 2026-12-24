@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://usebodi.vercel.app/sitemap.xml

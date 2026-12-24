@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 const root = new URL('../bodi-site/', import.meta.url).pathname;
-const BASE = 'https://daiwikkhedekar.me/bodi/';
+const BASE = 'https://usebodi.vercel.app/';
 const pages = readdirSync(root).filter((f) => f.endsWith('.html') && f !== 'welcome.html').map((f) => ({ f, h: readFileSync(root + f, 'utf8') }));
 const one = (h, re) => { const m = [...h.matchAll(re)]; assert.equal(m.length, 1, `${re} found ${m.length} times`); return m[0][1]; };
 const un = (s) => s.replace(/&#x27;/g, "'").replace(/&amp;/g, '&').replace(/&quot;/g, '"');
@@ -29,10 +29,16 @@ test('structured data parses and FAQ answers are on the page', () => {
 });
 test('every internal link and image exists, and nothing links to the app', () => {
   for (const { f, h } of pages) for (const [, u] of h.replace(/<script.*?<\/script>/gs, '').matchAll(/(?:href|src)="([^"]+)"/g)) {
-    assert.doesNotMatch(u, /onboarding|bodi-gamma/, f);
+    assert.doesNotMatch(u, /onboarding|bodi-gamma|daiwikkhedekar\.me/, f);
     if (/^(https?:|mailto:|data:|#)/.test(u)) continue;
     const p = u.replace(/^\.\//, '').split(/[#?]/)[0]; assert.ok(p === '' || existsSync(root + p), `${f} -> ${u}`);
   }
+});
+test('the Vercel copy has what search engines ask for', () => {
+  const pub = new URL('../web/public/', import.meta.url).pathname;
+  const key = readdirSync(root).find((f) => /^[0-9a-f]{32}\.txt$/.test(f));
+  for (const f of ['sitemap.xml', 'robots.txt', 'llms.txt', 'og.png', key, ...pages.map((p) => p.f).filter((f) => f !== 'index.html')]) assert.ok(readFileSync(pub + f).equals(readFileSync(root + f)), f);
+  assert.match(readFileSync(pub + 'robots.txt', 'utf8'), new RegExp(`Sitemap: ${BASE}sitemap.xml`));
 });
 test('the sitemap and llms.txt list every page', () => {
   const s = readFileSync(root + 'sitemap.xml', 'utf8'), l = readFileSync(root + 'llms.txt', 'utf8');
