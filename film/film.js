@@ -376,7 +376,7 @@ export async function start(canvas, { onReady, still } = {}) {
     // ---- scenes
     vis(S.tabs, t, .85, 2.6); vis(S.work, t, 2.3, 4.7); vis(S.ring, t, 4.2, 6.6); vis(S.drift, t, 6.2, 8.8); vis(S.ice, t, 8.2, 10.6); vis(S.mem, t, 10.1, 13); vis(S.plan, t, 12.5, 14.5); vis(S.stake, t, 14.05, 16.1); vis(S.crew, t, 15.85, 17.66); vis(S.top, t, 17.4, 40);
     if (S.tabs.visible) tabs.forEach((g) => { const [x, y, z, n] = g.userData.o, sp_ = now * .0002 + t * .55, hit = ss(t, 1.35 + n * .05, 1.75 + n * .05); put(g, x * (tall ? .6 : 1) * (1 + hit * .5), y + hit * .4 * (y - 4.5), z, Math.sin(sp_ + n) * .35 + hit * (n % 2 ? 1.6 : -1.1), Math.sin(sp_ * .8 + n * 2) * .5 + hit * (x > 0 ? -.7 : .7), Math.sin(n * 1.7) * .3 + hit * (n % 3 - 1) * .8);
-      { v.copy(g.position).applyMatrix4(S.tabs.matrixWorld).project(camera); g.scale.multiplyScalar(Math.max(.001, tall ? 1 - ss(v.y, -.08, .1) : ss(v.x, -.32, .06))); } // keep the words clear
+      { v.copy(g.position).applyMatrix4(S.tabs.matrixWorld).project(camera); g.scale.multiplyScalar(Math.max(.001, tall ? 1 - ss(v.y, -.08, .1) : ss(v.x, -.32, .06) * (1 - ss(v.y, .42, .68)))); } // keep the words clear
     });
     if (S.work.visible) {
       const inA = back(seg(t, 2.6, 3.0)), up = ss(t, 3.12, 3.34); put(ask, .25 - (tall ? .25 : 0), mix(3.35, 5.62 - (tall ? .15 : 0), up), mix(1.5, .9, up), -.02, mix(-.5, .06, inA), 0, mix(1, tall ? .92 : .78, up) * clamp(inA, 0, 1.2));
