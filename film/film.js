@@ -171,8 +171,9 @@ export async function start(canvas, { onReady, still } = {}) {
   // an opaque canvas: the edges of the down write partial alpha, which must not let the page show through
   const renderer = new WebGLRenderer({ canvas, context: canvas.getContext('webgl2', { alpha: false, antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: !!still }) });
   renderer.toneMapping = NeutralToneMapping; renderer.toneMappingExposure = 1.06; renderer.shadowMap.enabled = true; renderer.shadowMap.type = PCFShadowMap;
+  renderer.transmissionResolutionScale = small() ? .35 : .32;
   let dpr = Math.min(devicePixelRatio || 1, small() ? 2 : 1.75);
-  const scene = new Scene(), camera = new PerspectiveCamera(38, 1, .1, 1400), world = new Group(); scene.add(world); scene.add(camera);
+  const scene = new Scene(), camera = new PerspectiveCamera(38, 1, .1, 1400), world = new Group(); scene.add(world); scene.add(camera); camera.layers.enable(1);
   const sky = new Color('#BED5EE'); scene.background = sky; scene.fog = new Fog(sky, 20, 230);
   for (const k in S) world.add(S[k]);
 
@@ -209,7 +210,7 @@ export async function start(canvas, { onReady, still } = {}) {
       const lo = (k) => Math.floor(Math.min(P3[a + k], P3[b + k], P3[c + k]) / CELL), hi = (k) => Math.floor(Math.max(P3[a + k], P3[b + k], P3[c + k]) / CELL); for (let x = lo(0); x <= hi(0); x++) for (let z = lo(2); z <= hi(2); z++) { const key = x * 65536 + z, l = cells.get(key); l ? l.push(id) : cells.set(key, [id]); } } });
   const groundY = (x, z) => { let y = -Infinity; for (const id of cells.get(Math.floor(x / CELL) * 65536 + Math.floor(z / CELL)) || []) { const [ax, ay, az, bx, by, bz, cx, cy, cz] = tri.slice(id * 9, id * 9 + 9), d = (bz - cz) * (ax - cx) + (cx - bx) * (az - cz); if (!d) continue;
       const u = ((bz - cz) * (x - cx) + (cx - bx) * (z - cz)) / d, w = ((cz - az) * (x - cx) + (ax - cx) * (z - cz)) / d; if (u >= -1e-6 && w >= -1e-6 && u + w <= 1.000001) y = Math.max(y, u * ay + w * by + (1 - u - w) * cy); } return y === -Infinity ? 0 : y; };
-  const lake = makeLake({ ice: iceT, snow: landM.userData.u.mSnow.value, sky, w: 512, h: 512 }); world.add(lake.mesh);
+  const lake = makeLake({ ice: iceT, snow: landM.userData.u.mSnow.value, sky, w: 512, h: 512 }); world.add(lake.mesh); lake.mesh.getReflectionCamera(camera).layers.set(0);
   const floorY = (x, z) => { let y = groundY(x, z); for (const l of LAKES) if (Math.hypot(x - l.x, z - l.z) < l.r * .7) y = Math.max(y, l.y); return y; };
   // far range: a ring that travels with the camera
   const farM = new MeshBasicMaterial({ map: farT, transparent: true, fog: false, side: BackSide, depthWrite: false, toneMapped: false }); farT.repeat.set(4, 1);
@@ -224,14 +225,21 @@ export async function start(canvas, { onReady, still } = {}) {
   S.ring.add(laptop); laptop.position.set(0, 1.25, 1.02);
 
   // ---------- slabs: app screens as real objects ----------
-  const paper = new MeshStandardMaterial({ color: '#EAF1F9', roughness: .6 }), shadowT = softShadow(), U = 1 / 150, cards = {};
-  function slab(id, w, { d = .07, r, back: bk } = {}) {
-    const [pw, ph, pr] = SIZES[id], h = w * ph / pw, rad = r ?? (pr ? pr / pw * w : .16), g = new Group(), bev = Math.min(.018, d * .3);
-    const ge = new ExtrudeGeometry(rrect(w - bev * 2, h - bev * 2, Math.max(.01, rad - bev)), { depth: d - bev * 2, bevelEnabled: true, bevelThickness: bev, bevelSize: bev, bevelSegments: 2, curveSegments: 10 }); ge.translate(0, 0, -d + bev);
-    const body = new Mesh(ge, paper); body.castShadow = true; g.add(body);
-    const face = (tid, sgn) => { const m = new MeshBasicMaterial({ toneMapped: false, color: '#fff' }); const f = new Mesh(flat(w - bev, h - bev, rad), m); f.position.z = sgn > 0 ? .003 : -d - .003; if (sgn < 0) f.rotation.y = Math.PI; g.add(f); load(tid, m); return f; };
+  // Glass ones let the 3D scene through: the slab bends and frosts whatever is behind it, and the screen is printed on its face.
+  const GLASS = /^(ask|s\d|nudge|plan|m\d|n\d|deal|kept)$/, TINT = /^(k\d(on)?|e\d|p\d|y\d)$/, shadowT = softShadow(), U = 1 / 150, cards = {}, paper = new MeshStandardMaterial({ color: '#EAF1F9', roughness: .6 });
+  const glassM = new MeshPhysicalMaterial({ color: '#F2F8FF', transmission: 1, roughness: .3, thickness: 1.1, ior: 1.32, attenuationColor: new Color('#A9D2FF'), attenuationDistance: 3.2, clearcoat: 1, clearcoatRoughness: .05, envMapIntensity: 1.25, specularIntensity: 1 }), blueM = glassM.clone(); blueM.color.set('#3F8BFF'); blueM.attenuationColor.set('#1668F0');
+  const iceM2 = new MeshPhysicalMaterial({ color: '#E3F0FF', roughness: .16, clearcoat: 1, clearcoatRoughness: .05, envMapIntensity: 1.2 }), blueM2 = iceM2.clone(); blueM2.color.set('#1E6BEE');
+  const BLUE = /^(e1|e3|e6|e7|k1on|y\d)$/;
+  function slab(id, w, { d, r, back: bk } = {}) {
+    const [pw, ph, pr, up] = SIZES[id], see = GLASS.test(id), soft = see || TINT.test(id); d = see ? Math.max(d || 0, .17) : d || .07;
+    const h = w * ph / pw, rad = r ?? (pr ? pr / pw * w : .16), g = new Group(), bev = soft ? Math.min(.055, d * .42, rad * .5) : Math.min(.018, d * .3);
+    const ge = new ExtrudeGeometry(rrect(w - bev * 2, h - bev * 2, Math.max(.01, rad - bev)), { depth: d - bev * 2, bevelEnabled: true, bevelThickness: bev, bevelSize: bev, bevelSegments: soft ? 6 : 2, curveSegments: 14 }); ge.translate(0, 0, -d + bev);
+    const body = new Mesh(ge, see ? (BLUE.test(id) ? blueM : glassM) : soft ? (BLUE.test(id) ? blueM2 : iceM2) : paper); body.castShadow = true; g.add(body);
+    const face = (tid, sgn) => { const m = new MeshBasicMaterial({ toneMapped: false, color: '#fff', transparent: soft, depthWrite: !soft }), k = soft ? bev * .9 : bev; const f = new Mesh(flat(w - k, h - k, rad - k / 2), m); f.position.z = sgn > 0 ? .004 : -d - .003; if (sgn < 0) f.rotation.y = Math.PI; if (soft) f.renderOrder = 6; g.add(f); load(tid, m); return f; };
     const f = face(id, 1); if (bk) face(bk, -1);
-    const sh = new Mesh(new PlaneGeometry(w * 1.36, h * 1.36), new MeshBasicMaterial({ map: shadowT, transparent: true, depthWrite: false, opacity: .3, color: '#17375F', toneMapped: false })); sh.position.set(0, -h * .05 - .08, -d - .12); g.add(sh); g.userData = { w, h, f, sh }; cards[id] = g; return g;
+    let top; if (up) { const m = new MeshBasicMaterial({ toneMapped: false, transparent: true, depthWrite: false }); top = new Mesh(new PlaneGeometry(w, h), m); top.position.z = w * .032; top.renderOrder = 7; g.add(top); load(id + '_', m); }
+    const sh = new Mesh(new PlaneGeometry(w * 1.36, h * 1.36), new MeshBasicMaterial({ map: shadowT, transparent: true, depthWrite: false, opacity: see ? .16 : .3, color: '#17375F', toneMapped: false })); sh.position.set(0, -h * .05 - .08, -d - .12); g.add(sh); g.userData = { w, h, f, sh, top }; cards[id] = g;
+    if (see) g.traverse((o) => o.layers.set(1)); return g;      // glass is left out of the lake's mirror
   }
   function decal(id, w) { const [pw, ph] = SIZES[id], m = new MeshBasicMaterial({ transparent: true, toneMapped: false, depthWrite: false }); const g = new Mesh(new PlaneGeometry(w, w * ph / pw), m); load(id, m); return g; }
   const pending = []; function load(id, m) { m.visible = false; pending.push(async () => { const x = await tex(`cards/${id}.webp`); renderer.initTexture(x); m.map = x; m.visible = true; m.needsUpdate = true; }); }
@@ -243,12 +251,13 @@ export async function start(canvas, { onReady, still } = {}) {
   const doc = slab('doc', 6.4), ask = slab('ask', 4.6, { d: .1 }), lines = ['l1', 'l2', 'l3', 'l4'].map((i) => decal(i, 3.7)), srcs = ['s1', 's2', 's3'].map((i) => slab(i, 2.15, { d: .09 })); S.work.add(doc, ask, ...srcs); doc.add(...lines);
   // lock-in ring
   const ring = new Group(); S.ring.add(ring); ring.position.y = 3.6; const RR = 2.55;
-  ring.add(new Mesh(new TorusGeometry(RR, .13, 24, 160), new MeshPhysicalMaterial({ color: '#F4F8FD', roughness: .3, clearcoat: .6 })));
+  // a clear glass tube that fills with blue as the minutes go
+  const tubeM = glassM.clone(); tubeM.roughness = .04; tubeM.thickness = .35; tubeM.attenuationDistance = 6; const tube = new Mesh(new TorusGeometry(RR, .2, 32, 180), tubeM); tube.castShadow = true; ring.add(tube);
   class Arc extends Curve { getPoint(k, o = new Vector3()) { const a = Math.PI / 2 - k * Math.PI * 2; return o.set(Math.cos(a) * RR, Math.sin(a) * RR, 0); } }
-  const blue = new MeshPhysicalMaterial({ color: '#1F6FE0', roughness: .3, clearcoat: .7 }), arcG = new TubeGeometry(new Arc(), 200, .165, 20, false), arc = new Mesh(arcG, blue), knob = new Mesh(new SphereGeometry(.27, 32, 24), new MeshPhysicalMaterial({ color: '#fff', roughness: .25, clearcoat: 1 })), knob0 = new Mesh(new SphereGeometry(.165, 20, 16), blue); knob0.position.set(0, RR, 0); ring.add(arc, knob, knob0);
+  const blue = new MeshPhysicalMaterial({ color: '#1668F0', roughness: .25, clearcoat: 1, emissive: '#1257D6', emissiveIntensity: .35 }), arcG = new TubeGeometry(new Arc(), 200, .135, 20, false), arc = new Mesh(arcG, blue), knob = new Mesh(new SphereGeometry(.3, 40, 28), new MeshPhysicalMaterial({ color: '#fff', roughness: .25, clearcoat: 1 })), knob0 = new Mesh(new SphereGeometry(.135, 20, 16), blue); knob0.position.set(0, RR, 0); ring.add(arc, knob, knob0);
   const ticks = new InstancedMesh(new BoxGeometry(.03, .16, .03), new MeshStandardMaterial({ color: '#7E9CC0', roughness: .6 }), 60); for (let i = 0; i < 60; i++) { const a = i / 60 * Math.PI * 2; m4.compose(v.set(Math.sin(a) * 2.98, Math.cos(a) * 2.98, 0), q.setFromEuler(e.set(0, 0, -a)), v2.set(1, i % 5 ? .6 : 1.3, 1)); ticks.setMatrixAt(i, m4); } ring.add(ticks);
-  const plate = new Mesh(new CylinderGeometry(RR - .02, RR - .02, .06, 96), new MeshStandardMaterial({ color: '#FFFFFF', roughness: .8 })); plate.rotation.x = Math.PI / 2; plate.position.z = -.12; plate.receiveShadow = true; ring.add(plate);
-  const clock = clockFace(); clock.mesh.position.set(0, .82, 0); ring.add(clock.mesh);
+  const plate = new Mesh(new CylinderGeometry(RR - .02, RR - .02, .06, 96), new MeshPhysicalMaterial({ color: '#F6FAFF', transmission: .82, roughness: .42, thickness: .8, ior: 1.25, attenuationColor: '#CFE5FF', attenuationDistance: 3, clearcoat: 1, clearcoatRoughness: .08 })); plate.rotation.x = Math.PI / 2; plate.position.z = -.12; plate.receiveShadow = true; ring.add(plate);
+  const clock = clockFace(); clock.mesh.position.set(0, .98, 0); ring.add(clock.mesh);
   // nudge
   const flip = slab('shorts', 6.6, { back: 'doc' }), nudge = slab('nudge', 3.5, { d: .1 }); const lines2 = ['l1', 'l2', 'l3', 'l4'].map((i) => decal(i, 3.8)); S.drift.add(flip, nudge); lines2.forEach((l, i) => { l.position.set(0, .42 - i * .55, -.09); l.rotation.y = Math.PI; flip.add(l); });
   // ice
@@ -332,6 +341,7 @@ export async function start(canvas, { onReady, still } = {}) {
     camera.fov = tall ? 46 : 38; const sx = tall || still ? 0 : c[7], sy = tall ? c[8] : 0; camera.setViewOffset(W, H, -sx * W, -sy * H, W, H); camera.updateProjectionMatrix(); camera.updateMatrixWorld();
     // light and haze
     let i = 0; while (i < LOOK.length - 2 && t > LOOK[i + 1][0]) i++; const lk = ss(t, LOOK[i][0], LOOK[i + 1][0]); sky.set(LOOK[i][1]).lerp(ca.set(LOOK[i + 1][1]), lk); scene.fog.color.copy(sky); scene.fog.near = 14; scene.fog.far = mix(LOOK[i][2], LOOK[i + 1][2], lk);
+    farM.opacity = ss(scene.fog.far, 185, 228); far.visible = farM.opacity > .01;    // thick haze hides the far range too
     far.position.set(camera.position.x, camera.position.y * .82 + (fa(17) - fa(2)) / 2, camera.position.z); snowM.uniforms.c.value.copy(camera.position); snowM.uniforms.time.value = now * .001; snowM.uniforms.op.value = 1 - ss(t, 17.9, 18.6) * .6;
     const lead = back(seg(t, 16.88, 17.12)), rise = outE(seg(t, 16.05, 16.42)), youY = mix(-2.6, mix(1.06, 1.86, lead), rise); G.you = G.crew + youY * (tall ? CS : 1);
     // Bodi
@@ -391,7 +401,9 @@ export async function start(canvas, { onReady, still } = {}) {
       CREW.forEach(([, x, h], i) => { const up = outE(seg(t, 16.1 + i * .06, 16.5 + i * .06)), y = mix(-2.6, h - (i === 1 ? .1 * lead : 0), up), g = seats[i], o = flock[i + 1], c1 = tall ? CS : 1; g.position.y = y; o.wrap.visible = true; o.wrap.position.set(x * c1, G.crew + y * c1, .1 * c1).applyMatrix4(S.crew.matrixWorld); o.wrap.quaternion.copy(S.crew.quaternion); o.wrap.scale.setScalar(.84 * c1);
         const L = clamp(lead); pose(o, { w: [.08, .1, .14][i] + (i ? 0 : L * .9), f: 0, h: [-.02, .1, .05][i] * (1 - L) - .08 * L, y: (i < 2 ? .5 : -.5) * L, j: i ? 0 : L }, now); }); }
     else for (const f of flock) f.wrap.scale.setScalar(1);
-    stats.forEach((g, i) => { g.visible = t > 17.4 && t < 18.4; if (!g.visible) return; const at = 17.8 + i * .13; const [x, y] = [[-5.2, .1], [5.0, .3], [-4.4, .8]][i]; const u = (t - at) / .32; v.set(x * (tall ? .33 : 1), y - u * 2.5, -16 + u * 12).applyMatrix4(camera.matrixWorld); g.position.copy(v); g.quaternion.copy(camera.quaternion); g.rotateY((x < 0 ? .35 : -.35)); g.rotateZ(u * .1); g.scale.setScalar(clamp(u + 1.1) * (tall ? .7 : 1) + .001); });
+    stats.forEach((g, i) => { g.visible = t > 17.4 && t < 18.5; if (!g.visible) return;      // they rise, hold long enough to read, then sweep past the camera
+      const u = (t - 17.62 - i * .07) / .3, go = Math.max(0, u - 1.25), [x, y] = tall ? [[-.75, 1.2], [.75, -.65], [-.6, -2.6]][i] : [[-5.7, .75], [5.6, .4], [-5.2, -2.1]][i], side = Math.sign(x);
+      v.set(x + side * go * 5, y - (1 - ss(u, -.6, .3)) * 5 + go * (tall ? -.5 : 1.5), -15 + u * .8 + go * go * 16).applyMatrix4(camera.matrixWorld); g.position.copy(v); g.quaternion.copy(camera.quaternion); g.rotateY(-side * (.24 + go * .3)); g.rotateZ(side * go * .12); g.scale.setScalar(ss(u, -.6, .1) * (tall ? .62 : 1) + .001); });
     if (S.top.visible) { for (let i = 0; i < fp.count; i++) { const x = fp0[i * 3], u = (x + .65) / 1.3; fp.setZ(i, Math.sin(now * .004 - u * 5) * .11 * u); fp.setY(i, fp0[i * 3 + 1] + Math.sin(now * .003 - u * 3) * .03 * u); } fp.needsUpdate = true; flagG.computeVertexNormals(); }
     for (const c_ of clouds) { c_.visible = t > 17.6 || c_.position.distanceTo(camera.position) > c_.scale.y * .75; if (!c_.visible) continue; c_.quaternion.setFromEuler(e.set(0, Math.atan2(camera.position.x - c_.position.x, camera.position.z - c_.position.z), 0)); c_.position.x = c_.userData.x + Math.sin(now * .00004 + c_.userData.x) * 3; }
   }
@@ -399,9 +411,11 @@ export async function start(canvas, { onReady, still } = {}) {
   const ca = new Color(), vis = (g, t, a, b) => { g.visible = t >= a && t <= b; };
 
   // ---------- run ----------
+  // on a slow machine the glass stops bending light and becomes simply see-through
+  const plainGlass = () => { for (const m of [glassM, blueM, tubeM, plate.material]) { m.transmission = 0; m.transparent = true; m.depthWrite = false; m.opacity = m === tubeM ? .3 : .5; m.needsUpdate = true; } };
   let slow = 0, last = 0;
   function render(t, now) { update(t, now); renderer.render(scene, camera);
-    if (still) return; const dt = now - last; last = now; if (dt < 200) { slow = slow * .97 + (dt > 21 ? 1 : 0) * .03; if (slow > .55 && dpr > .9) { dpr = Math.max(.9, dpr - .25); slow = 0; size(); } } }
+    if (still) return; const dt = now - last; last = now; if (dt < 200) { slow = slow * .97 + (dt > 21 ? 1 : 0) * .03; if (slow > .55 && dpr > .9) { dpr = Math.max(.9, dpr - .25); slow = 0; size(); } else if (slow > .55 && glassM.transmission) { slow = 0; plainGlass(); } } }
   // the opening shot first, then the rest of the screens in the background
   render(0, 0); onReady?.();
   const rest = (async () => { const next = async () => { for (let f; (f = pending.shift());) { try { await f(); } catch (err) { console.warn('[film]', err); } if (!still) await new Promise((r) => setTimeout(r, 16)); } }; await Promise.all(Array.from({ length: 6 }, next)); })(); // six at a time, so a fast scroller never meets a blank card
@@ -417,7 +431,7 @@ function flat(w, h, r) { const g = new ShapeGeometry(rrect(w, h, r), 12), p = g.
 function rbox(w, h, d, r) { const b = Math.min(r, d / 2.1, h / 2.1), g = new ExtrudeGeometry(rrect(w - b * 2, h - b * 2, b), { depth: d - b * 2, bevelEnabled: true, bevelThickness: b, bevelSize: b, bevelSegments: 3, curveSegments: 6 }); g.translate(0, 0, -d / 2 + b); return g; }
 function softShadow() { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), im = x.createImageData(128, 128); const f = (v) => { const d = Math.max(0, Math.abs(v / 127 * 2 - 1) - .52) / .48; return (1 - d) ** 2 * (1 + 2 * d) * (d < 1 ? 1 : 0); }; for (let j = 0; j < 128; j++) for (let i = 0; i < 128; i++) { const o = (j * 128 + i) * 4; im.data[o] = im.data[o + 1] = im.data[o + 2] = 255; im.data[o + 3] = 255 * f(i) * f(j); } x.putImageData(im, 0, 0); return new CanvasTexture(c); }
 function iceGeometry() { const g = new BoxGeometry(1.62, 1.62, 1.1, 5, 5, 4), p = g.attributes.position, h = (x, y, z) => { const s = Math.sin(x * 12.98 + y * 78.23 + z * 37.7) * 43758.5; return s - Math.floor(s) - .5; }; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), k = Math.max(Math.abs(x) / .81, 0) ** 6 * Math.max(Math.abs(y) / .81, 0) ** 6; p.setXYZ(i, x * (1 - .05 * k) + h(x, y, z) * .05, Math.max(-.81, y * (1 - .05 * k) + h(y, z, x) * .05), z * (1 - .06 * k) + h(z, x, y) * .06); } const f = g.toNonIndexed(); f.computeVertexNormals(); return f; }
-function clockFace() { const c = document.createElement('canvas'); c.width = 1024; c.height = 420; const x = c.getContext('2d'), t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; t.anisotropy = 8; const mesh = new Mesh(new PlaneGeometry(3.6, 3.6 * 420 / 1024), new MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, toneMapped: false })); let was = -1, ok = false; document.fonts?.load('600 100px Mona').then(() => { ok = true; was = -1; });
-  return { mesh, draw(s) { if (s === was) return; was = s; x.clearRect(0, 0, 1024, 420); x.fillStyle = '#0E1B2E'; x.font = '600 330px Mona, system-ui, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; const str = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); [150, 360, 512, 664, 874].forEach((px, i) => x.fillText(str[i], px, i === 2 ? 195 : 222)); t.needsUpdate = true; } }; }
+function clockFace() { const c = document.createElement('canvas'); c.width = 1024; c.height = 520; const x = c.getContext('2d'), t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; t.anisotropy = 8; const mesh = new Mesh(new PlaneGeometry(3.6, 3.6 * 520 / 1024), new MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, toneMapped: false })); let was = -1, ok = false; document.fonts?.load('600 100px Mona').then(() => { ok = true; was = -1; });
+  return { mesh, draw(s) { if (s === was) return; was = s; x.clearRect(0, 0, 1024, 520); x.font = '600 56px Mona, system-ui, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#33475F'; x.fillText('English essay', 512, 50); x.fillStyle = '#0E1B2E'; x.font = '600 330px Mona, system-ui, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; const str = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); [150, 360, 512, 664, 874].forEach((px, i) => x.fillText(str[i], px, i === 2 ? 285 : 312)); t.needsUpdate = true; } }; }
 function flagFace() { const c = document.createElement('canvas'); c.width = 520; c.height = 320; const x = c.getContext('2d'); x.fillStyle = '#1F6FE0'; x.fillRect(0, 0, 520, 320); x.fillStyle = '#fff'; for (const p of [205, 283]) { x.beginPath(); x.roundRect(p, 105, 32, 110, 16); x.fill(); } const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; return t; }
 function coinFace() { const c = document.createElement('canvas'); c.width = c.height = 512; const x = c.getContext('2d'), t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; t.anisotropy = 8; const draw = () => { x.fillStyle = '#F2B84B'; x.fillRect(0, 0, 512, 512); x.strokeStyle = '#C98A1E'; x.lineWidth = 8; x.beginPath(); x.arc(256, 256, 214, 0, 7); x.stroke(); x.font = '600 230px Mona, system-ui, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#FFE0A0'; x.fillText('£5', 254, 270); x.fillStyle = '#A86B10'; x.fillText('£5', 257, 274); t.needsUpdate = true; }; draw(); document.fonts?.load('600 100px Mona').then(draw); return t; }

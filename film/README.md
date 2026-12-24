@@ -17,3 +17,8 @@ The home page is one 3D scene that scrolling plays. Everything here builds into 
 Words, scroll length and timing live in `src/home.html` (`data-t` is when each beat shows) and `src/home.js` (`WARP`: how much scrolling each moment gets).
 
 After a change: `node film/build.mjs`, `node film/stills.mjs`, then `python3 src/build.py`. The tools are `three`, `esbuild`, `playwright` and `@gltf-transform/cli`; install them in any folder and pass it as `KIT=<folder>`. Test with `KIT=<folder> node --test tests/home.test.mjs`.
+
+## Widgets and glass
+- `cards.html` holds every app screen. `.g` is glass (see-through paint), `.gb` is blue glass, and anything marked `.up` is saved as a second picture (`<id>_.webp`) that floats in front of the slab.
+- In `film.js`, `GLASS` lists the slabs that bend and frost what is behind them, `TINT` the solid ice ones (cheaper; used where several stack up). Slow machines fall back to plain see-through glass.
+- `KIT=<folder> node film/avatars.mjs` renders the Bodi portraits used inside the screens. Run it before `cards.mjs` if Bodi changes.
