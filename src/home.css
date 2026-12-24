@@ -3,7 +3,7 @@
 @font-face{font-family:Mona;src:url(fonts/MonaSans-Medium.woff2) format('woff2');font-weight:500;font-display:swap}
 @font-face{font-family:Mona;src:url(fonts/MonaSans-SemiBold.woff2) format('woff2');font-weight:600;font-display:swap}
 @font-face{font-family:'Young Serif';src:url(fonts/YoungSerif-Regular.woff2) format('woff2');font-display:swap}
-:root{--ink:#0E1B2E;--mid:#22354D;--soft:#5D6F86;--line:#DCE6F1;--ice:#EFF5FB;--sky:#BED5EE;--blue:#1668F0;--blue-d:#0B4BC4;--navy:#0B1E3F;--film:21.5;--gut:max(24px,calc((100vw - 1240px)/2));
+:root{--ink:#0E1B2E;--mid:#22354D;--soft:#5D6F86;--line:#DCE6F1;--ice:#EFF5FB;--sky:#BED5EE;--blue:#1668F0;--blue-d:#0B4BC4;--navy:#0B1E3F;--film:27;--gut:max(24px,calc((100vw - 1240px)/2));
   /* ice glass: barely any paint, light caught on the top and bottom edges, a soft shadow */
   --glass:linear-gradient(180deg,rgba(255,255,255,.46),rgba(236,245,255,.24) 45%,rgba(240,247,255,.38));--rim:inset 0 1.5px 1px rgba(255,255,255,.95),inset 0 -1.5px 1.5px rgba(255,255,255,.6),inset 0 0 0 1px rgba(255,255,255,.42),0 1px 2px rgba(11,30,63,.08),0 16px 36px rgba(11,30,63,.12)}
 .dock,.plans,.sheet,.cur,.film .btn-2{background:var(--glass);box-shadow:var(--rim);-webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3)}
@@ -56,9 +56,10 @@ bodi-sprite{display:inline-block;line-height:0}
 .film .beat.left h2,.film .beat.right h2{font-size:clamp(34px,4.3vw,62px)}.film .beat.left>p,.film .beat.right>p{font-size:clamp(16px,1.35vw,20px)}
 .film .mid,.film .hero{left:50%;translate:-50% 0;top:clamp(92px,14vh,150px);width:min(1040px,calc(100vw - 48px));text-align:center;justify-items:center}
 .film .mid>p,.film .hero>p{max-width:620px}
-.film .hero.hero{top:0;left:0;translate:none;width:100vw;height:100vh;height:100svh;padding:clamp(92px,13vh,128px) max(28px,calc((100vw - 1384px)/2)) clamp(28px,5vh,52px);grid-template:"h h" auto ". ." 1fr "p c" auto "p s" auto / 1fr 1fr;gap:0 20px;text-align:left;justify-items:start}
-.film .hero h1{grid-area:h;justify-self:center;font-size:min(9.7vw,19vh,176px);white-space:nowrap}
-.film .hero>p{grid-area:p;align-self:end;max-width:370px;font-size:clamp(18px,1.5vw,22px);line-height:1.34;text-wrap:pretty}.film .hero .ctas{grid-area:c;justify-self:end;justify-content:flex-end;max-width:27vw}.film .hero small{grid-area:s;justify-self:end;margin-top:14px}
+.film .hero.hero{top:clamp(92px,13vh,132px);left:50%;translate:-50% 0;width:min(1280px,calc(100vw - 40px));gap:0;text-align:center;justify-items:center}
+.film .hero h1{font-size:min(8.8vw,14.5vh,150px);white-space:nowrap}
+.film .hero>p{max-width:680px;margin-top:min(2.6vh,24px);font-size:clamp(18px,min(1.65vw,2.9vh),24px);line-height:1.4;text-wrap:balance}
+.film .hero .ctas{justify-content:center;margin-top:min(3vh,28px)}.film .hero small{margin-top:14px}
 .film .end{top:clamp(92px,13vh,140px)}.film .end h2{max-width:900px}
 /* words rise out of a mask, and leave upwards */
 .film .w{display:inline-block;overflow:clip;overflow-clip-margin:.02em;padding:.06em .04em .14em;margin:-.06em -.04em -.14em;vertical-align:top}
@@ -86,7 +87,7 @@ bodi-sprite{display:inline-block;line-height:0}
 @media (max-aspect-ratio:82/100),(max-width:760px){
   .film .beat.beat{left:24px;right:24px;top:96px;width:auto;translate:none;text-align:left;justify-items:start;gap:14px}
   .film .beat h2,.film .beat.left h2,.film .beat.right h2{font-size:clamp(34px,9.6vw,60px)}.film .beat.left>p,.film .beat.right>p{font-size:17px}.film .beat h1{font-size:clamp(50px,14.6vw,96px)}
-  .film .hero.hero{display:grid;height:auto;padding:0;grid-template:none;gap:16px}.film .hero.hero>*{grid-area:auto;justify-self:start}.film .hero.hero h1{white-space:normal;font-size:clamp(50px,16.4vw,110px)}.film .hero .ctas{max-width:none;justify-content:flex-start}.film .hero small{margin:0}
+  .film .hero.hero{left:24px;right:24px;top:96px;translate:none;width:auto;text-align:left;justify-items:start}.film .hero.hero h1{white-space:normal;font-size:clamp(50px,16.4vw,110px)}.film .hero>p{font-size:16.5px;line-height:1.36;margin-top:12px}.film .hero .ctas{justify-content:flex-start;margin-top:16px}.film .hero small{margin-top:8px}.film .hero.hero{top:84px}.film .hero.hero h1{font-size:clamp(48px,13.6vw,100px)}
   .film .beat .clock.clock{font-size:clamp(96px,29vw,180px)}
   .film .beat .ctas .btn{padding:0 17px;font-size:15.5px;min-height:54px;gap:9px}.film .beat .ctas{flex-wrap:nowrap}.film .beat .ctas .play{width:30px;height:30px;margin-left:-8px}.film .beat .ctas{gap:8px}
   .film #pricing{padding-top:30vh}

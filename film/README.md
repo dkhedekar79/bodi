@@ -24,3 +24,4 @@ After a change: `node film/build.mjs`, `node film/stills.mjs`, then `python3 src
 - `KIT=<folder> node film/avatars.mjs` renders the Bodi portraits used inside the screens. Run it before `cards.mjs` if Bodi changes.
 - `digits.py` turns Mona Sans numerals into outlines (`digits.json`) for the ice timer in the lock-in scene. `level` in `film.js` is how full of blue they are.
 - The menu (`#dock` in `src/home.html`) is a list of chapters. Each link points at a `.mark` whose `--at` is the screen it starts on.
+- `faces.mjs` cuts the three podium portraits for the leaderboard page (`src/waitlist.*`).

@@ -10,13 +10,16 @@
   const plural=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
 
   const row=(r,isMe)=>`<li class="${r.rank<=3?'top r'+r.rank:''}${isMe?' me':''}"><span class="rk">${r.rank}</span>${avatar(r.name)}<span class="nm">${esc(r.name)}${isMe?' · you':''}</span><span class="ct"><b>${r.referrals}</b> ${r.referrals===1?'invite':'invites'}</span></li>`;
+  // the top three stand on the ice; everyone else is a row underneath
+  const FACES=['you','leo','maya'];
+  const step=(r,i,isMe)=>`<li class="${r?'':'open'}${isMe?' me':''}"><img src="film/faces/${FACES[i]}.webp" width="132" height="132" alt=""><div class="ice"><span class="nm">${r?esc(r.name)+(isMe?' · you':''):'Open spot'}</span><span class="ct">${r?plural(r.referrals,'invite'):'Could be you'}</span><span class="rk">${i+1}</span></div></li>`;
   async function board(){
-    const j=await getJSON('action=leaderboard');const lb=$('#lb');
-    if(!j){lb.innerHTML='<li class="empty">The leaderboard appears here once people start joining.</li>';return;}
+    const j=await getJSON('action=leaderboard');const lb=$('#lb'),pod=$('#podium');
+    if(!j){pod.innerHTML='';lb.innerHTML='<li class="empty">The leaderboard appears here once people start joining.</li>';return;}
     $('#wl-count').textContent=plural(j.total,'person').replace('persons','people')+' on the waitlist';
-    if(!j.top.length){lb.innerHTML='<li class="empty">No one yet. Be the first on the board.</li>';return;}
-    const inTop=me&&me.position<=j.top.length;
-    lb.innerHTML=j.top.map(r=>row(r,inTop&&r.rank===me.position)).join('')
+    const inTop=me&&me.position<=j.top.length,mine=r=>!!(r&&inTop&&r.rank===me.position);
+    pod.innerHTML=[0,1,2].map(i=>step(j.top[i],i,mine(j.top[i]))).join('');
+    lb.innerHTML=j.top.slice(3).map(r=>row(r,mine(r))).join('')
       +(me&&!inTop?'<li class="gap" aria-hidden="true">···</li>'+row({rank:me.position,name:me.name||'You',referrals:me.referrals},true):'');
   }
 
@@ -35,8 +38,8 @@
   }
 
   async function showJoined(){
-    $('#wl-form').hidden=true;$('#wl-howto').hidden=true;$('#wl-status').hidden=false;$('#wl-share').hidden=false;share();
-    if(qp.get('welcome')){if(!$('#wl-bodi'))$('#wl-title').insertAdjacentHTML('beforebegin','<bodi-sprite id="wl-bodi" moment="waitlist-success" size="132" loading="eager" style="display:block;margin:0 auto 6px"></bodi-sprite>');$('#wl-title').textContent='You’re in. Now climb.';$('#wl-lead').textContent='Your spot is saved. Share your link below. The more friends who join, the sooner you get Bodi.';}
+    $('#wl-form').hidden=true;$('#wl-howto').hidden=true;$('.nav-r .btn').hidden=true;$('#wl-status').hidden=false;$('#wl-share').hidden=false;share();
+    if(qp.get('welcome')){$('#wl-title').textContent='You’re in. Now climb.';$('#wl-lead').textContent='Your spot is saved. Share your link below. The more friends who join, the sooner you get Bodi.';}
     if(qp.get('back')){$('#wl-note').hidden=false;$('#wl-note').textContent='That email is already on the waitlist, so we’ve brought you back to your spot.';}
     if(JOINED&&JOINED.plan&&JOINED.plan!=='free'){$('#wl-note').hidden=false;$('#wl-note').textContent=({founding:'Founding spot held: Pro at '+money(3.99)+'/month for life, half the launch price. Nothing to pay today.',lifetime:'You’re down for Lifetime access. We’ll be in touch before launch. Nothing to pay today.',pro:'You’re down for Pro. Nothing to pay today.'})[JOINED.plan]+($('#wl-note').textContent&&qp.get('back')?' '+$('#wl-note').textContent:'');}
     me=await status(MYCODE);

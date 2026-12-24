@@ -13,8 +13,8 @@ async function open(opts) { const c = await b.newContext(opts), p = await c.newP
   await p.goto(url + '?ref=zzz111'); return { p, errs, posts }; }
 for (const [name, viewport] of [['desktop', { width: 1440, height: 810 }], ['phone', { width: 390, height: 844 }]]) test(name, async () => {
   const { p, errs, posts } = await open({ viewport }); await p.waitForSelector('#film.ready');
-  const seen = new Set(), H = await p.evaluate(() => document.querySelector('#run').offsetHeight / 22.5);
-  for (let s = 0; s <= 21.5; s += .5) { await p.evaluate((y) => scrollTo(0, y), s * H); await p.waitForTimeout(650); const h = await p.evaluate(() => document.querySelector('.beat.on h1,.beat.on h2')?.id); if (h) seen.add(h); }
+  const seen = new Set(), [H, film] = await p.evaluate(() => { const n = parseFloat(document.documentElement.style.getPropertyValue('--film')); return [document.querySelector('#run').offsetHeight / (n + 1), n]; });
+  for (let s = 0; s <= film; s += .5) { await p.evaluate((y) => scrollTo(0, y), s * H); await p.waitForTimeout(650); const h = await p.evaluate(() => document.querySelector('.beat.on h1,.beat.on h2')?.id); if (h) seen.add(h); }
   assert.equal(seen.size, await p.locator('.beat').count(), [...seen].join());
   assert.equal(await p.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
   await p.evaluate(() => { location.hash = '#features'; }); await p.waitForTimeout(1500); assert.equal(await p.evaluate(() => document.querySelector('.beat.on h2')?.id), 'h-set');

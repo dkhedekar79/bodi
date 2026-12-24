@@ -239,7 +239,9 @@ site_path.write_text(site_home, encoding='utf-8')
 wl_body = (SRC / 'waitlist.html').read_text(encoding='utf-8')
 wl_js = (SRC / 'waitlist.js').read_text(encoding='utf-8')
 head_end = site.index('</head>')
-wl = head_for(site[:head_end], 'waitlist.html', 'Join the Bodi waitlist: early access to the AI focus buddy', 'Join the free waitlist for Bodi, the AI focus buddy for Chrome. Share your link to move up the leaderboard and get early access first.') + '</head>\n<body>\n' + wl_body + '\n<script>\n' + wl_js.replace('/*@SAVE@*/', SAVE_SITE) + '\n</script>\n</body>\n</html>\n'
+wl_css = (SRC / 'waitlist.css').read_text(encoding='utf-8')
+wl_head = site[:site.index('<meta name="theme-color"')] + f'<meta name="theme-color" content="#BED5EE">\n{FAV}\n{ANALYTICS}\n<style>{home_css}{wl_css}</style>\n'
+wl = head_for(wl_head, 'waitlist.html', 'Join the Bodi waitlist: early access to the AI focus buddy', 'Join the free waitlist for Bodi, the AI focus buddy for Chrome. Share your link to move up the leaderboard and get early access first.') + '</head>\n<body>\n' + wl_body + '\n<script>\n' + wl_js.replace('/*@SAVE@*/', SAVE_SITE) + '\n</script>\n</body>\n</html>\n'
 (ROOT / 'bodi-site' / 'waitlist.html').write_text(wl, encoding='utf-8')
 print('built', len(artifact), len(site), 'endpoint kept' if endpoint else 'no endpoint set')
 
