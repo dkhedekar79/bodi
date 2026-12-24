@@ -20,7 +20,7 @@
     const SECTIONS={hero:'#s-hero',features:'#features',how:'#how',pricing:'#pricing',faq:'#faq',cta:'#s-cta'};
     if('IntersectionObserver' in window){
       const seen=new Set();
-      const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const n=e.target.dataset.trackSection;if(seen.has(n))return;seen.add(n);track('section_view',{section:n});io.unobserve(e.target);}),{threshold:.35});
+      const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting||e.intersectionRatio<.35&&e.intersectionRect.height<innerHeight*.5)return;const n=e.target.dataset.trackSection;if(seen.has(n))return;seen.add(n);track('section_view',{section:n});io.unobserve(e.target);}),{threshold:[.05,.1,.15,.2,.25,.3,.35]});
       Object.entries(SECTIONS).forEach(([n,sel])=>{const el=document.querySelector(sel);if(el){el.dataset.trackSection=n;io.observe(el);}});
     }
     // scroll depth

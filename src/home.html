@@ -1,21 +1,21 @@
 <canvas id="film" aria-hidden="true"></canvas>
 
 <header class="nav" id="nav">
-  <a class="logo" href="#top" aria-label="Bodi, back to the top"><bodi-sprite moment="brand-avatar" size="26" alt="" loading="eager" still></bodi-sprite>Bodi</a>
-  <nav aria-label="Page"><a class="wide" href="#features">Features</a><a href="#pricing">Pricing</a><a class="wide" href="#faq">FAQ</a><a class="wide" href="waitlist.html">Leaderboard</a></nav>
-  <button class="btn btn-sm js-cta" data-join="free">Join the waitlist</button>
+  <a class="logo" href="#top" aria-label="Bodi, back to the top"><img class="face" src="film/face.webp" width="38" height="38" alt="">Bodi</a>
+  <nav class="dock" id="dock" aria-label="Page"><i class="drop" aria-hidden="true"></i><a href="#features">Set up</a><a href="#how">Lock in</a><a href="#nudges">Nudges</a><a href="#memory">Memory</a><a href="#calendar">Calendar</a><a href="#stakes">Stakes</a><a href="#friends">Friends</a><a href="#pricing">Pricing</a></nav>
+  <div class="nav-r"><a class="wide" href="waitlist.html">Leaderboard</a><a class="slim" href="#pricing">Pricing</a><button class="btn btn-sm js-cta" data-join="free">Join the waitlist</button></div>
 </header>
 
 <main id="top">
 
   <!-- THE FILM. .run is the scroll track; each .beat holds the words for one moment (data-t = film time in, out). -->
   <div class="run" id="run">
-    <i class="mark" id="s-hero" style="--at:0"></i><i class="mark" id="features" style="--at:3.25"></i><i class="mark" id="how" style="--at:5.1"></i><i class="mark" id="s-cta" style="--at:20.8"></i>
+    <i class="mark" id="s-hero" style="--at:0"></i><i class="mark" id="features" data-h="h-set" style="--at:3.25"></i><i class="mark" id="how" data-h="h-lock" style="--at:5.1"></i><i class="mark" id="nudges" data-h="h-drift" style="--at:7.35"></i><i class="mark" id="memory" data-h="h-mem" style="--at:11.55"></i><i class="mark" id="calendar" data-h="h-plan" style="--at:13.95"></i><i class="mark" id="stakes" data-h="h-stake" style="--at:15.7"></i><i class="mark" id="friends" data-h="h-crew" style="--at:18.1"></i><i class="mark" id="s-cta" style="--at:20.8"></i>
 
     <section class="beat hero on" data-t="-1 .42" aria-labelledby="h-hero">
       <h1 id="h-hero">Bodi helps you lock in</h1>
       <p>An AI focus buddy that lives in Chrome. He sets up your work, blocks the apps that eat your evening, and brings you back when you drift.</p>
-      <div class="ctas"><button class="btn js-cta" data-join="free">Join the waitlist</button><button class="btn btn-2 film-only" id="watch"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 1.6v8.8L10 6z" fill="currentColor"/></svg>Watch him work</button></div>
+      <div class="ctas"><button class="btn js-cta" data-join="free">Join the waitlist</button><button class="btn btn-2 film-only" id="watch"><span class="play"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3.4 2v8L10 6z" fill="currentColor"/></svg></span>Watch him work</button></div>
       <small>Free to join. No card needed.</small>
       <img class="still" src="film/still/hero.webp" width="1280" height="800" alt="Bodi, a penguin in headphones, standing in a snowy valley" loading="lazy">
     </section>
@@ -119,7 +119,7 @@
       <p class="fine">No card until launch. Prices in <span data-curname>GBP</span>.</p>
     </section>
 
-    <section class="wrap" id="faq" aria-labelledby="faq-h">
+    <section class="wrap" id="faq" aria-labelledby="faq-h"><div class="sheet">
       <h2 id="faq-h">Things people ask.</h2>
       <div class="qa">
         <details open><summary>What is Bodi?</summary><p>Bodi is an AI focus app that lives in Chrome. He sets up your work, times your focus and brings you back when you drift. Think of him as a focus buddy who can also do things for you. <a href="what-is-bodi.html">Read the full facts</a>.</p></details>
@@ -132,13 +132,13 @@
         <details><summary>What does “unlimited” mean for Lifetime?</summary><p>Unlimited Lock-ins, blocking and stats. The AI parts, like setting up an essay or checking your thesis, have a fair-use limit of up to 30 setups a day, so Bodi stays affordable for everyone. Most people never come close.</p></details>
         <details><summary>When can I use it?</summary><p>We’re starting with a small pilot. Founding members get in first, then the waitlist from the top of the leaderboard.</p></details>
       </div>
-    </section>
+    </div></section>
   </div>
 </main>
 
 <footer class="foot">
   <div class="foot-in">
-    <div><span class="logo"><bodi-sprite moment="brand-avatar" size="26" alt="" still></bodi-sprite>Bodi</span><p>Got your back.</p></div>
+    <div><span class="logo"><img class="face" src="film/face.webp" width="34" height="34" alt="">Bodi</span><p>Got your back.</p></div>
     <nav aria-label="Product"><b>Product</b><a href="#features">Features</a><a href="#how">How it works</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a></nav>
     <nav aria-label="Guides"><b>Guides</b><a href="what-is-bodi.html">What is Bodi?</a><a href="ai-focus-app.html">AI focus apps</a><a href="agentic-focus-app.html">Agentic focus apps</a><a href="best-ai-focus-apps.html">Focus apps compared</a><a href="guides.html">All guides</a></nav>
     <nav aria-label="Waitlist"><b>Waitlist</b><a href="waitlist.html">Leaderboard</a><a href="privacy.html">Privacy</a></nav>
@@ -148,7 +148,7 @@
 
 <div class="ov ob" id="funnel" hidden role="dialog" aria-modal="true" aria-labelledby="f-title">
   <div class="modal ob-modal">
-    <div class="ob-top"><span class="ob-brand"><bodi-sprite moment="brand-avatar" size="24" alt="" still></bodi-sprite>Bodi</span><span class="ob-step" id="f-step"></span><button class="ob-x" id="f-close" aria-label="Close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button></div>
+    <div class="ob-top"><span class="ob-brand"><img class="face" src="film/face.webp" width="32" height="32" alt="">Bodi</span><span class="ob-step" id="f-step"></span><button class="ob-x" id="f-close" aria-label="Close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button></div>
     <div class="ob-prog" id="f-prog" aria-hidden="true"></div>
     <div class="ob-body" id="f-body"></div>
   </div>

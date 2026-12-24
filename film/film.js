@@ -1,14 +1,15 @@
 // The landing page film: one camera flight through an Arctic valley, driven by scroll.
 // Build: node film/build.mjs  ->  bodi-site/film/film.js. Time `t` is measured in screens scrolled.
 import { WebGLRenderer, Scene, PerspectiveCamera, Color, Fog, Group, Mesh, Vector3, Quaternion, Euler, Matrix4, MeshBasicMaterial, MeshStandardMaterial, MeshPhysicalMaterial, ShadowMaterial,
-  DirectionalLight, HemisphereLight, TextureLoader, SRGBColorSpace, CanvasTexture, PlaneGeometry, BoxGeometry, TorusGeometry, SphereGeometry, CylinderGeometry, TubeGeometry, CatmullRomCurve3, Curve,
-  ExtrudeGeometry, Shape, ShapeGeometry, InstancedMesh, BufferGeometry, BufferAttribute, Points, ShaderMaterial, DoubleSide, BackSide, MirroredRepeatWrapping, RepeatWrapping, PMREMGenerator, NeutralToneMapping, PCFShadowMap } from 'three';
+  DirectionalLight, HemisphereLight, TextureLoader, SRGBColorSpace, CanvasTexture, PlaneGeometry, BoxGeometry, TorusGeometry, SphereGeometry, CylinderGeometry, CatmullRomCurve3,
+  ExtrudeGeometry, ShapePath, Shape, ShapeGeometry, InstancedMesh, BufferGeometry, BufferAttribute, Points, ShaderMaterial, DoubleSide, BackSide, MirroredRepeatWrapping, RepeatWrapping, PMREMGenerator, NeutralToneMapping, PCFShadowMap } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { bodiKit } from './bodi.js';
 import { landMaterial, tiling, LAND_MAPS } from './land.js';
 import { makeLake } from './lake.js';
 import SIZES from './cards.json';
+import DIGITS from './digits.json';
 import { SUMMIT } from './world.json';
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), mix = (a, b, k) => a + (b - a) * k;
@@ -249,15 +250,20 @@ export async function start(canvas, { onReady, still } = {}) {
   const tabs = Array.from({ length: 18 }, (_, i) => { const g = slab('t' + (i % 6 + 1), 2.5); const a = i * 2.4, r = 3.1 + (i * 7 % 5) * .75; g.userData.o = [Math.cos(a) * r * 1.25, 4.5 + Math.sin(a) * r * .8, 12 - i * 2.5, i]; S.tabs.add(g); return g; });
   // set up
   const doc = slab('doc', 6.4), ask = slab('ask', 4.6, { d: .1 }), lines = ['l1', 'l2', 'l3', 'l4'].map((i) => decal(i, 3.7)), srcs = ['s1', 's2', 's3'].map((i) => slab(i, 2.15, { d: .09 })); S.work.add(doc, ask, ...srcs); doc.add(...lines);
-  // lock-in ring
-  const ring = new Group(); S.ring.add(ring); ring.position.y = 3.6; const RR = 2.55;
-  // a clear glass tube that fills with blue as the minutes go
-  const tubeM = glassM.clone(); tubeM.roughness = .04; tubeM.thickness = .35; tubeM.attenuationDistance = 6; const tube = new Mesh(new TorusGeometry(RR, .2, 32, 180), tubeM); tube.castShadow = true; ring.add(tube);
-  class Arc extends Curve { getPoint(k, o = new Vector3()) { const a = Math.PI / 2 - k * Math.PI * 2; return o.set(Math.cos(a) * RR, Math.sin(a) * RR, 0); } }
-  const blue = new MeshPhysicalMaterial({ color: '#1668F0', roughness: .25, clearcoat: 1, emissive: '#1257D6', emissiveIntensity: .35 }), arcG = new TubeGeometry(new Arc(), 200, .135, 20, false), arc = new Mesh(arcG, blue), knob = new Mesh(new SphereGeometry(.3, 40, 28), new MeshPhysicalMaterial({ color: '#fff', roughness: .25, clearcoat: 1 })), knob0 = new Mesh(new SphereGeometry(.135, 20, 16), blue); knob0.position.set(0, RR, 0); ring.add(arc, knob, knob0);
-  const ticks = new InstancedMesh(new BoxGeometry(.03, .16, .03), new MeshStandardMaterial({ color: '#7E9CC0', roughness: .6 }), 60); for (let i = 0; i < 60; i++) { const a = i / 60 * Math.PI * 2; m4.compose(v.set(Math.sin(a) * 2.98, Math.cos(a) * 2.98, 0), q.setFromEuler(e.set(0, 0, -a)), v2.set(1, i % 5 ? .6 : 1.3, 1)); ticks.setMatrixAt(i, m4); } ring.add(ticks);
-  const plate = new Mesh(new CylinderGeometry(RR - .02, RR - .02, .06, 96), new MeshPhysicalMaterial({ color: '#F6FAFF', transmission: .82, roughness: .42, thickness: .8, ior: 1.25, attenuationColor: '#CFE5FF', attenuationDistance: 3, clearcoat: 1, clearcoatRoughness: .08 })); plate.rotation.x = Math.PI / 2; plate.position.z = -.12; plate.receiveShadow = true; ring.add(plate);
-  const clock = clockFace(); clock.mesh.position.set(0, .98, 0); ring.add(clock.mesh);
+  // lock-in timer: numerals cut from ice. They start full of blue and drain as the minutes go.
+  const ring = new Group(); S.ring.add(ring); ring.position.y = 4.12; const DH = 2.05, DX = [-2.78, -1.12, 0, 1.12, 2.78], level = { value: 9 };
+  const digitM = glassM.clone(); Object.assign(digitM, { color: new Color('#fff'), roughness: .1, thickness: .9, ior: 1.3, attenuationDistance: 9, envMapIntensity: 1.5 });
+  digitM.onBeforeCompile = (sh) => { sh.uniforms.level = level; sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vD;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvD=(modelMatrix*vec4(position,1.)).xyz;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vD;uniform float level;').replace('#include <color_fragment>', `#include <color_fragment>
+      float wv=level+.045*sin(vD.x*2.6)+.025*sin(vD.x*6.1+1.7),full=1.-smoothstep(-.012,.012,vD.y-wv);
+      diffuseColor.rgb=mix(vec3(.50,.68,.90),vec3(.035,.23,.80),full);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.25,.55,1.),(1.-smoothstep(0.,.05,abs(vD.y-wv+.03)))*full*.8);`)
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+      normal=normalize(normal+.16*vec3(sin(vD.x*3.1+vD.y*2.3)+.5*sin(vD.y*7.3-vD.x*4.),sin(vD.y*3.7-vD.x*1.9)+.5*sin(vD.x*8.1+vD.y*3.),0.));`)
+      .replace('#include <opaque_fragment>', `float rimE=pow(1.-abs(dot(normalize(normal),normalize(vViewPosition))),2.2);outgoingLight=mix(outgoingLight,vec3(.84,.92,1.),clamp(rimE*1.2,0.,.62));
+      #include <opaque_fragment>`); };
+  const digitG = Object.fromEntries(Object.entries(DIGITS).map(([ch, cmds]) => { const sp = new ShapePath(); for (const [o, ...n] of cmds) o === 'M' ? sp.moveTo(...n) : o === 'L' ? sp.lineTo(...n) : o === 'Q' ? sp.quadraticCurveTo(...n) : sp.bezierCurveTo(...n);
+    const g = new ExtrudeGeometry(sp.toShapes(false), { depth: .1, bevelEnabled: true, bevelThickness: .085, bevelSize: .05, bevelOffset: -.034, bevelSegments: 8, curveSegments: 16 }); g.computeBoundingBox(); const bb = g.boundingBox; g.translate(-(bb.min.x + bb.max.x) / 2, -.5, -.065); g.scale(DH, DH, DH); return [ch, g]; }));
+  const digits = DX.map((x, i) => { const m = new Mesh(digitG[i === 2 ? ':' : 0], digitM); m.castShadow = true; m.layers.set(1); ring.add(m); return m; }), clock = clockLabel(); clock.position.set(0, DH / 2 + .5, .1); clock.renderOrder = 9; clock.material.depthTest = false; ring.add(clock);
   // nudge
   const flip = slab('shorts', 6.6, { back: 'doc' }), nudge = slab('nudge', 3.5, { d: .1 }); const lines2 = ['l1', 'l2', 'l3', 'l4'].map((i) => decal(i, 3.8)); S.drift.add(flip, nudge); lines2.forEach((l, i) => { l.position.set(0, .42 - i * .55, -.09); l.rotation.y = Math.PI; flip.add(l); });
   // ice
@@ -370,7 +376,7 @@ export async function start(canvas, { onReady, still } = {}) {
     // ---- scenes
     vis(S.tabs, t, .85, 2.6); vis(S.work, t, 2.3, 4.7); vis(S.ring, t, 4.2, 6.6); vis(S.drift, t, 6.2, 8.8); vis(S.ice, t, 8.2, 10.6); vis(S.mem, t, 10.1, 13); vis(S.plan, t, 12.5, 14.5); vis(S.stake, t, 14.05, 16.1); vis(S.crew, t, 15.85, 17.66); vis(S.top, t, 17.4, 40);
     if (S.tabs.visible) tabs.forEach((g) => { const [x, y, z, n] = g.userData.o, sp_ = now * .0002 + t * .55, hit = ss(t, 1.35 + n * .05, 1.75 + n * .05); put(g, x * (tall ? .6 : 1) * (1 + hit * .5), y + hit * .4 * (y - 4.5), z, Math.sin(sp_ + n) * .35 + hit * (n % 2 ? 1.6 : -1.1), Math.sin(sp_ * .8 + n * 2) * .5 + hit * (x > 0 ? -.7 : .7), Math.sin(n * 1.7) * .3 + hit * (n % 3 - 1) * .8);
-      if (!tall) { v.copy(g.position).applyMatrix4(S.tabs.matrixWorld).project(camera); g.scale.multiplyScalar(Math.max(.001, ss(v.x, -.32, .06))); } // keep the words clear
+      { v.copy(g.position).applyMatrix4(S.tabs.matrixWorld).project(camera); g.scale.multiplyScalar(Math.max(.001, tall ? 1 - ss(v.y, -.08, .1) : ss(v.x, -.32, .06))); } // keep the words clear
     });
     if (S.work.visible) {
       const inA = back(seg(t, 2.6, 3.0)), up = ss(t, 3.12, 3.34); put(ask, .25 - (tall ? .25 : 0), mix(3.35, 5.62 - (tall ? .15 : 0), up), mix(1.5, .9, up), -.02, mix(-.5, .06, inA), 0, mix(1, tall ? .92 : .78, up) * clamp(inA, 0, 1.2));
@@ -378,8 +384,10 @@ export async function start(canvas, { onReady, still } = {}) {
       lines.forEach((l, j) => { const kj = outE(seg(t, 3.42 + j * .1, 3.62 + j * .1)); l.position.set(mix(2.6, 0, kj), .48 - j * .52 - (j ? .02 : 0), mix(2.8, .06, kj)); l.rotation.y = mix(-1.1, 0, kj); l.material.opacity = kj; l.visible = kj > .01; });
       srcs.forEach((g, j) => { const kj = back(seg(t, 3.62 + j * .09, 3.88 + j * .09)); put(g, tall ? [.75, .95, .6][j] : mix(7, 3.0, kj), tall ? mix(-2, 1.35 - j * .62, kj) : 4.35 - j * 1.02, .7 + j * .12, 0, mix(-1.6, -.2, kj), 0, clamp(kj * 1.2) * (tall ? .86 : 1)); });
     }
-    if (S.ring.visible) { const run = seg(t, 5.02, 5.72), spin = 1 - outE(seg(t, 4.35, 5.0)); ring.rotation.set(0, spin * 5.2, 0); ring.scale.setScalar(mix(.4, 1, 1 - spin) * (tall ? .92 : 1)); arcG.setDrawRange(0, Math.floor(200 * run) * 120); const an = Math.PI / 2 - Math.floor(200 * run) / 200 * Math.PI * 2; knob.position.set(Math.cos(an) * RR, Math.sin(an) * RR, 0); clock.draw(Math.round(1500 * (1 - run)));
-      clock.mesh.material.opacity = 1 - ss(t, 5.76, 5.86); { const o = Math.max(.001, 1 - sm(seg(t, 5.78, 5.98))); plate.scale.set(o, 1, o); plate.visible = o > .01; } laptop.scale.setScalar(Math.max(.001, sit)); laptop.visible = sit > .01; }
+    if (S.ring.visible) { const run = seg(t, 5.02, 5.72), left = Math.round(1500 * (1 - run)), str = String(Math.floor(left / 60)).padStart(2, '0') + ':' + String(left % 60).padStart(2, '0'), part = sm(seg(t, 5.8, 6.1)), size = tall ? .76 : 1; ring.scale.setScalar(size);
+      level.value = ring.getWorldPosition(v2).y + DH * size * (.62 - run * .98);
+      digits.forEach((m, i) => { const k = outE(seg(t, 4.4 + i * .06, 4.86 + i * .06)); m.geometry = digitG[str[i]]; m.position.set(DX[i] + Math.sign(i - 2) * part * 4.6, (1 - k) * 7 + (i === 2 ? part * 7 : 0), 0); m.rotation.set(0, (1 - k) * (i - 2.5) * .9 - Math.sign(i - 2) * part * .7, 0); });      // the two halves slide apart and the camera flies between them
+      clock.material.opacity = ss(t, 4.85, 5) * (1 - ss(t, 5.76, 5.86)); laptop.scale.setScalar(Math.max(.001, sit)); laptop.visible = sit > .01; }
     if (S.drift.visible) { const a_ = outE(seg(t, 6.6, 7.1)), f = sm(seg(t, 7.66, 7.98)); put(flip, .55 - (tall ? .55 : 0), mix(7, 3.35, a_) + Math.sin(f * Math.PI) * .5, -.3, mix(-.8, 0, a_), mix(1.4, -.05, a_) + f * Math.PI * 1.0 + f * .08, 0, tall ? .84 : 1); lines2.forEach((l) => { l.visible = f > .5; });
       const b_ = back(seg(t, 7.24, 7.42)), out = inE(seg(t, 7.7, 7.86)); put(nudge, (tall ? .8 : -.85) - out * 1.2, (tall ? 1.35 : 4.35) + out, 1.9, 0, .1, mix(.2, -.015, b_) + out * .3, clamp(b_, 0, 1.1) * (1 - out) * (tall ? 1 : 1)); }
     if (S.ice.visible) apps.forEach((g, i) => { const { t: tile, ib, io } = g.userData, [x, y, z] = icePos(i), a_ = outE(seg(t, 8.55 + i * .05, 8.95 + i * .05)), fr = back(seg(t, 9.02 + i * .05, 9.22 + i * .05)), dr = seg(t, 9.12 + i * .05, 9.34 + i * .05), fall = dr * dr, land_ = G.iceY + .815 + y, hover = 4.9 + Math.sin(now * .0012 + i) * .12;
@@ -412,7 +420,7 @@ export async function start(canvas, { onReady, still } = {}) {
 
   // ---------- run ----------
   // on a slow machine the glass stops bending light and becomes simply see-through
-  const plainGlass = () => { for (const m of [glassM, blueM, tubeM, plate.material]) { m.transmission = 0; m.transparent = true; m.depthWrite = false; m.opacity = m === tubeM ? .3 : .5; m.needsUpdate = true; } };
+  const plainGlass = () => { for (const m of [glassM, blueM, digitM]) { m.transmission = 0; m.transparent = true; m.depthWrite = false; m.opacity = m === digitM ? .85 : .5; m.needsUpdate = true; } };
   let slow = 0, last = 0;
   function render(t, now) { update(t, now); renderer.render(scene, camera);
     if (still) return; const dt = now - last; last = now; if (dt < 200) { slow = slow * .97 + (dt > 21 ? 1 : 0) * .03; if (slow > .55 && dpr > .9) { dpr = Math.max(.9, dpr - .25); slow = 0; size(); } else if (slow > .55 && glassM.transmission) { slow = 0; plainGlass(); } } }
@@ -431,7 +439,7 @@ function flat(w, h, r) { const g = new ShapeGeometry(rrect(w, h, r), 12), p = g.
 function rbox(w, h, d, r) { const b = Math.min(r, d / 2.1, h / 2.1), g = new ExtrudeGeometry(rrect(w - b * 2, h - b * 2, b), { depth: d - b * 2, bevelEnabled: true, bevelThickness: b, bevelSize: b, bevelSegments: 3, curveSegments: 6 }); g.translate(0, 0, -d / 2 + b); return g; }
 function softShadow() { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), im = x.createImageData(128, 128); const f = (v) => { const d = Math.max(0, Math.abs(v / 127 * 2 - 1) - .52) / .48; return (1 - d) ** 2 * (1 + 2 * d) * (d < 1 ? 1 : 0); }; for (let j = 0; j < 128; j++) for (let i = 0; i < 128; i++) { const o = (j * 128 + i) * 4; im.data[o] = im.data[o + 1] = im.data[o + 2] = 255; im.data[o + 3] = 255 * f(i) * f(j); } x.putImageData(im, 0, 0); return new CanvasTexture(c); }
 function iceGeometry() { const g = new BoxGeometry(1.62, 1.62, 1.1, 5, 5, 4), p = g.attributes.position, h = (x, y, z) => { const s = Math.sin(x * 12.98 + y * 78.23 + z * 37.7) * 43758.5; return s - Math.floor(s) - .5; }; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), k = Math.max(Math.abs(x) / .81, 0) ** 6 * Math.max(Math.abs(y) / .81, 0) ** 6; p.setXYZ(i, x * (1 - .05 * k) + h(x, y, z) * .05, Math.max(-.81, y * (1 - .05 * k) + h(y, z, x) * .05), z * (1 - .06 * k) + h(z, x, y) * .06); } const f = g.toNonIndexed(); f.computeVertexNormals(); return f; }
-function clockFace() { const c = document.createElement('canvas'); c.width = 1024; c.height = 520; const x = c.getContext('2d'), t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; t.anisotropy = 8; const mesh = new Mesh(new PlaneGeometry(3.6, 3.6 * 520 / 1024), new MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, toneMapped: false })); let was = -1, ok = false; document.fonts?.load('600 100px Mona').then(() => { ok = true; was = -1; });
-  return { mesh, draw(s) { if (s === was) return; was = s; x.clearRect(0, 0, 1024, 520); x.font = '600 56px Mona, system-ui, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#33475F'; x.fillText('English essay', 512, 50); x.fillStyle = '#0E1B2E'; x.font = '600 330px Mona, system-ui, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; const str = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); [150, 360, 512, 664, 874].forEach((px, i) => x.fillText(str[i], px, i === 2 ? 285 : 312)); t.needsUpdate = true; } }; }
+function clockLabel() { const c = document.createElement('canvas'); c.width = 1024; c.height = 128; const x = c.getContext('2d'), t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; t.anisotropy = 8; const draw = () => { x.clearRect(0, 0, 1024, 128); x.font = '500 74px Mona, system-ui, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.letterSpacing = '-2px'; x.fillStyle = '#0B1E3F'; x.fillText('English essay', 512, 66); t.needsUpdate = true; }; draw(); document.fonts?.load('500 74px Mona').then(draw);
+  return new Mesh(new PlaneGeometry(4, .5), new MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, toneMapped: false })); }
 function flagFace() { const c = document.createElement('canvas'); c.width = 520; c.height = 320; const x = c.getContext('2d'); x.fillStyle = '#1F6FE0'; x.fillRect(0, 0, 520, 320); x.fillStyle = '#fff'; for (const p of [205, 283]) { x.beginPath(); x.roundRect(p, 105, 32, 110, 16); x.fill(); } const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; return t; }
 function coinFace() { const c = document.createElement('canvas'); c.width = c.height = 512; const x = c.getContext('2d'), t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; t.anisotropy = 8; const draw = () => { x.fillStyle = '#F2B84B'; x.fillRect(0, 0, 512, 512); x.strokeStyle = '#C98A1E'; x.lineWidth = 8; x.beginPath(); x.arc(256, 256, 214, 0, 7); x.stroke(); x.font = '600 230px Mona, system-ui, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#FFE0A0'; x.fillText('£5', 254, 270); x.fillStyle = '#A86B10'; x.fillText('£5', 257, 274); t.needsUpdate = true; }; draw(); document.fonts?.load('600 100px Mona').then(draw); return t; }

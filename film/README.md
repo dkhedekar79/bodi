@@ -22,3 +22,5 @@ After a change: `node film/build.mjs`, `node film/stills.mjs`, then `python3 src
 - `cards.html` holds every app screen. `.g` is glass (see-through paint), `.gb` is blue glass, and anything marked `.up` is saved as a second picture (`<id>_.webp`) that floats in front of the slab.
 - In `film.js`, `GLASS` lists the slabs that bend and frost what is behind them, `TINT` the solid ice ones (cheaper; used where several stack up). Slow machines fall back to plain see-through glass.
 - `KIT=<folder> node film/avatars.mjs` renders the Bodi portraits used inside the screens. Run it before `cards.mjs` if Bodi changes.
+- `digits.py` turns Mona Sans numerals into outlines (`digits.json`) for the ice timer in the lock-in scene. `level` in `film.js` is how full of blue they are.
+- The menu (`#dock` in `src/home.html`) is a list of chapters. Each link points at a `.mark` whose `--at` is the screen it starts on.
