@@ -1,6 +1,6 @@
 "use client";
-import Link from "next/link";
 import { useState } from "react";
+import { Button, ButtonLink, SwitchRow } from "../ui";
 import { minutesLabel } from "../app-client";
 import type { Agenda, AgendaItem, Kind, PlannerRequest } from "./calendar";
 
@@ -35,12 +35,12 @@ export function AgendaList({ agenda, running, ask, onAdd }: { agenda: Agenda; ru
           <small>{x.allDay ? x.calendar : `${minutesLabel((x.end - x.start) / 60_000)} · ${x.calendar}`}
             {agenda.prefs.auto && x.focusMinutes > 0 && <> · <em>focus mode {x.focusMinutes < Math.round((x.end - x.start) / 60_000) ? `for ${minutesLabel(x.focusMinutes)}` : "on"}</em></>}</small>
         </div>
-        {x.allDay ? <button type="button" className="btn-quiet" onClick={() => onAdd(x)}>Add to tasks</button> : <>
-          {x.from === "schedule" ? <span className="agenda-time">Starts by itself</span> : <select aria-label={`What kind of thing is ${x.title}?`} value={x.kind ?? ""} onChange={e => void ask({ op: "kind", title: x.title, kind: e.target.value as Kind })}>
+        {x.allDay ? <Button size="sm" onClick={() => onAdd(x)}>Add to tasks</Button> : <>
+          {x.from === "schedule" ? <span className="agenda-time">Starts by itself</span> : <select className="select" aria-label={`What kind of thing is ${x.title}?`} value={x.kind ?? ""} onChange={e => void ask({ op: "kind", title: x.title, kind: e.target.value as Kind })}>
             {!x.kind && <option value="" disabled>Not sure</option>}
             {Object.entries(KINDS).map(([k, label]) => <option key={k} value={k}>{label}</option>)}
           </select>}
-          {!running && x.kind === "work" && <Link className="btn-quiet" href={`/dashboard?${new URLSearchParams({ task: x.title, minutes: String(Math.min(90, Math.max(1, Math.round((x.end - x.start) / 60_000)))) })}`}>Start now</Link>}
+          {!running && x.kind === "work" && <ButtonLink size="sm" href={`/dashboard?${new URLSearchParams({ task: x.title, minutes: String(Math.min(90, Math.max(1, Math.round((x.end - x.start) / 60_000)))) })}`}>Start now</ButtonLink>}
         </>}
       </li>)}</ul>
     </div>)}
@@ -102,17 +102,15 @@ export function CalendarSettings({ agenda, ask }: { agenda: Agenda; ask: Ask }) 
   const broken = agenda.calendars.filter(c => c.error);
   return <>
     {broken.map(c => <p key={c.id} role="alert" className="form-error">{c.name}: {c.error}</p>)}
-    <details className="cal-settings"><summary>Calendars and nudges</summary>
+    <details className="cal-settings fold"><summary>Calendars and nudges</summary>
       <ul>{agenda.calendars.map(c => <li key={c.id}><span>{c.name}<small>{c.type === "notion" ? "Notion" : "Calendar"} · read {time(c.readAt)}</small></span>
-        <button type="button" className="btn-quiet" onClick={() => void ask({ op: "remove", id: c.id })}>Remove</button></li>)}</ul>
-      <label><span>Nudge me before something starts</span>
-        <select value={prefs.lead} onChange={e => void ask({ op: "prefs", prefs: { lead: Number(e.target.value) } })}>
+        <Button variant="ghost" size="sm" onClick={() => void ask({ op: "remove", id: c.id })}>Remove</Button></li>)}</ul>
+      <label className="setting-row"><span><b>Nudge me before something starts</b></span>
+        <select className="select" value={prefs.lead} onChange={e => void ask({ op: "prefs", prefs: { lead: Number(e.target.value) } })}>
           {[0, 2, 5, 10, 15].map(n => <option key={n} value={n}>{n ? `${n} min before` : "Never"}</option>)}
         </select></label>
-      <label><span>Turn focus mode on during planned work<small>Breaks, activities and meetings don’t count.</small></span>
-        <input type="checkbox" checked={prefs.auto} onChange={e => void ask({ op: "prefs", prefs: { auto: e.target.checked } })} /></label>
-      <label><span>Let Bodi’s AI sort titles it can’t place<small>Sends the title, start time and length only.</small></span>
-        <input type="checkbox" checked={prefs.ai} onChange={e => void ask({ op: "prefs", prefs: { ai: e.target.checked } })} /></label>
+      <SwitchRow title="Turn focus mode on during planned work" note="Breaks, activities and meetings don’t count." checked={prefs.auto} onChange={e => void ask({ op: "prefs", prefs: { auto: e.target.checked } })} />
+      <SwitchRow title="Let Bodi’s AI sort titles it can’t place" note="Sends the title, start time and length only." checked={prefs.ai} onChange={e => void ask({ op: "prefs", prefs: { ai: e.target.checked } })} />
       <ConnectCalendar ask={ask} first={false} />
     </details>
   </>;

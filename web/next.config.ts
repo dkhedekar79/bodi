@@ -20,6 +20,8 @@ const nextConfig: NextConfig = {
       // The film's files carry their content hash as ?v=, so a browser can keep them for good. Fonts never change.
       { source: "/film/:path*", has: [{ type: "query" as const, key: "v" }], headers: keep },
       { source: "/fonts/:path*", headers: keep },
+      // The landscape layers: give a changed picture a new file name.
+      { source: "/alpine/:path*", headers: keep },
     ];
   },
   turbopack: {

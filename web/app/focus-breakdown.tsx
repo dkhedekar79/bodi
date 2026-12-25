@@ -4,6 +4,7 @@
 import { useEffect, useState } from "react";
 import { minutesLabel, type Activity, type FocusBlock, type Stats } from "./app-client";
 import { api } from "./lib-client";
+import { Segmented } from "./ui";
 
 export const KINDS: { key: keyof Activity; label: string; hint: string }[] = [
   { key: "working", label: "Working", hint: "Typing, clicking, scrolling or reading" },
@@ -32,7 +33,7 @@ export function FocusBreakdown({ activity, focusPercent, title }: { activity: Ac
     <div className="focus-breakdown">
       <div className="focus-head">
         <strong>{focusPercent == null ? "–" : `${focusPercent}%`}</strong>
-        <span>{title ?? "focused"}<small>{secondsLabel(activity.working)} actually working</small></span>
+        <span>{title ?? "focused"}<small>{secondsLabel(activity.working)} working</small></span>
       </div>
       <FocusBar activity={activity} />
       <ul className="focus-legend">
@@ -50,16 +51,13 @@ export function FocusPanel({ stats }: { stats: Stats }) {
   const s = stats[range];
   const measured = total(s.activity) > 0;
   return (
-    <section className="panel focus-panel" aria-labelledby="focus-title">
+    <section className="block-section" aria-labelledby="focus-title">
       <div className="panel-head">
         <h2 id="focus-title">Where your focus went</h2>
-        <div className="seg-toggle" role="group" aria-label="Range">
-          <button type="button" aria-pressed={range === "today"} onClick={() => setRange("today")}>Today</button>
-          <button type="button" aria-pressed={range === "week"} onClick={() => setRange("week")}>7 days</button>
-        </div>
+        <Segmented label="Range" options={[{ id: "today", label: "Today" }, { id: "week", label: "7 days" }]} value={range} onChange={setRange} />
       </div>
       {measured ? <FocusBreakdown activity={s.activity} focusPercent={s.focusPercent} /> : (
-        <p className="focus-empty">Nothing measured {range === "today" ? "today" : "this week"} yet. With the Chrome extension, Bodi tracks how much of each session you actually spend working, distracted, idle or away.</p>
+        <p className="start-hint">Nothing measured {range === "today" ? "today" : "this week"} yet. With the Chrome extension, Bodi tracks how much of each session you actually spend working, distracted, idle or away.</p>
       )}
     </section>
   );

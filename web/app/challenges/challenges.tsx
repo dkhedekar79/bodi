@@ -1,8 +1,8 @@
 "use client";
-import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
-import { AppShell, Spinner } from "../app-shell";
+import { AppShell, PageSkeleton } from "../app-shell";
+import { Button, ButtonLink, ErrorState, Field, PageHeader, Segmented } from "../ui";
 import type { Me } from "../app-client";
 import { api, ApiError } from "../lib-client";
 import { normalizeChallengeCode, type RankedChallenge } from "@/lib/challenges";
@@ -22,7 +22,7 @@ function actionError(error: unknown, action: Action) {
     if (error.status === 401) return "Your workspace has expired. Open Bodi setup and try again.";
     if (error.status < 500) return error.message;
   }
-  return action === "create" ? "Couldn’t create the group. Try again." : "Couldn’t join the group. Try again.";
+  return action === "create" ? "The group wasn’t created. Let’s try again." : "That didn’t go through. Let’s try again.";
 }
 
 export default function Challenges() {
@@ -102,66 +102,52 @@ export default function Challenges() {
 
   return (
     <AppShell me={data?.user ?? null} active="challenges">
-      <div className="challenges">
-        <header className="challenges-header">
-          <h1>Groups</h1>
-          {group && invite === null && (
-            <button type="button" className="btn-quiet" aria-expanded={showForms} aria-controls="challenge-forms"
+      <div className="page">
+        <PageHeader title="Groups" actions={group && invite === null && (
+            <Button aria-expanded={showForms} aria-controls="challenge-forms"
               onClick={() => { setManage(!manage); setNotice(""); }}>
-              {manage ? "Close group forms" : "Create or join"}
-            </button>
-          )}
-        </header>
+              {manage ? "Close" : "Create or join"}
+            </Button>
+          )}>{!group && "Focus alongside other people. What you’re each working on stays private."}</PageHeader>
 
-        {state.kind === "loading" && <Spinner label="Loading groups" />}
+        {state.kind === "loading" && <PageSkeleton kind="list" label="Loading groups" />}
         {state.kind === "failed" && (
-          <div className="challenge-access">
-            <p role="alert">Couldn’t load your groups.</p>
-            <button type="button" className="btn-quiet" onClick={() => void load()}>Try again</button>
-          </div>
+          <ErrorState title="Your groups didn’t load." onRetry={() => void load()}>Check your connection and let’s try again.</ErrorState>
         )}
         {state.kind === "signedOut" && (
           <section className="challenge-access">
             <h2>{validInvite ? "You’re invited to a group" : "Start a Bodi workspace"}</h2>
             <p>{validInvite ? "Set up Bodi in this browser to join your friends." : "Set up Bodi in this browser to create or join a group."}</p>
-            <Link className="btn-main" href={onboarding}>{validInvite ? "Set up Bodi to join" : "Set up Bodi"}</Link>
+            <ButtonLink variant="primary" href={onboarding}>{validInvite ? "Set up Bodi to join" : "Set up Bodi"}</ButtonLink>
           </section>
         )}
 
         {data && (
           <>
-            {offline && <p className="challenge-message" role="status">Can’t refresh the leaderboard. Retrying…</p>}
+            {offline && <p className="challenge-message" role="status">You look offline. The leaderboard will catch up by itself.</p>}
             <p className="challenge-message" role="status">{notice}</p>
             <div id="challenge-forms" hidden={!showForms} className={invite === null ? "challenge-forms" : "challenge-forms is-invite"}>
               {invite === null && <form onSubmit={submit("create")}>
                 <h2>Create a group</h2>
-                <div className="field">
-                  <label htmlFor="challenge-name">Group name</label>
-                  <input id="challenge-name" name="name" placeholder="e.g. Launch week" maxLength={60} required />
-                </div>
-                <button className="btn-main" disabled={pending !== null}>{pending === "create" ? "Creating…" : "Create group"}</button>
+                <Field id="challenge-name" label="Group name">
+                  <input id="challenge-name" name="name" placeholder="Launch week" maxLength={60} required />
+                </Field>
+                <Button type="submit" variant="primary" disabled={pending !== null} busy={pending === "create"}>{pending === "create" ? "Creating" : "Create group"}</Button>
               </form>}
               <form onSubmit={submit("join")}>
                 <h2>{validInvite ? "Join your friends" : "Join a group"}</h2>
-                <div className="field">
-                  <label htmlFor="challenge-code">Invite code</label>
+                <Field id="challenge-code" label="Invite code" error={invite !== null && !validInvite && "This link has an invalid code. Ask a friend for a fresh invite."}>
                   <input key={invite} id="challenge-code" name="code" defaultValue={validInvite ?? ""} placeholder="Enter a 12-character code"
                     maxLength={32} autoCapitalize="characters" autoComplete="off" spellCheck={false} required />
-                  {invite !== null && !validInvite && <small>This link has an invalid code. Ask a friend for a fresh invite.</small>}
-                </div>
-                <button className="btn-main" disabled={pending !== null}>{pending === "join" ? "Joining…" : "Join group"}</button>
+                </Field>
+                <Button type="submit" variant={invite === null ? "secondary" : "primary"} disabled={pending !== null} busy={pending === "join"}>{pending === "join" ? "Joining" : "Join group"}</Button>
               </form>
               <p className="challenge-sharing">Members see your Bodi name, your Focus Score and its numbers (focus time, focus %, distractions, streak) and when you’re focusing. Task names and sites stay private.</p>
             </div>
 
             {showForms && invite === null && <PublicGroups onJoined={async (id) => { setSelected(id); setManage(false); await load(); setNotice("You’re in the group."); }} />}
             {groups.length > 1 && (
-              <nav className="challenge-picker" aria-label="Your groups">
-                {groups.map(item => (
-                  <button type="button" key={item.id} aria-pressed={group.id === item.id}
-                    onClick={() => { setSelected(item.id); setNotice(""); }}>{item.name}</button>
-                ))}
-              </nav>
+              <div className="challenge-picker"><Segmented label="Your groups" options={groups.map(item => ({ id: item.id, label: item.name }))} value={group.id} onChange={(id) => { setSelected(id); setNotice(""); }} /></div>
             )}
             {group && <GroupBoard key={group.id} group={group} viewerId={data.user.id} refresh={load} />}
           </>

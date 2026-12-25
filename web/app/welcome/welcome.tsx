@@ -9,6 +9,7 @@ import { ACCOUNTS, withChallenge } from "../accounts";
 import type { Me } from "../app-client";
 import { AuthFrame } from "../auth-page";
 import { api, ApiError } from "../lib-client";
+import { Button, Checkbox, Field } from "../ui";
 
 export default function Welcome() {
   const code = normalizeChallengeCode(useSearchParams().get("challenge"));
@@ -37,7 +38,7 @@ function Enter({ code }: { code: string | null }) {
       setBusy(false);
       if (e instanceof ApiError && e.code === "terms_required") return setState("terms");
       setError(e instanceof ApiError && e.status === 429 ? "Too many tries. Wait a little and try again."
-        : e instanceof ApiError && e.code === "accounts_unavailable" ? e.message : "Couldn’t open your account. Check your connection and try again.");
+        : e instanceof ApiError && e.code === "accounts_unavailable" ? e.message : "Your account didn’t open. Check your connection and let’s try again.");
       setState((s) => (s === "terms" ? s : "failed"));
     }
   }, [getToken, router, code]);
@@ -61,16 +62,15 @@ function Enter({ code }: { code: string | null }) {
     <>
       <h1>One last thing.</h1>
       <form className="onb-start" onSubmit={begin}>
-        <div className="field">
-          <label htmlFor="welcome-name">What should Bodi call you? <span className="optional">(optional)</span></label>
+        <Field id="welcome-name" label="What should Bodi call you?" optional>
           <input id="welcome-name" value={name} onChange={(e) => setName(e.target.value)} maxLength={80} autoComplete="given-name" placeholder="Your first name" />
-        </div>
+        </Field>
         <label className="agree">
-          <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} required />
+          <Checkbox checked={agree} onChange={(e) => setAgree(e.target.checked)} required />
           <span>I agree to Bodi’s <Link href="/terms" target="_blank">Terms of Service</Link> and <Link href="/privacy" target="_blank">Privacy Policy</Link>, and I’m 13 or older (or have a parent or guardian’s permission).</span>
         </label>
         {error && <p className="form-error" role="alert">{error}</p>}
-        <div className="onb-actions"><button className="btn-main" disabled={!agree || busy}>{busy ? <><span className="spin" aria-hidden="true" /> Starting</> : "Agree and get started"}</button></div>
+        <div className="onb-actions"><Button type="submit" variant="primary" size="lg" disabled={!agree} busy={busy}>{busy ? "Starting" : "Agree and get started"}</Button></div>
       </form>
     </>
   );
@@ -78,7 +78,7 @@ function Enter({ code }: { code: string | null }) {
     <>
       <h1>That didn’t work.</h1>
       <p className="form-error" role="alert">{error}</p>
-      <button type="button" className="btn-main" onClick={() => { setState("opening"); setError(null); void open(); }}>Try again</button>
+      <Button variant="primary" onClick={() => { setState("opening"); setError(null); void open(); }}>Try again</Button>
     </>
   );
   return <div className="app-loading" role="status"><i aria-hidden="true" /><span>Opening your workspace…</span></div>;

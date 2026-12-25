@@ -7,8 +7,10 @@ import { normalizeChallengeCode } from "../lib/challenges";
 import { ACCOUNTS, withChallenge } from "./accounts";
 import { useSignedIn } from "./auth-links";
 import { Brand } from "./brand";
+import { ButtonLink } from "./ui";
 import "./app.css";
 import "./auth.css";
+import "./onboarding/onboarding.css";
 
 /** The plain page around logging in: brand on top, one thing in the middle. */
 export function AuthFrame({ children }: { children: ReactNode }) {
@@ -26,7 +28,7 @@ export default function AuthPage({ mode }: { mode: "login" | "signup" }) {
   const code = normalizeChallengeCode(useSearchParams().get("challenge"));
   const hasWorkspace = useSignedIn();
   if (!ACCOUNTS) return (
-    <AuthFrame><h1>Accounts aren’t switched on yet.</h1><Link className="btn-main" href={code ? `/onboarding?challenge=${code}` : "/onboarding"}>Set up Bodi</Link></AuthFrame>
+    <AuthFrame><h1>Accounts aren’t switched on yet.</h1><p className="lede">You can still use Bodi in this browser.</p><ButtonLink variant="primary" href={code ? `/onboarding?challenge=${code}` : "/onboarding"}>Set up Bodi</ButtonLink></AuthFrame>
   );
   const after = withChallenge("/welcome", code);
   return (
@@ -35,7 +37,7 @@ export default function AuthPage({ mode }: { mode: "login" | "signup" }) {
         ? "If your account already has its own history, you’ll see that instead of what’s in this browser."
         : "The sessions already in this browser will be saved to it."}</p>}
       <ClerkLoading><div className="app-loading" role="status"><i aria-hidden="true" /><span>Loading…</span></div></ClerkLoading>
-      <ClerkFailed><p className="form-error" role="alert">Couldn’t load the log-in form. Check your connection or ad blocker, then reload.</p></ClerkFailed>
+      <ClerkFailed><p className="form-error" role="alert">The log-in form didn’t load. Check your connection or ad blocker, then reload.</p></ClerkFailed>
       {mode === "login"
         ? <SignIn path="/login" signUpUrl={withChallenge("/signup", code)} forceRedirectUrl={after} signUpForceRedirectUrl={after} />
         : <SignUp path="/signup" signInUrl={withChallenge("/login", code)} forceRedirectUrl={after} signInForceRedirectUrl={after} />}

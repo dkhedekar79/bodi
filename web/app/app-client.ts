@@ -180,7 +180,7 @@ export function clock(ms: number) {
 }
 export function greeting(d = new Date()) {
   const h = d.getHours();
-  return h < 5 ? "Up late" : h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
+  return h < 5 ? "Still up" : h < 12 ? "Morning" : h < 18 ? "Afternoon" : "Evening";
 }
 // One shared clock for every timer on the page.
 let clockNow = 0;

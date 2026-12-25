@@ -68,7 +68,7 @@ export default function Privacy() {
           <S title="Not collected">
             <p>Bodi does not receive microphone recordings, browsing history beyond what is described above, keystrokes, contacts, passwords or payment details. No ads, no selling of data, no tracking across other sites.</p>
           </S>
-          <p className="text-sm text-mut">See also the <Link className="link" href="/terms">Terms of Service</Link>.</p>
+          <p className="start-hint">See also the <Link className="link" href="/terms">Terms of Service</Link>.</p>
         </div>
       </main>
       <SiteFooter />

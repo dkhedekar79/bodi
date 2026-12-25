@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useState } from "react";
 import type { Conns } from "../lib-client";
 import { api } from "../lib-client";
+import { Button, ButtonLink } from "../ui";
 
 export default function Devices({ c, reload }: { c: Conns; reload: () => Promise<void> }) {
   const [busy, setBusy] = useState(false);
@@ -15,17 +16,14 @@ export default function Devices({ c, reload }: { c: Conns; reload: () => Promise
     } catch { setError(true); } finally { setBusy(false); }
   };
   return (
-    <section className="panel" id="devices">
-      <div className="panel-head">
-        <h2>Devices</h2>
-        <Link className="link" href="/onboarding">Setup checklist</Link>
+    <section className="settings-group" id="devices" aria-labelledby="devices-title">
+      <h2 id="devices-title">Devices</h2>
+      <div className="setting-row">
+        <span><b>Chrome extension</b><small>{c.extensionPaired ? (c.extensionConnected ? "Connected and checking in." : "Paired, but Chrome looks closed.") : "Not connected."} <Link className="link" href="/onboarding">Setup checklist</Link></small></span>
+        {c.extensionPaired ? <Button variant="danger" size="sm" busy={busy} onClick={disconnect}>{busy ? "Disconnecting" : "Disconnect"}</Button>
+          : <ButtonLink size="sm" href="/onboarding?step=chrome">Connect</ButtonLink>}
       </div>
-      {error && <p role="alert">Couldn’t disconnect. Please try again.</p>}
-      <div className="device-row">
-        <div><strong>Chrome extension</strong><span>{c.extensionPaired ? (c.extensionConnected ? "Connected and checking in" : "Paired, but Chrome looks closed") : "Not connected"}</span></div>
-        {c.extensionPaired ? <button className="btn-quiet btn-danger" disabled={busy} onClick={disconnect}>{busy ? "Disconnecting…" : "Disconnect"}</button>
-          : <Link className="btn-quiet" href="/onboarding?step=chrome">Connect</Link>}
-      </div>
+      {error && <p className="form-error" role="alert">That didn’t disconnect. Let’s try again.</p>}
     </section>
   );
 }

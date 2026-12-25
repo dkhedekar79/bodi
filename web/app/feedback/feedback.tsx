@@ -1,7 +1,7 @@
 "use client";
-import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
-import { AppShell, Spinner } from "../app-shell";
+import { AppShell, PageSkeleton } from "../app-shell";
+import { Button, ButtonLink, Checkbox, Field, PageHeader } from "../ui";
 import { askExtension, useExtensionInstalled, useLive } from "../app-client";
 import { api, ApiError, describe } from "../lib-client";
 
@@ -34,26 +34,26 @@ export default function Feedback() {
     } catch (err) {
       setState("writing");
       setError(err instanceof ApiError && err.status === 429 ? "That’s a lot of reports. Try again in an hour."
-        : err instanceof ApiError && err.code === "database_update_needed" ? "Reports aren’t switched on yet. Your text is still here, so you can copy it." : "Couldn’t send that. Your text is still here, so try again.");
+        : err instanceof ApiError && err.code === "database_update_needed" ? "Reports aren’t switched on yet. Your text is still here, so you can copy it." : "That didn’t send. Your text is still here, so let’s try again.");
     }
   };
   return (
     <AppShell me={me}>
-      {!me ? <Spinner /> : <div className="station">
-        <h1>Tell Bodi what went wrong</h1>
-        {state === "sent" ? <div role="status"><p className="lede">Sent. Thank you. It goes straight to the person who makes Bodi.</p>
-          <div className="setting-actions"><Link className="btn-main" href="/dashboard">Back to Bodi</Link></div></div>
+      <div className="page is-form">{!me ? <PageSkeleton kind="list" label="Loading" /> : <>
+        <PageHeader title="Tell Bodi what went wrong">It goes straight to the person who makes Bodi.</PageHeader>
+        {state === "sent" ? <div role="status"><p className="lede">Sent. Thank you.</p>
+          <div className="setting-actions"><ButtonLink href="/dashboard">Back to Home</ButtonLink></div></div>
         : <form className="feedback" onSubmit={(e) => void send(e)}>
-          <div className="field"><label htmlFor="fb-message">What did you want, and what happened instead?</label>
-            <textarea id="fb-message" rows={5} maxLength={2000} required value={message} onChange={(e) => setMessage(e.target.value)} placeholder="e.g. I asked for a doc for the launch post and it opened the wrong account." /></div>
+          <Field id="fb-message" label="What did you want, and what happened instead?">
+            <textarea id="fb-message" rows={5} maxLength={2000} required value={message} onChange={(e) => setMessage(e.target.value)} placeholder="I asked for a doc for the launch post and it opened the wrong account." /></Field>
           {actions.length > 0 && <div className="fb-actions">
-            <label className="agree"><input type="checkbox" checked={attach} onChange={(e) => setAttach(e.target.checked)} /><span>Attach the last {actions.length} things Bodi did. This is exactly what gets sent:</span></label>
+            <label className="agree"><Checkbox checked={attach} onChange={(e) => setAttach(e.target.checked)} /><span>Attach the last {actions.length} things Bodi did. This is exactly what gets sent:</span></label>
             <ul>{actions.map((a, i) => <li key={i}>{a}</li>)}</ul>
           </div>}
           {error && <p className="form-error" role="alert">{error}</p>}
-          <div className="setting-actions"><button className="btn-main" disabled={!message.trim() || state === "sending"}>{state === "sending" ? "Sending…" : "Send"}</button></div>
+          <div className="setting-actions"><Button type="submit" variant="primary" disabled={!message.trim()} busy={state === "sending"}>{state === "sending" ? "Sending" : "Send"}</Button></div>
         </form>}
-      </div>}
+      </>}</div>
     </AppShell>
   );
 }

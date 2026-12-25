@@ -99,6 +99,7 @@ try {
   await row('Sam').locator('select').selectOption('work');
   await until(async () => (await row('Sam').getAttribute('data-kind')) === 'work', 'the new kind');
   await site.fill('#plan-task', 'Email the tutor');
+  await site.locator('.plan-options').click();
   await site.fill('.plan-when input', await site.evaluate((t) => new Date(t - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16), now + 400 * MIN));
   await site.locator('.plan-add .btn-main').click();
   await row('Email the tutor').waitFor();

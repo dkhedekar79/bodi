@@ -1,9 +1,9 @@
 "use client";
 import Image from "next/image";
-import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { AppShell, PageSkeleton, Spinner } from "../app-shell";
+import { AppShell, PageSkeleton } from "../app-shell";
+import { Button, ButtonLink, EmptyState, PageHeader, ProgressBar, Skeleton } from "../ui";
 import { minutesLabel, noWorkspace, useLive, type FocusBlock, type Stats } from "../app-client";
 import { api, ApiError } from "../lib-client";
 import { FocusBar, FocusPanel } from "../focus-breakdown";
@@ -27,79 +27,51 @@ export default function Progress() {
     return () => { stop = true; clearInterval(id); };
   }, [status]);
 
-  if (!me || !live) return <AppShell me={me} active="progress"><PageSkeleton kind="dashboard" label="Loading progress" /></AppShell>;
+  if (!me || !live) return <AppShell me={me} active="progress"><div className="page"><PageSkeleton kind="list" label="Loading progress" /></div></AppShell>;
   return (
     <AppShell me={me} active="progress">
-      <div className="logbook">
-        <h1>Your progress</h1>
-        {(offline || failed) && <p role="status">Couldn’t refresh your history. Retrying…</p>}
-        <StatTiles stats={history?.stats} />
-        {history && <FocusPanel stats={history.stats} />}
-        {history && <div className="insights">
-          <section className="panel" aria-labelledby="week-title">
-            <div className="panel-head"><h2 id="week-title">Last 7 days</h2><p>Focus time</p></div>
+      <div className="page">
+        <PageHeader title="Progress">{history ? <Summary stats={history.stats} /> : " "}</PageHeader>
+        {(offline || failed) && <p className="offline-note" role="status">Your latest sessions didn’t load. Trying again by itself.</p>}
+        {!history ? !failed && <div className="page-skeleton is-list" role="status"><span className="sr-only">Loading your history…</span><Skeleton shape="block" height={220} /><Skeleton shape="block" height={52} /><Skeleton shape="block" height={52} /></div> : <>
+          {history.stats.weekBlocks > 0 && <section className="block-section" aria-labelledby="week-title">
+            <div className="panel-head"><h2 id="week-title">Last 7 days</h2><p>{minutesLabel(history.stats.weekMinutes)}</p></div>
             <WeekChart days={history.stats.days} />
-          </section>
-          {history && history.stats.topTasks.length > 0 && (
-            <section className="panel" aria-labelledby="top-title">
-              <div className="panel-head"><h2 id="top-title">What you worked on</h2><p>Last 7 days</p></div>
-              <ul className="top-tasks">
-                {history.stats.topTasks.map((t) => (
-                  <li key={t.task}><div className="row"><span>{t.task}</span><span>{minutesLabel(t.minutes)}</span></div>
-                    <div className="track"><i style={{ width: `${Math.max(4, (t.minutes / Math.max(1, history.stats.topTasks[0].minutes)) * 100)}%` }} /></div></li>
-                ))}
-              </ul>
-            </section>
-          )}
-        </div>}
-        <section className="panel" aria-labelledby="hist-title">
-          <History blocks={history?.blocks ?? null} />
-        </section>
+          </section>}
+          {history.stats.weekBlocks > 0 && <FocusPanel stats={history.stats} />}
+          {history.stats.topTasks.length > 0 && <section className="block-section" aria-labelledby="top-title">
+            <div className="panel-head"><h2 id="top-title">What you worked on</h2><p>Last 7 days</p></div>
+            <ul className="top-tasks">{history.stats.topTasks.map((t) => (
+              <li key={t.task}><span>{t.task}</span><span>{minutesLabel(t.minutes)}</span>
+                <ProgressBar value={Math.max(.04, t.minutes / Math.max(1, history.stats.topTasks[0].minutes))} label={`${t.task}, compared with your longest`} /></li>
+            ))}</ul>
+          </section>}
+          <section className="block-section" aria-labelledby="hist-title"><History blocks={history.blocks} /></section>
+        </>}
       </div>
     </AppShell>
   );
 }
 
-function StatTiles({ stats }: { stats?: Stats }) {
-  const tiles = [
-    { label: "Focus time", value: stats ? minutesLabel(stats.weekMinutes) : "–", note: "last 7 days" },
-    { label: "Sessions", value: stats ? String(stats.weekBlocks) : "–", note: "last 7 days" },
-    { label: "Streak", value: stats ? `${stats.streakDays} day${stats.streakDays === 1 ? "" : "s"}` : "–", note: "in a row" },
-    stats?.week.focusPercent != null
-      ? { label: "Focus quality", value: `${stats.week.focusPercent}%`, note: `${minutesLabel(stats.week.workingMinutes)} actually working` }
-      : { label: "Focus score", value: stats?.focusScore != null ? `${stats.focusScore}%` : "–", note: "sessions with no drift" },
-  ];
-  return <div className="stats">{tiles.map((t) => <div className="stat" key={t.label}><span>{t.label}</span><strong>{t.value}</strong><small>{t.note}</small></div>)}</div>;
+/** The week in a sentence or two. */
+function Summary({ stats }: { stats: Stats }) {
+  if (!stats.weekBlocks) return <>{stats.totalBlocks ? "Quiet week so far. Ten minutes counts." : "Your finished sessions will gather here."}</>;
+  return <>You focused for {minutesLabel(stats.weekMinutes)} over {stats.weekBlocks} session{stats.weekBlocks === 1 ? "" : "s"} in the last 7 days.
+    {stats.week.focusPercent != null ? ` You were on task for ${stats.week.focusPercent}% of it.` : stats.focusScore ? ` ${stats.focusScore}% of them had no drifting.` : ""}
+    {stats.streakDays > 1 && ` That’s ${stats.streakDays} days in a row.`}</>;
 }
 
-/** Plot one waypoint per day with the same scale for the line and its labels. */
+/** One bar a day, with its number on hover, focus or in the table for screen readers. */
 function WeekChart({ days }: { days: Stats["days"] }) {
-  const [tip, setTip] = useState<number | null>(null);
-  const max = Math.max(30, ...days.map((d) => d.minutes));
-  const top = Math.ceil(max / 30) * 30;
-  const points = days.map((d, i) => `${i + .5},${top - d.minutes}`).join(" ");
+  const top = Math.ceil(Math.max(30, ...days.map((d) => d.minutes)) / 30) * 30;
   return (
     <div className="chart">
-      <div className="chart-plot" role="group" aria-label={`Focus minutes for the last 7 days: ${days.map((d) => `${d.label} ${d.minutes} minutes`).join(", ")}`}>
-        <svg viewBox={`0 0 ${days.length} ${top}`} preserveAspectRatio="none" aria-hidden="true">
-          <defs>
-            <linearGradient id="week-fill" x2="0" y2="1">
-              <stop stopColor="#0e1b2e" stopOpacity={.12} />
-              <stop offset="1" stopColor="#0e1b2e" stopOpacity={.02} />
-            </linearGradient>
-          </defs>
-          <polygon points={`.5,${top} ${points} ${days.length - .5},${top}`} fill="url(#week-fill)" />
-          <polyline points={points} stroke="var(--ink)" strokeWidth={1.6} vectorEffect="non-scaling-stroke" fill="none" />
-        </svg>
+      <div className="chart-plot" role="group" aria-label="Focus minutes for the last 7 days">
+        <span className="chart-top" aria-hidden="true">{minutesLabel(top)}</span>
         {days.map((d, i) => (
-          <div key={d.date} className="chart-col" tabIndex={0} role="group" aria-label={`${d.label}, ${minutesLabel(d.minutes)}`} onMouseEnter={() => setTip(i)} onMouseLeave={() => setTip(null)} onFocus={() => setTip(i)} onBlur={() => setTip(null)}>
-            {(i === days.length - 1 && d.minutes > 0 && tip === null) && <span className="val" style={{ bottom: `${(d.minutes / top) * 100}%` }}>{minutesLabel(d.minutes)}</span>}
-            <div className="waypoint" data-active={!!d.minutes} style={{ bottom: `${100 * d.minutes / top}%` }} />
-            {tip === i && (
-              <div className={`chart-tip${i >= days.length - 2 ? " edge" : ""}`} style={{ left: "50%", bottom: `calc(${Math.max(3, (d.minutes / top) * 100)}% + 8px)` }}>
-                <b>{minutesLabel(d.minutes)}</b>{d.blocks} session{d.blocks === 1 ? "" : "s"}{d.focusPercent != null && ` · ${d.focusPercent}% focused`} · {d.label}
-              </div>
-            )}
+          <div key={d.date} className="chart-col" tabIndex={0} role="img" aria-label={`${d.label}, ${minutesLabel(d.minutes)}, ${d.blocks} session${d.blocks === 1 ? "" : "s"}`} data-today={i === days.length - 1 || undefined}>
+            <i data-empty={!d.minutes || undefined} style={{ height: `${100 * d.minutes / top}%` }} />
+            <span className="chart-tip" aria-hidden="true" style={{ bottom: `calc(${Math.min(82, 100 * d.minutes / top)}% + 8px)` }}><b>{minutesLabel(d.minutes)}</b>{d.blocks} session{d.blocks === 1 ? "" : "s"}{d.focusPercent != null && `, ${d.focusPercent}% on task`}</span>
           </div>
         ))}
       </div>
@@ -121,10 +93,10 @@ function dayLabel(iso: string) {
 }
 const time = (iso: string) => new Date(iso).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
 
-function History({ blocks }: { blocks: FocusBlock[] | null }) {
+function History({ blocks }: { blocks: FocusBlock[] }) {
   const [q, setQ] = useState("");
   const [shown, setShown] = useState(20);
-  const filtered = useMemo(() => (blocks ?? []).filter((b) => b.task.toLowerCase().includes(q.trim().toLowerCase())), [blocks, q]);
+  const filtered = useMemo(() => blocks.filter((b) => b.task.toLowerCase().includes(q.trim().toLowerCase())), [blocks, q]);
   const groups = useMemo(() => {
     const out: { label: string; items: FocusBlock[] }[] = [];
     for (const b of filtered.slice(0, shown)) {
@@ -135,18 +107,15 @@ function History({ blocks }: { blocks: FocusBlock[] | null }) {
   }, [filtered, shown]);
   return (
     <>
-      <div className="panel-head" style={{ marginBottom: 10 }}><h2 id="hist-title">Your sessions</h2><p>{blocks ? `${blocks.length} total` : ""}</p></div>
-      {blocks && blocks.length > 0 && (
+      <div className="panel-head"><h2 id="hist-title">Your sessions</h2>{blocks.length > 0 && <p>{blocks.length} in total</p>}</div>
+      {blocks.length > 5 && (
         <div className="history-tools"><label className="sr-only" htmlFor="hist-q">Search sessions</label>
-          <input id="hist-q" type="search" placeholder="Search by task" value={q} onChange={(e) => setQ(e.target.value)} /></div>
+          <input id="hist-q" className="inset" type="search" placeholder="Search by task" value={q} onChange={(e) => setQ(e.target.value)} /></div>
       )}
-      {!blocks ? <Spinner label="Loading sessions" /> : !blocks.length ? (
-        <div className="empty">
-          <Image src="/bodi/mood/mood-peek-256.webp" width={220} height={220} alt="" />
-          <strong>No sessions yet</strong>
-          <span>Finished sessions appear here. <Link className="link" href="/dashboard">Start your first session</Link></span>
-        </div>
-      ) : !filtered.length ? <div className="empty"><span>No sessions match “{q}”.</span></div> : (
+      {!blocks.length ? (
+        <EmptyState title="No sessions yet" image={<Image src="/bodi/mood/mood-peek-256.webp" width={88} height={88} alt="" />}
+          action={<ButtonLink variant="primary" href="/dashboard">Start your first session</ButtonLink>}>Ready when you are. Ten minutes counts.</EmptyState>
+      ) : !filtered.length ? <p className="start-hint" role="status">No sessions match “{q}”.</p> : (
         <>
           {groups.map((g) => (
             <div className="day-group" key={g.label}>
@@ -154,7 +123,7 @@ function History({ blocks }: { blocks: FocusBlock[] | null }) {
               <ul className="blocks">{g.items.map((b) => <BlockRow key={b.id} b={b} />)}</ul>
             </div>
           ))}
-          {filtered.length > shown && <div style={{ marginTop: 14, textAlign: "center" }}><button type="button" className="btn-quiet" onClick={() => setShown((n) => n + 20)}>Show more</button></div>}
+          {filtered.length > shown && <Button onClick={() => setShown((n) => n + 20)}>Show more</Button>}
         </>
       )}
     </>
@@ -162,29 +131,23 @@ function History({ blocks }: { blocks: FocusBlock[] | null }) {
 }
 
 function BlockRow({ b }: { b: FocusBlock }) {
-  const pct = Math.min(1, b.focusMinutes / Math.max(1, b.plannedMinutes));
-  const C = 2 * Math.PI * 18;
-  const outcome = { completed: "Completed", stopped: "Ended early", in_progress: "In progress" }[b.outcome];
+  const full = b.focusMinutes >= b.plannedMinutes;
+  const notes = [
+    b.breaks > 0 && `${b.breaks} break${b.breaks === 1 ? "" : "s"}`,
+    b.focusPercent != null && `${b.focusPercent}% on task`,
+    b.distractions > 0 && `${b.distractions} tab switch${b.distractions === 1 ? "" : "es"}`,
+    b.outcome === "in_progress" && "Still going",
+  ].filter(Boolean);
   return (
     <li className="block">
-      <div className="block-ring" aria-hidden="true">
-        <svg width="44" height="44" viewBox="0 0 44 44"><circle cx="22" cy="22" r="18" fill="none" stroke="var(--line)" strokeWidth="4" />
-          <circle cx="22" cy="22" r="18" fill="none" stroke="var(--ink)" strokeWidth="4" strokeLinecap="round" strokeDasharray={C} strokeDashoffset={C * (1 - pct)} /></svg>
-        <span>{Math.round(pct * 100)}</span>
-      </div>
-      <div style={{ minWidth: 0 }}>
-        <h4 title={b.task}>{b.task}</h4>
-        <div className="meta">
-          <span>{time(b.startedAt)}{b.endedAt ? `–${time(b.endedAt)}` : ""}</span>
-          <span>{minutesLabel(b.focusMinutes)} of {minutesLabel(b.plannedMinutes)}</span>
-          {b.breaks > 0 && <span>{b.breaks} break{b.breaks === 1 ? "" : "s"}</span>}
-          {b.focusPercent != null && <span className="focus-pct">{b.focusPercent}% focused</span>}
-          <span>{b.distractions ? `${b.distractions} tab switch${b.distractions === 1 ? "" : "es"}` : "No distractions logged"}</span>
-        </div>
+      <span className="block-time">{time(b.startedAt)}</span>
+      <div>
+        <h4>{b.task}</h4>
+        {notes.length > 0 && <p>{notes.join(" · ")}</p>}
         {b.activity && b.focusPercent != null && <FocusBar activity={b.activity} />}
-        {b.sites.length > 0 && <div className="sites">{b.sites.map((s) => <span key={s}>{s}</span>)}</div>}
+        {b.sites.length > 0 && <p>{b.sites.join(", ")}</p>}
       </div>
-      <span className={`badge badge-${b.outcome}`}>{outcome}</span>
+      <span className="block-len">{full ? minutesLabel(b.focusMinutes) : `${b.focusMinutes} of ${minutesLabel(b.plannedMinutes)}`}</span>
     </li>
   );
 }

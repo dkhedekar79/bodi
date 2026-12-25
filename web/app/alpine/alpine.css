@@ -1,0 +1,49 @@
+/* The one landscape behind every page. Each layer has its own strength, set per scene below. */
+.alpine { position:fixed; inset:0; z-index:-1; overflow:hidden; pointer-events:none; background:var(--background-deep); contain:strict;
+  --sky:1; --stars:.7; --far:.85; --clouds:.5; --near:1; --drop:0vh; --veil:0; --side:0; --centre:0; }
+.alpine i { position:absolute; inset:0; transition:opacity var(--t-scene) var(--ease),transform var(--t-scene) var(--ease); }
+.alpine-sky { background:linear-gradient(#090F1A 0,#101B2C 52%,#1B3047 100%); opacity:var(--sky); }
+.alpine-stars { opacity:var(--stars); inset:0 0 45%!important;
+  background-image:
+    radial-gradient(circle at 12% 22%,#dbe8f8 0 .8px,transparent 1.4px),radial-gradient(circle at 31% 9%,#b9cbe2 0 .7px,transparent 1.3px),
+    radial-gradient(circle at 47% 31%,#b9cbe2 0 .6px,transparent 1.2px),radial-gradient(circle at 63% 13%,#dbe8f8 0 .9px,transparent 1.5px),
+    radial-gradient(circle at 78% 34%,#b9cbe2 0 .7px,transparent 1.3px),radial-gradient(circle at 91% 17%,#dbe8f8 0 .8px,transparent 1.4px),
+    radial-gradient(circle at 22% 54%,#8fa6c2 0 .7px,transparent 1.3px),radial-gradient(circle at 71% 58%,#8fa6c2 0 .6px,transparent 1.2px),
+    radial-gradient(circle at 96% 62%,#8fa6c2 0 .7px,transparent 1.3px),radial-gradient(circle at 5% 71%,#8fa6c2 0 .6px,transparent 1.2px); }
+.alpine-far,.alpine-near { background-repeat:no-repeat; background-size:cover; background-position:50% 0; }
+.alpine-far { inset:auto 0 0!important; height:max(48vh,25.2vw); max-height:60vh; opacity:var(--far); background-image:url(/alpine/range-far-s.webp); transform:translateY(var(--drop)); }
+.alpine-haze { inset:auto 0 0!important; height:46vh; background:linear-gradient(transparent,rgba(38,60,86,.42) 45%,rgba(27,48,71,.5)); opacity:var(--far); }
+.alpine-clouds { inset:auto -6% 8vh!important; height:max(26vh,18vw); background:url(/alpine/clouds.webp) 50% 100%/cover no-repeat; opacity:var(--clouds); -webkit-mask:linear-gradient(transparent,#000 55%); mask:linear-gradient(transparent,#000 55%); }
+.alpine-near { inset:auto 0 0!important; height:max(44vh,23.5vw); max-height:62vh; opacity:var(--near); background-image:url(/alpine/ridge-near-s.webp); transform:translateY(var(--drop)); }
+/* Keeps words readable: an even veil, a darker writing side, or a darker middle. */
+.alpine-veil { background:var(--background-primary); opacity:var(--veil); }
+.alpine-side { background:linear-gradient(90deg,rgba(11,17,28,.92) 0,rgba(11,17,28,.8) 38%,rgba(11,17,28,.28) 66%,transparent 86%); opacity:var(--side); }
+.alpine-centre { background:radial-gradient(ellipse 62% 58% at 50% 46%,rgba(9,14,23,.82) 0,rgba(9,14,23,.5) 50%,transparent 100%); opacity:var(--centre); }
+@media (min-width:900px) {
+  .alpine-far { background-image:url(/alpine/range-far.webp); }
+  .alpine-near { background-image:url(/alpine/ridge-near.webp); }
+}
+/* Narrow screens get their own crop: the lit cabin's slope in front, the tall left peak behind. */
+@media (max-aspect-ratio:1/1) {
+  .alpine-far { height:36vh; background-position:9% 0; bottom:6vh!important; }
+  .alpine-near { height:34vh; background-position:97% 0; }
+}
+.alpine[data-scene=onboarding] { --side:.8; }
+.alpine[data-scene=home] { --stars:.6; --far:.75; --side:1; --drop:4vh; }
+.alpine[data-scene=focus] { --stars:.6; --far:.8; --centre:1; --drop:5vh; }
+.alpine[data-scene=break] { --stars:.8; --far:.7; --clouds:.8; --centre:.9; --drop:7vh; }
+.alpine[data-scene=deep] { --stars:.2; --far:.3; --clouds:.2; --near:.5; --centre:1; --drop:12vh; --veil:.35; }
+.alpine[data-scene=tasks] { --stars:.3; --far:.5; --clouds:.3; --near:.8; --drop:12vh; --veil:.6; }
+.alpine[data-scene=progress] { --stars:.2; --far:.45; --clouds:.2; --near:.7; --drop:14vh; --veil:.7; }
+.alpine[data-scene=settings] { --stars:.15; --far:.4; --near:.6; --drop:18vh; --veil:.82; }
+.alpine[data-scene=settings] .alpine-clouds { background:none; } /* too faint there to be worth the download */
+@media (max-width:1439px) { .alpine[data-scene=home] { --veil:.35; } }
+@media (max-width:1199px) { .alpine[data-scene=home] { --veil:.55; } }
+@media (max-width:767px) {
+  .alpine[data-scene=home] { --side:0; --veil:.5; --drop:8vh; } .alpine[data-scene=onboarding] { --side:0; --veil:.45; --drop:6vh; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  html:not([data-still]) .alpine-clouds { animation:cloud-drift 160s ease-in-out infinite alternate; }
+}
+@keyframes cloud-drift { from { translate:-2.5% 0; } to { translate:2.5% 0; } }
+@media (prefers-reduced-motion:reduce) { .alpine i { transition:none; } }

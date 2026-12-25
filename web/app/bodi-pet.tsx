@@ -1,15 +1,18 @@
 "use client";
-// Bodi, always on screen in the corner of every app page. Click it to chat; hover it for today's stats.
+// Bodi, on every app page: working in the landscape on Home and Focus, small in the corner elsewhere. Click it to chat; hover it for today's stats.
 // "See what Bodi can do for you" on the start form opens the same chat with Bodi's set-up plan.
 // It can be hidden from the chat and brought back in Settings.
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { askExtension, chromeOnline, clock, controls, extensionVersion, markLaunchQueued, minutesLabel, useLive, useNow, type FocusBlock, type Live, type Stats } from "./app-client";
+import { askExtension, chromeOnline, clock, controls, extensionVersion, markLaunchQueued, minutesLabel, useLive, useNow, type Live } from "./app-client";
 import { api, ApiError } from "./lib-client";
 import { agentText, type FocusPlan } from "@/lib/focus-plan";
-import Chat from "./chat";
+import Chat, { ChatComposer } from "./chat";
+import { Button, IconButton } from "./ui";
+import { useStats } from "./use-stats";
+import { X } from "lucide-react";
 
 // ---------- shared pet state (one pet per tab, survives page changes) ----------
 export interface PlanRequest { task: string; minutes: number; }
@@ -57,7 +60,7 @@ function applyPlace(el: HTMLElement, body: HTMLElement, place: Place | null) {
   delete el.dataset.left; delete el.dataset.top;
   el.dataset.docked = String(!place);
   if (!place) return;
-  const size = body.offsetWidth || 92, margin = 8, vw = innerWidth, vh = innerHeight;
+  const size = body.offsetWidth || 64, margin = 8, vw = innerWidth, vh = innerHeight;
   const cx = Math.min(Math.max(place.fx * vw, size / 2 + margin), vw - size / 2 - margin);
   const cy = Math.min(Math.max(place.fy * vh, size / 2 + margin), vh - size / 2 - margin);
   const left = cx < vw / 2, top = cy < vh / 2;
@@ -121,7 +124,7 @@ function usePetDrag(onDragStart: () => void) {
 }
 
 // ---------- the pet ----------
-export default function BodiPet() {
+export default function BodiPet({ seat }: { /** The page has a place for him in the scenery. */ seat: boolean }) {
   const { live } = useLive(0);
   const state = usePet();
   const hidden = usePetHidden();
@@ -131,10 +134,10 @@ export default function BodiPet() {
   const { root: petRef, body: bodyRef, dragging, handlers: dragHandlers, tookClick } = usePetDrag(() => setHover(false));
   useEffect(() => {
     if (!state.open) return;
-    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") setPet({ open: false }); };
+    const esc = (e: KeyboardEvent) => { if (e.key !== "Escape") return; if (pane.current?.contains(document.activeElement)) bodyRef.current?.focus(); setPet({ open: false }); };
     addEventListener("keydown", esc);
     return () => removeEventListener("keydown", esc);
-  }, [state.open]);
+  }, [state.open, bodyRef]);
   useEffect(() => {
     if (!note) return;
     const t = setTimeout(() => setNote(false), 5000);
@@ -145,39 +148,34 @@ export default function BodiPet() {
   if (hidden && !(state.open && state.plan)) {
     return note ? <p className="pet-note" role="status">Bodi is hidden. Bring it back in <Link className="link" href="/account#bodi">Settings</Link>.</p> : null;
   }
-  const running = live.session.status === "active" || live.session.status === "break";
+  const resting = live.session.status === "break";
+  const running = live.session.status === "active" || resting;
   return (
-    <div className="pet" data-open={state.open} data-dragging={dragging} ref={petRef}>
+    <div className="pet" data-seat={seat && !state.open} data-open={state.open} data-dragging={dragging} ref={petRef}>
       {state.open && <div className="pet-pane" ref={pane} role="dialog" aria-label="Bodi">
         <div className="pet-pane-tools">
-          <button type="button" className="link" onClick={() => { setPet({ open: false, plan: null }); setPetHidden(true); setNote(true); }}>Hide Bodi</button>
-          <button type="button" className="pet-x" aria-label="Close chat" onClick={() => setPet({ open: false })}>×</button>
+          <Button variant="ghost" size="sm" onClick={() => { setPet({ open: false, plan: null }); setPetHidden(true); setNote(true); }}>Hide Bodi</Button>
+          <IconButton label="Close chat" side="left" onClick={() => setPet({ open: false })}><X size={18} aria-hidden="true" /></IconButton>
         </div>
         {state.plan ? <PlanChat key={state.planId} req={state.plan} live={live} /> : <Chat key={live.session.id} live={live} />}
       </div>}
       {hover && !state.open && <PetStats live={live} />}
-      <button type="button" className="pet-body" ref={bodyRef} data-running={running} aria-expanded={state.open} aria-label={state.open ? "Close Bodi chat" : "Chat with Bodi"}
-        title="Click to chat · drag to move" {...dragHandlers}
+      <button type="button" className="pet-body" ref={bodyRef} aria-expanded={state.open} aria-label={state.open ? "Close Bodi chat" : "Chat with Bodi"}
+        {...dragHandlers}
         onMouseEnter={() => { if (!dragging) setHover(true); }} onMouseLeave={() => setHover(false)} onFocus={() => setHover(true)} onBlur={() => setHover(false)}
         onClick={() => { if (tookClick()) return; setHover(false); setPet({ open: !state.open, plan: state.open ? state.plan : null }); }}>
-        <Image draggable={false} src={running ? "/bodi/mood/mood-focus-256.webp" : "/bodi/mood/mood-watch-256.webp"} width={84} height={84} alt="" priority />
+        <Image className="pet-small" draggable={false} src={`/bodi/mood/mood-${resting ? "sleepy" : running ? "focus" : "watch"}-256.webp`} width={64} height={64} alt="" />
+        {seat && (resting ? <Image className="pet-large is-resting" draggable={false} src="/bodi/mood/mood-sleepy.webp" width={320} height={320} alt="" />
+          : <Image className="pet-large" draggable={false} src="/alpine/bodi-working.webp" width={602} height={472} sizes="360px" alt="" />)}
       </button>
     </div>
   );
 }
 
 // ---------- hover card: today at a glance ----------
-let statsCache: { at: number; stats: Stats; blocks: FocusBlock[] } | null = null;
 function PetStats({ live }: { live: Live }) {
-  const [data, setData] = useState(statsCache);
+  const data = useStats();
   const now = useNow();
-  useEffect(() => {
-    if (statsCache && Date.now() - statsCache.at < 60_000) return;
-    let off = false;
-    api<{ stats: Stats; blocks: FocusBlock[] }>(`/api/history?tz=${new Date().getTimezoneOffset()}`)
-      .then((r) => { statsCache = { at: Date.now(), ...r }; if (!off) setData(statsCache); }).catch(() => {});
-    return () => { off = true; };
-  }, []);
   const { session } = live;
   const running = session.status === "active" || session.status === "break";
   const today = data?.stats.days.at(-1);
@@ -202,7 +200,7 @@ type Turn = { from: "me"; text: string } | { from: "bodi"; plan: FocusPlan } | {
 function PlanChat({ req, live }: { req: PlanRequest; live: Live }) {
   const router = useRouter();
   const { reload } = useLive(0);
-  const [turns, setTurns] = useState<Turn[]>([{ from: "me", text: `Help me with “${req.task}” · ${req.minutes} min` }]);
+  const [turns, setTurns] = useState<Turn[]>([{ from: "me", text: `${req.task}, ${req.minutes} min` }]);
   const [loading, setLoading] = useState(true);
   const [adjusting, setAdjusting] = useState(false);
   const [text, setText] = useState("");
@@ -228,8 +226,7 @@ function PlanChat({ req, live }: { req: PlanRequest; live: Live }) {
   });
   useEffect(() => { log.current?.scrollTo({ top: log.current.scrollHeight }); }, [turns.length, loading, adjusting]);
 
-  const adjust = (e: React.FormEvent) => {
-    e.preventDefault();
+  const adjust = () => {
     const t = text.replace(/\s+/g, " ").trim();
     if (!t || loading || !latest) return;
     setTurns((x) => [...x, { from: "me", text: t }]);
@@ -259,7 +256,6 @@ function PlanChat({ req, live }: { req: PlanRequest; live: Live }) {
   return (
     <section className="panel chat" aria-label="Bodi’s plan">
       <div className="chat-head">
-        <Image src="/bodi/mood/mood-encourage-256.webp" width={38} height={38} alt="" />
         <div><strong>Bodi</strong><span>{online ? "Here’s what I can do for you" : "Connect Chrome so I can set things up"}</span></div>
       </div>
       <div className="chat-log" ref={log} aria-live="polite">
@@ -271,20 +267,13 @@ function PlanChat({ req, live }: { req: PlanRequest; live: Live }) {
           </div>
         ) : <p key={i} className={`msg ${t.from}`}>{t.text}</p>)}
         {loading && <span className="typing" aria-label="Bodi is planning"><i /><i /><i /></span>}
-        {!online && !loading && latest && <p className="msg sys">Chrome isn’t connected, so “Let’s go” only starts the timer. <Link className="link" href="/onboarding?step=chrome">Connect Chrome</Link></p>}
+        {!online && !loading && latest && <p className="msg sys">Chrome isn’t connected, so “OK, let’s go” only starts the timer. <Link className="link" href="/onboarding?step=chrome">Connect Chrome</Link></p>}
       </div>
-      {latest && !loading && !adjusting && <div className="chat-suggest plan-actions">
-        <button type="button" className="go" disabled={launching} onClick={() => void go()}>{launching ? "Starting…" : "OK, let’s go!"}</button>
-        <button type="button" disabled={launching} onClick={() => setAdjusting(true)}>Adjust the plan</button>
+      {latest && !loading && !adjusting && <div className="plan-actions">
+        <Button variant="primary" busy={launching} onClick={() => void go()}>{launching ? "Starting" : "OK, let’s go"}</Button>
+        <Button disabled={launching} onClick={() => setAdjusting(true)}>Adjust the plan</Button>
       </div>}
-      {adjusting && <form className="chat-form" onSubmit={adjust}>
-        <label className="sr-only" htmlFor="plan-adjust">How should Bodi set it up instead?</label>
-        <input id="plan-adjust" autoFocus value={text} onChange={(e) => setText(e.target.value)} maxLength={400} autoComplete="off"
-          placeholder="e.g. Keep my tabs, open Notion, 50 min" />
-        <button aria-label="Update the plan" disabled={!text.trim()}>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
-        </button>
-      </form>}
+      {adjusting && <ChatComposer id="plan-adjust" label="How should Bodi set it up instead?" placeholder="Keep my tabs, open Notion, 50 minutes" send="Update the plan" value={text} onChange={setText} onSend={adjust} max={400} focus />}
     </section>
   );
 }

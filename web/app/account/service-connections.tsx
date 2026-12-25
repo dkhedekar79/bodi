@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { CONNECTORS, connectorNames, isConnector, type Connector, type ConnectorItem } from "@/lib/connector-types";
 import { api } from "../lib-client";
+import { Button, Field } from "../ui";
 
 const endpoint = "/api/integrations/services";
 const details: Record<Connector, { description: string; label: string; example: string }> = {
@@ -45,28 +46,25 @@ function Connection({ provider, connected, enabled, onDisconnect }: {
         setNotice(revoked ? "Disconnected." : "Disconnected from Bodi. You can remove any remaining access in your provider’s settings.");
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong. Try again.");
+      setError(err instanceof Error ? err.message : "That didn’t work. Let’s try again.");
     } finally { setBusy(false); }
   }
 
   return (
-    <div style={{ marginTop: 18 }}>
-      <h3>{connectorNames[provider]}</h3>
-      <p className="start-hint">{info.description}</p>
-      <p role="status" className="start-hint">{notice || (connected ? "Connected" : enabled ? "" : "Unavailable on this installation")}</p>
+    <div className="connection">
+      <div className="setting-row"><span><b>{connectorNames[provider]}</b><small>{info.description}</small><small role="status">{notice || (connected ? "Connected" : enabled ? "" : "Not available on this site yet.")}</small></span>
+        {enabled && !connected && <Button size="sm" busy={busy} onClick={() => void act("connect")}>Connect<span className="sr-only"> {connectorNames[provider]}</span></Button>}</div>
       {error && <p role="alert" className="form-error">{error}</p>}
-      {enabled && !connected && <button type="button" className="btn-main" disabled={busy}
-        onClick={() => void act("connect")}>Connect {connectorNames[provider]}</button>}
       {connected && <>
         <p className="start-hint">Try asking Bodi <strong>{info.example}</strong> in the chat.</p>
         <form onSubmit={event => { event.preventDefault(); void act("lookup"); }}>
-          <div className="field"><label htmlFor={`filter-${provider}`}>Search or leave blank to browse</label>
+          <Field id={`filter-${provider}`} label="Search, or leave blank to browse">
             <input id={`filter-${provider}`} value={query} onChange={e => setQuery(e.target.value)}
               placeholder={provider === "slack" ? "#channel and optional keyword" : undefined} maxLength={160} />
-          </div>
-          <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-            <button className="btn-main" disabled={busy}>{info.label}</button>
-            <button type="button" className="btn-quiet" disabled={busy} onClick={() => void act("disconnect")}>Disconnect</button>
+          </Field>
+          <div className="setting-actions">
+            <Button type="submit" disabled={busy}>{info.label}</Button>
+            <Button variant="ghost" disabled={busy} onClick={() => void act("disconnect")}>Disconnect</Button>
           </div>
         </form>
         {results && <div aria-live="polite">
@@ -101,8 +99,8 @@ export default function ServiceConnections() {
   }, []);
 
   return (
-    <section className="panel" id="work-connections" aria-labelledby="work-connections-title">
-      <div className="panel-head"><h2 id="work-connections-title">Work connections</h2></div>
+    <section className="settings-group" id="work-connections" aria-labelledby="work-connections-title">
+      <h2 id="work-connections-title">Work connections</h2>
       <p className="start-hint">Connect only the services you want Bodi to use. Opening links from the chat needs paired Chrome and <a className="link" href="/downloads/bodi-extension.zip">Bodi for Chrome 0.14.2</a> or later.</p>
       {notice && <p role="status">{notice}</p>}
       {error && <p role="alert" className="form-error">{error}</p>}

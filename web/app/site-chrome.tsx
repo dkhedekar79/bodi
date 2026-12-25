@@ -2,10 +2,6 @@ import { Brand } from "./brand";
 import Link from "next/link";
 import { HeaderAuth } from "./auth-links";
 
-export function Arrow({ direction = "up" }: { direction?: "up" | "down" | "left" | "right" }) {
-  return <span className={`arrow-icon arrow-${direction}`} aria-hidden="true" />;
-}
-
 export function Wordmark({ href = "/" }: { href?: string }) {
   return (
     <Link className="wordmark" href={href} aria-label="Bodi home">

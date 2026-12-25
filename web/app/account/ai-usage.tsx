@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import { api, ApiError } from "../lib-client";
+import { Button } from "../ui";
 
 interface Span { requests: number; credits: number; usd: number; tokensIn: number; tokensOut: number }
 type Usage =
@@ -28,12 +29,12 @@ export default function AiUsagePanel() {
   if (hidden) return null;
 
   return (
-    <section className="panel" id="usage" aria-labelledby="usage-title">
-      <div className="panel-head"><h2 id="usage-title">AI usage</h2><p>ElevenLabs, everyone on this site</p></div>
+    <section className="settings-group" id="usage" aria-labelledby="usage-title">
+      <h2 id="usage-title">AI usage</h2><p className="start-hint">ElevenLabs, everyone on this site.</p>
       {!usage ? <p className="start-hint" role="status">Asking ElevenLabs…</p> : !usage.available ? (
         <>
           <p className="start-hint" role="status">{WHY[usage.reason] ?? WHY.unreachable}</p>
-          <div style={{ marginTop: 14 }}><button className="btn-quiet" onClick={() => { setUsage(null); void load(); }}>Try again</button></div>
+          <div><Button size="sm" onClick={() => { setUsage(null); void load(); }}>Try again</Button></div>
         </>
       ) : (
         <>

@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { replan } from "@/lib/day-plan";
 import { useNow, type Live } from "../app-client";
+import { Button } from "../ui";
 import type { Agenda } from "./calendar";
 import type { Plan } from "./plans";
 import { busyFrom, timeLabel, useBlocks, useHours } from "./use-day";
@@ -61,13 +62,13 @@ export function Replan({ plans, save, live, agenda, waiting }: { plans: Plan[]; 
   return (
     <ul className="replan" aria-live="polite">
       {shown.map((m) => <li key={m.id}><span>“{name(m.id)}” didn’t get done, so I moved it to <b>{timeLabel(m.at)}</b>.</span>
-        <button type="button" className="btn-quiet" onClick={() => undo(m)}>Undo</button></li>)}
+        <Button size="sm" onClick={() => undo(m)}>Undo</Button></li>)}
       {done.map((m) => <li key={m.id}><span>You worked on “{name(m.id)}”. Is it finished?</span>
-        <button type="button" className="btn-quiet" onClick={() => change(m.id, { done: true, doneAt: new Date().toISOString() })}>Yes, done</button>
-        <button type="button" className="link" onClick={() => change(m.id, { at: undefined })}>Needs more time</button></li>)}
+        <Button size="sm" onClick={() => change(m.id, { done: true, doneAt: new Date().toISOString() })}>Yes, done</Button>
+        <Button variant="ghost" size="sm" onClick={() => change(m.id, { at: undefined })}>Needs more time</Button></li>)}
       {ask.slice(0, 5).map((m) => <li key={m.id}><span>There’s no room left today for “{name(m.id)}”.{m.at && <> Move it to tomorrow at <b>{timeLabel(m.at)}</b>?</>}</span>
-        {m.at && <button type="button" className="btn-quiet" onClick={() => { const p = plans.find((x) => x.id === m.id); change(m.id, { at: m.at!, moves: (p?.moves ?? 0) + 1 }); }}>Move it</button>}
-        <button type="button" className="link" onClick={() => change(m.id, { at: undefined })}>Take the time off</button></li>)}
+        {m.at && <Button size="sm" onClick={() => { const p = plans.find((x) => x.id === m.id); change(m.id, { at: m.at!, moves: (p?.moves ?? 0) + 1 }); }}>Move it</Button>}
+        <Button variant="ghost" size="sm" onClick={() => change(m.id, { at: undefined })}>Take the time off</Button></li>)}
     </ul>
   );
 }

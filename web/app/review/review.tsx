@@ -3,7 +3,8 @@ import Link from "next/link";
 import { useState } from "react";
 import { addDays, dayKey, nextMonday, planWeek, type Placed } from "@/lib/day-plan";
 import { reviewWeek } from "@/lib/week-review";
-import { AppShell, Spinner } from "../app-shell";
+import { AppShell, PageSkeleton } from "../app-shell";
+import { Button, ButtonLink, PageHeader } from "../ui";
 import { minutesLabel, useLive, useNow } from "../app-client";
 import { useAgenda } from "../planner/calendar";
 import { usePlans } from "../planner/plans";
@@ -21,7 +22,7 @@ export default function Review() {
   const now = useNow();
   const [skip, setSkip] = useState<Set<string>>(() => new Set());
   const [used, setUsed] = useState(false);
-  if (!me || !ready || !blocks || !now || (status === "ready" && !agenda)) return <AppShell me={me} active="planner"><Spinner label="Looking back at your week" /></AppShell>;
+  if (!me || !ready || !blocks || !now || (status === "ready" && !agenda)) return <AppShell me={me} active="planner"><div className="page"><PageSkeleton kind="list" label="Looking back at your week" /></div></AppShell>;
 
   const r = reviewWeek(plans, blocks, now, dayKey(now));
   const monday = nextMonday(now);
@@ -34,28 +35,26 @@ export default function Review() {
   };
   return (
     <AppShell me={me} active="planner">
-      <div className="station review">
-        <header className="plan-heading"><div><h1>Your week</h1>
-          <p className="lede">{r.blocks ? `${minutesLabel(r.minutes)} of focus in ${r.blocks} ${r.blocks === 1 ? "block" : "blocks"} since Monday${r.bestDay && r.blocks > 1 ? `. ${r.bestDay.label} was your best day, with ${minutesLabel(r.bestDay.minutes)}` : ""}.` : "No focus blocks since Monday."}</p></div>
-          <Link className="link" href="/planner">Back to planner</Link></header>
-        {problem && <p role="alert">{problem}</p>}
+      <div className="page review">
+        <PageHeader title="Your week" actions={<ButtonLink variant="ghost" href="/planner">Back to planner</ButtonLink>}>{r.blocks ? `${minutesLabel(r.minutes)} of focus in ${r.blocks} ${r.blocks === 1 ? "block" : "blocks"} since Monday${r.bestDay && r.blocks > 1 ? `. ${r.bestDay.label} was your best day, with ${minutesLabel(r.bestDay.minutes)}` : ""}.` : "No focus blocks since Monday. There’s still time, and next week counts too."}</PageHeader>
+        {problem && <p className="form-error" role="alert">{problem}</p>}
         <div className="review-cols">
           <section aria-labelledby="done-title"><h2 id="done-title">Done</h2>
             {r.done.length ? <ul>{r.done.map((t) => <li key={t.id}>{t.task}</li>)}</ul> : <p className="start-hint">Nothing ticked off this week.</p>}</section>
-          <section aria-labelledby="slip-title"><h2 id="slip-title">Slipped</h2>
-            {r.slipped.length ? <ul>{r.slipped.map((t) => <li key={t.id}>{t.task}<small>{t.moves ? `moved ${t.moves === 1 ? "once" : `${t.moves} times`}` : t.due && t.due < dayKey(now) ? "past its deadline" : "missed its time"}</small></li>)}</ul> : <p className="start-hint">Nothing slipped.</p>}</section>
+          <section aria-labelledby="slip-title"><h2 id="slip-title">Still to do</h2>
+            {r.slipped.length ? <ul>{r.slipped.map((t) => <li key={t.id}>{t.task}<small>{t.moves ? `moved ${t.moves === 1 ? "once" : `${t.moves} times`}` : t.due && t.due < dayKey(now) ? "past its deadline" : "missed its time"}</small></li>)}</ul> : <p className="start-hint">Nothing left over.</p>}</section>
         </div>
-        <section className="route-list" aria-labelledby="next-title">
+        <section className="block-section" aria-labelledby="next-title">
           <div className="panel-head"><h2 id="next-title">Next week, drafted</h2>{days.length > 0 && !used && <span>{minutesLabel(draft.placed.reduce((n, p) => n + task(p.id).minutes, 0))}</span>}</div>
           {used ? <p role="status">Next week is in your planner. <Link className="link" href="/planner">Open it</Link></p>
             : !days.length ? <p className="start-hint">Add tasks in the planner and I’ll draft next week around your calendar.</p> : <>
             <p className="start-hint">At most four focused hours a day, around your calendar. Leave out anything that can wait. Nothing is saved until you use it.</p>
             {days.map(({ day, items }) => <div className="agenda-day" key={day}><h3>{dayName(day)}</h3>
               <ul className="review-day">{items.map((x) => <li key={x.id}><b>{timeLabel(x.at)}</b><span>{task(x.id).task}<small>{task(x.id).minutes} min</small></span>
-                <button type="button" className="link" onClick={() => setSkip((s) => new Set(s).add(x.id))}>Leave out</button></li>)}</ul></div>)}
+                <Button variant="ghost" size="sm" aria-label={`Leave out ${task(x.id).task}`} onClick={() => setSkip((s) => new Set(s).add(x.id))}>Leave out</Button></li>)}</ul></div>)}
             {draft.left.length > 0 && <p className="start-hint">Doesn’t fit next week: {draft.left.map((id) => task(id).task).join(", ")}.</p>}
-            <div className="setting-actions"><button type="button" className="btn-main" onClick={() => accept(draft.placed)}>Use this plan</button>
-              {skip.size > 0 && <button type="button" className="link" onClick={() => setSkip(new Set())}>Put everything back</button>}</div></>}
+            <div className="setting-actions"><Button variant="primary" onClick={() => accept(draft.placed)}>Use this plan</Button>
+              {skip.size > 0 && <Button variant="ghost" onClick={() => setSkip(new Set())}>Put everything back</Button>}</div></>}
         </section>
       </div>
     </AppShell>

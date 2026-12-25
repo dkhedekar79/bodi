@@ -4,6 +4,7 @@ import Script from "next/script";
 import { useCallback, useEffect, useState } from "react";
 import type { DriveFile } from "@/lib/google-drive";
 import { api } from "../lib-client";
+import { Button } from "../ui";
 
 const endpoint = "/api/integrations/google-drive";
 const mimeTypes = "application/vnd.google-apps.document,application/vnd.google-apps.presentation,application/pdf";
@@ -121,15 +122,15 @@ export default function GoogleDrivePanel() {
   }
 
   return (
-    <section className="panel" id="google-drive" aria-labelledby="google-drive-title">
-      <div className="panel-head"><h2 id="google-drive-title">Google Drive and Slides</h2></div>
+    <section className="settings-group" id="google-drive" aria-labelledby="google-drive-title">
+      <h2 id="google-drive-title">Google Drive and Slides</h2>
       <p className="start-hint">Choose the Docs, Slides and PDFs Bodi can find for you. Bodi can open them in paired Chrome and show a short excerpt from a Doc or Slides when you ask in the chat.</p>
       {error && <p className="form-error" role="alert">{error}</p>}
       {notice && <p role="status" className="start-hint">{notice} {notice.includes("remaining access") && <a className="link" href="https://myaccount.google.com/permissions">Manage access</a>}</p>}
       {state === null && !error && <p className="start-hint" role="status">Checking connection…</p>}
-      {state && !state.enabled && <p className="start-hint">Google Drive is unavailable on this installation.</p>}
+      {state && !state.enabled && <p className="start-hint">Not available on this site yet.</p>}
       {state?.enabled && !state.connected && (
-        <button type="button" className="btn-main" onClick={() => void connect()} disabled={busy}>{busy ? "Opening Google…" : "Connect Google Drive"}</button>
+        <div><Button busy={busy} onClick={() => void connect()}>{busy ? "Opening Google" : "Connect Google Drive"}</Button></div>
       )}
       {state?.connected && (
         <>
@@ -140,13 +141,13 @@ export default function GoogleDrivePanel() {
             gapi.load("picker", { callback: () => setReady(true), onerror: fail, ontimeout: fail, timeout: 8000 });
           }} onError={() => setError("Google’s file picker couldn’t load. Reload Settings to try again.")} />
           <p className="start-hint">Connected. Ask Bodi <strong>Find in Drive: Biology Notes</strong> or <strong>Open from Drive: Biology Notes</strong> to try it. Opening files requires <a className="link" href="/downloads/bodi-extension.zip">Bodi for Chrome 0.14.1 or later</a>.</p>
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
-            <button type="button" className="btn-main" onClick={() => void chooseFiles()} disabled={busy || !ready}>Choose files</button>
-            <button type="button" className="btn-quiet" onClick={() => void disconnect()} disabled={busy}>Disconnect</button>
+          <div className="setting-actions">
+            <Button onClick={() => void chooseFiles()} disabled={busy || !ready}>Choose files</Button>
+            <Button variant="ghost" onClick={() => void disconnect()} disabled={busy}>Disconnect</Button>
           </div>
           {loaded && files.length === 0 && <p className="start-hint">Choose a file to get started.</p>}
           {files.length > 0 && (
-            <details style={{ marginTop: 14 }}>
+            <details className="fold">
               <summary>{files.length}{truncated ? "+" : ""} accessible files</summary>
               <ul>{files.map(file => <li key={file.id}><a className="link" href={file.url} target="_blank" rel="noreferrer">{file.name}</a></li>)}</ul>
             </details>

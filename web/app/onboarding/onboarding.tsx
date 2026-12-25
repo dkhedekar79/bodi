@@ -1,5 +1,8 @@
 "use client";
+import { Check, Minus } from "lucide-react";
 import { Brand } from "../brand";
+import { Button, ButtonLink, Checkbox, Field, Skeleton } from "../ui";
+import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -15,9 +18,9 @@ import "./onboarding.css";
 type Step = "welcome" | "personality" | "chrome" | "done";
 const ORDER: Step[] = ["welcome", "personality", "chrome", "done"];
 const STEPS: { id: Step; title: string; sub: string }[] = [
-  { id: "welcome", title: "Welcome", sub: "What we'll set up" },
+  { id: "welcome", title: "Welcome", sub: "What we’ll set up" },
   { id: "personality", title: "Voice", sub: "How Bodi talks to you" },
-  { id: "chrome", title: "Chrome", sub: "Bodi's hands on your laptop" },
+  { id: "chrome", title: "Chrome", sub: "Bodi’s hands on your laptop" },
   { id: "done", title: "Ready", sub: "Start working" },
 ];
 const EXTENSION_ZIP = "/bodi-extension.zip";
@@ -95,25 +98,24 @@ export default function Onboarding() {
     <div className="onb" data-step={step} data-saving={saving}>
       <div className="onb-top" inert={busy}>
         <Link className="app-brand" href="/" aria-label="Bodi home"><Brand /></Link>
-        {missing ? <Link className="skip" href="/">Back to home</Link>
-          : me?.onboarded ? <Link className="skip" href={destination}>{destinationLabel}</Link>
-          : me && <button type="button" className="skip" onClick={finish}>Finish later</button>}
+        {missing ? <Link className="btn-ghost" data-size="sm" href="/">Back to home</Link>
+          : me?.onboarded ? <Link className="btn-ghost" data-size="sm" href={destination}>{destinationLabel}</Link>
+          : me && <button type="button" className="btn-ghost" data-size="sm" onClick={finish}>Finish later</button>}
       </div>
       <main className="onb-wrap" inert={busy}>
-        {(failed || offline) && <p role="alert">Couldn’t reach Bodi. Check your connection and try again.</p>}
+        {(failed || offline) && <p className="form-error" role="alert">That didn’t reach Bodi. Check your connection and let’s try again.</p>}
         <ol className="onb-rail" aria-label="Setup steps">
           {STEPS.map((s, i) => {
             const state = s.id === step ? "current" : done[s.id] ? "done" : "todo";
             return (
               <li key={s.id} data-state={state} aria-current={state === "current" ? "step" : undefined}>
-                <span>{done[s.id] && s.id !== step ? "✓" : skipped.includes(s.id) && s.id !== step ? "–" : i + 1}</span>
-                <button type="button" disabled={!me} onClick={() => setStep(s.id)} style={{ textAlign: "left" }}>{s.title}<small>{s.sub}</small></button>
+                <button type="button" disabled={!me} onClick={() => setStep(s.id)}><span>{done[s.id] && s.id !== step ? <Check size={13} strokeWidth={2.2} aria-label="Done:" /> : skipped.includes(s.id) && s.id !== step ? <Minus size={13} aria-label="Skipped:" /> : `${i + 1}`}</span>{s.title}</button>
               </li>
             );
           })}
         </ol>
         {missing ? <div className="onb-card"><Welcome name="" fresh challenge={challengeCode} onNext={async () => { await reload(); next("welcome"); }} /></div>
-          : !step || !me ? <div className="onb-card"><div className="app-loading" style={{ minHeight: 240 }}><i /><span>Loading your setup…</span></div></div> : (
+          : !step || !me ? <div className="onb-card page-skeleton" role="status"><span className="sr-only">Loading your setup…</span><Skeleton shape="title" width="70%" /><Skeleton /><Skeleton width="80%" /><Skeleton shape="block" height={120} /></div> : (
           <div className="onb-card" key={step}>
             {step === "welcome" && <Welcome name={me.firstName} onNext={() => next("welcome")} />}
             {step === "personality" && <PersonalityStep saved={me.personality ?? ""} onSaved={reload} onNext={() => next("personality")} onSkip={() => { skip("personality"); next("personality"); }} />}
@@ -122,7 +124,7 @@ export default function Onboarding() {
           </div>
         )}
       </main>
-      {saving && <div className="launching" role="status">Opening your workspace…</div>}
+      {saving && <div className="launching" role="status"><span className="spin" aria-hidden="true" />Opening your workspace…</div>}
     </div>
   );
 }
@@ -141,38 +143,35 @@ function Welcome({ name, fresh = false, challenge = null, onNext }: { name: stri
       await api("/api/start", { method: "POST", body: { name: nick, acceptTerms: true } });
       await onNext();
     } catch (err) {
-      setError(err instanceof ApiError && err.status === 429 ? "Too many tries from here. Wait a little and try again." : "Couldn’t start Bodi. Check your connection and try again.");
+      setError(err instanceof ApiError && err.status === 429 ? "Too many tries from here. Wait a little and try again." : "That didn’t start. Check your connection and let’s try again.");
       setBusy(false);
     }
   };
   return (
     <>
-      <div className="onb-hero">
-        <div>
+      <div>
           <h1>{name ? `Welcome, ${name}.` : "Welcome to Bodi."}</h1>
           <p className="lede">Setup takes about two minutes. Pick how Bodi talks to you, then connect Chrome so he can set up your work and keep you on it. You can skip any step.</p>
           {!ACCOUNTS && <p className="start-hint">No account needed. Your workspace is linked to this browser.</p>}
-        </div>
       </div>
       {fresh && ACCOUNTS ? (
         <div className="onb-actions">
-          <Link className="btn-main" href={withChallenge("/signup", challenge)}>Create account</Link>
-          <Link className="btn-quiet" href={withChallenge("/login", challenge)}>Log in</Link>
+          <ButtonLink variant="primary" size="lg" href={withChallenge("/signup", challenge)}>Create account</ButtonLink>
+          <ButtonLink size="lg" href={withChallenge("/login", challenge)}>Log in</ButtonLink>
         </div>
       ) : fresh ? (
         <form className="onb-start" onSubmit={begin}>
-          <div className="field">
-            <label htmlFor="onb-name">What should Bodi call you? <span style={{ fontWeight: 500, color: "var(--mut)" }}>(optional)</span></label>
+          <Field id="onb-name" label="What should Bodi call you?" optional>
             <input id="onb-name" value={nick} onChange={(e) => setNick(e.target.value)} maxLength={80} autoComplete="given-name" placeholder="Your first name" />
-          </div>
+          </Field>
           <label className="agree">
-            <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} required />
+            <Checkbox checked={agree} onChange={(e) => setAgree(e.target.checked)} required />
             <span>I agree to Bodi’s <Link href="/terms" target="_blank">Terms of Service</Link> and <Link href="/privacy" target="_blank">Privacy Policy</Link>, and I’m 13 or older (or have a parent or guardian’s permission).</span>
           </label>
           {error && <p className="form-error" role="alert">{error}</p>}
-          <div className="onb-actions"><button className="btn-main" disabled={!agree || busy}>{busy ? <><span className="spin" aria-hidden="true" /> Starting</> : "Agree and get started"}</button></div>
+          <div className="onb-actions"><Button type="submit" variant="primary" size="lg" disabled={!agree} busy={busy}>{busy ? "Starting" : "Agree and get started"}</Button></div>
         </form>
-      ) : <div className="onb-actions"><button type="button" className="btn-main" onClick={() => void onNext()}>Let’s go</button></div>}
+      ) : <div className="onb-actions"><Button variant="primary" size="lg" onClick={() => void onNext()}>Let’s go</Button></div>}
     </>
   );
 }
@@ -180,10 +179,10 @@ function Welcome({ name, fresh = false, challenge = null, onNext }: { name: stri
 function PersonalityStep({ saved, onSaved, onNext, onSkip }: { saved: string; onSaved: () => Promise<void>; onNext: () => void; onSkip: () => void }) {
   return (
     <>
-      <div><h1>Choose Bodi’s voice.</h1>
-        <p className="lede" style={{ marginTop: 10 }}>Pick a style for chat and texts, or write your own.</p></div>
+      <div><h1>How should Bodi sound?</h1>
+        <p className="lede">Pick a style, or write your own. You can change it any time.</p></div>
       <PersonalityForm saved={saved} continueLabel="Continue" onSaved={async () => { await onSaved(); onNext(); }}
-        extra={<button type="button" className="later" onClick={onSkip}>Skip for now</button>} />
+        extra={<Button variant="ghost" onClick={onSkip}>Skip for now</Button>} />
     </>
   );
 }
@@ -207,15 +206,15 @@ function ChromeStep({ conns, done, onNext, onSkip }: { conns: Conns | null; done
     try {
       const c = expired ? await newCode() : code!;
       const r = await askExtension("pair", { code: c.pairingCode });
-      if (!r.ok) setError(r.error ?? "Chrome couldn't connect. Try again.");
-    } catch (e) { setError(e instanceof ApiError ? e.message : "Couldn't reach Bodi. Try again."); }
+      if (!r.ok) setError(r.error ?? "Chrome didn’t connect. Let’s try again.");
+    } catch (e) { setError(e instanceof ApiError ? e.message : "That didn’t reach Bodi. Let’s try again."); }
     setBusy(false);
   };
   if (done) return (
     <>
       <h1>Chrome is connected.</h1>
-      <div className="onb-status" data-tone="good"><span className="tick">✓</span>Bodi is running in this browser and checking in.</div>
-      <div className="onb-actions"><button type="button" className="btn-main" onClick={onNext}>Continue</button></div>
+      <div className="onb-status" data-tone="good"><Check size={17} strokeWidth={2} aria-hidden="true" />Bodi is running in this browser and checking in.</div>
+      <div className="onb-actions"><Button variant="primary" onClick={onNext}>Continue</Button></div>
     </>
   );
   return (
@@ -223,8 +222,7 @@ function ChromeStep({ conns, done, onNext, onSkip }: { conns: Conns | null; done
       <div><h1>Bodi for Chrome</h1>
         <p className="lede">Optional, but it’s where Bodi does the work: he opens what you need, does the first steps, and pulls you back when you drift. Without it you still get the timer on this site.</p></div>
       <div className="onb-actions chrome-choice">
-        {!version && <button type="button" className="btn-quiet" aria-expanded={install} aria-controls="chrome-install"
-          onClick={() => setInstall(!install)}>{install ? "Hide instructions" : "Set up Chrome"}</button>}
+        {!version && <Button variant={install ? "secondary" : "primary"} aria-expanded={install} aria-controls="chrome-install" onClick={() => setInstall(!install)}>{install ? "Hide instructions" : "Set up Chrome"}</Button>}
       </div>
       {version && isExtensionOutdated(version) ? (
         <>
@@ -237,9 +235,9 @@ function ChromeStep({ conns, done, onNext, onSkip }: { conns: Conns | null; done
         </>
       ) : version ? (
         <>
-          <div className="onb-status" data-tone="good"><span className="tick">✓</span>Bodi {version} is installed in this browser.</div>
+          <div className="onb-status" data-tone="good"><Check size={17} strokeWidth={2} aria-hidden="true" />Bodi {version} is installed in this browser.</div>
           <div className="onb-actions">
-            <button type="button" className="btn-main" onClick={connect} disabled={busy}>{busy ? <><span className="spin" aria-hidden="true" /> Connecting</> : "Connect this browser"}</button>
+            <Button variant="primary" onClick={connect} busy={busy}>{busy ? "Connecting" : "Connect this browser"}</Button>
           </div>
           {conns?.extensionPaired && !conns.extensionConnected && <div className="onb-status"><span className="spin" aria-hidden="true" />Connected. Waiting for its first check-in…</div>}
         </>
@@ -251,22 +249,22 @@ function ChromeStep({ conns, done, onNext, onSkip }: { conns: Conns | null; done
             <li><span>Come back to this tab. It notices the extension and the button to connect appears here.</span></li>
           </ol>
           <div className="onb-status"><span className="spin" aria-hidden="true" />Looking for the extension in this browser…</div>
-          <details>
-            <summary className="link" style={{ textDecoration: "none", fontSize: 14 }}>Installed it, but this page doesn’t see it? Pair with a code</summary>
-            <div style={{ display: "grid", gap: 10, marginTop: 12 }}>
-              <p style={{ fontSize: 14, color: "var(--ink2)" }}>In Bodi’s Settings, find <strong>Bodi’s website</strong>, then enter this site’s address and the code below. The code works once and lasts five minutes.</p>
+          <details className="fold">
+            <summary>Installed it, but this page doesn’t see it? Pair with a code</summary>
+            <div className="fold-body">
+              <p>In Bodi’s Settings, find <strong>Bodi’s website</strong>, then enter this site’s address and the code below. The code works once and lasts five minutes.</p>
               <div className="code-box">
-                {code && !expired ? <code>{code.pairingCode}</code> : <span style={{ color: "var(--mut)", fontSize: 14 }}>No code yet</span>}
+                {code && !expired ? <code>{code.pairingCode}</code> : <span>No code yet</span>}
                 {code && !expired
-                  ? <button type="button" className="btn-quiet" onClick={async () => { await navigator.clipboard.writeText(code.pairingCode).catch(() => undefined); setCopied(true); setTimeout(() => setCopied(false), 1600); }}>{copied ? "Copied" : "Copy"}</button>
-                  : <button type="button" className="btn-quiet" onClick={() => void newCode()}>Get a code</button>}
+                  ? <Button size="sm" onClick={async () => { await navigator.clipboard.writeText(code.pairingCode).catch(() => undefined); setCopied(true); setTimeout(() => setCopied(false), 1600); }}>{copied ? "Copied" : "Copy"}</Button>
+                  : <Button size="sm" onClick={() => void newCode()}>Get a code</Button>}
               </div>
             </div>
           </details>
         </div>
       )}
       {error && <p className="form-error" role="alert">{error}</p>}
-      <div className="onb-actions"><button type="button" className="later" onClick={onSkip}>Continue without Chrome</button></div>
+      <div className="onb-actions"><Button variant="ghost" onClick={onSkip}>Continue without Chrome</Button></div>
     </>
   );
 }
@@ -277,18 +275,18 @@ function Done({ conns, onFinish, onFix, finishLabel }: { finishLabel: string; co
   ];
   return (
     <>
-      <div className="onb-hero">
-        <div><h1>You’re ready to start.</h1>
-          <p className="lede" style={{ marginTop: 10 }}>Check your connection below. You can always start with just the timer.</p></div>
-
+      <div className="onb-ready">
+        <Image src="/alpine/bodi-working.webp" width={602} height={472} sizes="260px" alt="" />
+        <h1>Ready when you are.</h1>
+        <p className="lede">Check your connection below. You can always start with just the timer.</p>
       </div>
       <ul className="setup-list">
         {items.map((i) => (
-          <li key={i.id} data-on={i.on}><b>{i.on ? "✓" : "–"}</b><div><strong>{i.label}</strong><span>{i.on ? "Ready" : i.off}</span></div>
-            {!i.on && <button type="button" className="link" onClick={() => onFix(i.id)} style={{ fontSize: 13 }}>Set up</button>}</li>
+          <li key={i.id} data-on={i.on}>{i.on ? <Check size={18} aria-hidden="true" /> : <Minus size={18} aria-hidden="true" />}<div><strong>{i.label}</strong><span>{i.on ? "Ready" : i.off}</span></div>
+            {!i.on && <Button size="sm" onClick={() => onFix(i.id)}>Set up</Button>}</li>
         ))}
       </ul>
-      <div className="onb-actions"><button type="button" className="btn-main" onClick={onFinish}>{finishLabel}</button></div>
+      <div className="onb-actions"><Button variant="primary" size="lg" onClick={onFinish}>{finishLabel}</Button></div>
     </>
   );
 }
