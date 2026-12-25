@@ -40,34 +40,34 @@ const named = (evs, name) => evs.filter((e) => e.event === name);
   assert.equal(named(evs, 'ref_landing').length, 1);
   ok('page_view and ref_landing carry utm_source, utm_campaign, ref, device, page');
 
-  for (const id of ['features', 'how', 'who', 'pricing', 'faq']) { await page.locator('#' + id).scrollIntoViewIfNeeded(); await page.waitForTimeout(250); }
-  await page.locator('.end11').scrollIntoViewIfNeeded(); await page.waitForTimeout(300);
+  for (const id of ['features', 'how', 'planning', 'groups', 'pricing', 'faq']) { await page.locator('#' + id).scrollIntoViewIfNeeded(); await page.waitForTimeout(250); }
+  await page.locator('#s-cta').scrollIntoViewIfNeeded(); await page.waitForTimeout(300);
   await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight)); await page.waitForTimeout(300);
   evs = await events();
   const secs = named(evs, 'section_view').map((e) => e.properties.section);
-  for (const s of ['hero', 'features', 'how', 'who', 'pricing', 'faq', 'cta']) assert.ok(secs.includes(s), 'section ' + s + ' in ' + secs);
+  for (const s of ['hero', 'features', 'how', 'planning', 'groups', 'pricing', 'faq', 'cta']) assert.ok(secs.includes(s), 'section ' + s + ' in ' + secs);
   assert.equal(new Set(secs).size, secs.length, 'each section once');
   assert.deepEqual(named(evs, 'scroll_depth').map((e) => e.properties.percent).sort((a, c) => a - c), [25, 50, 75, 100]);
-  ok('section_view for all 7 sections (once each) and scroll_depth 25/50/75/100');
+  ok('section_view for all 8 sections (once each) and scroll_depth 25/50/75/100');
 
   await page.locator('#pricing').scrollIntoViewIfNeeded();
   await page.click('[data-cur="USD"]'); await page.click('[data-cur="GBP"]');
   evs = await events();
   assert.deepEqual(named(evs, 'currency_toggle').map((e) => e.properties.currency), ['USD', 'GBP']);
-  await page.click('details:has-text("Is he watching everything?") summary'); await page.waitForTimeout(300);
+  await page.click('details:has-text("What can he see?") summary'); await page.waitForTimeout(300);
   evs = await events();
-  assert.equal(named(evs, 'faq_open')[0].properties.question, 'Is he watching everything?');
+  assert.equal(named(evs, 'faq_open')[0].properties.question, 'What can he see?');
   ok('currency_toggle and faq_open (with the question)');
 
   await page.evaluate(() => document.addEventListener('click', (e) => { if (e.target.closest('header.nav a')) e.preventDefault(); })); // stay on the page
-  await page.click('.nav .dark.sm'); await page.waitForTimeout(300);
-  await page.locator('.hero9 .js-cta').click(); await page.waitForTimeout(300); await page.keyboard.press('Escape'); await page.waitForTimeout(300);
-  await page.locator('#pricing .p12-btn[data-join=lifetime]').click(); await page.waitForTimeout(300);
+  await page.click('.nav .js-cta'); await page.waitForTimeout(300); await page.keyboard.press('Escape'); await page.waitForTimeout(300);
+  await page.locator('.hero-in .js-cta').click(); await page.waitForTimeout(300); await page.keyboard.press('Escape'); await page.waitForTimeout(300);
+  await page.locator('#pricing [data-join=lifetime]').click(); await page.waitForTimeout(300);
   evs = await events();
   const cta = named(evs, 'cta_click').map((e) => e.properties.location);
   assert.ok(cta.includes('nav') && cta.includes('hero') && cta.includes('pricing'), cta.join());
   assert.ok(named(evs, 'cta_click').every((e) => e.properties.label.length > 0));
-  assert.deepEqual(named(evs, 'plan_click').map((e) => e.properties.plan), ['free', 'lifetime']);
+  assert.deepEqual(named(evs, 'plan_click').map((e) => e.properties.plan), ['free', 'free', 'lifetime']);
   ok('cta_click with location (nav, hero, pricing) and label; plan_click lifetime');
 
   // survey: email, then answer 3 and abandon
@@ -87,15 +87,15 @@ const named = (evs, name) => evs.filter((e) => e.event === name);
   assert.ok(!JSON.stringify(evs).includes('test@example.com'), 'email never in events');
   assert.ok(!JSON.stringify(evs).includes('Diagnosed'), 'no ADHD answer in events');
   const ab = named(evs, 'survey_abandon');
-  assert.equal(ab.length, 2); // the hero funnel closed at step 1, then this one
-  assert.equal(ab[0].properties.last_step, 1); assert.ok(ab[1].properties.last_step >= 4);
+  assert.equal(ab.length, 3); // the nav and hero funnels closed at step 1, then this one
+  assert.equal(ab[0].properties.last_step, 1); assert.ok(ab[2].properties.last_step >= 4);
   ok('survey_step (number + answer), waitlist_join, survey_abandon with last step; no email, no ADHD answer');
   await ctx.close();
 }
 // ---- completing the survey fires signup_complete
 {
   const { page, events, ctx } = await open(base + '?utm_source=tiktok');
-  await page.locator('#pricing .p12-btn[data-join=founding]').click();
+  await page.locator('#pricing [data-join=founding]').click();
   await page.fill('#f-email', 'done@example.com'); await page.click('#f-next'); await page.waitForTimeout(500);
   for (let i = 0; i < 6; i++) {
     await page.locator('#f-body .ob-opt').first().click(); await page.waitForTimeout(350);

@@ -11,8 +11,8 @@
 
   const row=(r,isMe)=>`<li class="${r.rank<=3?'top r'+r.rank:''}${isMe?' me':''}"><span class="rk">${r.rank}</span>${avatar(r.name)}<span class="nm">${esc(r.name)}${isMe?' · you':''}</span><span class="ct"><b>${r.referrals}</b> ${r.referrals===1?'invite':'invites'}</span></li>`;
   // the top three stand on the ice; everyone else is a row underneath
-  const FACES=['you','leo','maya'];
-  const step=(r,i,isMe)=>`<li class="${r?'':'open'}${isMe?' me':''}"><img src="film/faces/${FACES[i]}.webp" width="132" height="132" alt=""><div class="ice"><span class="nm">${r?esc(r.name)+(isMe?' · you':''):'Open spot'}</span><span class="ct">${r?plural(r.referrals,'invite'):'Could be you'}</span><span class="rk">${i+1}</span></div></li>`;
+  const MOODS=['celebrate','proud','watch'];
+  const step=(r,i,isMe)=>`<li class="${r?'':'open'}${isMe?' me':''}"><img src="bodi/mood/mood-${MOODS[i]}-256.webp" width="132" height="132" alt=""><div class="ice"><span class="nm">${r?esc(r.name)+(isMe?' · you':''):'Open spot'}</span><span class="ct">${r?plural(r.referrals,'invite'):'Could be you'}</span><span class="rk">${i+1}</span></div></li>`;
   async function board(){
     const j=await getJSON('action=leaderboard');const lb=$('#lb'),pod=$('#podium');
     if(!j){pod.innerHTML='';lb.innerHTML='<li class="empty">The leaderboard appears here once people start joining.</li>';return;}

@@ -1,6 +1,6 @@
 # Bodi
 
-> Bodi is an AI focus app for Chrome. He sets up your work, times your focus and brings you back when you drift. Made for people who struggle to start, including people with ADHD.
+> Bodi is an AI focus app for Chrome. He sets up your work, times your focus and brings you back when you drift. Made for founders, builders and anyone who runs their own day, including people with ADHD.
 
 Bodi the focus buddy is not connected to BODi, the fitness service formerly called Beachbody.
 

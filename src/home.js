@@ -1,60 +1,73 @@
 (function(){
-  const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)], root=document.documentElement;
+  const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 
   /*@SAVE@*/
 
-  // ---------- the film: scroll position -> film time -> one 3D frame plus the words for that moment ----------
-  // Film time is the clock every scene in film/film.js is keyed to. Scrolling is slow while a scene's words are up (HOLD screens
-  // per unit of film) and quicker in between (MOVE), blended so the speed never jumps. FILM is the length in screens.
-  const HOLD=1.75,MOVE=.9,END=19.4,STEP=.02,READ=$$('.beat').map(el=>el.dataset.t.split(' ').map(Number));
-  const rate=t=>MOVE+(HOLD-MOVE)*Math.max(0,...READ.map(([a,b])=>{const k=Math.min(1,Math.max(0,Math.min(t-a+.1,b-t+.1)/.35));return k*k*(3-2*k);}));
-  const AT=[0];for(let i=1;i<=Math.round(END/STEP);i++)AT.push(AT[i-1]+rate((i-.5)*STEP)*STEP);
-  const FILM=AT[AT.length-1],screenAt=t=>AT[Math.max(0,Math.min(AT.length-1,Math.round(t/STEP)))];
-  const filmTime=s=>{let l=0,h=AT.length-1;while(h-l>1){const m=(l+h)>>1;if(AT[m]<s)l=m;else h=m;}return (l+Math.max(0,Math.min(1,(s-AT[l])/(AT[h]-AT[l]))))*STEP;};
-  const film=()=>root.classList.contains('film');
-  // without the film the menu links go to each section's own place on the page
-  const plain=()=>$$('.mark[data-h]').forEach(m=>document.getElementById(m.dataset.h).closest('section').before(m));
-  if(film()){root.style.setProperty('--film',FILM.toFixed(2));$$('.mark[data-at]').forEach(m=>m.style.setProperty('--at',screenAt(+m.dataset.at).toFixed(2)));}
-  if(!film())plain();else (function(){
-    const run=$('#run'),cv=$('#film'),clock=$('#clock'),late=$('#late'),ov=$('#funnel');
-    // split headlines into words so they can rise one after another
-    $$('.beat h1,.beat h2').forEach(h=>{let i=0;(h.children.length?[...h.children]:[h]).forEach(l=>{l.innerHTML=l.textContent.trim().split(/\s+/).map(x=>`<span class="w"><i style="--i:${i++}">${x}</i></span>`).join(' ');});});
-    // the evening clock: four reels of digits that roll
-    const reel='<i class="reel"><u>'+[...'0123456789'].map(d=>`<s>${d}</s>`).join('')+'</u></i>';clock.innerHTML=reel+reel+'<em>:</em>'+reel+reel;const reels=[...clock.querySelectorAll('.reel')];
-    // the menu: a glass drop slides to the chapter you are in
-    const dock=$('#dock'),drop=dock.querySelector('.drop'),links=[...dock.querySelectorAll('a')].map(a=>({a,to:$(a.getAttribute('href')),s:0,x:0,w:0}));let cur=-2;
-    const slide=s=>{let i=-1;while(i<links.length-1&&s>links[i+1].s-.12)i++;const a=links[Math.max(0,i)],b=links[i+1],k=b?Math.min(1,Math.max(0,(s-b.s+.75)/.63)):0,e=k*k*(3-2*k);
-      if(i<0){drop.style.opacity=e;drop.style.width=a.w+'px';drop.style.transform=`translateX(${a.x}px) scale(${.7+.3*e})`;}
-      else{const x=b?a.x+(b.x-a.x)*e:a.x,w=(b?a.w+(b.w-a.w)*e:a.w)+Math.sin(e*Math.PI)*14;drop.style.opacity=1;drop.style.width=w+'px';drop.style.transform=`translateX(${x-Math.sin(e*Math.PI)*7}px) scaleY(${1-Math.sin(e*Math.PI)*.1})`;}
-      root.classList.toggle('past-film',s>FILM-.15);const now=e>.5?i+1:i;if(now!==cur){cur=now;links.forEach((l,j)=>j===now?l.a.setAttribute('aria-current','true'):l.a.removeAttribute('aria-current'));}};
-    const beats=$$('.beat').map(el=>({el,t:el.dataset.t.split(' ').map(Number),on:null}));let shown='';
-    const say=t=>{for(const b of beats){const on=t>=b.t[0]&&t<b.t[1],past=t>=b.t[1];if(on===b.on&&past===b.past)continue;b.on=on;b.past=past;b.el.classList.toggle('on',on);b.el.classList.toggle('past',past);b.el.inert=!on;}
-      if(t>.9&&t<2.4){const k=Math.min(1,Math.max(0,(t-1.12)/.85)),m=Math.round((k*k*(3-2*k))*194);const s=(7+Math.floor(m/60))+':'+String(m%60).padStart(2,'0');if(s!==shown){shown=s;s.padStart(5,' ').replace(':','').split('').forEach((d,i)=>{const c=reels[i];c.classList.toggle('off',d===' ');c.style.setProperty('--d',d===' '?0:d);});}late.classList.toggle('now',t>1.6);}};
-    const poster=$('#poster');let H=1,end=1,p=0,last=0,eng=null,auto=0,autoY=0;
-    const measure=()=>{H=run.offsetHeight/(FILM+1);end=Math.max(H*(FILM+1),root.scrollHeight-innerHeight);if(eng)eng.size();
-      const sy=scrollY;links.forEach(l=>{l.s=(l.to.getBoundingClientRect().top+sy)/H;l.x=l.a.offsetLeft;l.w=l.a.offsetWidth;});};
-    const target=()=>Math.max(0,scrollY)/H;
-    const timeAt=s=>s<=FILM?filmTime(s):s<FILM+1?END+(s-FILM)*2:21.4+(s-FILM-1)/Math.max(.5,end/H-FILM-1)*4;
-    measure();p=target();say(timeAt(p));
-    let slid=-1;
-    const stop=()=>{auto=0;};
-    const frame=now=>{requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);last=now;
-      if(auto){autoY+=dt*.5*H;if(autoY>=FILM*H-2)stop();scrollTo(0,autoY);}
-      // scrolling is the browser's own; the picture only takes the steps out of a mouse wheel
-      const g=target(),gap=g-p;let move=gap*(1-Math.exp(-dt*14));
-      if(Math.abs(gap)<4)move=Math.sign(move)*Math.min(Math.abs(move),dt*7);
-      p=Math.abs(gap)<.0002?g:p+move;
-      const t=timeAt(p);say(t);if(p!==slid){slid=p;slide(p);}
-      if(!eng)poster.style.opacity=p>.6?0:1;       // the picture is only the opening shot
-      if(eng&&ov.hidden)eng.render(t,now);};
-    // "Watch him work": plays the film by scrolling. Any input hands the scroll back.
-    $('#watch').onclick=()=>{autoY=scrollY;auto=1;track('cta_click',{location:'hero',label:'Watch him work'});};
-    ['wheel','touchstart','keydown','pointerdown'].forEach(e=>addEventListener(e,stop,{passive:true}));
-    addEventListener('resize',measure);new ResizeObserver(measure).observe(document.body);
-    requestAnimationFrame(frame);
-    import(new URL('film/film.js?v=@FILMV@',document.baseURI).href).then(m=>m.start(cv,{onReady:()=>cv.classList.add('ready')})).then(e=>{eng=e;measure();}).catch(err=>{
-      console.warn('[Bodi] no 3D here, showing the still version',err);root.classList.remove('film');plain();beats.forEach(b=>{b.el.inert=false;});});
+  const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const nav=$('#nav'),solid=()=>nav.classList.toggle('solid',scrollY>24);solid();addEventListener('scroll',solid,{passive:true});
+  // tells fn when el comes into view and when it leaves
+  const seen=(el,fn,at=.3)=>new IntersectionObserver(es=>es.forEach(e=>fn(e.isIntersecting)),{threshold:at}).observe(el);
+
+  // ---------- hero: four moments on a loop. It rests while off screen, paused, or with motion turned off ----------
+  (function(){
+    const demo=$('#demo'),typed=$('#typed'),time=$('#d-time'),cur=demo.querySelector('.cur'),go=demo.querySelector('.go'),view=demo.querySelector('.view'),btns=$$('#demo [data-go]'),pause=$('#d-pause');
+    const TASK='Write the launch post',CLOCK=['45:00','44:52','31:06','30:58'],LONG=[5200,6200,5600,6200];
+    let step=0,timers=[],onScreen=false,paused=still;
+    const later=(f,ms)=>timers.push(setTimeout(f,ms)),clear=()=>{timers.forEach(clearTimeout);timers=[];};
+    const point=(el,dx=.5)=>{const a=el.getBoundingClientRect(),b=view.getBoundingClientRect();cur.style.translate=`${a.left-b.left+a.width*dx}px ${a.top-b.top+a.height*.55}px`;};
+    function show(i,play){
+      clear();step=i;demo.dataset.step=i;demo.classList.remove('press');time.textContent=CLOCK[i];cur.style.opacity=0;typed.textContent=TASK;
+      btns.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));
+      if(!play)return;
+      if(i===0){typed.textContent='';[...TASK].forEach((c,j)=>later(()=>{typed.textContent+=c;},700+j*75));
+        later(()=>{cur.style.opacity=1;point(go);},2500);later(()=>demo.classList.add('press'),3900);}
+      if(i===2)later(()=>{const b=demo.querySelector('.s2 b');cur.style.opacity=1;point(b);},2900);
+      later(()=>show((i+1)%4,true),LONG[i]);
+    }
+    const run=()=>{demo.classList.toggle('paused',paused);pause.setAttribute('aria-label',paused?'Play the example':'Pause the example');if(onScreen&&!paused)show(step,true);else clear();};
+    if(still)show(1,false);
+    btns.forEach(b=>b.onclick=()=>{show(+b.dataset.go,!paused);track('cta_click',{location:'hero',label:'demo: '+b.textContent});});
+    pause.onclick=()=>{paused=!paused;run();};
+    seen(demo,v=>{if(v!==onScreen){onScreen=v;run();}},.15);
+  })();
+
+  // ---------- work he sets up: a list of tabs beside one picture ----------
+  (function(){
+    const tabs=$$('.jobs [role=tab]'),stage=$('#job');
+    const pick=(i,focus)=>{tabs.forEach((t,j)=>{t.setAttribute('aria-selected',String(i===j));t.tabIndex=i===j?0:-1;});stage.dataset.job=i;stage.setAttribute('aria-labelledby','jt'+i);if(focus)tabs[i].focus();};
+    tabs.forEach((t,i)=>{t.onclick=()=>pick(i);t.onkeydown=e=>{const d={ArrowDown:1,ArrowRight:1,ArrowUp:-1,ArrowLeft:-1}[e.key];if(d){e.preventDefault();pick((i+d+tabs.length)%tabs.length,true);}};});
+  })();
+
+  // ---------- drift: the slope passes just above each heading, wherever the text wraps ----------
+  (function(){
+    const path=$('.path'),wrap=path.parentElement,h=$$('.climb h3');
+    const fit=()=>{if(getComputedStyle(path).display==='none')return;const w=wrap.getBoundingClientRect(),W=document.documentElement.clientWidth;
+      const p=h.map(x=>{const r=x.getBoundingClientRect();return [r.left,r.top-w.top-34];}),top=Math.min(...p.map(q=>q[1]))-70,H=wrap.parentElement.getBoundingClientRect().bottom-w.top-top;
+      path.style.setProperty('--path',top+'px');path.style.height=H+'px';path.setAttribute('viewBox',`0 0 ${W} ${H}`);
+      const y=i=>p[i][1]-top,x=i=>p[i][0],s=x(1)-x(0);
+      // a ridge: level under each step, steeper and rougher in between
+      let d=`M0 ${y(0)+46}L${x(0)*.5} ${y(0)+18} ${x(0)} ${y(0)}`;
+      [0,1].forEach(i=>{const X=x(i),Y=y(i),D=y(i+1)-Y;d+=` ${X+s*.52} ${Y-6} ${X+s*.6} ${Y+D*.24} ${X+s*.67} ${Y+D*.2} ${X+s*.8} ${Y+D*.72} ${X+s*.86} ${Y+D*.68} ${X+s*.96} ${Y+D}`;});
+      d+=` ${x(2)+s*.6} ${y(2)-6} ${x(2)+s*.74} ${y(2)-34} ${x(2)+s*.84} ${y(2)-28} ${W} ${y(2)-66}`;path.querySelector('.edge').setAttribute('d',d);path.querySelector('.fill').setAttribute('d',d+`V${H}H0z`);};
+    fit();new ResizeObserver(fit).observe(wrap);document.fonts&&document.fonts.ready.then(fit);
+  })();
+
+  // ---------- the focus clock really runs, while you look at it ----------
+  (function(){
+    const t=$('#q-time'),bar=$('#q-bar');let left=1499,id;
+    seen($('.quiet'),v=>{clearInterval(id);if(v)id=setInterval(()=>{left=left>0?left-1:1500;t.textContent=String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0');bar.style.width=(1500-left)/15+'%';},1000);});
+  })();
+
+  // ---------- plan my day ----------
+  (function(){
+    const day=$('#day'),say=$('#day-say'),go=$('#day-go');
+    const S=[['Four things to do, three meetings in the way.','Plan my day'],['The launch post goes first, while you’re fresh. The rest fits around your meetings.','What if stand-up runs over?'],['Stand-up ran over, so I’ve moved things along. It all still fits.','Start again']];
+    const set=i=>{day.dataset.s=i;say.textContent=S[i][0];go.textContent=S[i][1];};
+    go.onclick=()=>{const i=(+day.dataset.s+1)%3;set(i);track('cta_click',{location:'other',label:'plan my day '+i});};
   })();
 
   /*@FUNNEL@*/
+
+  // the last box on the page: carry the task into the sign-up
+  $('#ask').addEventListener('submit',e=>{e.preventDefault();const task=$('#ask-t').value.trim();if(!JOINED)send({stage:'click',plan:'free',page:'index',cur:CUR});open('free',false,task);});
 })();

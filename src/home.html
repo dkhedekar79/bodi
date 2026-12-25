@@ -1,155 +1,223 @@
-<picture id="poster" aria-hidden="true"><source media="(max-aspect-ratio: 41/50)" srcset="film/poster-tall.webp"><img src="film/poster.webp" alt="" fetchpriority="high" decoding="async"></picture>
-<canvas id="film" aria-hidden="true"></canvas>
-
+<!-- The home page. One valley over one day: night at the top, last light in the middle, first light at the end (scenes/).
+     Every product picture here is live HTML, drawn in the app's own colours. Names, times and scores in them are examples. -->
+<a class="skip" href="#top">Skip to the page</a>
 <header class="nav" id="nav">
-  <a class="logo" href="#top" aria-label="Bodi, back to the top"><img class="face" src="film/face.webp" width="38" height="38" alt="">Bodi</a>
-  <nav class="dock" id="dock" aria-label="Page"><i class="drop" aria-hidden="true"></i><a href="#features">Set up</a><a href="#how">Lock in</a><a href="#nudges">Nudges</a><a href="#memory">Memory</a><a href="#calendar">Calendar</a><a href="#stakes">Stakes</a><a href="#friends">Friends</a><a href="#pricing">Pricing</a></nav>
-  <div class="nav-r"><a class="wide" href="waitlist.html">Leaderboard</a><a class="slim" href="#pricing">Pricing</a><button class="btn btn-sm js-cta" data-join="free">Join the waitlist</button></div>
+  <div class="nav-in">
+    <a class="logo" href="./" aria-label="Bodi home"><img src="bodi/brand/brand-mark-small-256.webp" width="34" height="34" alt="">Bodi</a>
+    <nav class="nav-l" aria-label="Page"><a href="#features">Set up</a><a href="#how">Focus</a><a href="#planning">Planning</a><a href="#groups">Groups</a><a href="#pricing">Pricing</a></nav>
+    <div class="nav-r"><a class="btn btn-line btn-sm" href="waitlist.html">Leaderboard</a><button class="btn btn-sm js-cta" data-join="free">Join the waitlist</button></div>
+  </div>
 </header>
 
-<main id="top">
+<main id="top" tabindex="-1">
 
-  <!-- THE FILM. .run is the scroll track; each .beat holds the words for one moment (data-t = film time in, out). -->
-  <div class="run" id="run">
-    <i class="mark" id="s-hero" data-at="0"></i><i class="mark" id="features" data-h="h-set" data-at="3.3"></i><i class="mark" id="how" data-h="h-lock" data-at="5.1"></i><i class="mark" id="nudges" data-h="h-drift" data-at="7.45"></i><i class="mark" id="memory" data-h="h-mem" data-at="11.6"></i><i class="mark" id="calendar" data-h="h-plan" data-at="13.6"></i><i class="mark" id="stakes" data-h="h-stake" data-at="15.2"></i><i class="mark" id="friends" data-h="h-crew" data-at="16.8"></i><i class="mark" id="s-cta" data-at="19.0"></i>
+  <!-- 1. What he is -->
+  <section class="hero" id="s-hero" aria-labelledby="h-hero">
+    <picture class="scene" aria-hidden="true"><source media="(max-aspect-ratio:4/5)" srcset="scenes/night-s.webp"><img src="scenes/night.webp" width="2400" height="1350" alt="" fetchpriority="high"></picture>
+    <div class="hero-in">
+      <h1 id="h-hero">Bodi <span class="tile"><img src="bodi/pose/pose-front-256.webp" width="256" height="256" alt=""></span> sets up your work and keeps you on it.</h1>
+      <p>Tell him the task. He opens what you need, starts the clock, and brings you back when you drift.</p>
+      <div class="ctas"><button class="btn js-cta" data-join="free">Join the waitlist</button><a class="btn btn-glass" href="#features">See how he works</a></div>
+      <small>For Chrome. Free to join, no card needed.</small>
+    </div>
 
-    <section class="beat hero on" data-t="-1 .42" aria-labelledby="h-hero">
-      <h1 id="h-hero">Bodi helps you lock in</h1>
-      <p>An AI focus buddy that lives in Chrome. He sets up your work, blocks the apps that eat your evening, and brings you back when you drift.</p>
-      <div class="ctas"><button class="btn js-cta" data-join="free">Join the waitlist</button><button class="btn btn-2 film-only" id="watch"><span class="play"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3.4 2v8L10 6z" fill="currentColor"/></svg></span>Watch him work</button></div>
-      <small>Free to join. No card needed.</small>
-      <img class="still" src="film/still/hero.webp" width="1280" height="800" alt="Bodi, a penguin in headphones, standing in a snowy valley" loading="lazy">
-    </section>
-
-    <section class="beat left prob" data-t=".98 2.32" aria-labelledby="h-prob">
-      <p class="clock film-only" aria-hidden="true"><b id="clock">7:00</b><span>pm</span></p>
-      <h2 id="h-prob">You sat down to write an essay.</h2>
-      <p class="late" id="late">Three hours later, you’ve watched 40 Shorts instead.</p>
-    </section>
-
-    <section class="beat left" data-t="2.95 4.2" aria-labelledby="h-set">
-      <h2 id="h-set"><span>Tell him the task.</span> <span>He sets it up.</span></h2>
-      <p>He opens the doc, formats it, drafts the outline, finds your sources and starts the clock. One click undoes all of it.</p>
-      <img class="still" src="film/still/setup.webp" width="1280" height="800" alt="Bodi next to an essay document he has set up, with an outline and three sources" loading="lazy">
-    </section>
-
-    <section class="beat right" data-t="4.85 5.8" aria-labelledby="h-lock">
-      <h2 id="h-lock">Then you lock in.</h2>
-      <p>25, 45 or 90 minutes on one thing. He keeps the time and calls your breaks.</p>
-      <img class="still" src="film/still/lockin.webp" width="1280" height="800" alt="Bodi in front of a large focus timer" loading="lazy">
-    </section>
-
-    <section class="beat left" data-t="7.0 8.35" aria-labelledby="h-drift">
-      <h2 id="h-drift">Drift, and he brings you back.</h2>
-      <p>He knows a lecture from a Short. First you get a nudge. Ignore it, and he closes the tab and puts your work back in front of you.</p>
-      <img class="still" src="film/still/nudge.webp" width="1280" height="800" alt="Bodi nudging you while a Short is playing" loading="lazy">
-    </section>
-
-    <section class="beat mid" data-t="9.0 10.15" aria-labelledby="h-ice">
-      <h2 id="h-ice">The apps that eat your evening, frozen.</h2>
-      <p>Pick the sites. While you’re locked in, they don’t load.</p>
-      <img class="still" src="film/still/block.webp" width="1280" height="800" alt="Bodi beside distracting apps frozen inside blocks of ice" loading="lazy">
-    </section>
-
-    <section class="beat left" data-t="10.95 12.55" aria-labelledby="h-mem">
-      <h2 id="h-mem">He remembers how you work.</h2>
-      <p>Your best hours, your worst habits, what you’ve told him. The longer he’s around, the better he plans.</p>
-      <small>Short notes, never recordings. Change or delete any of them.</small>
-      <img class="still" src="film/still/memory.webp" width="1280" height="800" alt="Notes about how you work circling around Bodi" loading="lazy">
-    </section>
-
-    <section class="beat mid" data-t="13.3 14.02" aria-labelledby="h-plan">
-      <h2 id="h-plan">Your calendar, with him in it.</h2>
-      <p>Google Calendar and Notion in one plan. He turns focus on for work, and leaves lunch alone.</p>
-      <img class="still" src="film/still/planner.webp" width="1280" height="800" alt="Bodi standing on a week planner with focus blocks" loading="lazy">
-    </section>
-
-    <section class="beat left" data-t="14.62 15.95" aria-labelledby="h-stake">
-      <h2 id="h-stake">Put something on it.</h2>
-      <p>£5 to charity, a text to a friend, or no TikTok tomorrow. You pick the stake before you start. Finish, and you lose nothing.</p>
-      <small>Coming soon. Always optional.</small>
-      <img class="still" src="film/still/stakes.webp" width="1280" height="800" alt="Bodi next to a deal: finish chem revision by 9 pm or £5 goes to charity" loading="lazy">
-    </section>
-
-    <section class="beat mid" data-t="16.3 17.42" aria-labelledby="h-crew">
-      <h2 id="h-crew">Lock in with your friends.</h2>
-      <p>Start a group and send the code. Everyone gets a focus score out of 100, and it moves while you work.</p>
-      <img class="still" src="film/still/groups.webp" width="1280" height="800" alt="Four Bodis on a podium of ice, each with a name and a focus score" loading="lazy">
-    </section>
-
-    <section class="beat mid" data-t="17.6 18.32" aria-labelledby="h-sum">
-      <h2 id="h-sum">And you see what it adds up to.</h2>
-      <p>Your focus time, your streak, and where the hours went.</p>
-    </section>
-
-    <section class="beat mid end" data-t="18.6 19.42" aria-labelledby="h-end">
-      <h2 id="h-end">A 25-minute task shouldn’t take your whole evening.</h2>
-      <div class="ctas"><button class="btn js-cta" data-join="founding">Save my spot</button></div>
-      <img class="still" src="film/still/summit.webp" width="1280" height="800" alt="Bodi at the top of a mountain with his flag" loading="lazy">
-    </section>
-  </div>
-
-  <div class="after">
-    <section class="wrap" id="pricing" aria-labelledby="price-h">
-      <h2 id="price-h">Free is useful. Pro knows you.</h2>
-      <p class="lead">Everyone gets 7 days of Pro. After that, Free is yours for good. Nothing to pay until launch.</p>
-      <div class="cur" role="group" aria-label="Currency"><button type="button" data-cur="GBP" aria-pressed="true">£ GBP</button><button type="button" data-cur="USD" aria-pressed="false">$ USD</button></div>
-      <div class="plans">
-        <article class="plan">
-          <h3>Free</h3><p>Useful every single day.</p>
-          <div class="price"><b data-gbp="0">£0</b><span>forever</span></div>
-          <button class="btn btn-2" data-join="free">Join the waitlist</button>
-          <ul><li>Unlimited Lock-ins and site blocking</li><li>Bodi nudges you back when you drift</li><li>1 AI setup and 10 chats a day</li><li>Stats, streaks and your last 7 days</li></ul>
-        </article>
-        <article class="plan plan-hi">
-          <h3>Pro <span class="chip">Founding, first 500</span></h3><p>Bodi gets to know you.</p>
-          <div class="price"><b data-gbp="3.99">£3.99</b><span>/month, locked for life</span></div>
-          <button class="btn" data-join="founding">Claim a founding spot</button>
-          <p class="left-n" data-left="founding" hidden></p>
-          <ul><li>Unlimited setups, with one-tap recipes</li><li>Redirect and Lock: he acts, not just nudges</li><li>Memory: he learns how you work</li><li>Unlimited chat with the smarter model</li><li>Scheduled blocks, weekly recaps, 30-day insights</li></ul>
-          <small>Half price for founding members. After that Pro is <span data-gbp="7.99">£7.99</span>/month or <span data-gbp="49.99">£49.99</span>/year.</small>
-        </article>
-        <article class="plan">
-          <h3>Lifetime <span class="chip">First 200</span></h3><p>Pay once. Pro is yours for good.</p>
-          <div class="price"><b data-gbp="69.99">£69.99</b><span>one-time</span></div>
-          <button class="btn btn-2" data-join="lifetime">Get lifetime access</button>
-          <p class="left-n" data-left="lifetime" hidden></p>
-          <ul><li>Everything in Pro, forever (fair use applies)</li><li>Every future update</li><li>No subscription, ever</li><li>First into the pilot</li></ul>
-        </article>
+    <!-- The product, playing one short story: name it, he sets it up, you drift, he brings you back. data-step on .demo runs it. -->
+    <div class="demo" id="demo" data-step="0">
+      <p class="sr">An example, playing on a loop. You type “Write the launch post”. Bodi opens a document with an outline, your product page and your notes, and starts a 45 minute block. You open X. Bodi says there are 31 minutes left, closes the tab and puts the document back in front of you.</p>
+      <div class="win" aria-hidden="true">
+        <div class="tabs"><span class="lights"><i></i><i></i><i></i></span>
+          <span class="tab t-home"><img src="bodi/brand/brand-mark-small-256.webp" alt="" width="16" height="16">Bodi</span>
+          <span class="grp">Launch post</span><span class="tab t-doc"><b class="fi f-doc"></b>Launch post</span><span class="tab t-page"><b class="fi f-page"></b>Your product</span><span class="tab t-notes"><b class="fi f-notes"></b>Notes</span>
+          <span class="tab t-x"><b class="fi f-x">X</b>Home<em>×</em></span>
+        </div>
+        <div class="view">
+          <div class="pane p-home"><p class="p-hi">Morning, Maya.</p>
+            <div class="comp"><small>What are we working on?</small><div class="field"><span id="typed"></span><i class="caret"></i></div><div class="comp-r"><span class="seg"><b>25 min</b><b class="on">45 min</b><b>60 min</b></span><span class="go">See what Bodi can do for you</span></div></div>
+          </div>
+          <div class="pane p-doc"><div class="sheet">
+            <h4>Launch post</h4><p class="ln l1">Working title: the week we stopped losing Tuesdays</p>
+            <h5 class="ln l2">1. The problem, in one line</h5><p class="ln l3 draft">Every team we spoke to lost a day a week to work nobody had asked for.</p><h5 class="ln l4">2. What we built</h5><p class="ln l5 draft">So we made one place where a request has to say who it is for.</p><h5 class="ln l6">3. Who it’s for</h5><h5 class="ln l7">4. Try it</h5>
+          </div></div>
+          <div class="pane p-x"><div class="feed"><i></i><i></i><i></i><i></i></div></div>
+          <div class="timer"><i></i><span id="d-time">45:00</span></div>
+          <div class="say s1"><img src="bodi/mood/mood-focus-256.webp" alt="" width="84" height="84"><p>Outline’s in, your notes are open. 45 minutes on the clock.</p></div>
+          <div class="say s2"><img src="bodi/mood/mood-encourage-256.webp" alt="" width="84" height="84"><p>That’s X. You’ve got 31 minutes left on the launch post.<span><b>Back to it</b><b>It’s for this</b></span></p></div>
+          <div class="say s3"><img src="bodi/mood/mood-proud-256.webp" alt="" width="84" height="84"><p>Closed it. You were on part two.<span><b>Undo</b></span></p></div>
+          <svg class="cur" viewBox="0 0 20 24"><path d="M2 2v17l4.6-4.2 3 6.8 3.1-1.4-3-6.6H16z" fill="#F2F5F9" stroke="#0C1924" stroke-width="1.4" stroke-linejoin="round"/></svg>
+        </div>
       </div>
-      <p class="fine">No card until launch. Prices in <span data-curname>GBP</span>.</p>
-    </section>
-
-    <section class="wrap" id="faq" aria-labelledby="faq-h"><div class="sheet">
-      <h2 id="faq-h">Things people ask.</h2>
-      <div class="qa">
-        <details open><summary>What is Bodi?</summary><p>Bodi is an AI focus app that lives in Chrome. He sets up your work, times your focus and brings you back when you drift. Think of him as a focus buddy who can also do things for you. <a href="what-is-bodi.html">Read the full facts</a>.</p></details>
-        <details><summary>What does Bodi do in my browser?</summary><p>He opens and sets up your work, times your focus blocks, and closes or blocks distracting sites while a block is running. You can undo anything he does.</p></details>
-        <details><summary>How does he know what’s a distraction?</summary><p>He looks at what you’re working on. A lecture for your class stays; Shorts don’t. You can set your own rules too.</p></details>
-        <details><summary>Is he watching everything?</summary><p>No. Only the tabs and sites you allow. He keeps short notes, never recordings.</p></details>
-        <details><summary>Is it really free to join?</summary><p>Yes. The waitlist is free and there’s a free plan after launch. Founding and Lifetime are optional, and nothing is charged until launch.</p></details>
-        <details><summary>What’s the difference between Free and Pro?</summary><p>Free does the daily basics well: unlimited Lock-ins and blocking, nudges when you drift, one AI setup and ten chats a day. Pro is where Bodi gets to know you. He remembers how you work, sets you up the way you like, closes distractions for you and starts blocks on a schedule. Everyone gets 7 days of Pro when they install.</p></details>
-        <details><summary>How do I get in sooner?</summary><p>After you join you get your own invite link. Every friend who joins with it moves you up the leaderboard, and we let people in from the top.</p></details>
-        <details><summary>What does “unlimited” mean for Lifetime?</summary><p>Unlimited Lock-ins, blocking and stats. The AI parts, like setting up an essay or checking your thesis, have a fair-use limit of up to 30 setups a day, so Bodi stays affordable for everyone. Most people never come close.</p></details>
-        <details><summary>When can I use it?</summary><p>We’re starting with a small pilot. Founding members get in first, then the waitlist from the top of the leaderboard.</p></details>
+      <div class="steps" role="group" aria-label="Parts of the example">
+        <button type="button" data-go="0" aria-pressed="true">You name the task</button><button type="button" data-go="1" aria-pressed="false">He sets it up</button><button type="button" data-go="2" aria-pressed="false">You drift</button><button type="button" data-go="3" aria-pressed="false">He brings you back</button>
+        <button type="button" class="pause" id="d-pause" aria-label="Pause the example"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="i-pause" d="M5 3.5v9M11 3.5v9"/><path class="i-play" d="M5 3l8 5-8 5z"/></svg></button>
       </div>
-    </div></section>
-  </div>
+    </div>
+  </section>
+
+  <!-- 2. Who he's for -->
+  <section class="who wrap" aria-labelledby="h-who">
+    <h2 id="h-who">For people nobody is checking on.</h2>
+    <dl>
+      <div><dt>Founders</dt><dd>Ten jobs, no manager. Bodi gets the next one ready and holds you to it.</dd></div>
+      <div><dt>Vibecoders</dt><dd>The AI is thinking and you’re on X. He notices before the afternoon’s gone.</dd></div>
+      <div><dt>Anyone with a full calendar</dt><dd>You have 50 minutes between calls. He makes sure they count.</dd></div>
+    </dl>
+  </section>
+
+  <!-- 3. Work setup: the main feature -->
+  <section class="setup wrap" id="features" aria-labelledby="h-set">
+    <div class="setup-l">
+      <h2 id="h-set">Type one line. Your work is ready.</h2>
+      <p class="lead">Finding the files and working out step one is half the job. Bodi does that half.</p>
+      <div class="jobs" role="tablist" aria-label="Examples of work he sets up" aria-orientation="vertical">
+        <div><button role="tab" id="jt0" aria-controls="job" aria-selected="true" data-job="0">Write the launch post</button><p>He makes the doc, drafts an outline and opens your product page beside it.</p></div>
+        <div><button role="tab" id="jt1" aria-controls="job" aria-selected="false" tabindex="-1" data-job="1">Compare five email tools</button><p>He searches, reads the pages, and leaves you a table with the links in it.</p></div>
+        <div><button role="tab" id="jt2" aria-controls="job" aria-selected="false" tabindex="-1" data-job="2">Fix the sign-up bug</button><p>He opens the code and the issue, looks up the error, and offers to close the rest.</p></div>
+        <div><button role="tab" id="jt3" aria-controls="job" aria-selected="false" tabindex="-1" data-job="3">Get ready for the investor call</button><p>He makes a one-page brief, and has the deck and your notes open before it starts.</p></div>
+      </div>
+    </div>
+    <div class="stage" id="job" role="tabpanel" aria-labelledby="jt0" data-job="0">
+      <picture class="scene" aria-hidden="true"><source media="(max-width:700px)" srcset="scenes/dusk-s.webp"><img src="scenes/dusk.webp" width="1800" height="1200" alt="" loading="lazy"></picture>
+      <div class="job j0"><div class="paper"><span class="crumb"><b class="fi f-doc"></b>Launch post</span><h4>Launch post</h4><ol><li>The problem, in one line</li><li>What we built</li><li>Who it’s for</li><li>Try it</li></ol><p class="hint"><i class="caret"></i>Start here</p></div>
+        <div class="slip sl-a"><b class="fi f-page"></b><span>Your product page<small>Opened beside the doc</small></span></div><div class="slip sl-b"><b class="fi f-notes"></b><span>Notes from Tuesday<small>Found in your tabs</small></span></div></div>
+      <div class="job j1"><div class="paper wide"><span class="crumb"><b class="fi f-doc"></b>Email tools, compared</span><table><thead><tr><th>Tool</th><th>Pricing page</th><th>Your note</th></tr></thead><tbody><tr><td>Resend</td><td><u>Open</u></td><td></td></tr><tr><td>Postmark</td><td><u>Open</u></td><td></td></tr><tr><td>Loops</td><td><u>Open</u></td><td></td></tr><tr><td>Mailgun</td><td><u>Open</u></td><td></td></tr><tr><td>Brevo</td><td><u>Open</u></td><td></td></tr></tbody></table></div>
+        <div class="slip sl-b"><b class="fi f-tabs"></b><span>5 tabs in one group<small>Email tools</small></span></div></div>
+      <div class="job j2"><div class="code"><span class="crumb"><b class="fi f-code"></b>GitHub, signup.ts</span><pre><i>41</i>  const email = form.get("email");
+<i>42</i>  if (!email) return fail("missing");
+<mark><i>43</i>  await createUser(email.trim());</mark><i>44</i>  redirect("/welcome");</pre></div>
+        <div class="slip sl-a"><b class="fi f-x">#</b><span>Issue 212<small>Sign-up fails on Safari</small></span></div><div class="slip sl-b sl-ask"><img src="bodi/mood/mood-watch-256.webp" alt="" width="52" height="52" loading="lazy"><span>Close the 6 tabs that aren’t for this?<small><em>Yes</em><em>No, keep them</em></small></span></div></div>
+      <div class="job j3"><div class="paper"><span class="crumb"><b class="fi f-doc"></b>Investor call, 2:00 PM</span><h4>One-page brief</h4><ol><li>What they asked last time</li><li>Numbers to have ready</li><li>What you want from them</li></ol><p class="hint"><i class="caret"></i>Start here</p></div>
+        <div class="slip sl-a"><b class="fi f-page"></b><span>Deck, slide 7<small>Retention</small></span></div><div class="slip sl-b"><b class="fi f-notes"></b><span>Call at 2:00 PM<small>In 25 minutes</small></span></div></div>
+    </div>
+    <p class="aside">You watch him do it. He has his own cursor and types letter by letter. Click on the page and he stops.</p>
+  </section>
+
+  <!-- 4. Drift -->
+  <section class="drift" id="how" aria-labelledby="h-drift">
+    <div class="wrap">
+      <div class="split"><h2 id="h-drift">Drift, and he gets firmer.</h2><p class="lead">He reads the page, not just the address. A tutorial on YouTube is fine. The video after it isn’t.</p></div>
+      <ol class="climb">
+        <li class="c1"><div class="art" aria-hidden="true"><img src="bodi/mood/mood-encourage-256.webp" alt="" width="104" height="104" loading="lazy"><p class="bub">That’s YouTube. 18 minutes left on the launch post.<span><b>Back to it</b><b>It’s for this</b></span></p></div><h3>First, a nudge</h3><p>A small bubble on the page. Go back, or tell him it’s for the task.</p></li>
+        <li class="c2"><div class="art" aria-hidden="true"><div class="strip"><span class="tab on"><b class="fi f-doc"></b>Launch post</span><span class="tab gone"><b class="fi f-x">▶</b>YouTube</span></div><p class="note">Closed YouTube. <b>Undo</b></p></div><h3>Then he closes it</h3><p>The tab goes and your work comes back. One click brings the tab back.</p></li>
+        <li class="c3"><div class="art" aria-hidden="true"><img src="bodi/mood/mood-unimpressed-256.webp" alt="" width="104" height="104" loading="lazy"><p class="shut">youtube.com is shut<small>until your block ends at 11:15</small></p></div><h3>Then he locks it</h3><p>It stays shut until the block ends. Opening it early means a 60 second wait.</p></li>
+      </ol>
+      <svg class="path" viewBox="0 0 1200 260" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="slope" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#2E5270"/><stop offset=".55" stop-color="#16283B"/><stop offset="1" stop-color="#0B111B"/></linearGradient></defs><path class="fill"/><path class="edge"/></svg>
+      <p class="aside">You choose how far he can go. If you only want nudges, he only nudges.</p>
+    </div>
+  </section>
+
+  <!-- 5. The focus screen, full width -->
+  <section class="quiet" aria-labelledby="h-quiet">
+    <div class="q-scene" aria-hidden="true"><i class="q-far"></i><i class="q-near"></i></div>
+    <div class="q-clock" aria-hidden="true"><small>Focusing on</small><b>Write the launch post</b><time id="q-time">24:59</time><i><u id="q-bar"></u></i></div>
+    <img class="q-bodi" src="scenes/bodi-working.webp" width="602" height="472" alt="Bodi working at his laptop by lamplight" loading="lazy">
+    <div class="q-words wrap"><h2 id="h-quiet">Then it all goes quiet.</h2><p>25, 45 or 60 minutes, or any length you like. All you see is the task and the time. Take a break and he starts you again after it.</p></div>
+  </section>
+
+  <!-- 6. Planning: press the button and the day fills in -->
+  <section class="plan-s wrap" id="planning" aria-labelledby="h-plan">
+    <div class="split"><h2 id="h-plan">Your day, planned around your meetings.</h2><p class="lead">Bodi reads Google Calendar and Notion, fits your tasks into the gaps, and moves them when a call runs over.</p></div>
+    <div class="day" id="day" data-s="0">
+      <div class="hours" aria-hidden="true"><i>9</i><i>10</i><i>11</i><i>12</i><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i></div>
+      <div class="track" role="img" aria-label="An example day from 9 to 6. A stand-up, lunch and an investor call are fixed. Four tasks fit in around them.">
+        <span class="ev e1" style="--a:5.5;--w:5.6">Stand-up</span><span class="ev e2" style="--a:38.9;--w:8.3">Lunch</span><span class="ev e3" style="--a:66.7;--w:8.3">Investor call</span>
+        <span class="tk k1" style="--a:12.5;--w:16.7;--b:15.3;--t:0;--tw:23"><b>Launch post</b><small>90 min</small></span>
+        <span class="tk k2" style="--a:30;--w:8.3;--b:48.6;--t:25;--tw:23"><b>Sign-up bug</b><small>45 min</small></span>
+        <span class="tk k3" style="--a:49;--w:16.6;--b:76.4;--t:50;--tw:23"><b>Compare email tools</b><small>90 min</small></span>
+        <span class="tk k4" style="--a:77;--w:9;--b:58.4;--t:75;--tw:25"><b>Answer beta users</b><small>45 min</small></span>
+      </div>
+      <div class="day-b"><p id="day-say" aria-live="polite">Four things to do, three meetings in the way.</p><button type="button" class="btn btn-line" id="day-go">Plan my day</button></div>
+    </div>
+    <ul class="facts"><li><b>Starts by itself.</b> A short warning, then focus turns on when a work event begins.</li><li><b>Splits big jobs.</b> “Launch on Friday” becomes a few blocks across the week.</li><li><b>Reviews the week.</b> What got done, what slipped, and a draft of the next one.</li></ul>
+  </section>
+
+  <!-- 7. Groups -->
+  <section class="groups wrap" id="groups" aria-labelledby="h-group">
+    <div class="g-board" role="img" aria-label="An example group. Priya leads with 91 out of 100, you have 87, Tom has 74 and Sam has 58.">
+      <p class="g-top"><b>Launch week</b><span><i></i>2 focusing now</span></p>
+      <ol aria-hidden="true">
+        <li style="--n:91"><i>1</i><span><b>Priya</b><small>6 h 10 this week</small></span><strong>91</strong></li>
+        <li class="me" style="--n:87"><i>2</i><span><b>You</b><small>Focusing now</small></span><strong>87</strong></li>
+        <li style="--n:74"><i>3</i><span><b>Tom</b><small>8 h 40 this week</small></span><strong>74</strong></li>
+        <li style="--n:58"><i>4</i><span><b>Sam</b><small>3 h 05 this week</small></span><strong>58</strong></li>
+      </ol>
+      <p class="g-room"><img src="bodi/mood/mood-watch-256.webp" alt="" width="60" height="60" loading="lazy"><span><b>Tom opened a room</b><small>45 minutes, everyone on the same clock</small></span><em>Join</em></p>
+    </div>
+    <div class="g-words"><h2 id="h-group">Focus with people who are also building.</h2><p class="lead">Share a code and see who’s working right now. Everyone gets a score out of 100 for real focus, so Tom’s longer hours don’t beat your better ones.</p>
+      <p>Open a room to start a block together. The board starts fresh every Monday, so anyone can win the week.</p></div>
+  </section>
+
+  <!-- 8. The week, as a ridge line -->
+  <section class="week" aria-labelledby="h-week">
+    <div class="wrap split"><h2 id="h-week">See where the week went.</h2><p class="lead">Your focus time, your best hours, and the site that keeps taking you away.</p></div>
+    <div class="ridge" role="img" aria-label="An example week of focus time. Monday 2 hours, Tuesday 3 and a half, Wednesday 1 and a half, Thursday 4, Friday 2 and a half, Saturday half an hour, Sunday 1 hour.">
+      <svg viewBox="0 0 1400 420" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="rg" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#33526E"/><stop offset="1" stop-color="#0B111B"/></linearGradient></defs>
+        <path d="M0 330L60 300 100 306 140 240 175 262 215 232 255 214 290 190 340 108 372 150 400 142 440 210 490 268 540 285 580 298 640 250 690 178 740 60 780 118 812 104 860 190 900 212 940 195 980 246 1040 300 1100 384 1140 375 1180 384 1240 330 1300 346 1400 358V420H0z" fill="url(#rg)"/><path class="edge" d="M0 330L60 300 100 306 140 240 175 262 215 232 255 214 290 190 340 108 372 150 400 142 440 210 490 268 540 285 580 298 640 250 690 178 740 60 780 118 812 104 860 190 900 212 940 195 980 246 1040 300 1100 384 1140 375 1180 384 1240 330 1300 346 1400 358"/></svg>
+      <span style="--x:10;--y:57">Mon<b>2 h</b></span><span style="--x:24.3;--y:25.7">Tue<b>3 h 30</b></span><span style="--x:38.6;--y:67.9">Wed<b>1 h 30</b></span><span class="top" style="--x:52.9;--y:14.3">Thu<b>4 h</b></span><span style="--x:67.2;--y:46.4">Fri<b>2 h 30</b></span><span style="--x:81.4;--y:89.3">Sat<b>30 min</b></span><span style="--x:88.6;--y:78.6">Sun<b>1 h</b></span>
+    </div>
+    <dl class="wrap sums"><div><dt>Focused</dt><dd>15 h</dd></div><div><dt>On task</dt><dd>88%</dd></div><div><dt>Best hours</dt><dd>9 to 11</dd></div><div><dt>Biggest pull</dt><dd>YouTube, 52 min</dd></div></dl>
+    <p class="wrap fine">An example week.</p>
+  </section>
+
+  <!-- 9. Control -->
+  <section class="ask-s wrap" aria-labelledby="h-ask">
+    <img src="bodi/pose/pose-three-quarter.webp" width="512" height="512" alt="" loading="lazy">
+    <div><h2 id="h-ask">He asks before he acts.</h2>
+      <ul><li>He checks before closing tabs during a set-up, and you can bring them back.</li><li>He never types into password or payment fields.</li><li>He keeps short notes, never recordings. Read, change or delete them any time.</li></ul></div>
+  </section>
+
+  <!-- 10. Pricing -->
+  <section class="wrap price-s" id="pricing" aria-labelledby="price-h">
+    <div class="split"><h2 id="price-h">Free is useful. Pro knows you.</h2><div><p class="lead">Everyone gets 7 days of Pro. After that, Free is yours for good. Nothing to pay until launch.</p>
+      <div class="money" role="group" aria-label="Currency"><button type="button" data-cur="GBP" aria-pressed="true">£ GBP</button><button type="button" data-cur="USD" aria-pressed="false">$ USD</button></div></div></div>
+    <div class="plans">
+      <article class="plan"><h3>Free</h3><p>Useful every single day.</p><div class="price"><b data-gbp="0">£0</b><span>forever</span></div>
+        <ul><li>Unlimited focus blocks and site blocking</li><li>Nudges when you drift</li><li>1 set-up and 10 chats a day</li><li>Stats, streaks and your last 7 days</li></ul>
+        <button class="btn btn-line" data-join="free">Join the waitlist</button></article>
+      <article class="plan plan-hi"><h3>Pro <span class="chip">Founding price, first 500</span></h3><p>Bodi gets to know you.</p><div class="price"><b data-gbp="3.99">£3.99</b><span>a month, locked for life</span></div>
+        <ul><li>Unlimited set-ups, with one-tap recipes</li><li>He closes and locks distractions, not just nudges</li><li>He remembers how you work</li><li>Unlimited chat with the smarter model</li><li>Scheduled blocks, weekly recaps, 30 days of insights</li></ul>
+        <button class="btn" data-join="founding">Claim a founding spot</button><p class="left-n" data-left="founding" hidden></p>
+        <small>After the founding spots, Pro is <span data-gbp="7.99">£7.99</span> a month or <span data-gbp="49.99">£49.99</span> a year.</small></article>
+      <article class="life"><div><h3>Lifetime <span class="chip">First 200</span></h3><p>Everything in Pro and every future update, for one payment. Fair use applies.</p><p class="left-n" data-left="lifetime" hidden></p></div><div class="price"><b data-gbp="69.99">£69.99</b><span>once</span></div><button class="btn btn-line" data-join="lifetime">Get lifetime access</button></article>
+    </div>
+    <p class="fine">No card until launch. Prices in <span data-curname>GBP</span>.</p>
+  </section>
+
+  <!-- 11. Questions -->
+  <section class="wrap faq-s" id="faq" aria-labelledby="faq-h">
+    <h2 id="faq-h">Things people ask.</h2>
+    <div class="qa">
+      <details open><summary>What is Bodi?</summary><p>Bodi is an AI focus app that lives in Chrome. You tell him the task, he sets up your work, runs the timer and brings you back when you drift. Think of him as a focus buddy who can also do things for you. <a href="what-is-bodi.html">Read the full facts</a>.</p></details>
+      <details><summary>Does it work outside Chrome?</summary><p>Setting up work and blocking distractions happen in Chrome on a computer. That’s where we’re starting.</p></details>
+      <details><summary>How does he know what’s a distraction?</summary><p>He compares the page with what you’re working on. A coding tutorial stays open during a coding block, and a random video doesn’t. You can set your own lists too.</p></details>
+      <details><summary>What can he see?</summary><p>The tabs and sites you allow. He keeps short notes about how you work, never recordings, and you can delete them.</p></details>
+      <details><summary>What’s the difference between Free and Pro?</summary><p>Free does the daily basics: unlimited focus blocks and blocking, nudges when you drift, one set-up and ten chats a day. With Pro, Bodi remembers how you work, sets you up the way you like, closes distractions for you and starts blocks on a schedule. Everyone gets 7 days of Pro when they install.</p></details>
+      <details><summary>What does “unlimited” mean for Lifetime?</summary><p>Unlimited focus blocks, blocking and stats. Set-ups have a fair-use limit of 30 a day, so Bodi stays affordable for everyone.</p></details>
+      <details><summary>When can I use it?</summary><p>We’re starting with a small pilot. Founding members get in first, then the waitlist from the top of the leaderboard. Every friend who joins with your link moves you up.</p></details>
+    </div>
+  </section>
+
+  <!-- 12. Last call. What people type here goes into the sign-up with their answers. -->
+  <section class="end" id="s-cta" aria-labelledby="h-end">
+    <picture class="scene" aria-hidden="true"><source media="(max-aspect-ratio:4/5)" srcset="scenes/dawn-s.webp"><img src="scenes/dawn.webp" width="2400" height="1350" alt="" loading="lazy"></picture>
+    <div class="end-in"><h2 id="h-end">What’s the one thing you need to finish?</h2>
+      <form class="ask" id="ask"><label class="sr" for="ask-t">The one thing you need to finish</label><input id="ask-t" type="text" maxlength="120" autocomplete="off" placeholder="The pitch deck"><button class="btn js-cta" type="submit">Join the waitlist</button></form>
+      <small>He’ll have it ready when you get in.</small></div>
+  </section>
 </main>
 
 <footer class="foot">
-  <div class="foot-in">
-    <div><span class="logo"><img class="face" src="film/face.webp" width="34" height="34" alt="">Bodi</span><p>Got your back.</p></div>
-    <nav aria-label="Product"><b>Product</b><a href="#features">Features</a><a href="#how">How it works</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a></nav>
+  <div class="foot-in wrap">
+    <div><a class="logo" href="./"><img src="bodi/brand/brand-mark-small-256.webp" width="34" height="34" alt="" loading="lazy">Bodi</a><p>Got your back.</p></div>
+    <nav aria-label="Product"><b>Product</b><a href="#features">Work set-up</a><a href="#how">Focus</a><a href="#planning">Planning</a><a href="#groups">Groups</a><a href="#pricing">Pricing</a></nav>
     <nav aria-label="Guides"><b>Guides</b><a href="what-is-bodi.html">What is Bodi?</a><a href="ai-focus-app.html">AI focus apps</a><a href="agentic-focus-app.html">Agentic focus apps</a><a href="best-ai-focus-apps.html">Focus apps compared</a><a href="guides.html">All guides</a></nav>
-    <nav aria-label="Waitlist"><b>Waitlist</b><a href="waitlist.html">Leaderboard</a><a href="privacy.html">Privacy</a></nav>
+    <nav aria-label="Waitlist"><b>Waitlist</b><a href="waitlist.html">Leaderboard</a><a href="#faq">Questions</a><a href="privacy.html">Privacy</a></nav>
   </div>
-  <div class="foot-base"><button type="button" id="ob-preview" aria-label="© 2026 Bodi">© 2026 Bodi</button><span>Made for people who mean to start.</span></div>
+  <div class="foot-base wrap"><button type="button" id="ob-preview" aria-label="© 2026 Bodi">© 2026 Bodi</button><span>Made for people who mean to start.</span></div>
 </footer>
 
 <div class="ov ob" id="funnel" hidden role="dialog" aria-modal="true" aria-labelledby="f-title">
   <div class="modal ob-modal">
-    <div class="ob-top"><span class="ob-brand"><img class="face" src="film/face.webp" width="32" height="32" alt="">Bodi</span><span class="ob-step" id="f-step"></span><button class="ob-x" id="f-close" aria-label="Close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button></div>
+    <div class="ob-top"><span class="ob-brand"><img class="face" src="bodi/brand/brand-mark-small-256.webp" width="32" height="32" alt="">Bodi</span><span class="ob-step" id="f-step"></span><button class="ob-x" id="f-close" aria-label="Close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button></div>
     <div class="ob-prog" id="f-prog" aria-hidden="true"></div>
     <div class="ob-body" id="f-body"></div>
   </div>

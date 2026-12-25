@@ -16,5 +16,5 @@ copyFileSync(join(from, 'index.html'), join(to, 'landing.html'));
 const search = ['sitemap.xml', 'robots.txt', 'llms.txt', 'og.png', ...readdirSync(from).filter((f) => /^[0-9a-f]{32}\.txt$/.test(f))];
 const guides = ['guides.html', 'guides.css', ...search, ...readdirSync(join(root, 'src', 'guides')).filter((f) => f.endsWith('.html'))];
 for (const f of [...guides, 'waitlist.html', 'privacy.html', 'welcome.html', 'favicon.png', 'hero-night.webp', 'sky.webp', 'scene-dawn.webp', 'scene-dusk.webp']) copyFileSync(join(from, f), join(to, f));
-for (const d of ['bodi', 'fonts', 'film']) cpSync(join(from, d), join(to, d), { recursive: true });
+for (const d of ['bodi', 'fonts', 'scenes']) cpSync(join(from, d), join(to, d), { recursive: true });
 console.log('synced the landing page -> web/public');
