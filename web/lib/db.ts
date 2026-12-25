@@ -48,7 +48,7 @@ export interface GoogleDriveConnection {
 export type ConnectorConnection = GoogleDriveConnection & { provider: Connector };
 
 /** Tables read and written with the plain find/add/change/remove calls below. */
-export type Table = "tasks" | "group_challenges" | "group_challenge_members" | "group_removed" | "group_reports" | "focus_rooms" | "focus_room_members" | "feedback";
+export type Table = "bodi_tasks" | "group_challenges" | "group_challenge_members" | "group_removed" | "group_reports" | "focus_rooms" | "focus_room_members" | "bodi_feedback";
 export type Match = Record<string, string | boolean | string[]>;
 /** True when the database hasn't had the latest schema file yet: a missing table or column. */
 export const schemaBehind = (e: unknown) => /^(42P01|42703|PGRST20[45])$/.test(String((e as { code?: string } | null)?.code ?? ""));

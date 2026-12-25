@@ -13,6 +13,6 @@ export const POST = route(async (req) => {
   const message = text(body.message, 2000);
   if (!message) throw new HttpError(400, "message_required", "Tell Bodi what happened first.");
   const actions = Array.isArray(body.actions) ? body.actions.slice(0, 20).map((a) => text(a, 200)).filter(Boolean) : [];
-  await needsLatestSchema(() => db().add("feedback", { user_id: user.id, message, actions: actions.length ? actions : null }));
+  await needsLatestSchema(() => db().add("bodi_feedback", { user_id: user.id, message, actions: actions.length ? actions : null }));
   return json({ ok: true }, 201);
 });

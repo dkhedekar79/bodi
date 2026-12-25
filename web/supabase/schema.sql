@@ -257,7 +257,7 @@ grant execute on function claim_ai_call(int) to service_role;
 
 -- ---------- December 2026: tasks, focus rooms, public groups, feedback ----------
 -- One task list per workspace. A task with a time ("at") is a planned block.
-create table if not exists tasks (
+create table if not exists bodi_tasks (
   id uuid primary key,
   user_id uuid not null references users(id) on delete cascade,
   task text not null check (char_length(task) between 1 and 200),
@@ -269,7 +269,7 @@ create table if not exists tasks (
   moves int not null default 0,
   created_at timestamptz not null default now()
 );
-create index if not exists tasks_user on tasks(user_id, created_at);
+create index if not exists bodi_tasks_user on bodi_tasks(user_id, created_at);
 
 -- Public groups anyone can find. Reports go to group_reports; removed people can't rejoin.
 alter table group_challenges add column if not exists is_public boolean not null default false;
@@ -306,7 +306,7 @@ create table if not exists focus_room_members (
 );
 
 -- "Tell Bodi what went wrong". actions holds Bodi's last few actions, only when the person ticked the box.
-create table if not exists feedback (
+create table if not exists bodi_feedback (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references users(id) on delete cascade,
   message text not null check (char_length(message) between 1 and 2000),
@@ -333,13 +333,13 @@ select count(*) as people,
   count(*) filter (where came_back) as came_back_within_a_week
 from people;
 
-alter table tasks enable row level security;
+alter table bodi_tasks enable row level security;
 alter table group_removed enable row level security;
 alter table group_reports enable row level security;
 alter table focus_rooms enable row level security;
 alter table focus_room_members enable row level security;
-alter table feedback enable row level security;
-revoke all on tasks, group_removed, group_reports, focus_rooms, focus_room_members, feedback, pilot_numbers from public, anon, authenticated;
-grant select, insert, update, delete on tasks, group_removed, group_reports, focus_rooms, focus_room_members, feedback to service_role;
+alter table bodi_feedback enable row level security;
+revoke all on bodi_tasks, group_removed, group_reports, focus_rooms, focus_room_members, bodi_feedback, pilot_numbers from public, anon, authenticated;
+grant select, insert, update, delete on bodi_tasks, group_removed, group_reports, focus_rooms, focus_room_members, bodi_feedback to service_role;
 grant update, delete on group_challenges, group_challenge_members to service_role;
 grant select on pilot_numbers to service_role;

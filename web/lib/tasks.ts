@@ -43,7 +43,7 @@ const toRow = (t: Task) => ({ task: t.task, minutes: t.minutes, at: t.at ?? null
 
 /** Everything still to do, plus what was finished in the last two months, oldest first. */
 export async function listTasks(userId: string): Promise<Task[]> {
-  const rows = await needsLatestSchema(() => db().find<TaskRow>("tasks", { user_id: userId }));
+  const rows = await needsLatestSchema(() => db().find<TaskRow>("bodi_tasks", { user_id: userId }));
   const since = Date.now() - KEEP_DONE_MS;
   return rows.filter((r) => !r.done_at || Date.parse(r.done_at) > since)
     .sort((a, b) => String(a.created_at).localeCompare(String(b.created_at)) || a.id.localeCompare(b.id)).map(fromRow);
@@ -51,15 +51,15 @@ export async function listTasks(userId: string): Promise<Task[]> {
 
 export async function saveTasks(userId: string, save: Task[], remove: string[]) {
   await needsLatestSchema(async () => {
-    if (remove.length) await db().remove("tasks", { user_id: userId, id: remove });
+    if (remove.length) await db().remove("bodi_tasks", { user_id: userId, id: remove });
     if (!save.length) return;
-    const have = new Set((await db().find<TaskRow>("tasks", { user_id: userId })).map((r) => r.id));
+    const have = new Set((await db().find<TaskRow>("bodi_tasks", { user_id: userId })).map((r) => r.id));
     if (have.size + save.filter((t) => !have.has(t.id)).length > MAX_TASKS) throw new HttpError(409, "too_many_tasks", `${MAX_TASKS} tasks is the most Bodi keeps. Clear some finished ones first.`);
     // New tasks go in one after another so they keep the order they were added in.
     const now = Date.now();
     for (const [i, t] of save.entries()) {
-      if (have.has(t.id)) await db().change("tasks", { id: t.id, user_id: userId }, toRow(t));
-      else await db().add("tasks", { id: t.id, user_id: userId, created_at: new Date(now + i).toISOString(), ...toRow(t) });
+      if (have.has(t.id)) await db().change("bodi_tasks", { id: t.id, user_id: userId }, toRow(t));
+      else await db().add("bodi_tasks", { id: t.id, user_id: userId, created_at: new Date(now + i).toISOString(), ...toRow(t) });
     }
   });
 }

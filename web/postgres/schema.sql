@@ -222,7 +222,7 @@ revoke execute on function claim_ai_call(int) from public;
 
 -- ---------- December 2026: tasks, focus rooms, public groups, feedback ----------
 -- One task list per workspace. A task with a time ("at") is a planned block.
-create table if not exists tasks (
+create table if not exists bodi_tasks (
   id uuid primary key,
   user_id uuid not null references users(id) on delete cascade,
   task text not null check (char_length(task) between 1 and 200),
@@ -234,7 +234,7 @@ create table if not exists tasks (
   moves int not null default 0,
   created_at timestamptz not null default now()
 );
-create index if not exists tasks_user on tasks(user_id, created_at);
+create index if not exists bodi_tasks_user on bodi_tasks(user_id, created_at);
 
 -- Public groups anyone can find. Reports go to group_reports; removed people can't rejoin.
 alter table group_challenges add column if not exists is_public boolean not null default false;
@@ -271,7 +271,7 @@ create table if not exists focus_room_members (
 );
 
 -- "Tell Bodi what went wrong". actions holds Bodi's last few actions, only when the person ticked the box.
-create table if not exists feedback (
+create table if not exists bodi_feedback (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references users(id) on delete cascade,
   message text not null check (char_length(message) between 1 and 2000),
