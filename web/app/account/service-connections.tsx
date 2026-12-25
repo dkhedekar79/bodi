@@ -58,7 +58,7 @@ function Connection({ provider, connected, enabled, onDisconnect }: {
       {enabled && !connected && <button type="button" className="btn-main" disabled={busy}
         onClick={() => void act("connect")}>Connect {connectorNames[provider]}</button>}
       {connected && <>
-        <p className="start-hint">Try asking Bodi <strong>{info.example}</strong> in the lock-in chat.</p>
+        <p className="start-hint">Try asking Bodi <strong>{info.example}</strong> in the chat.</p>
         <form onSubmit={event => { event.preventDefault(); void act("lookup"); }}>
           <div className="field"><label htmlFor={`filter-${provider}`}>Search or leave blank to browse</label>
             <input id={`filter-${provider}`} value={query} onChange={e => setQuery(e.target.value)}
@@ -102,7 +102,7 @@ export default function ServiceConnections() {
 
   return (
     <section className="panel" id="work-connections" aria-labelledby="work-connections-title">
-      <div className="panel-head"><h2 id="work-connections-title">Work and study connections</h2></div>
+      <div className="panel-head"><h2 id="work-connections-title">Work connections</h2></div>
       <p className="start-hint">Connect only the services you want Bodi to use. Opening links from the chat needs paired Chrome and <a className="link" href="/downloads/bodi-extension.zip">Bodi for Chrome 0.14.2</a> or later.</p>
       {notice && <p role="status">{notice}</p>}
       {error && <p role="alert" className="form-error">{error}</p>}

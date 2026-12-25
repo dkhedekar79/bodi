@@ -10,11 +10,11 @@ interface Preset { id: string; name: string; mood: string; text: string; sample:
 
 // The stored value is the description itself, so the model reads plain words. "" is Bodi's default voice.
 const PRESETS: Preset[] = [
-  { id: "chill", name: "Chill friend", mood: "encourage", text: "", sample: "opened your chem notes 👍 you’ve got this" },
-  { id: "hype", name: "Hype coach", mood: "celebrate", text: "An upbeat hype coach: energetic, celebrates every win and keeps me moving.", sample: "LET’S GO! Notes open, 25 minutes on the clock 🔥" },
-  { id: "calm", name: "Calm & minimal", mood: "sleepy", text: "Calm and minimal: as few words as possible, no emoji, just what happened.", sample: "Notes open. Timer: 25 min." },
-  { id: "strict", name: "Strict coach", mood: "unimpressed", text: "A strict but fair coach: direct, no excuses, holds me to my plan.", sample: "Notes are open. Phone down. 25 minutes, starting now." },
-  { id: "playful", name: "Playful", mood: "amused", text: "Playful and witty: light jokes and banter, but still helpful and short.", sample: "Notes summoned ✨ the mitochondria await you." },
+  { id: "chill", name: "Chill friend", mood: "encourage", text: "", sample: "opened your draft 👍 you’ve got this" },
+  { id: "hype", name: "Hype coach", mood: "celebrate", text: "An upbeat hype coach: energetic, celebrates every win and keeps me moving.", sample: "LET’S GO! Draft open, 25 minutes on the clock 🔥" },
+  { id: "calm", name: "Calm & minimal", mood: "sleepy", text: "Calm and minimal: as few words as possible, no emoji, just what happened.", sample: "Draft open. Timer: 25 min." },
+  { id: "strict", name: "Strict coach", mood: "unimpressed", text: "A strict but fair coach: direct, no excuses, holds me to my plan.", sample: "Your draft is open. Phone down. 25 minutes, starting now." },
+  { id: "playful", name: "Playful", mood: "amused", text: "Playful and witty: light jokes and banter, but still helpful and short.", sample: "Draft summoned ✨ your readers await." },
 ];
 
 interface FormProps {

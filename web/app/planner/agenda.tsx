@@ -5,7 +5,7 @@ import { minutesLabel } from "../app-client";
 import type { Agenda, AgendaItem, Kind, PlannerRequest } from "./calendar";
 
 type Ask = (request: PlannerRequest) => Promise<string | null>;
-const KINDS: Record<Kind, string> = { work: "Work or study", meeting: "Meeting or class", break: "Break", activity: "Activity" };
+const KINDS: Record<Kind, string> = { work: "Focused work", meeting: "Meeting", break: "Break", activity: "Activity" };
 const time = (ms: number) => new Date(ms).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
 const midnight = (ms: number) => new Date(ms).setHours(0, 0, 0, 0);
 const dayOf = (start: number) => Math.max(midnight(start), midnight(Date.now())); // started earlier and still on: today
@@ -77,7 +77,7 @@ export function ConnectCalendar({ ask, first }: { ask: Ask; first: boolean }) {
   const s = source && SOURCES[source];
   const pick = (next: typeof source) => { setSource(next === source ? null : next); setValue(""); setError(null); };
   return <div className="connect-cal">
-    {first && <p>Bring your calendar in and Bodi will tell you when something’s coming up, offer to set it up, and turn focus mode on for work and study.</p>}
+    {first && <p>Bring your calendar in and Bodi will tell you when something’s coming up, offer to set it up, and turn focus mode on for the work ones.</p>}
     <div className="connect-pick">{(Object.keys(SOURCES) as (keyof typeof SOURCES)[]).map(k =>
       <button key={k} type="button" className={first && k === "google" && !source ? "btn-main" : "btn-quiet"} aria-expanded={source === k} onClick={() => pick(k)}>{first ? "Connect" : "Add"} {SOURCES[k].label}</button>)}</div>
     {s && <form onSubmit={async e => {

@@ -7,7 +7,7 @@ import { useEffect, useState } from "react";
 import { AppShell, DeviceChips, PageSkeleton } from "../app-shell";
 import { chromeOnline, clock, controls, minutesLabel, useLaunchTime, useLive, useNow, type Live } from "../app-client";
 import { ApiError, type PubEvent } from "../lib-client";
-import { OrbitDial } from "../orbit-dial";
+import { TimerDial } from "../timer-dial";
 import StartForm from "../start-form";
 import { FocusBreakdown, useCurrentBlock } from "../focus-breakdown";
 
@@ -74,9 +74,9 @@ function Timer({ live, reload }: { live: Live; reload: () => Promise<void> }) {
   const endsLabel = new Date(session.endsAt).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
   return (
     <section className="timer-card" aria-label="Focus timer">
-      <span className="status-pill" data-status={session.status}>{onBreak ? "On a break" : "In orbit · Focus"}</span>
+      <span className="status-pill" data-status={session.status}>{onBreak ? "On a break" : "Focusing"}</span>
       <h1>{session.task}</h1>
-      <OrbitDial status={session.status} pct={pct} time={clock(left)}
+      <TimerDial status={session.status} pct={pct} time={clock(left)}
         caption={left === 0 && now ? "Wrapping up…" : onBreak ? `Back to it at ${endsLabel}` : `Ends at ${endsLabel}`} />
       <div className="timer-actions">
         {onBreak ? (

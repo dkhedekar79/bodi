@@ -5,7 +5,7 @@ import { chromeOnline, controls, markLaunchQueued, useLaunchTime, useNow } from 
 import { ApiError, type Conns } from "./lib-client";
 import { openBodiPlan } from "./bodi-pet";
 
-import { OrbitDial } from "./orbit-dial";
+import { TimerDial } from "./timer-dial";
 import { Icon } from "./instrument-icon";
 
 const LENGTHS = [25, 45, 60];
@@ -57,9 +57,9 @@ export default function StartForm({ conns, onStarted, initial, onDraft, submitLa
     </div>
   );
   return (
-    <form id={`${idPrefix}-orbit`} className="launch-form" onSubmit={plan}>
+    <form id={`${idPrefix}-focus`} className="launch-form" onSubmit={plan}>
       {waiting >= 45000 && waiting < 300000 && <p role="status">Chrome hasn’t confirmed yet. Check your browser before retrying.</p>}
-      {preview && <OrbitDial status="preview" pct={duration/90} time={`${String(duration).padStart(2, "0")}:00`} caption="Focus time" />}
+      {preview && <TimerDial status="preview" pct={duration/90} time={`${String(duration).padStart(2, "0")}:00`} caption="Focus time" />}
       <div className="composer">
         <label className="sr-only" htmlFor={`${idPrefix}-task`}>What do you want to get done?</label>
         <input id={`${idPrefix}-task`} className="task-input" value={task} onChange={(e) => setTask(e.target.value)} maxLength={200}

@@ -4,18 +4,18 @@ import "./globals.css";
 import "./site.css";
 
 export const metadata: Metadata = {
-  title: "Bodi · Make room for focus",
-  description: "Set a focus timer, make a plan, and get gentle nudges back to your work.",
+  title: "Bodi · The focus tool that sets up your work",
+  description: "Bodi opens what you need, starts the timer and keeps you on the job.",
   icons: { icon: "/favicon.ico", apple: "/apple-touch-icon.png" },
 };
-export const viewport: Viewport = { themeColor: "#020610", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { themeColor: "#f4f8fc", width: "device-width", initialScale: 1 };
 
 // Clerk's forms in Bodi's colours. Deleting an account goes through Bodi's Settings, which removes its data too.
 const appearance = {
   variables: {
-    colorBackground: "#111429", colorForeground: "#f8f9ff", colorMutedForeground: "#a9b2cc", colorMuted: "#1a1e38",
-    colorPrimary: "#c8c2ff", colorPrimaryForeground: "#10122a", colorNeutral: "#d6e6ff", colorInput: "#1a1e38",
-    colorInputForeground: "#f8f9ff", colorDanger: "#ffb3aa", colorSuccess: "#94f1d5", colorWarning: "#ffda9c",
+    colorBackground: "#ffffff", colorForeground: "#0e1b2e", colorMutedForeground: "#56667d", colorMuted: "#f3f7fc",
+    colorPrimary: "#1668f0", colorPrimaryForeground: "#ffffff", colorNeutral: "#0e1b2e", colorInput: "#ffffff",
+    colorInputForeground: "#0e1b2e", colorDanger: "#b3352b", colorSuccess: "#17704e", colorWarning: "#8a5a10",
     borderRadius: "12px", fontFamily: "inherit",
   },
   elements: { profileSection__danger: { display: "none" } },

@@ -74,7 +74,7 @@ function urlsFor(task: string): string[] {
 export function rulePlan(text: string, contextTask?: string): PlanResult {
   const raw = cleanText(text, 500);
   const t = raw.toLowerCase();
-  if (!t) return { ok: false, clarification: "Send something like: Start my history essay for 25 minutes." };
+  if (!t) return { ok: false, clarification: "Send something like: Start the launch post for 25 minutes." };
   if (/^(stop|end|quit|cancel)\b|\bstop (focus|session|timer)\b/.test(t)) return { ok: true, command: { type: "stop_focus", payload: {} } };
   const mins = /(\d{1,3})\s*(?:min(?:ute)?s?|m)\b/.exec(t);
   const hours = /(\d)\s*(?:h|hr|hrs|hour|hours)\b/.exec(t);
@@ -84,7 +84,7 @@ export function rulePlan(text: string, contextTask?: string): PlanResult {
   }
   if (duration !== undefined && (duration < 1 || duration > 90)) return { ok: false, clarification: "Focus blocks can be 1 to 90 minutes. How long do you want?" };
   if (!/\b(start|begin|help|work|focus|lock|study|revise|write|let'?s|time)\b/.test(t)) {
-    return { ok: false, clarification: "I can start, pause for a break, or stop. Try: Start my history essay for 25 minutes." };
+    return { ok: false, clarification: "I can start, pause for a break, or stop. Try: Start the launch post for 25 minutes." };
   }
   let task = raw
     .replace(/(\d{1,3})\s*(min(?:ute)?s?|m|h|hr|hrs|hour|hours)\b/gi, "")

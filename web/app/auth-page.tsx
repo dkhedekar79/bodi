@@ -7,7 +7,6 @@ import { normalizeChallengeCode } from "../lib/challenges";
 import { ACCOUNTS, withChallenge } from "./accounts";
 import { useSignedIn } from "./auth-links";
 import { Brand } from "./brand";
-import Scenery from "./scenery";
 import "./app.css";
 import "./auth.css";
 
@@ -15,7 +14,6 @@ import "./auth.css";
 export function AuthFrame({ children }: { children: ReactNode }) {
   return (
     <div className="onb auth">
-      <Scenery />
       <div className="onb-top">
         <Link className="app-brand" href="/" aria-label="Bodi home"><Brand /></Link>
       </div>

@@ -1,6 +1,4 @@
 "use client";
-import Scenery from "../scenery";
-import { Launch, useLaunch } from "./launch";
 import { Brand } from "../brand";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -12,7 +10,7 @@ import { MIN_EXTENSION_VERSION, isExtensionOutdated } from "../../lib/extension-
 import { normalizeChallengeCode } from "../../lib/challenges";
 import { PersonalityForm } from "../account/personality";
 import "../app.css";
-import "./launch.css";
+import "./onboarding.css";
 
 type Step = "welcome" | "personality" | "chrome" | "done";
 const ORDER: Step[] = ["welcome", "personality", "chrome", "done"];
@@ -20,7 +18,7 @@ const STEPS: { id: Step; title: string; sub: string }[] = [
   { id: "welcome", title: "Welcome", sub: "What we'll set up" },
   { id: "personality", title: "Voice", sub: "How Bodi talks to you" },
   { id: "chrome", title: "Chrome", sub: "Bodi's hands on your laptop" },
-  { id: "done", title: "Launch", sub: "Lock in" },
+  { id: "done", title: "Ready", sub: "Start working" },
 ];
 const EXTENSION_ZIP = "https://github.com/dkhedekar79/bodi/archive/refs/heads/main.zip";
 const SKIPPED = "bodi.onboarding.skipped";
@@ -32,9 +30,8 @@ export default function Onboarding() {
   const challengeCode = normalizeChallengeCode(params.get("challenge"));
   const destination = challengeCode ? `/challenges?invite=${challengeCode}` : direct ? "/account#devices" : "/dashboard";
   const destinationLabel = challengeCode ? "Back to group invite" : direct ? "Back to settings" : "Back to dashboard";
-  const flight = useLaunch();
   const [saving, setSaving] = useState(false);
-  const busy = saving || flight.launching;
+  const busy = saving;
   const [failed, setFailed] = useState(false);
   const conns = live?.connections ?? null;
   const [chosen, setStep] = useState<Step | null>(null);
@@ -87,20 +84,15 @@ export default function Onboarding() {
     router.prefetch(challengeCode ? destination : "/dashboard");
     setSaving(true);
     try {
-      await Promise.all([
-        api("/api/me", { method: "PATCH", body: { onboarded: true } }),
-        flight.play(),
-      ]);
+      await api("/api/me", { method: "PATCH", body: { onboarded: true } });
       await reload();
       sessionStorage.removeItem(SKIPPED);
       router.push(challengeCode ? destination : "/dashboard");
-    } catch { flight.skip(); setSaving(false); setFailed(true); }
+    } catch { setSaving(false); setFailed(true); }
   };
 
   return (
-    <div className="onb" data-step={step} data-launching={flight.launching} data-saving={saving}>
-      <Scenery />
-      <Launch {...flight} />
+    <div className="onb" data-step={step} data-saving={saving}>
       <div className="onb-top" inert={busy}>
         <Link className="app-brand" href="/" aria-label="Bodi home"><Brand /></Link>
         {missing ? <Link className="skip" href="/">Back to home</Link>
@@ -126,15 +118,11 @@ export default function Onboarding() {
             {step === "welcome" && <Welcome name={me.firstName} onNext={() => next("welcome")} />}
             {step === "personality" && <PersonalityStep saved={me.personality ?? ""} onSaved={reload} onNext={() => next("personality")} onSkip={() => { skip("personality"); next("personality"); }} />}
             {step === "chrome" && <ChromeStep conns={conns} done={chromeDone} onNext={() => next("chrome")} onSkip={skipChrome} />}
-            {step === "done" && <Done conns={conns} finishLabel={me.onboarded ? destinationLabel : challengeCode ? "Return to group invite" : "Launch Bodi"} onFinish={finish} onFix={setStep} />}
+            {step === "done" && <Done conns={conns} finishLabel={me.onboarded ? destinationLabel : challengeCode ? "Return to group invite" : "Open Bodi"} onFinish={finish} onFix={setStep} />}
           </div>
         )}
       </main>
-      {saving && !flight.launching && <div className="launching" role="status">Opening your workspace…</div>}
-      {step && !busy && <button type="button" className="preview-launch" onClick={() => void flight.play(true)}>
-        <svg width="11" height="12" viewBox="0 0 11 12" fill="currentColor" aria-hidden="true"><path d="M1 1.6Q1 .5 2 1l8 4.3q1 .7 0 1.4L2 11q-1 .5-1-.6Z" /></svg>
-        Preview launch
-      </button>}
+      {saving && <div className="launching" role="status">Opening your workspace…</div>}
     </div>
   );
 }
@@ -161,9 +149,8 @@ function Welcome({ name, fresh = false, challenge = null, onNext }: { name: stri
     <>
       <div className="onb-hero">
         <div>
-          <p className="eyebrow">Setup · About 2 minutes</p>
-          <h1>{name ? `Welcome, ${name}.` : "Welcome aboard."}</h1>
-          <p className="lede">Pick Bodi’s voice, then connect Chrome. You can skip any step.</p>
+          <h1>{name ? `Welcome, ${name}.` : "Welcome to Bodi."}</h1>
+          <p className="lede">Setup takes about two minutes. Pick how Bodi talks to you, then connect Chrome so he can set up your work and keep you on it. You can skip any step.</p>
           {!ACCOUNTS && <p className="start-hint">No account needed. Your workspace is linked to this browser.</p>}
         </div>
       </div>
@@ -193,7 +180,7 @@ function Welcome({ name, fresh = false, challenge = null, onNext }: { name: stri
 function PersonalityStep({ saved, onSaved, onNext, onSkip }: { saved: string; onSaved: () => Promise<void>; onNext: () => void; onSkip: () => void }) {
   return (
     <>
-      <div><p className="eyebrow">Make Bodi yours</p><h1>Choose Bodi’s voice.</h1>
+      <div><h1>Choose Bodi’s voice.</h1>
         <p className="lede" style={{ marginTop: 10 }}>Pick a style for chat and texts, or write your own.</p></div>
       <PersonalityForm saved={saved} continueLabel="Continue" onSaved={async () => { await onSaved(); onNext(); }}
         extra={<button type="button" className="later" onClick={onSkip}>Skip for now</button>} />
@@ -226,15 +213,15 @@ function ChromeStep({ conns, done, onNext, onSkip }: { conns: Conns | null; done
   };
   if (done) return (
     <>
-      <p className="eyebrow">Browser</p><h1>Chrome is connected.</h1>
+      <h1>Chrome is connected.</h1>
       <div className="onb-status" data-tone="good"><span className="tick">✓</span>Bodi is running in this browser and checking in.</div>
       <div className="onb-actions"><button type="button" className="btn-main" onClick={onNext}>Continue</button></div>
     </>
   );
   return (
     <>
-      <div><p className="eyebrow">Browser · Optional</p><h1>Bodi for Chrome</h1>
-        <p className="lede">The extension lets Bodi open tabs, block distractions and carry out what you ask. Without it, the timer still runs on this site.</p></div>
+      <div><h1>Bodi for Chrome</h1>
+        <p className="lede">Optional, but it’s where Bodi does the work: he opens what you need, does the first steps, and pulls you back when you drift. Without it you still get the timer on this site.</p></div>
       <div className="onb-actions chrome-choice">
         {!version && <button type="button" className="btn-quiet" aria-expanded={install} aria-controls="chrome-install"
           onClick={() => setInstall(!install)}>{install ? "Hide instructions" : "Set up Chrome"}</button>}
@@ -291,7 +278,7 @@ function Done({ conns, onFinish, onFix, finishLabel }: { finishLabel: string; co
   return (
     <>
       <div className="onb-hero">
-        <div><p className="eyebrow">All set</p><h1>Ready for launch.</h1>
+        <div><h1>You’re ready to start.</h1>
           <p className="lede" style={{ marginTop: 10 }}>Check your connection below. You can always start with just the timer.</p></div>
 
       </div>

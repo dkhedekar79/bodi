@@ -1,5 +1,5 @@
 .auth-main { display:grid; justify-items:center; align-content:center; gap:26px; min-height:calc(100svh - var(--head)); padding:24px 20px 10vh; text-align:center; }
-.auth-main h1 { font-size:clamp(34px,4vw,58px); }
+.auth-main h1 {  }
 /* Clerk's own heading: it changes with each step, so it is the only one on the page. */
 .auth-main .cl-headerTitle { font-size:28px; letter-spacing:-.03em; }
 .auth-main .lede { max-width:46ch; }
@@ -7,7 +7,7 @@
 .auth-main .optional { font-weight:500; color:var(--mut); }
 .profile { max-width:980px; margin:auto; }
 .profile-head { display:flex; align-items:center; gap:clamp(20px,3vw,40px); flex-wrap:wrap; }
-.profile-photo { display:grid; place-items:center; width:112px; aspect-ratio:1; border:1px solid #bfc5ff77; background:#252642df; border-radius:50%; font-size:34px; overflow:hidden; }
+.profile-photo { display:grid; place-items:center; width:112px; aspect-ratio:1; border:1px solid var(--line2); background:var(--card); border-radius:50%; font-size:34px; overflow:hidden; }
 .profile-photo img { width:100%; height:100%; object-fit:cover; }
 .profile-photo-edit { display:flex; flex-direction:column; align-items:center; gap:8px; max-width:200px; }
 .profile-photo-edit .link { font-size:14px; }

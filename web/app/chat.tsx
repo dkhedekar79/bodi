@@ -55,7 +55,7 @@ export default function Chat({ live, draft = "" }: { live: Live; draft?: string 
   };
   const suggestions = draft ? suggest(draft, []).actions : task
     ? ["Open my notes for this", "Find a short video that explains this", "Close my distracting tabs", "Quiz me with one question"]
-    : ["Open my notes", "Find a study playlist on YouTube", "What should I work on first?"];
+    : ["Open my notes", "Compare three tools for me", "What should I work on first?"];
   return (
     <section className="panel chat" aria-label="Chat with Bodi">
       <div className="chat-head">
@@ -63,12 +63,12 @@ export default function Chat({ live, draft = "" }: { live: Live; draft?: string 
         <div><strong>Bodi</strong><span>{online ? "Can open sites and find things for you" : "Offline: connect Chrome to chat"}</span></div>
       </div>
       <div className="chat-log" ref={logRef} aria-live="polite">
-        {!shown.length && <p className="msg bodi">{online ? draft ? `I can help with “${draft}”. Want me to find something first, or start your orbit with the timer you picked?` : "What do you need? Try “Open my biology notes” or “Find a video on enzymes”." : "Connect the extension to ask me questions, open your work and set up your tabs."}</p>}
+        {!shown.length && <p className="msg bodi">{online ? draft ? `I can help with “${draft}”. Want me to find something first, or start the timer you picked?` : "What do you need? Try “Open my biology notes” or “Find a video on enzymes”." : "Connect the extension to ask me questions, open your work and set up your tabs."}</p>}
         {shown.map((m) => <p key={m.id} className={`msg ${m.from}`}>{m.from === "bodi" ? <MessageText text={m.text} /> : m.text}</p>)}
         {(waiting || sending) && <span className="typing" aria-label="Bodi is working"><i /><i /><i /></span>}
       </div>
       {online && (!shown.length || draft) && <div className="chat-suggest">
-        {draft && <button type="submit" form="start-orbit">See what Bodi can do for you</button>}
+        {draft && <button type="submit" form="start-focus">See what Bodi can do for you</button>}
         {!shown.length && suggestions.map((s) => <button key={s} type="button" onClick={() => void send(s)}>{s}</button>)}
       </div>}
       {!online && <p className="chat-off"><Link className="link" href="/onboarding?step=chrome">Connect Chrome</Link></p>}

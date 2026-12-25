@@ -1,6 +1,5 @@
 "use client";
 import { Icon } from "./instrument-icon";
-import Scenery from "./scenery";
 import { Brand } from "./brand";
 import Image from "next/image";
 import Link from "next/link";
@@ -33,7 +32,6 @@ export function AppShell({ me, active, children, wide }: { me: Me | null; active
   const face = initials || <Image className="app-avatar-blank" src="/bodi/mood/mood-watch-256.webp" width={40} height={40} alt="" />;
   return (
     <div className="app" data-view={active}>
-      <Scenery view={active} />
       <header className="app-bar">
         <div className={`app-width app-bar-inner${wide ? " is-wide" : ""}`}>
           <Link className="app-brand" href="/dashboard" aria-label="Bodi dashboard">

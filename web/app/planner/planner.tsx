@@ -52,7 +52,7 @@ export default function Planner() {
     <AppShell active="planner" me={me}>
       {!me || !live ? <Spinner /> : <div className="station">
         <header className="plan-heading">
-        <h1>Flight plan</h1>
+        <h1>Planner</h1>
         <p className="lede">Your calendar and your tasks in one place, saved in this browser.</p>
         </header>
         <form className="plan-add" onSubmit={e => {
@@ -84,7 +84,7 @@ export default function Planner() {
         </section>
         <section className="route-list">
         <div className="panel-head"><h2>Tasks</h2><span>{minutesLabel(open.reduce((n,p) => n+p.minutes,0))} planned</span></div>
-        {open.length ? <ul>{open.map(row)}</ul> : <p className="start-hint">{closed.length ? "All caught up." : "Try a small first step, like “Outline the essay”."}</p>}
+        {open.length ? <ul>{open.map(row)}</ul> : <p className="start-hint">{closed.length ? "All caught up." : "Try a small first step, like “Outline the launch post”."}</p>}
         {!!closed.length && <details><summary>Completed ({closed.length})</summary><ul>{closed.map(row)}</ul></details>}
         </section>
       </div>}

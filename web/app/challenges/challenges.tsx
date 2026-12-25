@@ -103,7 +103,7 @@ export default function Challenges() {
     <AppShell me={data?.user ?? null} active="challenges">
       <div className="challenges">
         <header className="challenges-header">
-          <h1>Group Challenges</h1>
+          <h1>Groups</h1>
           {group && invite === null && (
             <button type="button" className="btn-quiet" aria-expanded={showForms} aria-controls="challenge-forms"
               onClick={() => { setManage(!manage); setNotice(""); }}>
@@ -136,7 +136,7 @@ export default function Challenges() {
                 <h2>Create a group</h2>
                 <div className="field">
                   <label htmlFor="challenge-name">Group name</label>
-                  <input id="challenge-name" name="name" placeholder="e.g. Study Crew" maxLength={60} required />
+                  <input id="challenge-name" name="name" placeholder="e.g. Launch week" maxLength={60} required />
                 </div>
                 <button className="btn-main" disabled={pending !== null}>{pending === "create" ? "Creating…" : "Create group"}</button>
               </form>}

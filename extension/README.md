@@ -15,10 +15,8 @@ After you change code, click the refresh arrow on Bodi's card in `chrome://exten
 
 - **Lock in.** Popup: task name, work tab (this tab by default), 25, 45 or 90 minutes. The badge shows minutes left. Hover the toolbar icon for today's numbers.
 - **Drift.** Open a blocked site during a block and Bodi's bubble shows up bottom-right with a random line. **Ok ok, back** closes the tab and focuses your work tab. **2 more min** snoozes once per block.
-- **Intervention ladder** (Settings):
-  - **Nudge**: bubble only. Stay on the page and he asks again after 45 seconds, then 2 minutes, then every 5, at most 20 times a block.
-  - **Redirect** (default): bubble, then Bodi closes the tab and takes you back after 5 seconds.
-  - **Lock**: full-page block until the block ends. **Let me in** has a 60-second cooldown.
+- **He gets firmer by himself.** Nothing to set up: the first time you drift he nudges, the second time (or if you stay 45 seconds) he takes you back to your work, and from the third he locks what pulled you away until the block ends. A locked page has **Let me in** with a 60-second wait. **It's for the task** clears that drift and he remembers the page for the block.
+- **How far may he go?** (Rules) Stop at a nudge, stop at taking you back, or go all the way to a lock (the default). Free stops at the nudge.
 - **Check-ins.** 25 minutes on blocked sites outside a block: "You've been off task for 25 minutes. Quick 20-minute block?"
 - **Breaks.** Halfway: "Halfway. Take 5, I'll call you back." (Take 5 stops the block's clock and the drift checks for 5 minutes, then carries on by itself.) At the end: "Block done. Proud of you."
 - **Streak.** Days in a row with at least one finished block. An empty today doesn't zero it until tomorrow ends.
@@ -64,13 +62,13 @@ A small Bodi sits on every page (turn him off in Settings). **Drag him anywhere*
 One app, in one light look (white and pale ice, ink text, Young Serif headings, blue only for buttons and links). Open it from the popup's arrow, Bodi's card, or Chrome's "Extension options".
 
 - **Onboarding** opens on install: meet Bodi, what you work on (saved as a Memory note), your traps (one-tap lists), how hard he pushes, check-ins, pin him, then your first block. Answers save as you go; Skip any time; rerun from Settings.
-- **Home**: Bodi's line for right now over the night sky, the Lock-in composer (25/45/90 or a custom length; it suggests the length you finish most), today's list with Lock in and Set me up on each item, live tiles, what's next (your next scheduled block, your last recap), where today went.
+- **Home**: Bodi's line for right now, the Lock-in composer (25/45/90 or a custom length; it suggests the length you finish most), today's list with Lock in and Set me up on each item, live tiles, what's next (your next scheduled block, your last recap), where today went.
 - **Focus**: the running block full screen. Timer ring, pause, end, drifts and time off task this block, and everything Bodi closed with undo. Starting a block anywhere jumps here.
 - **Recap**: when a block ends. Focused time, drifts, tabs closed, streak, a line from Bodi, then another block or a 5 minute break. The block-done bubble has a See recap button.
 - **Set up**: Anything (the planner), Essay (the MLA/APA recipe) and Recipes (what Bodi learned about how you like each kind of job, editable).
 - **Insights**: the weekly three-liner (one win, one pattern, one change), today to the second, 7 and 30 days, the hours chart, day by day, sites, kinds of site, time per task, a 4:5 streak card to download and post, export CSV/JSON, delete.
 - **Memory**: Bodi's notes on you, each with how he knows it ("from 14 blocks"): best hour, drift hour, biggest trap (with Block it), how often you finish and which length sticks, your skip day. Hide any of them. Plus notes you write yourself, which chat gets as context (2,000 characters max). The learned notes never leave the browser.
-- **Rules**: the drift ladder, one-tap lists, check-in timing, your own lists, and **scheduled blocks** (days, time, length, task) that start by themselves once a day.
+- **Rules**: how far he may go, one-tap lists, check-in timing, your own lists, and **scheduled blocks** (days, time, length, task) that start by themselves once a day.
 - **Settings**: Bodi on screen and check-in frequency, smart help with a usage meter, Google, privacy, start over.
 
 Everything new here (recaps, notes, the three-liner, schedules) is plain math on data Bodi already keeps (`lib/insights.js`, unit tested). No extra AI calls.

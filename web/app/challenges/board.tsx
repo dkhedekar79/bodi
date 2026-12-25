@@ -7,7 +7,7 @@ import {
   type ChallengePeriod, type MemberStats, type ScoreComponent, type ScoreKey,
 } from "@/lib/challenge-score";
 
-// Categorical slots (validated for CVD on the board's dark surface); identity also carried by labels.
+// One colour per score part; every part is also named in the breakdown, so colour is never the only cue.
 const SERIES: Record<ScoreKey, string> = {
   quality: "#338ced", volume: "#e76624", followThrough: "#00a888", control: "#d28e05", consistency: "#e24d8b",
 };

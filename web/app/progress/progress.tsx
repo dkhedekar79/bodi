@@ -31,7 +31,6 @@ export default function Progress() {
   return (
     <AppShell me={me} active="progress">
       <div className="logbook">
-        <p className="eyebrow">Flight log</p>
         <h1>Your progress</h1>
         {(offline || failed) && <p role="status">Couldn’t refresh your history. Retrying…</p>}
         <StatTiles stats={history?.stats} />
@@ -85,12 +84,12 @@ function WeekChart({ days }: { days: Stats["days"] }) {
         <svg viewBox={`0 0 ${days.length} ${top}`} preserveAspectRatio="none" aria-hidden="true">
           <defs>
             <linearGradient id="week-fill" x2="0" y2="1">
-              <stop stopColor="#9891ff" stopOpacity={.32} />
-              <stop offset="1" stopColor="#9086ff" stopOpacity={.02} />
+              <stop stopColor="#0e1b2e" stopOpacity={.12} />
+              <stop offset="1" stopColor="#0e1b2e" stopOpacity={.02} />
             </linearGradient>
           </defs>
           <polygon points={`.5,${top} ${points} ${days.length - .5},${top}`} fill="url(#week-fill)" />
-          <polyline points={points} stroke="#bbb6ff" strokeWidth={1.6} vectorEffect="non-scaling-stroke" fill="none" />
+          <polyline points={points} stroke="var(--ink)" strokeWidth={1.6} vectorEffect="non-scaling-stroke" fill="none" />
         </svg>
         {days.map((d, i) => (
           <div key={d.date} className="chart-col" tabIndex={0} role="group" aria-label={`${d.label}, ${minutesLabel(d.minutes)}`} onMouseEnter={() => setTip(i)} onMouseLeave={() => setTip(null)} onFocus={() => setTip(i)} onBlur={() => setTip(null)}>
@@ -169,8 +168,8 @@ function BlockRow({ b }: { b: FocusBlock }) {
   return (
     <li className="block">
       <div className="block-ring" aria-hidden="true">
-        <svg width="44" height="44" viewBox="0 0 44 44"><circle cx="22" cy="22" r="18" fill="none" stroke="#ffffff22" strokeWidth="4" />
-          <circle cx="22" cy="22" r="18" fill="none" stroke="#a6daff" strokeWidth="4" strokeLinecap="round" strokeDasharray={C} strokeDashoffset={C * (1 - pct)} /></svg>
+        <svg width="44" height="44" viewBox="0 0 44 44"><circle cx="22" cy="22" r="18" fill="none" stroke="var(--line)" strokeWidth="4" />
+          <circle cx="22" cy="22" r="18" fill="none" stroke="var(--ink)" strokeWidth="4" strokeLinecap="round" strokeDasharray={C} strokeDashoffset={C * (1 - pct)} /></svg>
         <span>{Math.round(pct * 100)}</span>
       </div>
       <div style={{ minWidth: 0 }}>
