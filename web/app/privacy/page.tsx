@@ -15,7 +15,7 @@ export default function Privacy() {
         </PolicyHeading>
         <div className="policy-body">
           <S title="The short version">
-            <p>Bodi keeps what it needs to run your focus sessions and show you your history. Live focus detection runs on your computer. Bodi reads a web page only when a focus check or a request you made needs it. We don&apos;t sell data, show ads or use analytics trackers. You log in with an account, so your history follows you between browsers. Planner tasks are saved with your account until you remove them or delete your data. Your calendar stays on your computer. You can delete everything at any time from <Link className="link" href="/account">Settings</Link>.</p>
+            <p>Bodi keeps what it needs to run your focus sessions and show you your history. Live focus detection runs on your computer. Bodi reads a web page only when a focus check or a request you made needs it. We don&apos;t sell data or show ads. We count page visits without cookies. You log in with an account, so your history follows you between browsers. Planner tasks are saved with your account until you remove them or delete your data. Your calendar stays on your computer. You can delete everything at any time from <Link className="link" href="/account">Settings</Link>.</p>
           </S>
           <S title="Your account">
             <p>Accounts are run by Clerk. When you sign up, Clerk stores your email address, your password (as a hash) or the Google or other account you log in with, your profile photo if you add one, and details of your log-ins such as device and IP address. Bodi&apos;s own database stores only the ID Clerk gives your account, not your email or password. Clerk sets the cookies it needs to keep you logged in.</p>
@@ -53,6 +53,7 @@ export default function Privacy() {
           </S>
           <S title="Who else processes data">
             <p>Bodi runs on Vercel (hosting), Supabase (database) and Clerk (accounts and log-in). Requests to the agent go to the AI provider configured at the time: ElevenLabs, Groq or Nebius Token Factory. They process data only to provide the service to us.</p>
+            <p>Vercel Web Analytics counts visits to this site: the page, the site you came from, your country, and the kind of browser and device. It uses no cookies. Bodi removes everything after the page&apos;s address first, so task names and invite codes aren&apos;t included. The extension isn&apos;t counted.</p>
           </S>
           <S title="Stored in your browser">
             <p>The extension keeps its pairing token, settings and recent nudges in <code>chrome.storage.local</code>; disconnecting removes the token. It also keeps a copy of today&apos;s planned tasks so it can start them on time. The website keeps your workspace cookie, your working hours and your lock-in chat.</p>
@@ -62,7 +63,7 @@ export default function Privacy() {
             <p>You can see your history on the dashboard, change or remove your name, disconnect Chrome, and delete your data at any time. Deleting permanently removes your account, workspace, sessions, events and device connections straight away. Questions or requests: open an issue on the project&apos;s GitHub page.</p>
           </S>
           <S title="Not collected">
-            <p>Bodi does not receive microphone recordings, browsing history beyond what is described above, keystrokes, contacts, passwords or payment details. No ads, no selling of data, no analytics trackers.</p>
+            <p>Bodi does not receive microphone recordings, browsing history beyond what is described above, keystrokes, contacts, passwords or payment details. No ads, no selling of data, no tracking across other sites.</p>
           </S>
           <p className="text-sm text-mut">See also the <Link className="link" href="/terms">Terms of Service</Link>.</p>
         </div>
