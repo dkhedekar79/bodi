@@ -30,7 +30,7 @@
 <link rel="preload" href="bodi/manifest.json" as="fetch" crossorigin>
 <link rel="preload" href="fonts/MonaSans-SemiBold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/MonaSans-Regular.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="modulepreload" href="film/film.js?v=6f40e5ce">
+<link rel="modulepreload" href="film/film.js?v=fd198d56">
 <!-- Cloudflare Web Analytics goes here once CF_ANALYTICS_TOKEN is set in src/build.py (see docs/analytics.md) -->
 <style>/* Home page: a scroll-driven 3D film (film/) with the words on top. White, ice blue, one accent. Flat colour only. */
 @font-face{font-family:Mona;src:url(fonts/MonaSans-Regular.woff2) format('woff2');font-weight:400;font-display:swap}
@@ -212,7 +212,7 @@ html:not(.film) .run{position:relative}
 </style>
 </head>
 <body>
-<picture id="poster" aria-hidden="true"><source media="(max-aspect-ratio: 41/50)" srcset="film/poster-tall.webp?v=6f40e5ce"><img src="film/poster.webp?v=6f40e5ce" alt="" fetchpriority="high" decoding="async"></picture>
+<picture id="poster" aria-hidden="true"><source media="(max-aspect-ratio: 41/50)" srcset="film/poster-tall.webp?v=fd198d56"><img src="film/poster.webp?v=fd198d56" alt="" fetchpriority="high" decoding="async"></picture>
 <canvas id="film" aria-hidden="true"></canvas>
 
 <header class="nav" id="nav">
@@ -510,7 +510,7 @@ html:not(.film) .run{position:relative}
     ['wheel','touchstart','keydown','pointerdown'].forEach(e=>addEventListener(e,stop,{passive:true}));
     addEventListener('resize',measure);new ResizeObserver(measure).observe(document.body);
     requestAnimationFrame(frame);
-    import(new URL('film/film.js?v=6f40e5ce',document.baseURI).href).then(m=>m.start(cv,{onReady:()=>cv.classList.add('ready')})).then(e=>{eng=e;measure();}).catch(err=>{
+    import(new URL('film/film.js?v=fd198d56',document.baseURI).href).then(m=>m.start(cv,{onReady:()=>cv.classList.add('ready')})).then(e=>{eng=e;measure();}).catch(err=>{
       console.warn('[Bodi] no 3D here, showing the still version',err);root.classList.remove('film');plain();beats.forEach(b=>{b.el.inert=false;});});
   })();
 
