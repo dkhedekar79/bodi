@@ -56,7 +56,7 @@ let n = 0; const ok = (m) => console.log(`ok ${++n} ${m}`);
 await sw.evaluate(async (base) => {
   await chrome.storage.local.set({
     dev: { workerUrl: base, secret: 'test-secret' },
-    settings: { mode: 'redirect', redirectSeconds: 3, aiEnabled: true, blocklist: ['localhost/shorts'], allowlist: ['127.0.0.1'] },
+    settings: { limit: 'redirect', redirectSeconds: 3, aiEnabled: true, blocklist: ['localhost/shorts'], allowlist: ['127.0.0.1'] },
   });
 }, base);
 
@@ -86,6 +86,8 @@ assert.equal(classifyCalls.length, 0);
 ok('same page is never checked twice in a block');
 await lec2.close();
 
+await sleep(800);
+await sw.evaluate(async () => { const { block } = await chrome.storage.local.get('block'); block.drifts = 1; await chrome.storage.local.set({ block }); }); // the next drift is the second, so Bodi closes it
 // 3. A random video is flagged, bubble explains, redirect closes it
 const rndUrl = base + '/watch?v=2&t=I%20survived%2024%20hours%20in%20a%20mall';
 const rnd = await ctx.newPage();

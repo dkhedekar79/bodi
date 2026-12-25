@@ -32,7 +32,7 @@ const closeWelcome = async () => { let seen = 0; for (let i = 0; i < 20 && seen 
 await closeWelcome();
 const get = (k) => sw.evaluate((k) => chrome.storage.local.get(k).then((d) => d[k]), k);
 let n = 0; const ok = (m) => console.log(`ok ${++n} ${m}`);
-await sw.evaluate(async (port) => chrome.storage.local.set({ dev: { workerUrl: `http://127.0.0.1:${port}`, secret: 's', noWelcome: true }, settings: { mode: 'redirect', blocklist: [], aiEnabled: false } }), port);
+await sw.evaluate(async (port) => chrome.storage.local.set({ dev: { workerUrl: `http://127.0.0.1:${port}`, secret: 's', noWelcome: true }, settings: { limit: 'redirect', blocklist: [], aiEnabled: false } }), port);
 const ext = await ctx.newPage(); await ext.goto(`chrome-extension://${id}/popup/popup.html`);
 const send = (m) => ext.evaluate((m) => new Promise((r) => chrome.runtime.sendMessage(m, r)), m);
 await sw.evaluate(async () => { for (const t of await chrome.tabs.query({})) if (t.url.startsWith('chrome-extension://')) await chrome.tabs.update(t.id, { pinned: true }); });

@@ -34,7 +34,7 @@ assert.match((await get('memoryNotes'))[0].text, /student/);
 await ob.click('[data-p=Shopping]'); await ob.fill('#extra', 'chess.com'); await ob.click('#next');
 const bl = (await get('settings')).blocklist;
 assert.ok(bl.includes('amazon.com') && bl.includes('chess.com') && bl.includes('instagram.com') && bl.includes('netflix.com'));
-await ob.click('[data-mode=lock]'); await shot(ob, 'ob-02-mode'); await ob.click('#next'); assert.equal((await get('settings')).mode, 'lock');
+await ob.click('[data-limit=lock]'); await shot(ob, 'ob-02-mode'); await ob.click('#next'); assert.equal((await get('settings')).limit, 'lock');
 await ob.click('[data-nudge=gentle]'); await ob.click('#next'); assert.equal((await get('settings')).nudgeLevel, 'gentle');
 await ob.click('#next');
 ok('answers saved as you go: work note, traps, Lock mode, gentle check-ins');

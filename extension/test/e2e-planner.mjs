@@ -49,7 +49,7 @@ try {
   const set = (o) => sw.evaluate((o) => chrome.storage.local.set(o), o);
   const tick = () => sw.evaluate(() => chrome.alarms.create('tick', { when: Date.now() + 50, periodInMinutes: 0.5 }));
   const shot = async (p, name) => { if (shotsDir) await p.screenshot({ path: `${shotsDir}/${name}.png`, fullPage: !/nudge|focus-on/.test(name) }); };
-  await set({ webUrl: SITE, dev: { notionUrl: base, noWelcome: true }, settings: { mode: 'nudge', blocklist: ['blocked.test'], aiEnabled: false } });
+  await set({ webUrl: SITE, dev: { notionUrl: base, noWelcome: true }, settings: { limit: 'nudge', blocklist: ['blocked.test'], aiEnabled: false } });
 
   // 1. A workspace, paired
   const site = await ctx.newPage(); site.on('pageerror', (e) => errors.push('site: ' + e.message));

@@ -16,11 +16,11 @@ const PRESETS = {
   News: ['cnn.com', 'bbc.com', 'nytimes.com', 'foxnews.com', 'theguardian.com'],
   Games: ['store.steampowered.com', 'roblox.com', 'poki.com', 'crazygames.com', 'miniclip.com'],
 };
-const WORK = [['school', 'School or uni', 'Essays, problem sets, revision'], ['job', 'A job', 'Docs, email, meetings, deep work'], ['own', 'My own thing', 'Freelance, a side project, content'], ['mix', 'A bit of everything', 'Some of each, depending on the day']];
-const WORK_NOTE = { school: "I'm a student. Most of my work is essays, problem sets and revision.", job: 'I work a desk job: docs, email and deep work.', own: "I work for myself: freelance or my own project, so nobody sets my deadlines but me.", mix: 'My work is a mix of study, a job and my own projects.' };
+const WORK = [['own', 'My own company or product', 'Building, launching, selling'], ['job', 'A job', 'Docs, email, meetings, deep work'], ['school', 'School or uni', 'Essays, problem sets, revision'], ['mix', 'A bit of everything', 'Some of each, depending on the day']];
+const WORK_NOTE = { school: "I'm a student. Most of my work is essays, problem sets and revision.", job: 'I work a desk job: docs, email and deep work.', own: "I'm building my own company or product, so nobody sets my deadlines but me.", mix: 'My work is a mix of study, a job and my own projects.' };
 
 let step = 0;
-const A = { work: '', presets: ['Social', 'Video'], extra: '', mode: 'redirect', nudge: 'normal', companion: true, task: '', len: 25 };
+const A = { work: '', presets: ['Social', 'Video'], extra: '', limit: 'lock', nudge: 'normal', companion: true, task: '', len: 25 };
 let settings = { ...DEFAULT_SETTINGS };
 let mod = null; // one promise, so two early callers don't race the manifest load
 async function sprite(m, size) { try { if (!mod) mod = import(chrome.runtime.getURL('bodi/bodi.js')).then(async (x) => { await x.ready; return x; }); return (await mod).bodiHTML(m, { size }); } catch (e) { return ''; } }
@@ -30,7 +30,7 @@ async function save(patch) { settings = { ...settings, ...patch }; await store.s
 const STEPS = [
   { name: 'hello', moment: 'hello', render: () => `
       <h1>Hey. I'm Bodi.</h1>
-      <p class="lead">I sit in the corner of your screen, get your work ready before you start, and pull you back when you drift. Think older brother who happens to be good at this.</p>
+      <p class="lead">I sit in the corner of your screen, set up your work before you start, and keep you on it until it's done.</p>
       <div class="ob-body"><div class="ob-pin"><span class="n">${icon('clock', 15)}</span><span>Takes about a minute. Five quick questions, then your first block.</span></div></div>`, next: 'Let\'s go' },
   { name: 'work', moment: 'setup', render: () => `
       <span class="ob-step">Step 1 of 5</span><h1>What do you mostly work on?</h1><p class="lead">So I know what "on task" looks like for you.</p>
@@ -44,10 +44,10 @@ const STEPS = [
     bind: () => { document.querySelectorAll('[data-p]').forEach((b) => b.addEventListener('click', () => { const k = b.dataset.p; A.presets = A.presets.includes(k) ? A.presets.filter((x) => x !== k) : [...A.presets, k]; b.setAttribute('aria-pressed', String(A.presets.includes(k))); })); $('extra').addEventListener('input', () => (A.extra = $('extra').value)); },
     save: () => save({ blocklist: cleanList([...DEFAULT_SETTINGS.blocklist, ...A.presets.flatMap((k) => PRESETS[k]), ...A.extra.split(/[,\s]+/)]) }) },
   { name: 'mode', moment: 'redirect', render: () => `
-      <span class="ob-step">Step 3 of 5</span><h1>When you drift, how hard do I push?</h1><p class="lead">You can change this any time, even mid-week.</p>
-      <div class="ob-body ladder" role="radiogroup">${[['nudge', 'Nudge', 'A friendly line. You decide.', 'nudge'], ['redirect', 'Redirect', 'I close it and take you back.', 'redirect'], ['lock', 'Lock', 'Blocked until the block ends.', 'lock']].map(([k, b, s, m]) => `<button class="opt" role="radio" data-mode="${k}" aria-checked="${A.mode === k}"><span class="pic" data-pic="${m}"></span><b>${b}</b><span>${s}</span></button>`).join('')}</div>`,
-    bind: async () => { for (const el of document.querySelectorAll('[data-pic]')) el.innerHTML = await sprite(el.dataset.pic, 72); document.querySelectorAll('[data-mode]').forEach((b) => b.addEventListener('click', () => { A.mode = b.dataset.mode; document.querySelectorAll('[data-mode]').forEach((x) => x.setAttribute('aria-checked', String(x === b))); })); },
-    save: () => save({ mode: A.mode }) },
+      <span class="ob-step">Step 3 of 5</span><h1>When you drift, how far may I go?</h1><p class="lead">I start with a nudge and only get firmer if you keep drifting. It resets with every block.</p>
+      <div class="ob-body ladder" role="radiogroup">${[['nudge', 'Only nudge', 'I tell you. You decide.', 'nudge'], ['redirect', 'Up to closing it', 'Second drift: I close the tab and take you back.', 'redirect'], ['lock', 'Up to locking', 'Third drift: those sites lock until the block ends.', 'lock']].map(([k, b, s, m]) => `<button class="opt" role="radio" data-limit="${k}" aria-checked="${A.limit === k}"><span class="pic" data-pic="${m}"></span><b>${b}</b><span>${s}</span></button>`).join('')}</div>`,
+    bind: async () => { for (const el of document.querySelectorAll('[data-pic]')) el.innerHTML = await sprite(el.dataset.pic, 72); document.querySelectorAll('[data-limit]').forEach((b) => b.addEventListener('click', () => { A.limit = b.dataset.limit; document.querySelectorAll('[data-limit]').forEach((x) => x.setAttribute('aria-checked', String(x === b))); })); },
+    save: () => save({ limit: A.limit }) },
   { name: 'checkins', moment: 'speaking', render: () => `
       <span class="ob-step">Step 4 of 5</span><h1>How often should I check in?</h1><p class="lead">When nothing's running, I'll ask what you're up to now and then. I never interrupt real work.</p>
       <div class="ob-body ob-opts" role="radiogroup">${[['off', 'Never', 'Only when you ask'], ['gentle', 'Gently', 'About every 90 minutes'], ['normal', 'Normally', 'About every 45 minutes'], ['pushy', 'A lot', 'About every 20 minutes']].map(([k, b, s]) => `<button class="opt" role="radio" data-nudge="${k}" aria-checked="${A.nudge === k}"><b>${b}</b><span>${s}</span></button>`).join('')}</div>
@@ -59,12 +59,12 @@ const STEPS = [
       <div class="ob-body">
         <div class="ob-pin"><span class="n">1</span><span>Click the puzzle piece in Chrome's toolbar and pin <b>Bodi</b>. The badge shows minutes left in a block.</span></div>
         <div class="ob-pin"><span class="n">2</span><span>Talk to me from any page with ${key ? `<kbd>${esc(key)}</kbd>` : 'the shortcut you set at chrome://extensions/shortcuts'}. Ask me to set something up, or just say you're stuck.</span></div>
-        <div class="ob-pin"><span class="n" style="background:rgba(255,255,255,.06);color:var(--ink2)">${icon('google', 15)}</span><span>Optional: <button class="btn sm" id="g">Connect Google</button> so I can make and format your docs. I only see files I create.</span></div>
+        <div class="ob-pin"><span class="n" style="background:var(--well);color:var(--ink2)">${icon('google', 15)}</span><span>Optional: <button class="btn sm" id="g">Connect Google</button> so I can make and format your docs. I only see files I create.</span></div>
       </div>`,
     bind: () => $('g').addEventListener('click', async () => { try { const g = await import('../lib/google.js'); await g.getToken(true); $('g').textContent = 'Connected'; $('g').disabled = true; track('google_connected'); } catch (e) { $('g').textContent = "Couldn't connect. Try later in Settings."; } }) },
   { name: 'first', moment: 'block-running', render: () => `
       <h1>Let's do one now.</h1><p class="lead">What's one thing you've been putting off? Give it 25 minutes. I'll be right here.</p>
-      <div class="ob-body"><input class="field" id="task" style="height:54px;font-size:17px" maxlength="60" placeholder="e.g. the first paragraph of the econ essay" value="${esc(A.task)}">
+      <div class="ob-body"><input class="field" id="task" style="height:54px;font-size:17px" maxlength="60" placeholder="e.g. the first draft of the launch post" value="${esc(A.task)}">
       <div class="seg" role="radiogroup" style="justify-self:start">${[25, 45, 90].map((n) => `<button role="radio" data-len="${n}" aria-checked="${A.len === n}">${n} min</button>`).join('')}</div></div>`,
     bind: () => { $('task').focus(); $('task').addEventListener('input', () => (A.task = $('task').value)); $('task').addEventListener('keydown', (e) => { if (e.key === 'Enter') finish(true); }); document.querySelectorAll('[data-len]').forEach((b) => b.addEventListener('click', () => { A.len = +b.dataset.len; document.querySelectorAll('[data-len]').forEach((x) => x.setAttribute('aria-checked', String(x === b))); })); },
     next: 'Lock in', last: true },

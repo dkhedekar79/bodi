@@ -26,7 +26,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 { let seen = 0; for (let i = 0; i < 20 && seen < 2; i++) { for (const w of ctx.pages().filter((p) => /welcome\.html|onboard\.html/.test(p.url()))) { await w.close(); seen++; } await sleep(250); } }
 const get = (k) => sw.evaluate((k) => chrome.storage.local.get(k).then((d) => d[k]), k);
 let n = 0; const ok = (m) => console.log(`ok ${++n} ${m}`);
-await sw.evaluate(async (port) => chrome.storage.local.set({ dev: { workerUrl: `http://127.0.0.1:${port}`, secret: 's', noWelcome: true }, settings: { mode: 'nudge', blocklist: [], aiEnabled: false } }), port);
+await sw.evaluate(async (port) => chrome.storage.local.set({ dev: { workerUrl: `http://127.0.0.1:${port}`, secret: 's', noWelcome: true }, settings: { limit: 'nudge', blocklist: [], aiEnabled: false } }), port);
 const ext = await ctx.newPage(); await ext.goto(`chrome-extension://${id}/popup/popup.html`);
 const send = (m) => ext.evaluate((m) => new Promise((r) => chrome.runtime.sendMessage(m, r)), m);
 

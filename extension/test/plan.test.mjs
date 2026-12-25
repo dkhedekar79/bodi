@@ -9,10 +9,10 @@ test('pro plans unlock, free does not, unknown defaults to Pro', () => {
 });
 
 test('free nudges only and has no scheduled blocks, without losing the saved choice', () => {
-  const s = { mode: 'lock', schedules: [{ id: 'a' }], blocklist: ['x.com'] };
-  assert.deepEqual(effectiveSettings(s, { plan: 'free' }), { mode: 'nudge', schedules: [], blocklist: ['x.com'] });
+  const s = { limit: 'lock', schedules: [{ id: 'a' }], blocklist: ['x.com'] };
+  assert.deepEqual(effectiveSettings(s, { plan: 'free' }), { limit: 'nudge', schedules: [], blocklist: ['x.com'] });
   assert.equal(effectiveSettings(s, { plan: 'pro' }), s);
-  assert.equal(s.mode, 'lock');
+  assert.equal(s.limit, 'lock');
 });
 
 test('trial days and labels', () => {

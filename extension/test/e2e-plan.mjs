@@ -28,7 +28,7 @@ let n = 0; const ok = (m) => console.log(`ok ${++n} ${m}`);
 const shot = async (p, name) => { await sleep(400); if (shotsDir) await p.screenshot({ path: `${shotsDir}/${name}.png`, fullPage: true }); };
 await sw.evaluate(async (port) => chrome.storage.local.set({
   dev: { workerUrl: `http://127.0.0.1:${port}`, secret: 's', noWelcome: true, noOnboard: true }, onboarded: true,
-  settings: { mode: 'lock', schedules: [{ id: 'a', on: true, days: [1, 2, 3, 4, 5], time: '09:30', length: 45, task: 'Thesis' }] },
+  settings: { limit: 'lock', schedules: [{ id: 'a', on: true, days: [1, 2, 3, 4, 5], time: '09:30', length: 45, task: 'Thesis' }] },
 }), port);
 for (const p of ctx.pages().filter((p) => /welcome\.html|onboard\.html/.test(p.url()))) await p.close();
 
@@ -46,7 +46,7 @@ assert.equal(await app.locator('.pro-lock').count(), 1);
 await shot(app, 'plan-02-rules-free');
 await app.click('[data-tab=schedule]'); await sleep(400);
 assert.match(await app.textContent('#r-body'), /1 scheduled block saved/);
-assert.equal((await sw.evaluate(() => chrome.storage.local.get('settings'))).settings.mode, 'lock', 'saved choice is kept');
+assert.equal((await sw.evaluate(() => chrome.storage.local.get('settings'))).settings.limit, 'lock', 'saved choice is kept');
 ok('Rules: Redirect and Lock are Pro, scheduled blocks are paused, the saved choice is kept');
 
 // the background acts on Nudge too

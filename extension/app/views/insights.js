@@ -8,7 +8,7 @@ import { fmtHMS } from '../../lib/focus.js';
 import { track } from '../../lib/track.js';
 
 let range = 7;
-const CAT = { video: '#F0A59A', social: '#E59BC2', news: '#F4D58D', shopping: '#C9A4F0', games: '#F2B98B', music: '#8FE0B9', ai: '#8BE3F0', search: '#9BB4D6', mail: '#7FB6F0', dev: '#B7C3D6', learning: '#A6E3A1', work: '#8BE3F0', finance: '#D9C49B', other: '#6F7687' };
+const CAT = { video: '#F2A33A', social: '#D98A1F', games: '#C7781A', shopping: '#EBC27F', news: '#C8B08A', music: '#A9B8CB', ai: '#3E5A80', search: '#7F96B3', mail: '#5E7898', dev: '#1D3354', learning: '#476A94', work: '#0E1B2E', finance: '#94A3B5', other: '#D3DEEA' };
 const recat = (h, c) => (c && c !== 'other' ? c : S.siteCats[h] || siteCategory('https://' + h));
 
 function totals(days) {
@@ -31,7 +31,7 @@ export async function render(root) {
   if (!pro() && range > 7) range = 7; // 30 days is Pro
   const w = weekly({ activity: S.activity, stats: S.stats, recaps: S.recaps });
   root.innerHTML = `
-  <header class="vh"><div><span class="eyebrow">Insights</span><h1>Where your time really goes.</h1><p>Counted to the second, kept on this device. Bodi reads these so you don't have to; they're here if you want them.</p></div>
+  <header class="vh"><div><h1>Where your time really goes.</h1><p>Counted to the second, kept on this device. Bodi reads these so you don't have to; they're here if you want them.</p></div>
     <div class="seg" role="tablist" id="i-range">${[[1, 'Today'], [7, '7 days'], [30, '30 days']].map(([n, l]) => `<button role="tab" data-r="${n}" aria-selected="${range === n}">${l}${n === 30 && !pro() ? PRO_CHIP : ''}</button>`).join('')}</div></header>
   <div class="grid g-main" style="margin-bottom:16px">
     <div class="stack">
@@ -79,7 +79,7 @@ function paint() {
     $('i-trend').innerHTML = per.map((x) => `<div class="d" title="${x.d} · ${short(x.ms)} · ${short(x.locked)} locked in"><div class="stack-b" style="height:${Math.round((x.ms / mx) * 100)}%"><i class="lk" style="height:${x.ms ? (x.locked / x.ms) * 100 : 0}%"></i><i class="of" style="height:${x.ms ? (x.off / x.ms) * 100 : 0}%"></i><i style="flex:1"></i></div></div>`).join('');
   }
   const rows = Object.entries(t.sites).sort((a, b) => b[1].ms - a[1].ms).slice(0, 15);
-  $('i-sites').innerHTML = `<tr><th>Site</th><th>Kind</th><th>Time</th><th>Working</th></tr>` + (rows.map(([h, v]) => `<tr><td title="${esc(h)}">${esc(h)}</td><td><span class="tag" style="color:${CAT[v.cat] || CAT.other}">${esc(v.cat)}</span></td><td>${short(v.ms)}</td><td>${short(v.active)}</td></tr>`).join('') || '<tr><td colspan="4" class="hint">Nothing counted yet. Browse a little and it fills in.</td></tr>');
+  $('i-sites').innerHTML = `<tr><th>Site</th><th>Kind</th><th>Time</th><th>Working</th></tr>` + (rows.map(([h, v]) => `<tr><td title="${esc(h)}">${esc(h)}</td><td><span class="tag" >${esc(v.cat)}</span></td><td>${short(v.ms)}</td><td>${short(v.active)}</td></tr>`).join('') || '<tr><td colspan="4" class="hint">Nothing counted yet. Browse a little and it fills in.</td></tr>');
   const tc = Object.values(t.cats).reduce((a, b) => a + b, 0) || 1;
   const cs = Object.entries(t.cats).sort((a, b) => b[1] - a[1]);
   $('i-cats').innerHTML = cs.length ? `<div class="catbar">${cs.map(([c, ms]) => `<i style="width:${(ms / tc) * 100}%;background:${CAT[c] || CAT.other}"></i>`).join('')}</div><div class="cl">${cs.map(([c, ms]) => `<span style="--c:${CAT[c] || CAT.other}">${esc(c)} ${short(ms)}</span>`).join('')}</div>` : '<div class="empty">No data yet.</div>';
@@ -90,21 +90,18 @@ function paint() {
 // A 4:5 card for stories and feeds: streak, this week's locked-in time, Bodi. Drawn locally, no upload.
 async function drawCard() {
   const c = $('i-card'); if (!c) return; const g = c.getContext('2d'); const W = 1080, H = 1350;
-  await document.fonts.load('400 100px "Young Serif"'); await document.fonts.load('500 30px "Compagnon"'); await document.fonts.load('500 30px "Mona Sans"');
-  const bg = new Image(); bg.src = '../shared/scenes/hero-night.webp'; await bg.decode().catch(() => {});
-  g.fillStyle = '#12161F'; g.fillRect(0, 0, W, H);
-  if (bg.naturalWidth) { const s = H / bg.naturalHeight; const w = bg.naturalWidth * s; g.drawImage(bg, (W - w) / 2, 0, w, H); }
-  const grad = g.createLinearGradient(0, 0, 0, H); grad.addColorStop(0, 'rgba(18,22,31,.35)'); grad.addColorStop(.5, 'rgba(18,22,31,.55)'); grad.addColorStop(1, 'rgba(18,22,31,.95)'); g.fillStyle = grad; g.fillRect(0, 0, W, H);
+  await document.fonts.load('400 100px "Young Serif"'); await document.fonts.load('500 30px "Mona Sans"');
+  g.fillStyle = '#EAF2FB'; g.fillRect(0, 0, W, H); g.fillStyle = '#FFFFFF'; g.fillRect(0, 0, W, 900);
   const streak = (S.snap && S.snap.streak) || 0, w = weekly({ activity: S.activity, stats: S.stats, recaps: S.recaps });
-  g.fillStyle = '#8BE3F0'; g.font = '500 30px Compagnon'; g.fillText('MY FOCUS STREAK', 90, 150);
-  g.fillStyle = '#F4F1EA'; g.font = '400 360px "Young Serif"'; 
+  g.fillStyle = '#56667D'; g.font = '500 36px "Mona Sans"'; g.fillText('My focus streak', 90, 150);
+  g.fillStyle = '#0E1B2E'; g.font = '400 360px "Young Serif"'; 
   // Young Serif's figures hang below the line (3, 4, 5, 7 and 9 do), so sit the number on its real bottom edge.
   g.fillText(String(streak), 80, 530 - g.measureText(String(streak)).actualBoundingBoxDescent);
   g.font = '400 84px "Young Serif"'; g.fillText(streak === 1 ? 'day locked in.' : 'days locked in.', 90, 640);
-  g.fillStyle = 'rgba(244,241,234,.75)'; g.font = '500 40px "Mona Sans"';
+  g.fillStyle = '#3B4B62'; g.font = '500 40px "Mona Sans"';
   g.fillText(`${fmtMin(w.locked)} focused this week`, 90, 1040); g.fillText(`${w.finished} ${w.finished === 1 ? 'block' : 'blocks'} finished`, 90, 1100);
-  g.fillStyle = '#F4F1EA'; g.font = '400 64px "Young Serif"'; g.fillText('Bodi', 90, 1250);
-  g.fillStyle = 'rgba(244,241,234,.6)'; g.font = '500 30px "Mona Sans"'; g.fillText('Got your back.', 260, 1246);
+  g.fillStyle = '#0E1B2E'; g.font = '400 64px "Young Serif"'; g.fillText('Bodi', 90, 1250);
+  g.fillStyle = '#3B4B62'; g.font = '500 30px "Mona Sans"'; g.fillText('Got your back.', 260, 1246);
   try { const m = await import(chrome.runtime.getURL('bodi/bodi.js')); await m.ready; const url = m.bodiAsset('streak', { size: 360 }); if (url) { const im = new Image(); im.src = url; await im.decode(); const r = Math.min(380 / im.naturalWidth, 380 / im.naturalHeight); g.drawImage(im, W - 90 - im.naturalWidth * r, 830 - im.naturalHeight * r / 2, im.naturalWidth * r, im.naturalHeight * r); } } catch (e) {}
 }
 

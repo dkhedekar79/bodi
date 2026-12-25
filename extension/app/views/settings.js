@@ -15,7 +15,7 @@ export async function render(root) {
   const s = S.settings;
   const key = await chrome.commands.getAll().then((c) => (c.find((x) => x.name === 'open-chat') || {}).shortcut || '').catch(() => '');
   root.innerHTML = `
-  <header class="vh"><div><span class="eyebrow">Settings</span><h1>Make him yours.</h1><p>How Bodi shows up, what he's allowed to look at, and your data.</p></div></header>
+  <header class="vh"><div><h1>Make him yours.</h1><p>How Bodi shows up, what he's allowed to look at, and your data.</p></div></header>
   <section class="set-sec"><div><h2>Your plan</h2><p>Free is yours for good. Pro is where I get to know you.</p></div><div class="card">
     <div class="plan-card"><div><span class="label">You're on</span><br><b id="p-name">${planLabel(S.plan)}</b></div>${pro() && S.plan.plan !== 'trial' ? '' : `<a class="btn pri" href="${UPGRADE_URL}" target="_blank" rel="noopener" id="p-up">${S.plan.plan === 'trial' ? 'Keep Pro' : 'See Pro'}</a>`}</div>
     <div class="meters" id="p-meters"></div>

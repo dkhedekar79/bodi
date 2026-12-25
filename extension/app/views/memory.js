@@ -19,7 +19,7 @@ export async function render(root) {
   const locked = Math.max(0, learned.length - open);
   const used = mine.map((n) => n.text).join('\n').length;
   root.innerHTML = `
-  <header class="vh"><div><span class="eyebrow">Memory</span><h1>Bodi's notes on you.</h1><p>He keeps score so you don't have to. Everything here is about how you work, how he knows it, and what he does with it. Change or delete anything.</p></div></header>
+  <header class="vh"><div><h1>Bodi's notes on you.</h1><p>He keeps score so you don't have to. Everything here is about how you work, how he knows it, and what he does with it. Change or delete anything.</p></div></header>
   <div class="grid g-main">
     <div class="stack">
       <div class="card"><div class="card-h"><span class="label">What I've noticed</span><span class="hint">${learned.length ? 'Plain math on your own data. Never sent anywhere.' : ''}</span></div>
@@ -30,7 +30,7 @@ export async function render(root) {
     </div>
     <div class="stack">
       <div class="card"><div class="card-h"><span class="label">What you told me</span><span class="hint num">${used}/2000</span></div>
-        <form id="m-add" class="grid" style="gap:10px"><textarea id="m-new" class="field" rows="3" maxlength="300" placeholder="I'm doing a history degree. Deadlines are usually Fridays. Tough love works better on me than jokes."></textarea><div class="row"><button class="btn pri sm" type="submit">${icon('plus', 14)}Remember this</button><span class="hint">Chat uses these so you don't repeat yourself.</span></div></form>
+        <form id="m-add" class="grid" style="gap:10px"><textarea id="m-new" class="field" rows="3" maxlength="300" placeholder="I'm building a SaaS on my own. I ship on Fridays. Tough love works better on me than jokes."></textarea><div class="row"><button class="btn pri sm" type="submit">${icon('plus', 14)}Remember this</button><span class="hint">Chat uses these so you don't repeat yourself.</span></div></form>
         <div class="grid" style="gap:10px;margin-top:16px" id="m-mine">${mine.map((n) => `<div class="note" data-id="${esc(n.id)}"><span class="ic mine">${icon('memory')}</span><h3 style="font:500 14.5px/1.45 var(--sans)">${esc(n.text)}</h3><div class="acts"><button class="ibtn" data-edit aria-label="Edit">${icon('edit')}</button><button class="ibtn" data-del aria-label="Delete">${icon('trash')}</button></div><small>Added ${new Date(n.at).toLocaleDateString([], { month: 'short', day: 'numeric' })}</small></div>`).join('')}</div>
       </div>
       <div class="card"><span class="label">What leaves this device</span><p class="hint">Only the notes you write here, and only when you chat with Bodi. Your site times, blocks and the notes above stay in this browser.</p></div>

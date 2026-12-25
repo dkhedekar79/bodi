@@ -50,10 +50,10 @@
         transition: opacity 180ms ease; }
       .arrow.on { opacity: 1; }
       svg { position: absolute; inset: -3px; overflow: visible; filter: drop-shadow(0 2px 4px #0009); }
-      b { position: absolute; left: 20px; top: 23px; padding: 3px 9px 4px; border-radius: 10px; background: #12161F; color: #8BE3F0;
-        font: 600 12px/1.2 "Mona Sans", system-ui, sans-serif; white-space: nowrap; box-shadow: 0 0 0 1.5px #8BE3F0, 0 3px 10px #0006; }
+      b { position: absolute; left: 20px; top: 23px; padding: 3px 9px 4px; border-radius: 10px; background: #0E1B2E; color: #fff;
+        font: 600 12px/1.2 "Mona Sans", system-ui, sans-serif; white-space: nowrap; box-shadow: 0 0 0 1.5px #1668F0, 0 3px 10px #0006; }
       .arrow.flip b { left: auto; right: 24px; }
-      i { position: absolute; border: 3px solid #8BE3F0; box-shadow: 0 0 0 1px #12161F80; border-radius: 50%; inset: -9px auto auto -9px; width: 20px; height: 20px; opacity: 0; }
+      i { position: absolute; border: 3px solid #1668F0; box-shadow: 0 0 0 1px #ffffffcc; border-radius: 50%; inset: -9px auto auto -9px; width: 20px; height: 20px; opacity: 0; }
     `);
     root.adoptedStyleSheets = [style];
     arrow = document.createElement("div");
@@ -64,8 +64,8 @@
     icon.setAttribute("viewBox", "0 0 25 30");
     const path = document.createElementNS(ns, "path");
     path.setAttribute("d", "M3 3L22 16L13.8 17.1L10.1 25.5Z");
-    path.setAttribute("fill", "#8BE3F0");
-    path.setAttribute("stroke", "#12161F");
+    path.setAttribute("fill", "#1668F0");
+    path.setAttribute("stroke", "#fff");
     path.setAttribute("stroke-width", "2");
     path.setAttribute("stroke-linejoin", "round");
     icon.append(path);

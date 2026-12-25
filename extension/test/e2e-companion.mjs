@@ -32,7 +32,7 @@ const patch = async (key, value, merge = false) => { // edit storage behind the 
 const today = new Date().toLocaleDateString('en-CA');
 let n = 0; const ok = (m) => console.log(`ok ${++n} ${m}`);
 const shot = async (p, name) => { await sleep(500); if (shotsDir) await p.screenshot({ path: `${shotsDir}/${name}.png` }); };
-await sw.evaluate(async () => chrome.storage.local.set({ dev: { noWelcome: true }, settings: { mode: 'redirect', blocklist: ['127.0.0.9', 'localhost'], aiEnabled: false, nudgeLevel: 'pushy', redirectSeconds: 2 } }));
+await sw.evaluate(async () => chrome.storage.local.set({ dev: { noWelcome: true }, settings: { limit: 'redirect', blocklist: ['127.0.0.9', 'localhost'], aiEnabled: false, nudgeLevel: 'pushy', redirectSeconds: 2 } }));
 const ext = await ctx.newPage(); await ext.goto(`chrome-extension://${id}/popup/popup.html`);
 const send = (m) => ext.evaluate((m) => new Promise((r) => chrome.runtime.sendMessage(m, r)), m);
 const comp = (p) => p.locator('#bodi-companion-9e2');
@@ -157,9 +157,11 @@ const batchLog = (await get('log')).filter((e) => e.cmd); assert.ok(batchLog.len
 await send({ type: 'end' }); await sleep(500);
 
 // 7. Real lock: blocked at the network level until the block ends
-await sw.evaluate(async () => { const { settings } = await chrome.storage.local.get('settings'); await chrome.storage.local.set({ settings: { ...settings, mode: 'lock' } }); });
+await sw.evaluate(async () => { const { settings } = await chrome.storage.local.get('settings'); await chrome.storage.local.set({ settings: { ...settings, limit: 'lock' } }); });
 await sleep(500);
 await send({ type: 'start', task: 'lock test', length: 25, windowId: wind }); await sleep(700);
+await sw.evaluate(async () => { const { block } = await chrome.storage.local.get('block'); block.drifts = 2; await chrome.storage.local.set({ block }); }); // the next drift is the third, so Bodi locks
+const third = await ctx.newPage(); await third.goto(at('localhost', '/third', 'Third drift')).catch(() => {}); await sleep(1500);
 const rules = await sw.evaluate(async () => (await chrome.declarativeNetRequest.getDynamicRules()).filter((r) => r.id >= 5000).length);
 assert.ok(rules >= 2, 'lock rules installed: ' + rules);
 const victim = await ctx.newPage(); await victim.goto(at('127.0.0.9', '/page', 'Locked site')).catch(() => {}); await sleep(600);

@@ -45,13 +45,14 @@ const names = () => posts.map((p) => p.event);
 const setCfg = (settings) => sw.evaluate(async ([port, settings]) => chrome.storage.local.set({
   dev: { workerUrl: `http://127.0.0.1:${port}`, secret: 's', trackUrl: `http://127.0.0.1:${port}`, trackKey: 'phc_test', noWelcome: true }, settings }), [port, settings]);
 
-await setCfg({ mode: 'redirect', redirectSeconds: 2, blocklist: ['localhost/shorts'], aiEnabled: true, shareUsage: true });
+await setCfg({ limit: 'redirect', redirectSeconds: 2, blocklist: ['localhost/shorts'], aiEnabled: true, shareUsage: true });
 const ext = await ctx.newPage(); await ext.goto(`chrome-extension://${id}/popup/popup.html`);
 const send = (m) => ext.evaluate((m) => new Promise((r) => chrome.runtime.sendMessage(m, r)), m);
 const w = await ctx.newPage(); await w.goto(work + '/essay?t=Essay');
 const wid = await sw.evaluate(async (u) => (await chrome.tabs.query({})).find((t) => t.url.startsWith(u)).id, work + '/essay');
 
 await send({ type: 'start', task: 'the intro', workTabId: wid, length: 25 }); await sleep(600);
+await sw.evaluate(async () => { const { block } = await chrome.storage.local.get('block'); block.drifts = 1; await chrome.storage.local.set({ block }); }); // the next drift is the second, so Bodi closes it
 assert.ok(names().includes('lock_in_start')); assert.equal(posts.find((p) => p.event === 'lock_in_start').properties.length, 25);
 ok('lock_in_start with length');
 
@@ -64,7 +65,7 @@ assert.ok(names().includes('nudge_shown')); const rd = posts.find((p) => p.event
 ok('drift_detected (local, category), nudge_shown, redirect');
 
 // snooze -> nudge_action
-await setCfg({ mode: 'nudge', blocklist: ['localhost/shorts'], aiEnabled: false, shareUsage: true });
+await setCfg({ limit: 'nudge', blocklist: ['localhost/shorts'], aiEnabled: false, shareUsage: true });
 const s2 = await ctx.newPage(); await s2.goto(base + '/shorts/two?t=Another'); await s2.bringToFront();
 await bubble(s2).waitFor({ state: 'attached', timeout: 8000 });
 await s2.evaluate(() => document.getElementById('bodi-root-7f3a').shadowRoot.querySelector('[data-id=snooze]').click()); await sleep(800);
@@ -87,7 +88,7 @@ ok('nudge_action ignore when the user moves on');
 await s3.close();
 
 // AI drift
-await setCfg({ mode: 'nudge', blocklist: ['localhost/shorts'], aiEnabled: true, shareUsage: true });
+await setCfg({ limit: 'nudge', blocklist: ['localhost/shorts'], aiEnabled: true, shareUsage: true });
 const s4 = await ctx.newPage(); await s4.goto(base + '/watch?t=Random%20video'); await s4.bringToFront();
 await bubble(s4).waitFor({ state: 'attached', timeout: 14000 });
 assert.ok(posts.some((p) => p.event === 'drift_detected' && p.properties.source === 'ai'));
@@ -131,7 +132,7 @@ ok(`no URL, title, task or page text in any of the ${posts.length} events sent`)
 
 // toggle off
 const before = posts.length;
-await setCfg({ mode: 'nudge', blocklist: [], aiEnabled: false, shareUsage: false });
+await setCfg({ limit: 'nudge', blocklist: [], aiEnabled: false, shareUsage: false });
 await send({ type: 'start', task: 'x', workTabId: wid, length: 25 }); await sleep(900);
 await send({ type: 'end' }); await sleep(900);
 assert.equal(posts.length, before);

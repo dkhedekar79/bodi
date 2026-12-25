@@ -25,37 +25,36 @@
       `@font-face{font-family:"Bodi Sans";font-weight:400;src:url(${u('MonaSans-Regular.woff2')}) format("woff2")}` +
       `@font-face{font-family:"Bodi Sans";font-weight:500;src:url(${u('MonaSans-Medium.woff2')}) format("woff2")}` +
       `@font-face{font-family:"Bodi Sans";font-weight:600 700;src:url(${u('MonaSans-SemiBold.woff2')}) format("woff2")}` +
-      `@font-face{font-family:"Bodi Serif";font-weight:400;src:url(${u('YoungSerif-Regular.woff2')}) format("woff2")}` +
-      `@font-face{font-family:"Bodi Mono";font-weight:400 700;src:url(${u('Compagnon-Medium.woff2')}) format("woff2")}`;
+      `@font-face{font-family:"Bodi Serif";font-weight:400;src:url(${u('YoungSerif-Regular.woff2')}) format("woff2")}`;
     (document.head || document.documentElement).appendChild(st);
   }
 
   const CSS = `
     :host{all:initial}*{box-sizing:border-box;margin:0}
     .wrap{position:fixed;z-index:2147483647;left:50%;top:14vh;transform:translateX(-50%);width:min(500px,calc(100vw - 24px));
-      font-family:"Bodi Sans","Mona Sans",-apple-system,"Segoe UI",system-ui,sans-serif;color:#F4F1EA;-webkit-font-smoothing:antialiased;
-      background:rgba(22,27,39,.95);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-radius:20px;
-      box-shadow:inset 0 0 0 1px rgba(255,255,255,.1),0 40px 90px -20px rgba(0,0,0,.7);animation:in .24s cubic-bezier(.2,.9,.3,1.2);overflow:hidden}
+      font-family:"Bodi Sans","Mona Sans",-apple-system,"Segoe UI",system-ui,sans-serif;color:#0E1B2E;-webkit-font-smoothing:antialiased;
+      background:#FFFFFF;border-radius:20px;
+      box-shadow:inset 0 0 0 1px rgba(14,27,46,.1),0 40px 90px -20px rgba(14,27,46,.22);animation:in .24s cubic-bezier(.2,.9,.3,1.2);overflow:hidden}
     @keyframes in{from{opacity:0;transform:translateX(-50%) translateY(-10px) scale(.97)}}
     @keyframes bob{50%{transform:translateY(-2px)}}
     header{display:flex;align-items:center;gap:11px;padding:14px 16px 8px}
-    header .f{width:40px;height:40px;border-radius:11px;background:linear-gradient(160deg,#2A3A62 0%,#18213A 60%,#121A2C 100%);box-shadow:inset 0 0 0 1px rgba(120,150,255,.28);overflow:hidden;padding-top:6px}.bodi-img{display:block;width:100%;height:100%;object-fit:contain;transform-origin:50% 100%;animation:bob 3.2s ease-in-out infinite}
+    header .f{width:40px;height:40px;border-radius:11px;background:#E3EEFA;box-shadow:inset 0 0 0 1px rgba(14,27,46,.08);overflow:hidden;padding-top:6px}.bodi-img{display:block;width:100%;height:100%;object-fit:contain;transform-origin:50% 100%;animation:bob 3.2s ease-in-out infinite}
     header b{font-family:"Bodi Serif","Young Serif",Georgia,serif;font-weight:400;font-size:21px;letter-spacing:-.01em}
-    header small{margin-left:auto;color:#9BA2B1;font:500 10.5px/1.3 "Bodi Mono",ui-monospace,monospace;letter-spacing:.07em;text-transform:uppercase;text-align:right}
-    .msgs{max-height:280px;overflow:auto;padding:6px 16px;display:flex;flex-direction:column;gap:8px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.15) transparent}
+    header small{margin-left:auto;color:#56667D;font:500 10.5px/1.3 "Bodi Sans",system-ui,sans-serif;text-align:right}
+    .msgs{max-height:280px;overflow:auto;padding:6px 16px;display:flex;flex-direction:column;gap:8px;scrollbar-width:thin;scrollbar-color:rgba(14,27,46,.15) transparent}
     .m{font-size:14px;line-height:1.5;padding:10px 13px;border-radius:14px;max-width:88%;white-space:pre-wrap;overflow-wrap:anywhere}
-    .m.u{align-self:flex-end;background:#8BE3F0;color:#0E2430;border-bottom-right-radius:4px;font-weight:500}
-    .m.b{align-self:flex-start;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);border-bottom-left-radius:4px}
+    .m.u{align-self:flex-end;background:#1668F0;color:#fff;border-bottom-right-radius:4px;font-weight:500}
+    .m.b{align-self:flex-start;background:rgba(14,27,46,.06);box-shadow:inset 0 0 0 1px rgba(14,27,46,.08);border-bottom-left-radius:4px}
     .m.wait{opacity:.6}
     .ask{align-self:flex-start;display:flex;gap:6px;flex-wrap:wrap}
     .ask button{height:32px;padding:0 12px}
-    .ask button.alt{background:rgba(18,22,31,.4);color:#F4F1EA;box-shadow:inset 0 0 0 1px rgba(244,241,234,.22)}
-    form{display:flex;gap:8px;padding:10px 12px 12px;border-top:1px solid rgba(255,255,255,.07);margin-top:6px}
-    input{flex:1;font:400 14.5px "Bodi Sans","Mona Sans",-apple-system,"Segoe UI",system-ui,sans-serif;color:#F4F1EA;border:0;background:rgba(10,13,20,.55);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);border-radius:11px;padding:0 14px;height:42px;outline:none}
-    input:focus{box-shadow:inset 0 0 0 1.5px #8BE3F0}
-    input::placeholder{color:#6F7687}
-    button{font:600 13px/1 "Bodi Sans","Mona Sans",-apple-system,"Segoe UI",system-ui,sans-serif;border:0;border-radius:11px;height:42px;padding:0 16px;background:#8BE3F0;color:#0E2430;cursor:pointer}
-    button:hover{background:#B5EEF7}
+    .ask button.alt{background:#FFFFFF;color:#0E1B2E;box-shadow:inset 0 0 0 1px rgba(14,27,46,.22)}
+    form{display:flex;gap:8px;padding:10px 12px 12px;border-top:1px solid rgba(14,27,46,.07);margin-top:6px}
+    input{flex:1;font:400 14.5px "Bodi Sans","Mona Sans",-apple-system,"Segoe UI",system-ui,sans-serif;color:#0E1B2E;border:0;background:#F3F7FC;box-shadow:inset 0 0 0 1px rgba(14,27,46,.14);border-radius:11px;padding:0 14px;height:42px;outline:none}
+    input:focus{box-shadow:inset 0 0 0 1.5px #1668F0}
+    input::placeholder{color:#66768D}
+    button{font:600 13px/1 "Bodi Sans","Mona Sans",-apple-system,"Segoe UI",system-ui,sans-serif;border:0;border-radius:11px;height:42px;padding:0 16px;background:#1668F0;color:#fff;cursor:pointer}
+    button:hover{background:#0F55C9}
     button:disabled{opacity:.5;cursor:default}
     @media (prefers-reduced-motion:reduce){*{animation:none!important}}
   `;

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { tokens, relevance, localVerdict, pickReturnTab, blocklistToRules, fmtHMS, casualLine, parseTaskList, NUDGE_EVERY_MIN, nudgeGapMs, takeReport } from '../lib/focus.js';
+import { tokens, relevance, localVerdict, pickReturnTab, blocklistToRules, fmtHMS, casualLine, parseTaskList, NUDGE_EVERY_MIN, nudgeGapMs, takeReport, pushLimit, stepFor, sameVisit } from '../lib/focus.js';
 import { matchBlocklist, DEFAULT_BLOCKLIST, urlKey } from '../lib/core.js';
 
 test('relevance: task words found in the title or address', () => {
@@ -50,4 +50,30 @@ test('a report takes whole seconds and keeps the rest for next time', () => {
   assert.deepEqual(takeReport(meter), { working: 61, distracted: 0, idle: 0, away: 0 });
   assert.equal(meter.working, 500); assert.equal(meter.idle, 400);
   assert.equal(takeReport(meter), null);
+});
+
+test('drifting: nudge, then redirect, then lock, with nothing to set up', () => {
+  assert.equal(stepFor({ drifts: 1 }), 'nudge');
+  assert.equal(stepFor({ drifts: 1, stayedMs: 44_000 }), 'nudge');
+  assert.equal(stepFor({ drifts: 1, stayedMs: 45_000 }), 'redirect');
+  assert.equal(stepFor({ drifts: 2 }), 'redirect');
+  assert.equal(stepFor({ drifts: 3 }), 'lock');
+  assert.equal(stepFor({ drifts: 0, locked: true }), 'lock');
+});
+test('Bodi never goes further than you let him', () => {
+  assert.equal(stepFor({ drifts: 9, stayedMs: 1e6, limit: 'nudge' }), 'nudge');
+  assert.equal(stepFor({ drifts: 9, limit: 'redirect' }), 'redirect');
+  assert.equal(pushLimit({}), 'lock');
+  assert.equal(pushLimit({ mode: 'redirect' }), 'lock');
+  assert.equal(pushLimit({ mode: 'nudge' }), 'nudge');
+  assert.equal(pushLimit({ mode: 'nudge', limit: 'redirect' }), 'redirect');
+});
+test('one visit is one drift: other pages of the site and reloads do not add up', () => {
+  const v = { tabId: 1, host: 'reddit.com', at: 0 };
+  assert.ok(sameVisit(v, { tabId: 1, host: 'reddit.com', now: 60_000 }));
+  assert.ok(sameVisit({ ...v, left: 60_000 }, { tabId: 1, host: 'reddit.com', now: 63_000 }));
+  assert.ok(!sameVisit({ ...v, left: 60_000 }, { tabId: 1, host: 'reddit.com', now: 70_000 }));
+  assert.ok(!sameVisit(v, { tabId: 2, host: 'reddit.com', now: 1000 }));
+  assert.ok(!sameVisit(v, { tabId: 1, host: 'x.com', now: 1000 }));
+  assert.ok(!sameVisit(null, { tabId: 1, host: 'x.com', now: 1000 }));
 });

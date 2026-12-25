@@ -10,7 +10,8 @@ export const DEFAULT_BLOCKLIST = [
 ];
 
 export const DEFAULT_SETTINGS = {
-  mode: 'redirect', // 'nudge' | 'redirect' | 'lock'
+  limit: 'lock', // how far Bodi may go when you drift: 'nudge' | 'redirect' | 'lock' (see stepFor in focus.js)
+  lingerSeconds: 45, // still on the page this long after a nudge: Bodi closes it
   blocklist: DEFAULT_BLOCKLIST,
   redirectSeconds: 5, // how long the bubble waits before Redirect closes the tab
   checkinMinutes: 25, // off-task minutes (outside a block) before Bodi offers a block
@@ -99,13 +100,14 @@ export function siteName(url) {
 const plural = (n) => (n === 1 ? 'minute' : 'minutes');
 
 // Bodi's drift lines. `on` is "on the intro" or "" when there's no task name.
+// Every nudge says how long is left.
 const DRIFT_LINES = [
   ({ site, min, on }) => `That's ${site}. ${min} ${plural(min)} left${on}.`,
-  () => 'Nice try. Back to it.',
-  ({ site }) => `${site}? Really?`,
+  ({ min }) => `Nice try. ${min} ${plural(min)} to go.`,
+  ({ site, min }) => `${site}? Really? ${min} ${plural(min)} left.`,
   ({ min, task }) => `${min} ${plural(min)} left. ${task || 'Your work'} is waiting.`,
-  () => "That tab can wait. I've got your back.",
-  ({ site }) => `${site} will still be there later. Promise.`,
+  ({ min }) => `That tab can wait ${min} more ${plural(min)}.`,
+  ({ site, min }) => `${site} will still be there in ${min} ${plural(min)}.`,
 ];
 
 export function pickDriftLine({ site, minLeft, task }, rnd = Math.random) {
@@ -122,6 +124,7 @@ export const LINES = {
   back: 'Back to it. I\'m here.',
   checkin: (min) => `You've been off task for ${min} minutes. Quick 20-minute block?`,
   lock: ({ site, minLeft }) => `That's ${site}. Locked until the block's done. ${Math.max(1, Math.round(minLeft))} ${plural(Math.max(1, Math.round(minLeft)))} left.`,
+  closing: ({ site, minLeft }) => `That's ${site}. Closing it and taking you back. ${Math.max(1, Math.round(minLeft))} ${plural(Math.max(1, Math.round(minLeft)))} left.`,
   idle: 'Got your back.',
 };
 

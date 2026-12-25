@@ -1,11 +1,12 @@
 // Home: Bodi's line for right now, the Lock-in composer, today's list, live numbers, what's next.
-import { $, S, esc, send, short, clock, greet, live, sprite, tickSnap, startBlock, toast } from '../state.js';
+import { $, S, esc, send, short, clock, greet, live, sprite, tickSnap, startBlock, toast, pro } from '../state.js';
 import { dayKey } from '../../lib/core.js';
 import { nextSchedule, recapLine } from '../../lib/insights.js';
+import { pushLimit } from '../../lib/focus.js';
 import { icon } from '../../shared/icons.js';
 
 let len = 0;
-const MODE = { nudge: 'Nudge', redirect: 'Redirect', lock: 'Lock' };
+const DRIFT = { nudge: 'I tell you, and you decide', redirect: 'I nudge you, then close the tab', lock: 'I nudge you, then close the tab, then lock the sites' };
 
 function bodiLine() {
   const s = S.snap, tasks = (s && s.tasks) || [];
@@ -56,9 +57,9 @@ function nextUp() {
   const last = S.recaps[0];
   const rows = [];
   const c = S.next;
-  if (c) rows.push(`<li class="item"><span class="ibtn" style="color:var(--cyan)">${icon('calendar')}</span><div class="grow"><b>${esc(c.title)}</b><small>${new Date(c.start).toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' })} · ${esc(c.calendar)}${c.kind === 'work' ? ' · focus mode' : ''}</small></div></li>`);
-  if (n) rows.push(`<li class="item"><span class="ibtn" style="color:var(--cyan)">${icon('calendar')}</span><div class="grow"><b>${esc(n.s.task || 'Scheduled block')}</b><small>${new Date(n.at).toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' })} · ${n.s.length} min</small></div></li>`);
-  if (last) rows.push(`<li class="item"><span class="ibtn" style="color:var(--mint)">${icon(last.completed ? 'check' : 'clock')}</span><div class="grow"><b>${esc(last.task)}</b><small>Last block · ${short(last.focusMs)} focused · ${last.drifts} ${last.drifts === 1 ? 'drift' : 'drifts'}</small></div><a class="btn sm ghost" href="#recap?id=${esc(last.id)}">Recap</a></li>`);
+  if (c) rows.push(`<li class="item"><span class="ibtn" >${icon('calendar')}</span><div class="grow"><b>${esc(c.title)}</b><small>${new Date(c.start).toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' })} · ${esc(c.calendar)}${c.kind === 'work' ? ' · focus mode' : ''}</small></div></li>`);
+  if (n) rows.push(`<li class="item"><span class="ibtn" >${icon('calendar')}</span><div class="grow"><b>${esc(n.s.task || 'Scheduled block')}</b><small>${new Date(n.at).toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' })} · ${n.s.length} min</small></div></li>`);
+  if (last) rows.push(`<li class="item"><span class="ibtn" >${icon(last.completed ? 'check' : 'clock')}</span><div class="grow"><b>${esc(last.task)}</b><small>Last block · ${short(last.focusMs)} focused · ${last.drifts} ${last.drifts === 1 ? 'drift' : 'drifts'}</small></div><a class="btn sm ghost" href="#recap?id=${esc(last.id)}">Recap</a></li>`);
   if (!rows.length) return '<div class="empty">No scheduled blocks. <a href="#rules?tab=schedule">Schedule one</a> and it starts by itself.</div>';
   return `<ul class="list">${rows.join('')}</ul>`;
 }
@@ -79,12 +80,12 @@ export async function render(root) {
           <span class="sp"></span>
           <button id="h-go" class="btn pri lg" ${s && s.block ? 'disabled' : ''}>${icon('play')}Lock in</button>
         </div>
-        <p class="mode-l" style="margin-top:14px">When you drift: <b>${MODE[S.settings.mode] || 'Redirect'}</b>. <a href="#rules">Change</a> · Bodi watches this whole window.</p>
+        <p class="mode-l" style="margin-top:14px">When you drift: ${DRIFT[pro() ? pushLimit(S.settings) : 'nudge']}. <a href="#rules">Change</a>. Bodi watches this whole window.</p>
       </div>
       <div class="card">
         <div class="card-h"><span class="label">Today's list</span><span class="hint" id="h-count"></span></div>
         <div id="h-tasks">${taskRows()}</div>
-        <form id="h-add" class="row" style="margin-top:12px"><input id="h-new" class="field" placeholder="econ essay, calc problem set 4, email prof" maxlength="300" autocomplete="off" style="flex:1"><button class="btn" type="submit">${icon('plus', 15)}Add</button></form>
+        <form id="h-add" class="row" style="margin-top:12px"><input id="h-new" class="field" placeholder="launch post, fix the login bug, reply to Sam" maxlength="300" autocomplete="off" style="flex:1"><button class="btn" type="submit">${icon('plus', 15)}Add</button></form>
       </div>
     </div>
     <div class="stack">

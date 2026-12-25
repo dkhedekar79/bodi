@@ -20,7 +20,7 @@ export const isPro = (p) => !!p && (p.pro === true || PRO_PLANS.includes(p.plan)
 // so upgrading brings them straight back.
 export function effectiveSettings(settings, p) {
   if (isPro(p)) return settings;
-  return { ...settings, mode: 'nudge', schedules: [] };
+  return { ...settings, limit: 'nudge', schedules: [] };
 }
 
 export function trialDaysLeft(p, now = Date.now()) {

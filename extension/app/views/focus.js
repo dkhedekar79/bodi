@@ -41,7 +41,7 @@ export async function render(root) {
     <h2 class="focus-task">${esc(b.task)}</h2>
     <p class="focus-say" id="f-say">${LINES[Math.floor((b.startedAt / 1000) % LINES.length)]}</p>
     <div class="row" style="justify-content:center"><button class="btn lg" id="f-pause"></button><button class="btn lg ghost" id="f-end">${icon('stop')}End block</button></div>
-    <div class="focus-stats"><div><b id="f-quality">–</b><span>focus quality</span></div><div><b id="f-drifts">0</b><span>drifts</span></div><div><b id="f-off">0m</b><span>off task</span></div><div><b id="f-closed">0</b><span>tabs closed</span></div><div><b>${esc({ nudge: 'Nudge', redirect: 'Redirect', lock: 'Lock' }[b.mode] || 'Redirect')}</b><span>mode</span></div></div>
+    <div class="focus-stats"><div><b id="f-quality">–</b><span>focus quality</span></div><div><b id="f-drifts">0</b><span>drifts</span></div><div><b id="f-off">0m</b><span>off task</span></div><div><b id="f-closed">0</b><span>tabs closed</span></div><div><b id="f-next"></b><span id="f-next-l">if you drift again</span></div></div>
     <div class="card focus-log" id="f-logc" hidden><div class="card-h"><span class="label">What I did this block</span></div><ul class="list" id="f-log"></ul></div>
   </div></section>`;
   $('f-pause').addEventListener('click', async () => { await send({ type: S.snap.block.paused ? 'resume' : 'pause' }); await tickSnap(); tick(root); });
@@ -68,6 +68,8 @@ export function tick(root) {
   const total = (b.length || 25) * 60000;
   $('f-left').textContent = clock(left);
   $('f-of').textContent = `of ${b.length} min`;
+  $('f-next').textContent = b.locked ? 'Locked' : { nudge: 'I nudge', redirect: 'I close it', lock: 'I lock it' }[b.next];
+  $('f-next-l').textContent = b.locked ? 'until the block ends' : b.drifts ? 'if you drift again' : 'if you drift';
   $('f-prog').style.strokeDashoffset = String(C * (1 - left / total));
   $('f-state').textContent = b.paused ? 'Paused' : 'Locked in';
   $('f-pause').innerHTML = b.paused ? `${icon('play')}Resume` : `${icon('pause')}Pause`;

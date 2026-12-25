@@ -44,7 +44,7 @@ const setSettings = (patch) => sw.evaluate(async (patch) => {
 let n = 0;
 const ok = (m) => console.log(`ok ${++n} ${m}`);
 
-await setSettings({ blocklist: ['localhost/shorts', 'localhost/reddit'], mode: 'redirect', redirectSeconds: 3 });
+await setSettings({ blocklist: ['localhost/shorts', 'localhost/reddit'], redirectSeconds: 3 });
 
 // 1. Work tab and popup
 const work = await ctx.newPage();
@@ -69,83 +69,116 @@ const badge = await sw.evaluate(() => chrome.action.getBadgeText({}));
 assert.match(badge, /^2[45]m$/);
 ok('badge shows minutes left: ' + badge);
 
-// 2. Drift to Shorts, bubble appears (Redirect)
-const drift = await ctx.newPage();
-await drift.goto(base + '/shorts/abc');
-await drift.bringToFront();
+// 2. First drift: a nudge with the time left. Nothing in the settings was changed.
+const says = (p) => p.evaluate(() => document.getElementById('bodi-root-7f3a').shadowRoot.getElementById('t').textContent);
+const press = (p, b) => p.evaluate((b) => document.getElementById('bodi-root-7f3a').shadowRoot.querySelector(`[data-id=${b}]`).click(), b);
+const counting = (p) => p.evaluate(() => !!document.getElementById('bodi-root-7f3a')?.shadowRoot.querySelector('.bar'));
+const open = async (path) => { const p = await ctx.newPage(); await p.goto(base + path); await p.bringToFront(); return p; };
+const until = async (fn, what, ms = 9000) => { for (const t = Date.now(); Date.now() - t < ms; await sleep(150)) { const v = await fn().catch(() => null); if (v) return v; } throw new Error('timed out: ' + what); };
+const drift = await open('/shorts/abc');
 await bubble(drift).waitFor({ state: 'attached', timeout: 8000 });
-const text = await drift.evaluate(() => document.getElementById('bodi-root-7f3a').shadowRoot.getElementById('t').textContent);
-console.log('   bubble says:', text);
-assert.ok(text.length > 5);
-await shot(drift, '03-bubble-redirect');
-ok('bubble appears on a blocked page');
-
-// 3. Redirect closes the tab and focuses the work tab
-await drift.waitForEvent('close', { timeout: 9000 });
-const active = await sw.evaluate(async () => (await chrome.tabs.query({ active: true, lastFocusedWindow: true }))[0].url);
-assert.ok(active.endsWith('/essay'), active);
-ok('redirect closed the tab and went back to work');
-let log = await get('log');
-assert.equal(log[0].type, 'closed'); assert.ok(log[0].url.includes('/shorts/abc'));
-ok('action log has the closed tab');
-
-// 4. Undo reopens it, and the site is let through for the rest of the block
-await popup.bringToFront();
-await popup.waitForSelector('#log button');
-await popup.click('#log li button');
-await sleep(1200);
-const reopened = ctx.pages().find((p) => p.url().includes('/shorts/abc'));
-assert.ok(reopened, 'undo reopened the tab');
-await sleep(800);
-assert.equal(await bubble(reopened).count(), 0);
-ok('undo reopens the tab and lets the site through');
-await reopened.close();
-
-// 5. Nudge mode: bubble stays, snooze works once
-await setSettings({ mode: 'nudge' });
-const d2 = await ctx.newPage();
-await d2.goto(base + '/reddit');
-await d2.bringToFront();
-await bubble(d2).waitFor({ state: 'attached', timeout: 8000 });
+console.log('   bubble says:', await says(drift));
+assert.equal(await counting(drift), false);
+await shot(drift, '03-bubble-nudge');
 await sleep(3500);
-assert.equal(await bubble(d2).count(), 1);
-await shot(d2, '04-bubble-nudge');
-ok('nudge mode leaves the bubble up');
-const nudged = () => sw.evaluate(async () => { const [t] = await chrome.tabs.query({ active: true, lastFocusedWindow: true }); return (await chrome.storage.session.get('shown')).shown[t.id].n; });
-const driftsBefore = (await get('block')).drifts;
-await sw.evaluate(async () => { // 46 seconds later, still on the page
-  const [t] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
-  const { shown } = await chrome.storage.session.get('shown'); shown[t.id].at -= 46000; await chrome.storage.session.set({ shown });
-});
-for (let i = 0; i < 70 && (await nudged()) !== 2; i++) await sleep(500);
-assert.equal(await nudged(), 2); assert.equal(await bubble(d2).count(), 1);
-assert.equal((await get('block')).drifts, driftsBefore);
-ok('staying on the page brings a second nudge after 45 seconds, counted as one drift');
-await d2.evaluate(() => document.getElementById('bodi-root-7f3a').shadowRoot.querySelector('[data-id=snooze]').click());
-await sleep(600);
+assert.equal(await bubble(drift).count(), 1, 'a nudge closes nothing');
+ok('first drift: a nudge, and nothing is closed');
+
+// 3. More of the same site in that tab is the same drift
+await drift.goto(base + '/shorts/def'); await sleep(1200);
+assert.equal((await get('block')).drifts, 1);
+ok('other pages of the site in the same tab are still one drift');
+
+// 4. "It's for the task": the page stays open and the drift is taken back
+await press(drift, 'ontask'); await sleep(600);
+assert.equal((await get('block')).drifts, 0);
+await drift.reload(); await sleep(1500);
+assert.equal(await bubble(drift).count(), 0);
+ok("\"It's for the task\" doesn't count, and the page is remembered");
+await drift.close();
+
+// 5. "2 more min" works once
+const d1 = await open('/reddit');
+await bubble(d1).waitFor({ state: 'attached', timeout: 8000 });
+assert.equal((await get('block')).drifts, 1);
+await sleep(700); // a real press comes later than the bubble
+await press(d1, 'snooze'); await sleep(600);
 block = await get('block');
 assert.equal(block.snoozeUsed, true); assert.ok(block.snoozeUntil > Date.now());
-assert.equal(await bubble(d2).count(), 0);
+assert.equal(await bubble(d1).count(), 0);
 ok('"2 more min" snoozes, once per block');
-await d2.close();
 
-// 6. Lock mode overlay
-await setSettings({ mode: 'lock' });
-await sw.evaluate(async () => { const { block } = await chrome.storage.local.get('block'); block.snoozeUntil = 0; block.unlocked = []; await chrome.storage.local.set({ block }); });
-const d3 = await ctx.newPage();
-await d3.goto(base + '/reddit/r/adhd');
-await d3.bringToFront();
-await bubble(d3).waitFor({ state: 'attached', timeout: 8000 });
+// 6. Still there after 45 seconds: a countdown, the tab closes, back to work
+await sw.evaluate(async () => { const { block } = await chrome.storage.local.get('block'); block.snoozeUntil = 0; block.visit.at -= 46000; await chrome.storage.local.set({ block }); chrome.alarms.create('linger', { when: Date.now() + 100 }); });
+await until(() => counting(d1), 'the countdown');
+await shot(d1, '04-bubble-redirect');
+await d1.waitForEvent('close', { timeout: 9000 });
+const active = await sw.evaluate(async () => (await chrome.tabs.query({ active: true, lastFocusedWindow: true }))[0].url);
+assert.ok(active.endsWith('/essay'), active);
+assert.equal((await get('block')).drifts, 1);
+ok('still there after 45 seconds: Bodi counts down, closes it and goes back to work');
+let log = await get('log');
+assert.equal(log[0].type, 'closed'); assert.ok(log[0].url.includes('/reddit'));
+ok('action log has the closed tab');
+
+// 6a. Second drift: straight to the countdown
+const d2 = await open('/reddit/second');
+await until(() => counting(d2), 'the countdown on the second drift');
+await d2.waitForEvent('close', { timeout: 9000 });
+assert.equal((await get('block')).drifts, 2);
+ok('second drift: the tab closes without a nudge first');
+
+// 6c. Third drift: locked until the block ends
+const d3 = await open('/reddit/r/adhd');
+await until(async () => (await get('block')).locked, 'the lock');
+await until(() => d3.evaluate(() => !!document.getElementById('bodi-root-7f3a')?.shadowRoot.querySelector('.scrim')), 'the lock screen');
 await shot(d3, '05-lock-overlay');
 log = await get('log');
 assert.equal(log[0].type, 'blocked');
-ok('lock mode blocks the page and logs it');
+assert.ok((await sw.evaluate(() => chrome.declarativeNetRequest.getDynamicRules())).some((r) => r.id >= 5000));
+ok('third drift: the sites lock, with no settings changed');
 await d3.evaluate(() => document.getElementById('bodi-root-7f3a').shadowRoot.querySelector('[data-id=unlockStart]').click());
 await sleep(1500);
 const label = await d3.evaluate(() => document.getElementById('bodi-root-7f3a').shadowRoot.querySelector('[data-id=unlockStart]').textContent);
 assert.match(label, /Unlocking in \d+s/);
 ok('"Let me in" starts the cooldown: ' + label);
+const ask = (m) => popup.evaluate((m) => chrome.runtime.sendMessage(m), m);
+await ask({ type: 'unblock-rule', id: 5000, start: true });
+assert.equal((await ask({ type: 'unblock-rule', id: 5000 })).ok, false);
+ok('the lock page cannot skip the 60 second wait');
+await sw.evaluate(() => chrome.storage.session.set({ 'unblock:5000': Date.now() - 61000 }));
+assert.equal((await ask({ type: 'unblock-rule', id: 5000 })).ok, true);
+assert.deepEqual((await get('block')).unlocked, ['localhost/shorts']);
+ok('after the wait the site stays open for the rest of the block');
 await d3.close();
+
+// 6d. Undo reopens a closed tab, and the site is let through
+await popup.bringToFront();
+await popup.evaluate(async () => { const { log } = await chrome.storage.local.get('log'); await chrome.runtime.sendMessage({ type: 'undo', id: log.find((e) => e.type === 'closed').id }); });
+await sleep(1500);
+const reopened = ctx.pages().find((p) => p.url().includes('/reddit/second'));
+assert.ok(reopened, 'undo reopened the tab');
+assert.equal(await bubble(reopened).count(), 0);
+ok('undo reopens the tab and lets the site through');
+await reopened.close();
+
+// 6e. "Only nudge" is as far as he goes, and an ignored nudge comes back
+await setSettings({ limit: 'nudge' });
+await sw.evaluate(async () => { const { block } = await chrome.storage.local.get('block'); Object.assign(block, { unlocked: [], locked: false, visit: null }); await chrome.storage.local.set({ block }); });
+const d5 = await open('/reddit/again');
+await bubble(d5).waitFor({ state: 'attached', timeout: 8000 });
+assert.equal(await counting(d5), false);
+const nudged = () => sw.evaluate(async () => { const [t] = await chrome.tabs.query({ active: true, lastFocusedWindow: true }); return (await chrome.storage.session.get('shown')).shown[t.id].n; });
+const driftsBefore = (await get('block')).drifts;
+await sw.evaluate(async () => { // 46 seconds later, still on the page
+  const [t] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
+  const { shown } = await chrome.storage.session.get('shown'); shown[t.id].at -= 46000; await chrome.storage.session.set({ shown });
+  chrome.alarms.create('linger', { when: Date.now() + 100 });
+});
+await until(async () => (await nudged()) === 2, 'the second nudge');
+assert.equal(await bubble(d5).count(), 1); assert.equal((await get('block')).drifts, driftsBefore);
+ok('"only nudge": he never closes or locks, and an ignored nudge comes back once more');
+await d5.close();
 
 // 6b. Halfway
 await sleep(1500);
@@ -165,7 +198,6 @@ ok('halfway line shown');
 
 // 7. Finish the block: streak counts
 await sleep(1500); // let in-flight handlers settle before we edit storage behind their back
-await setSettings({ mode: 'redirect' });
 await work.bringToFront();
 for (let tries = 0; tries < 4 && (await get('block')); tries++) { // retry: a handler may overwrite our edit
   await sw.evaluate(async () => {
@@ -222,7 +254,7 @@ await opt.waitForSelector('input[value=lock]');
 await shot(opt, '08-settings');
 await opt.check('input[value=lock]');
 await sleep(200);
-assert.equal((await get('settings')).mode, 'lock');
+assert.equal((await get('settings')).limit, 'lock');
 ok('settings save');
 
 assert.deepEqual(errors, []);

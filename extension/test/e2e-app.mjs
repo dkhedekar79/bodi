@@ -48,7 +48,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const get = (k) => sw.evaluate((k) => chrome.storage.local.get(k).then((d) => d[k]), k);
 let n = 0; const ok = (m) => console.log(`ok ${++n} ${m}`);
 const shot = async (p, name) => { await sleep(500); if (shotsDir) await p.screenshot({ path: `${shotsDir}/${name}.png`, fullPage: false }); };
-await sw.evaluate(async (port) => chrome.storage.local.set({ dev: { workerUrl: `http://127.0.0.1:${port}`, secret: 's', googleDrive: `http://127.0.0.1:${port}/drive/v3`, googleDocs: `http://127.0.0.1:${port}/docs/v1`, fakeToken: 't', docViewBase: `http://127.0.0.5:${port}/view/`, noWelcome: true }, settings: { mode: 'redirect', blocklist: ['reddit.com'], aiEnabled: false, nudgeLevel: 'off' } }), port);
+await sw.evaluate(async (port) => chrome.storage.local.set({ dev: { workerUrl: `http://127.0.0.1:${port}`, secret: 's', googleDrive: `http://127.0.0.1:${port}/drive/v3`, googleDocs: `http://127.0.0.1:${port}/docs/v1`, fakeToken: 't', docViewBase: `http://127.0.0.5:${port}/view/`, noWelcome: true }, settings: { limit: 'redirect', blocklist: ['reddit.com'], aiEnabled: false, nudgeLevel: 'off' } }), port);
 
 // give Bodi something to have watched: a page open for a few real seconds, with a few clicks
 const work = await ctx.newPage(); await work.goto(`http://127.0.0.1:${port}/essay?t=Econ%20notes`); await work.bringToFront();
@@ -157,7 +157,7 @@ ok('Memory: add a note for chat, delete it');
 
 // 6. Rules, schedules and settings
 await app.goto(`chrome-extension://${id}/app/app.html#rules?tab=drift`); await sleep(900);
-await app.click('input[value=lock]'); await sleep(300); assert.equal((await get('settings')).mode, 'lock');
+await app.click('input[value=lock]'); await sleep(300); assert.equal((await get('settings')).limit, 'lock');
 await app.click('.chip[data-p="Video"]'); await sleep(400); assert.ok((await get('settings')).blocklist.includes('netflix.com') && (await get('settings')).blocklist.includes('youtube.com/shorts'));
 await app.click('.chip[data-p="Video"]'); await sleep(400); assert.ok(!(await get('settings')).blocklist.includes('netflix.com'));
 ok('Rules: mode ladder and one-tap blocklists by kind of site');

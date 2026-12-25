@@ -22,8 +22,8 @@ export async function render(root, params) {
   if (pre) tab = 'any';
   if (params.get('tab')) tab = params.get('tab');
   root.innerHTML = `
-  <header class="vh"><div><span class="eyebrow">Set up</span><h1>Tell me the job. I'll get it ready.</h1><p>Docs made and formatted, the right pages open in a group, the clutter closed, a block started. You say yes once, and one click undoes all of it.</p></div></header>
-  <div class="tabs" role="tablist">${[['any', 'Anything'], ['essay', 'Essay'], ['recipes', 'Recipes']].map(([k, l]) => `<button role="tab" data-tab="${k}" aria-selected="${tab === k}">${l}</button>`).join('')}</div>
+  <header class="vh"><div><h1>Tell me the job. I'll get it ready.</h1><p>Docs made and formatted, the right pages open in a group, the clutter closed, a block started. You say yes once, and one click undoes all of it.</p></div></header>
+  <div class="tabs" role="tablist">${[['any', 'Anything'], ['recipes', 'Recipes'], ['essay', 'Essay']].map(([k, l]) => `<button role="tab" data-tab="${k}" aria-selected="${tab === k}">${l}</button>`).join('')}</div>
   <div id="s-body"></div>`;
   root.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => { tab = b.dataset.tab; root.querySelectorAll('[data-tab]').forEach((x) => x.setAttribute('aria-selected', String(x === b))); paint(pre); }));
   await paint(pre);
@@ -37,7 +37,7 @@ async function paint(pre) {
     <div class="stack">
       <div class="card">
         <span class="label">What are you getting done?</span>
-        <textarea id="p-text" class="field" rows="3" maxlength="400" placeholder="calc problem set 4, due tonight&#10;revise chemistry for the mock&#10;econ essay on inflation">${esc(pre || '')}</textarea>
+        <textarea id="p-text" class="field" rows="3" maxlength="400" placeholder="write a launch post for my app&#10;compare five email tools&#10;get ready to fix the login bug&#10;prepare for my 3pm call">${esc(pre || '')}</textarea>
         ${list.length ? `<div class="row" style="margin-top:12px">${list.slice(0, 6).map((s) => `<button class="chip" data-title="${esc(s.title)}">${esc(s.title)}</button>`).join('')}</div>` : ''}
         <div class="row" style="margin-top:14px"><button id="p-go" class="btn pri">${icon('sparkle', 15)}Plan it</button><span id="p-state" class="hint" aria-live="polite"></span></div>
       </div>
@@ -45,7 +45,7 @@ async function paint(pre) {
     </div>
     <div class="stack">
       <div class="card"><div class="card-h"><span class="label">Recent setups</span></div><div id="recent"></div></div>
-      <div class="card"><span class="label">How it works</span><ol class="steps" style="margin:0"><li><div>You say the job in plain words.<small>"bio lab report, due Friday"</small></div></li><li><div>I plan it and show you every step first.</div></li><li><div>Say yes once, or "just do it from now on".</div></li><li><div>Next time I remember how you like it.</div></li></ol></div>
+      <div class="card"><span class="label">How it works</span><ol class="steps" style="margin:0"><li><div>You say the job in plain words.<small>"investor update, due Friday"</small></div></li><li><div>I plan it and show you every step first.</div></li><li><div>Say yes once, or "just do it from now on".</div></li><li><div>Next time I remember how you like it.</div></li></ol></div>
     </div></div>`;
   $('s-body').querySelectorAll('[data-title]').forEach((b) => b.addEventListener('click', () => { const t = $('p-text'); if (!t.value.trim()) t.value = b.dataset.title + ' '; t.focus(); }));
   $('p-go').addEventListener('click', () => doPlan());
@@ -69,7 +69,7 @@ function showPlan(opts = {}) {
     <div class="row"><span class="badge ${p.firstTime ? 'new' : ''}">${p.firstTime ? 'First time' : 'Your usual'}</span><span class="hint">${esc(p.firstTime ? (changed ? "I'll remember this next time." : "Tell me how you'd want it and I'll remember.") : (changed ? "I'll do it this way from now on." : 'Your usual way, with the details swapped.'))}</span></div>
     <p class="plan-say">${esc(p.say)}</p>
     <ol class="steps">${p.steps.map((s) => { const [ic, a, b] = STEP[s.name](s.args); return `<li><div>${esc(a)}${b ? `<small>${esc(b)}</small>` : ''}</div></li>`; }).join('')}</ol>
-    ${asking ? `<div class="fl" style="margin-bottom:14px"><span>${esc(p.ask || (p.firstTime ? 'Anything you want different?' : 'What should be different? I will remember it.'))}</span><textarea id="plan-how" class="field" rows="2" maxlength="500" placeholder="e.g. open my AQA spec and mathsgenie.co.uk"></textarea><div class="row"><button id="plan-redo" class="btn sm">Change the plan</button><span id="plan-redo-state" class="hint"></span></div></div>` : ''}
+    ${asking ? `<div class="fl" style="margin-bottom:14px"><span>${esc(p.ask || (p.firstTime ? 'Anything you want different?' : 'What should be different? I will remember it.'))}</span><textarea id="plan-how" class="field" rows="2" maxlength="500" placeholder="e.g. always open my Linear board and the staging site"></textarea><div class="row"><button id="plan-redo" class="btn sm">Change the plan</button><span id="plan-redo-state" class="hint"></span></div></div>` : ''}
     ${p.unasked.length ? `<div class="ask">First time I'd be ${esc(p.unasked.map((k) => ASK_TEXT[k] || k).join(', '))}. Okay?</div>` : ''}
     <div class="row"><button id="plan-yes" class="btn pri">${icon('check', 15)}${p.unasked.length ? 'Yes, do it' : 'Do it'}</button>${p.unasked.length ? '<button id="plan-always" class="btn">Just do it from now on</button>' : ''}${asking ? '' : '<button id="plan-change" class="btn">Change something</button>'}<button id="plan-no" class="btn ghost">Not now</button></div>
     <p id="plan-out" class="hint" style="margin-top:12px" aria-live="polite"></p>`;
@@ -140,7 +140,7 @@ async function essay() {
 async function recipes() {
   const list = await loadSetups(store);
   const lock = pro() ? '' : `<div style="margin-bottom:16px">${proLock('One-tap recipes are on Pro', list.length ? `I've saved ${list.length} ${list.length === 1 ? 'recipe' : 'recipes'} for how you like things. On Free each setup starts from scratch. Pro uses them, so every setup comes out your way.` : 'Every setup teaches me how you like that kind of job. Pro uses what I learn, so the next one comes out your way.')}</div>`;
-  $('s-body').innerHTML = lock + `<div class="card"><div class="card-h"><div><h2 class="t">How I set you up</h2><p class="hint">Each new kind of job teaches me how you like it. Next time I do it your way, even for a different subject. This stays in your browser; only the few that look related go with a plan.</p></div>${list.length ? '<button class="btn sm danger" id="rc-wipe">Forget all</button>' : ''}</div>
+  $('s-body').innerHTML = lock + `<div class="card"><div class="card-h"><div><h2 class="t">How I set you up</h2><p class="hint">Each new kind of job teaches me how you like it. Next time I do it your way, even for a different project. This stays in your browser; only the few that look related go with a plan.</p></div>${list.length ? '<button class="btn sm danger" id="rc-wipe">Forget all</button>' : ''}</div>
     <div class="grid" style="gap:10px" id="rc-list">${list.map((s) => `<div class="note" data-id="${esc(s.id)}"><span class="ic">${icon('setup')}</span><h3>${esc(s.title)}</h3><div class="acts"><button class="ibtn" data-edit aria-label="Edit">${icon('edit')}</button><button class="ibtn" data-del aria-label="Forget">${icon('trash')}</button></div><p class="how">${s.how ? esc(s.how) : '<span class="muted">No special instructions. I use my own judgement.</span>'}</p><small>Done ${s.uses || 1} ${(s.uses || 1) === 1 ? 'time' : 'times'} · ${esc(s.steps ? s.steps.map(stepLine).join(' · ') : '')}</small></div>`).join('') || '<div class="empty">Nothing yet. Set me up for something and I\'ll learn how you like it.</div>'}</div></div>`;
   if ($('rc-wipe')) $('rc-wipe').addEventListener('click', async () => { if (!confirm('Forget everything I have learned about how you like things set up?')) return; await saveSetups(store, []); recipes(); });
   $('rc-list').addEventListener('click', async (e) => {

@@ -102,7 +102,7 @@ const ext = await ctx.newPage(); await ext.goto(`chrome-extension://${id}/popup/
 const send = (m) => ext.evaluate((m) => new Promise((r) => chrome.runtime.sendMessage(m, r)), m);
 await sw.evaluate(async ([port]) => chrome.storage.local.set({
   dev: { workerUrl: `http://127.0.0.1:${port}`, secret: 's', googleDrive: `http://127.0.0.1:${port}/drive/v3`, googleDocs: `http://127.0.0.1:${port}/docs/v1`, fakeToken: 'fake-token', docViewBase: `http://127.0.0.5:${port}/view/`, noWelcome: true },
-  settings: { mode: 'redirect', blocklist: [], aiEnabled: false, allowlist: ['127.0.0.4'] },
+  settings: { limit: 'redirect', blocklist: [], aiEnabled: false, allowlist: ['127.0.0.4'] },
 }), [port]);
 
 const tabsNow = () => sw.evaluate(async () => (await chrome.tabs.query({})).map((t) => ({ id: t.id, url: t.url, pinned: t.pinned, groupId: t.groupId })));

@@ -132,8 +132,7 @@ chrome.storage.onChanged.addListener(async () => { await read(); render(); });
 
 (async () => {
   hydrateIcons(document);
-  const saved = await chrome.storage.local.get(['lastTask', 'lastLen', 'settings']);
-  $('mode').textContent = ({ nudge: 'Nudge', redirect: 'Redirect', lock: 'Lock' })[(saved.settings || {}).mode] || 'Redirect';
+  const saved = await chrome.storage.local.get(['lastTask', 'lastLen']);
   if (saved.lastTask) $('task').value = saved.lastTask;
   setLen(LENGTHS.includes(saved.lastLen) ? saved.lastLen : 25);
   try { myWindowId = (await chrome.windows.getCurrent()).id; } catch (e) {}

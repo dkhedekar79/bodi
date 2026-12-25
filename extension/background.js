@@ -2,7 +2,7 @@
 // The service worker can be stopped at any time, so all state lives in chrome.storage.local
 // and every handler runs through one queue so reads and writes never overlap.
 import {
-  DEFAULT_SETTINGS, DEFAULT_ALLOWLIST, matchBlocklist, hostOf, siteName, pickDriftLine, LINES,
+  DEFAULT_SETTINGS, DEFAULT_ALLOWLIST, matchBlocklist, cleanList, hostOf, siteName, pickDriftLine, LINES,
   dayKey, streak, focusQuality, minLeft, msToMin, emptyDay, addActivity, activitySummary, urlKey, isAllowlisted, topSites, neverSend, aiDriftLine, parseSources, deriveTask, shortTitle, siteCategory,
 } from './lib/core.js';
 import { ready as bodiReady, bodiAsset } from './bodi/bodi.js';
@@ -11,7 +11,7 @@ import { parseCommand, tabMatches, wantsDeep } from './lib/commands.js';
 import { track } from './lib/track.js';
 import { loadSetups, saveSetups, relevant, forWire, learn } from './lib/setups.js';
 import { dueSchedule } from './lib/insights.js';
-import { localVerdict, pickReturnTab, blocklistToRules, fmtHMS, casualLine, parseTaskList, NUDGE_EVERY_MIN, relevance, nudgeGapMs, MAX_NUDGES, takeReport } from './lib/focus.js';
+import { localVerdict, pickReturnTab, blocklistToRules, fmtHMS, casualLine, parseTaskList, NUDGE_EVERY_MIN, relevance, nudgeGapMs, MAX_NUDGES, takeReport, pushLimit, stepFor, firmer, sameVisit } from './lib/focus.js';
 import { SITE_URL, WEB_URL } from './lib/config.js';
 import { createCloud } from './lib/cloud.js';
 import { createPlanner } from './lib/planner.js';
@@ -31,7 +31,7 @@ async function load() {
   return {
     block: d.block || null,
     // Free gets Nudge only and no scheduled blocks (see lib/plan.js). The saved settings are untouched.
-    settings: effectiveSettings({ ...DEFAULT_SETTINGS, ...(d.settings || {}) }, d.plan || DEFAULT_PLAN),
+    settings: effectiveSettings({ ...DEFAULT_SETTINGS, ...(d.settings || {}), limit: pushLimit(d.settings) }, d.plan || DEFAULT_PLAN),
     stats: d.stats || {},
     days: d.days || [],
     log: d.log || [],
@@ -257,8 +257,9 @@ function verdictFor(st, tab) {
 function isOffTask(st, tab) {
   if (!tab || !tab.url) return false;
   if (st.block && st.block.windowId != null && tab.windowId !== st.block.windowId) return false; // other windows aren't shared
-  if (matchBlocklist(tab.url, st.settings.blocklist)) return true;
   const v = verdictFor(st, tab);
+  if (v && v.user) return false; // you said this page is for the task
+  if (matchBlocklist(tab.url, st.settings.blocklist)) return true;
   return !!(v && v.on_task === false);
 }
 
@@ -301,18 +302,19 @@ async function intervene(st, tab, now, force = false) {
   if (!tab) return;
   const seen = await shown();
   const b = st.block;
-  const isWork = false; // there is no work tab: the whole shared window is watched
   const otherWindow = !!(b && b.windowId != null && tab.windowId !== b.windowId);
-  const hit = tab.url ? matchBlocklist(tab.url, st.settings.blocklist) : null;
+  const yours = !!(verdictFor(st, tab) || {}).user; // "It's for the task" beats the blocklist
+  const hit = tab.url && !yours ? matchBlocklist(tab.url, st.settings.blocklist) : null;
   if (!hit && b && !otherWindow && tab.url && /^https?:/.test(tab.url) && !verdictFor(st, tab)) {
     // A free check first: does the page's title and address match the task, or look like entertainment?
     const lv = localVerdict(b.task, { title: tab.title, url: tab.url });
     if (lv) { b.verdicts = b.verdicts || {}; b.verdicts[urlKey(tab.url)] = { ...lv, at: now }; }
   }
-  const ver = !hit && !isWork ? verdictFor(st, tab) : null;
+  const ver = !hit ? verdictFor(st, tab) : null;
   const aiOff = !!(ver && ver.on_task === false);
 
-  if ((!hit && !aiOff) || isWork || otherWindow) {
+  if ((!hit && !aiOff) || otherWindow) {
+    if (b && b.visit && !b.visit.left) { b.visit.left = now; reportDrift(b); }
     if (seen[tab.id]) { if (seen[tab.id].kind === 'drift' && !seen[tab.id].acted) track('nudge_action', { action: 'ignore' }); delete seen[tab.id]; await setShown(seen); hideOnTab(tab.id); }
     if (b && !otherWindow && !hit && !ver) await maybeAskAi(st, tab, now);
     return;
@@ -322,54 +324,74 @@ async function intervene(st, tab, now, force = false) {
   const host = hostOf(tab.url);
   const entry = entryFor(st, tab);
   if ((b.unlocked || []).includes(entry)) return;
-  const nudging = st.settings.mode === 'nudge';
-  const before = seen[tab.id] && seen[tab.id].url === tab.url ? seen[tab.id] : null;
-  const again = !!(before && nudging && !before.acted && now - before.at >= nudgeGapMs(before.n || 1));
-  if (!force && before && !again) return;
-  if (nudging && (b.nudges || 0) >= MAX_NUDGES) return;
-  if (nudging) b.nudges = (b.nudges || 0) + 1;
 
-  seen[tab.id] = { url: tab.url, at: now, kind: st.settings.mode === 'lock' ? 'lock' : 'drift', n: again ? (before.n || 1) + 1 : 1 };
-  if (!again) { // the same visit nudged twice is still one drift
+  const limit = st.settings.limit;
+  if (sameVisit(b.visit, { tabId: tab.id, host, now })) delete b.visit.left;
+  else {
+    reportDrift(b);
     const day = st.stats[dayKey(now)] || (st.stats[dayKey(now)] = emptyDay());
     day.drifts = (day.drifts || 0) + 1;
     b.drifts = (b.drifts || 0) + 1;
-    cloud.event('browser_distraction', { domain: hostOf(tab.url).replace(/^www\./, '') }); // the site's name, never the page
+    b.visit = { tabId: tab.id, host, at: now };
+    if (limit !== 'nudge') chrome.alarms.create('linger', { when: now + st.settings.lingerSeconds * 1000 + 500 });
   }
+  const step = stepFor({ drifts: b.drifts, stayedMs: now - b.visit.at, lingerMs: st.settings.lingerSeconds * 1000, limit, locked: b.locked });
+  if (step !== 'nudge') reportDrift(b);
+
+  const before = seen[tab.id] && seen[tab.id].url === tab.url ? seen[tab.id] : null;
+  // Where Bodi may only nudge, a nudge you ignore comes back, further apart each time.
+  const again = !!(before && step === 'nudge' && limit === 'nudge' && !before.acted && now - before.at >= nudgeGapMs(before.n || 1));
+  if (!force && before && !again && !firmer(step, before.step || 'nudge')) return;
+  if (step === 'nudge' && (b.nudges || 0) >= MAX_NUDGES) return;
+  if (step === 'nudge') b.nudges = (b.nudges || 0) + 1;
+
+  seen[tab.id] = { url: tab.url, at: now, kind: step === 'lock' ? 'lock' : 'drift', step, n: again ? (before.n || 1) + 1 : 1 };
   await setShown(seen);
 
   const site = siteName(tab.url);
   const left = minLeft(b, now);
-  const mode = st.settings.mode;
   // Only a coarse site category goes out, never the address.
   track('drift_detected', { source: aiOff ? 'ai' : 'local', category: siteCategory(tab.url) });
-  track('nudge_shown', { kind: mode === 'lock' ? 'lock' : 'drift', mode });
-  if (mode === 'lock') track('lock');
+  track('nudge_shown', { kind: step === 'lock' ? 'lock' : 'drift', mode: step });
   const line = aiOff ? aiDriftLine({ why: ver.why, minLeft: left, task: b.task }) : null;
-  const onTaskBtn = aiOff ? [{ id: 'ontask', label: "It's for the task" }] : [];
+  const onTaskBtn = { id: 'ontask', label: "It's for the task" };
 
-  if (mode === 'lock') {
+  if (step === 'lock') {
     // Log once per page or site per block. Undo lets it through until the block ends.
     if (!st.log.some((e) => e.type === 'blocked' && e.entry === entry && e.blockAt === b.startedAt && !e.undone)) {
       st.log.unshift({ id: newId(), ts: now, type: 'blocked', url: tab.url, title: tab.title || host, host, entry, tabId: tab.id, blockAt: b.startedAt });
     }
+    if (!b.locked) {
+      b.locked = true;
+      track('lock');
+      await installLock(st, b); // a tab on a blocked site reloads into the lock page
+      if (hit) return;
+    }
     await showOnTab(tab.id, {
       kind: 'lock', layout: 'lock', moment: 'lock', text: line || LINES.lock({ site, minLeft: left }),
       cooldown: st.settings.lockCooldownSeconds,
-      buttons: [{ id: 'back', label: 'Ok ok, back', primary: true }, { id: 'unlockStart', label: 'Let me in' }, ...onTaskBtn],
+      buttons: [{ id: 'back', label: 'Ok ok, back', primary: true }, { id: 'unlockStart', label: 'Let me in' }, ...(aiOff ? [onTaskBtn] : [])],
     });
     return;
   }
 
   const buttons = [{ id: 'back', label: 'Ok ok, back', primary: true }];
   if (!b.snoozeUsed) buttons.push({ id: 'snooze', label: '2 more min' });
-  buttons.push(...onTaskBtn);
+  buttons.push(onTaskBtn);
+  const closing = step === 'redirect';
   await showOnTab(tab.id, {
-    kind: 'drift', moment: mode === 'redirect' ? (VIDEO_HOST.test(host) ? 'push-video' : 'redirect') : 'nudge',
-    text: line || pickDriftLine({ site, minLeft: left, task: b.task }),
+    kind: 'drift', moment: closing ? (VIDEO_HOST.test(host) ? 'push-video' : 'redirect') : 'nudge',
+    text: line || (closing ? LINES.closing({ site, minLeft: left }) : pickDriftLine({ site, minLeft: left, task: b.task })),
     buttons,
-    auto: mode === 'redirect' ? { id: 'back', seconds: st.settings.redirectSeconds } : null,
+    auto: closing ? { id: 'back', seconds: st.settings.redirectSeconds } : null,
   });
+}
+
+/** Tell the website about a drift once it's sure to be one: "It's for the task" takes it back first. Only the site's name is sent. */
+function reportDrift(b) {
+  if (!b || !b.visit || b.visit.sent) return;
+  b.visit.sent = true;
+  cloud.event('browser_distraction', { domain: b.visit.host });
 }
 
 // ---------- grey zone: ask the AI, but only when local rules can't decide ----------
@@ -473,6 +495,8 @@ async function closeAndReturn(st, tabId, now) {
 async function pauseBlock(st, now, quiet = false) {
   const b = st.block;
   if (!b || b.paused) return false;
+  reportDrift(b);
+  b.visit = null;
   b.paused = true; b.remainingMs = Math.max(0, b.endsAt - now); b.pausedAt = now;
   clearBlockAlarms();
   for (const id of Object.keys(await shown())) hideOnTab(+id);
@@ -524,25 +548,28 @@ async function resumeBlock(st, now) {
   b.breakUntil = 0;
   chrome.alarms.clear('breakEnd');
   scheduleBlockAlarms(b);
-  if (st.settings.mode === 'lock') await installLock(st, b); // the lock page shows when the block ends, and that just moved
+  if (b.locked) await installLock(st, b); // the lock page shows when the block ends, and that just moved
   reportStart(b, now);
   return true;
 }
 
-// Lock mode blocks the sites at the network level until the block ends. Closing the tab or opening a new one doesn't get around it.
+// The lock blocks the sites at the network level until the block ends. Closing the tab or opening a new one doesn't get around it.
 const LOCK_FIRST_ID = 5000;
+const YOUR_PAGES_ID = 6000;
 async function installLock(st, b) {
-  const until = b.endsAt;
-  const rules = blocklistToRules(st.settings.blocklist, LOCK_FIRST_ID, (host, id) => `/blocked/blocked.html?id=${id}&site=${encodeURIComponent(host)}&until=${until}&lock=1`);
-  if (!rules.length) return;
+  const list = cleanList(st.settings.blocklist).filter((e) => !(b.unlocked || []).includes(e)).slice(0, YOUR_PAGES_ID - LOCK_FIRST_ID);
+  const rules = blocklistToRules(list, LOCK_FIRST_ID, (host, id) => `/blocked/blocked.html?id=${id}&site=${encodeURIComponent(host)}&until=${b.endsAt}&lock=1`);
+  // Pages you said are for the task stay open, even on a locked site.
+  const yours = Object.entries(b.verdicts || {}).filter(([, v]) => v.user).map(([url]) => url).slice(-50);
+  rules.push(...yours.map((url, i) => ({ id: YOUR_PAGES_ID + i, priority: 3, action: { type: 'allow' }, condition: { urlFilter: `|${url}`, resourceTypes: ['main_frame'] } })));
   await removeLock();
+  if (!list.length) return;
   await chrome.declarativeNetRequest.updateDynamicRules({ addRules: rules });
-  b.lockRuleIds = rules.map((r) => r.id);
+  b.lockEntries = Object.fromEntries(list.map((e, i) => [LOCK_FIRST_ID + i, e])); // so "Let me in" knows which site it opens
   // tabs that are already on a blocked site go to the lock page too
   for (const t of await chrome.tabs.query({ windowId: b.windowId ?? undefined })) {
-    if (t.url && matchBlocklist(t.url, st.settings.blocklist)) chrome.tabs.reload(t.id).catch(() => {});
+    if (t.url && matchBlocklist(t.url, list) && !((b.verdicts || {})[urlKey(t.url)] || {}).user) chrome.tabs.reload(t.id).catch(() => {});
   }
-  track('lock');
 }
 async function removeLock() {
   try {
@@ -576,7 +603,6 @@ async function startBlock(st, { task, length, windowId, plan }, now) {
   st.track.at = now;
   await setShown({});
   scheduleBlockAlarms(st.block);
-  if (st.settings.mode === 'lock') await installLock(st, st.block);
   const day = st.stats[dayKey(now)] || (st.stats[dayKey(now)] = emptyDay());
   day.blocks += 1;
   reportStart(st.block, now);
@@ -588,7 +614,7 @@ function scheduleBlockAlarms(b) {
   chrome.alarms.create('end', { when: b.endsAt });
   if (!b.halfShown) chrome.alarms.create('half', { when: b.halfAt });
 }
-function clearBlockAlarms() { ['end', 'half', 'snoozeEnd', 'breakEnd'].forEach((n) => chrome.alarms.clear(n)); }
+function clearBlockAlarms() { ['end', 'half', 'snoozeEnd', 'breakEnd', 'linger'].forEach((n) => chrome.alarms.clear(n)); }
 
 async function finishBlock(st, now, completed) {
   const b = st.block;
@@ -601,6 +627,7 @@ async function finishBlock(st, now, completed) {
   }
   if (completed) track('block_complete', { length: b.length, minutes_off: msToMin(b.offMs || 0) });
   else track('block_abandon', { minutes_done: msToMin(Math.max(0, now - b.startedAt)), length: b.length });
+  reportDrift(b);
   reportTime(b, now);
   cloud.event(completed ? 'session_completed' : 'session_stopped', {});
   await saveRecap(st, b, now, completed);
@@ -792,7 +819,7 @@ chrome.windows.onFocusChanged.addListener(() => serial(() => onTabEvent(null)));
 chrome.alarms.onAlarm.addListener((a) => serial(async () => {
   const now = Date.now();
   if (a.name === 'tick') cloud.tick().catch((e) => console.warn('[bodi] backend', e));
-  if (a.name === 'tick' || a.name === 'end' || a.name === 'half') return tick(now);
+  if (a.name === 'tick' || a.name === 'end' || a.name === 'half' || a.name === 'linger') return tick(now);
   if (a.name.startsWith('bodi-remind-')) return cloud.reminder(a.name);
   if (a.name === 'plan') return refreshUsage().catch(() => {});
   if (a.name === 'snoozeEnd' || a.name === 'breakEnd') {
@@ -881,7 +908,7 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
         } else if (e && !e.undone) {
           e.undone = true;
           track('undo', { action: e.type === 'closed' ? 'close_tabs' : 'unblock' });
-          if (b && e.entry && !e.cmd && !b.unlocked.includes(e.entry)) b.unlocked.push(e.entry);
+          if (b && e.entry && !e.cmd && !b.unlocked.includes(e.entry)) { b.unlocked.push(e.entry); if (b.locked) await installLock(st, b); }
           if (e.type === 'closed') await chrome.tabs.create({ url: e.url, active: true }).catch(() => {});
           else if (e.tabId != null) { hideOnTab(e.tabId); chrome.tabs.reload(e.tabId).catch(() => {}); }
         }
@@ -925,9 +952,20 @@ async function bubbleAction(st, id, tabId, now, auto) {
       await chrome.tabs.create({ url: UPGRADE_URL, active: true }).catch(() => {});
       break;
     case 'ontask': {
-      // "It's for the task": the user overrides the AI for this page, for the rest of the block.
+      // "It's for the task": the page is fine for the rest of the block, and it never was a drift.
       const tab = tabId != null ? await chrome.tabs.get(tabId).catch(() => null) : null;
-      if (b && tab) { b.verdicts = b.verdicts || {}; b.verdicts[urlKey(tab.url)] = { on_task: true, why: 'you said so', at: now, user: true }; }
+      if (!b || !tab) break;
+      track('nudge_action', { action: 'ontask', seconds: secs });
+      b.verdicts = b.verdicts || {};
+      b.verdicts[urlKey(tab.url)] = { on_task: true, why: 'you said so', at: now, user: true };
+      st.track.off = false;
+      if (b.visit && b.visit.tabId === tabId) {
+        const day = st.stats[dayKey(b.visit.at)];
+        b.drifts = Math.max(0, (b.drifts || 0) - 1);
+        if (day) day.drifts = Math.max(0, (day.drifts || 0) - 1);
+        b.visit = null;
+        chrome.alarms.clear('linger');
+      }
       break;
     }
     case 'break':
@@ -1309,16 +1347,26 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
   return true;
 });
 
-// "Let me in" on the blocked page (60 second cooldown is enforced there and checked here).
+// "Let me in" on the blocked page. The page counts down; the wait is checked here too, so a page can't skip it.
 chrome.runtime.onMessage.addListener((msg, sender, reply) => {
   if (!msg || msg.type !== 'unblock-rule') return;
   (async () => {
     const id = +msg.id;
+    const key = `unblock:${id}`;
+    if (msg.start) { await sess.set({ [key]: Date.now() }); return reply({ ok: true }); }
+    const asked = (await sess.get(key))[key];
+    const { settings } = await load();
+    if (!asked || Date.now() - asked < settings.lockCooldownSeconds * 1000 - 2000) return reply({ ok: false });
+    await sess.remove(key);
     await removeBlockRule(id);
     await serial(async () => {
-      const st = await load();
-      const e = st.log.find((x) => x.type === 'action' && x.undo && x.undo.kind === 'unblock' && x.undo.ruleId === id && !x.undone);
-      if (e) { e.undone = true; await commit(st); }
+      const st = await load(), b = st.block;
+      const site = b && b.lockEntries && b.lockEntries[id];
+      if (site && !b.unlocked.includes(site)) b.unlocked.push(site); // stays open until the block ends
+      const e = st.log.find((x) => !x.undone && (site ? x.type === 'blocked' && x.entry === site && x.blockAt === b.startedAt
+        : x.type === 'action' && x.undo && x.undo.kind === 'unblock' && x.undo.ruleId === id));
+      if (e) e.undone = true;
+      if (e || site) await commit(st);
     });
     track('unlock_early');
     reply({ ok: true });
@@ -1498,7 +1546,7 @@ function snapshot(st, now, today) {
     focusPercent: focusQuality(day.focus), focus: day.focus || null, state: focusKind(t),
     longestMs: day.longest || 0, drifts: day.drifts || 0, blocksDone: day.finished || 0,
     streak: streak(st.days, now),
-    block: b ? { quality: focusQuality(b.focus), task: b.task, leftMs: b.paused ? b.remainingMs : Math.max(0, b.endsAt - now), paused: !!b.paused, mode: st.settings.mode, length: b.length, startedAt: b.startedAt, drifts: b.drifts || 0, offMs: b.offMs || 0 } : null,
+    block: b ? { quality: focusQuality(b.focus), task: b.task, leftMs: b.paused ? b.remainingMs : Math.max(0, b.endsAt - now), paused: !!b.paused, limit: st.settings.limit, locked: !!b.locked, next: stepFor({ drifts: (b.drifts || 0) + 1, limit: st.settings.limit, locked: b.locked }), length: b.length, startedAt: b.startedAt, drifts: b.drifts || 0, offMs: b.offMs || 0 } : null,
     top: topSites(a, 3),
     tasks: (today && today.tasks) || [],
     companion: st.settings.companion !== false,
@@ -1601,7 +1649,7 @@ async function maybeCasual(st, tab, now) {
   // First time today: ask what needs to get done. No setup by hand: tell him and he takes it from there.
   if (!today.asked && openToday >= 2 * MIN) {
     await saveToday({ ...today, asked: true });
-    await sendCompanion(tab.id, { type: 'ask', text: 'What do you need to get done by the end of today?', placeholder: 'econ essay, calc problem set 4, email prof', moment: 'hello' });
+    await sendCompanion(tab.id, { type: 'ask', text: 'What do you need to get done by the end of today?', placeholder: 'launch post, fix the login bug, reply to Sam', moment: 'hello' });
     track('nudge_shown', { kind: 'daily_ask', mode: 'casual' });
     return;
   }

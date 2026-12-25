@@ -119,3 +119,30 @@ export function takeReport(meter) {
   }
   return Object.values(out).some(Boolean) ? out : null;
 }
+
+// ---------- how far Bodi goes when you drift ----------
+// He starts soft and gets firmer by himself: a nudge, then he closes the tab, then he locks the sites until the
+// block ends. `limit` is the furthest he may go. The count starts again with each block.
+export const STEPS = ['nudge', 'redirect', 'lock'];
+export const LOCK_AT_DRIFT = 3;
+/** Coming back to the same site in the same tab this soon is still the same drift. */
+export const SAME_VISIT_MS = 5000;
+
+/** The furthest Bodi may go. Before 0.5 people picked one mode; only a chosen Nudge is kept as a limit. */
+export function pushLimit(settings) {
+  const s = settings || {};
+  if (STEPS.includes(s.limit)) return s.limit;
+  return s.mode === 'nudge' ? 'nudge' : 'lock';
+}
+
+/** What this drift gets: `drifts` counts it, `stayedMs` is how long you've been on the page. */
+export function stepFor({ drifts, stayedMs = 0, lingerMs = 45000, limit = 'lock', locked = false }) {
+  const want = locked || drifts >= LOCK_AT_DRIFT ? 2 : drifts === 2 || stayedMs >= lingerMs ? 1 : 0;
+  return STEPS[Math.min(want, Math.max(0, STEPS.indexOf(limit)))];
+}
+export const firmer = (a, b) => STEPS.indexOf(a) > STEPS.indexOf(b);
+
+/** One visit is one drift, however many pages of the site you open in that tab or how often it reloads. */
+export function sameVisit(visit, { tabId, host, now }) {
+  return !!visit && visit.tabId === tabId && visit.host === host && (!visit.left || now - visit.left < SAME_VISIT_MS);
+}

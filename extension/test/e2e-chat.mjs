@@ -44,7 +44,7 @@ const get = (k) => sw.evaluate((k) => chrome.storage.local.get(k).then((d) => d[
 const shot = async (p, n) => { await sleep(500); if (shotsDir) await p.screenshot({ path: `${shotsDir}/${n}.png` }); };
 let n = 0; const ok = (m) => console.log(`ok ${++n} ${m}`);
 
-await sw.evaluate((base) => chrome.storage.local.set({ dev: { workerUrl: base, secret: 's' }, settings: { mode: 'redirect', blocklist: [], aiEnabled: false } }), base);
+await sw.evaluate((base) => chrome.storage.local.set({ dev: { workerUrl: base, secret: 's' }, settings: { limit: 'redirect', blocklist: [], aiEnabled: false } }), base);
 
 const ext = await ctx.newPage();
 await ext.goto(`chrome-extension://${id}/popup/popup.html`);

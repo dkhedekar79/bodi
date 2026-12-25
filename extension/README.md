@@ -61,7 +61,7 @@ A small Bodi sits on every page (turn him off in Settings). **Drag him anywhere*
 
 ## The Bodi app
 
-One app, in the same night style as the landing page (dark #12161F, glassy cards, Young Serif headings, Mona Sans text, Compagnon labels, cyan accent; all fonts self-hosted in `fonts/`). Open it from the popup's arrow, Bodi's card, or Chrome's "Extension options".
+One app, in one light look (white and pale ice, ink text, Young Serif headings, blue only for buttons and links). Open it from the popup's arrow, Bodi's card, or Chrome's "Extension options".
 
 - **Onboarding** opens on install: meet Bodi, what you work on (saved as a Memory note), your traps (one-tap lists), how hard he pushes, check-ins, pin him, then your first block. Answers save as you go; Skip any time; rerun from Settings.
 - **Home**: Bodi's line for right now over the night sky, the Lock-in composer (25/45/90 or a custom length; it suggests the length you finish most), today's list with Lock in and Set me up on each item, live tiles, what's next (your next scheduled block, your last recap), where today went.
@@ -141,7 +141,7 @@ On first install Bodi opens `welcome.html` on the Bodi site with the install ID 
 | `lib/cloud.js`, `lib/api.js` | The website connection: pairing, event queue, commands from the site, the Yes/No card. |
 | `lib/agent.js`, `lib/browser-tools.js`, `lib/cdp.js`, `lib/research.js` | The browser agent: its loop, its tools, real input, and web research. |
 | `content/browser.js`, `content/bridge.js` | Bodi's hands and cursor on a page; the link with Bodi's own website. |
-| `shared/` | The design system (`ui.css`), line icons (`icons.js`), the painted scenes. |
+| `shared/` | The design system (`ui.css`), line icons (`icons.js`). |
 | `popup/` | The toolbar popup. `options/` only forwards to the app's Settings. |
 
 Permissions: `tabs` and `<all_urls>` are needed to see the tab you're on, show the bubble on it, and (only with smart drift on) read a page's first 500 characters. `debugger` and `bookmarks` are only used by the browser agent.

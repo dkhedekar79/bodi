@@ -1,6 +1,7 @@
 // Rules: how hard Bodi pushes, what he keeps you off, and blocks that start by themselves.
 import { $, S, esc, saveSettings, toast, pro, PRO_CHIP, proLock } from '../state.js';
 import { DEFAULT_SETTINGS, DEFAULT_ALLOWLIST, cleanList } from '../../lib/core.js';
+import { pushLimit } from '../../lib/focus.js';
 import { icon } from '../../shared/icons.js';
 
 export const PRESETS = {
@@ -19,7 +20,7 @@ const saved = () => toast('Saved.');
 export async function render(root, params) {
   if (params.get('tab')) tab = params.get('tab');
   root.innerHTML = `
-  <header class="vh"><div><span class="eyebrow">Rules</span><h1>How hard I push.</h1><p>What happens when you drift, what I keep you off, and blocks that start without you having to remember.</p></div></header>
+  <header class="vh"><div><h1>What happens when you drift</h1><p>How firm I get, the sites I keep you off, and blocks that start by themselves.</p></div></header>
   <div class="tabs" role="tablist">${[['drift', 'When you drift'], ['lists', 'Sites'], ['schedule', 'Scheduled blocks']].map(([k, l]) => `<button role="tab" data-tab="${k}" aria-selected="${tab === k}">${l}</button>`).join('')}</div>
   <div id="r-body"></div>`;
   root.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => { tab = b.dataset.tab; root.querySelectorAll('[data-tab]').forEach((x) => x.setAttribute('aria-selected', String(x === b))); paint(); }));
@@ -31,13 +32,15 @@ function paint() { ({ drift, lists, schedule })[tab](); }
 function drift() {
   const s = S.settings;
   const isPro = pro();
-  const mode = isPro ? s.mode : 'nudge'; // Free nudges; the saved choice comes back with Pro
-  const proMode = (v) => !isPro && v !== 'nudge';
+  const limit = isPro ? pushLimit(s) : 'nudge'; // Free nudges; the saved choice comes back with Pro
+  const proStep = (v) => !isPro && v !== 'nudge';
   $('r-body').innerHTML = `<div class="grid g-main"><div class="card">
-    <span class="label">The ladder</span>
+    <h2 class="card-t">How far may I go?</h2>
+    <p class="hint" style="margin-bottom:16px">I start soft and get firmer only if you keep drifting. The count starts again with every block.</p>
     <div class="grid" style="gap:10px">
-      ${[['nudge', 'Nudge', 'A friendly line in a bubble. You decide what happens.'], ['redirect', 'Redirect', 'I close the distraction and take you back to the right tab. Default.'], ['lock', 'Lock', 'Blocked at the network level until the block ends. Getting in early takes 60 seconds.']].map(([v, b, d]) => `<label class="choice${proMode(v) ? ' locked' : ''}"><input type="radio" name="mode" value="${v}" ${mode === v ? 'checked' : ''} ${proMode(v) ? 'disabled' : ''}><b>${b}${proMode(v) ? PRO_CHIP : ''}</b><span>${d}</span></label>`).join('')}
+      ${[['nudge', 'Nudge', 'First drift: I tell you, with the time left. You decide what happens.'], ['redirect', 'Redirect', `Still there after ${s.lingerSeconds} seconds, or a second drift: I count down ${s.redirectSeconds}, close the tab and take you back.`], ['lock', 'Lock', 'Third drift: I lock the sites until the block ends. Getting in early takes a 60 second wait. This is the default.']].map(([v, b, d]) => `<label class="choice${proStep(v) ? ' locked' : ''}"><input type="radio" name="limit" value="${v}" ${limit === v ? 'checked' : ''} ${proStep(v) ? 'disabled' : ''}><b>${v === 'nudge' ? 'Only nudge' : `Up to ${b.toLowerCase()}`}${proStep(v) ? PRO_CHIP : ''}</b><span>${d}</span></label>`).join('')}
     </div>
+    <p class="hint" style="margin-top:14px">Press "It's for the task" and the page stays open for the whole block. It never counts as a drift.</p>
     <div class="divider"></div>
     ${isPro ? `<label class="toggle"><span><b>Redirect closes every distraction</b><small>Not just the tab you opened: every distracting tab in the window. Each one goes in the log with an undo.</small></span><input type="checkbox" id="r-all" ${s.redirectClosesAll !== false ? 'checked' : ''}></label>`
     : proLock('Want me to act, not just talk?', "On Free I nudge you. On Pro I close the distraction and take you back, or lock it until the block ends.")}
@@ -48,7 +51,7 @@ function drift() {
     <span class="label">Off-task check-in</span>
     <label class="row hint">Offer a block after <input id="r-checkin" class="field num" style="width:70px;height:34px;text-align:center" type="number" min="5" max="120" value="${s.checkinMinutes}"> minutes off task</label>
   </div></div>`;
-  document.querySelectorAll('input[name=mode]').forEach((r) => r.addEventListener('change', async () => { await saveSettings({ mode: r.value }); saved(); }));
+  document.querySelectorAll('input[name=limit]').forEach((r) => r.addEventListener('change', async () => { await saveSettings({ limit: r.value }); saved(); }));
   if ($('r-all')) $('r-all').addEventListener('change', async () => { await saveSettings({ redirectClosesAll: $('r-all').checked }); saved(); });
   $('r-presets').querySelectorAll('button').forEach((b) => b.addEventListener('click', async () => {
     const l = PRESETS[b.dataset.p], on = l.every((x) => S.settings.blocklist.includes(x));
@@ -61,7 +64,7 @@ function lists() {
   const s = S.settings;
   $('r-body').innerHTML = `<div class="grid g2">
     <div class="card"><div class="card-h"><span class="label">Sites I keep you off</span><button class="btn sm ghost" id="r-bdef">Defaults</button></div><textarea id="r-block" class="field mono" rows="14" spellcheck="false">${esc((s.blocklist || []).join('\n'))}</textarea><p class="hint" style="margin-top:10px">One per line. <code>youtube.com/shorts</code> blocks only Shorts. <code>reddit.com</code> blocks all of Reddit.</p></div>
-    <div class="card"><div class="card-h"><span class="label">Always fine</span><button class="btn sm ghost" id="r-adef">Defaults</button></div><textarea id="r-allow" class="field mono" rows="14" spellcheck="false">${esc((s.allowlist || DEFAULT_ALLOWLIST).join('\n'))}</textarea><p class="hint" style="margin-top:10px">I never question these. Docs, your course site, search.</p></div>
+    <div class="card"><div class="card-h"><span class="label">Always fine</span><button class="btn sm ghost" id="r-adef">Defaults</button></div><textarea id="r-allow" class="field mono" rows="14" spellcheck="false">${esc((s.allowlist || DEFAULT_ALLOWLIST).join('\n'))}</textarea><p class="hint" style="margin-top:10px">I never question these. Docs, your repo, search.</p></div>
   </div>`;
   $('r-block').addEventListener('change', async () => { await saveSettings({ blocklist: cleanList($('r-block').value.split('\n')) }); saved(); });
   $('r-allow').addEventListener('change', async () => { await saveSettings({ allowlist: cleanList($('r-allow').value.split('\n')) }); saved(); });
@@ -81,7 +84,7 @@ function schedule() {
     </div>
     <div class="card"><span class="label">New scheduled block</span>
       <div class="grid" style="gap:14px">
-        <label class="fl"><span>What for</span><input id="n-task" class="field" maxlength="60" placeholder="Thesis writing" value="${esc(draft.task)}"></label>
+        <label class="fl"><span>What for</span><input id="n-task" class="field" maxlength="60" placeholder="Launch post" value="${esc(draft.task)}"></label>
         <div class="fl"><span>Days</span><div class="days" id="n-days">${DAYS.map((d, i) => `<button type="button" data-d="${i}" aria-pressed="${draft.days.includes(i)}" aria-label="${DAY_FULL[i]}">${d}</button>`).join('')}</div></div>
         <div class="f2"><label class="fl"><span>Starts at</span><input id="n-time" class="field num" type="time" value="${esc(draft.time)}"></label><label class="fl"><span>Length</span><select id="n-len" class="field">${[25, 45, 60, 90].map((n) => `<option value="${n}" ${draft.length === n ? 'selected' : ''}>${n} minutes</option>`).join('')}</select></label></div>
         <button class="btn pri" id="n-add">${icon('calendar', 15)}Add to schedule</button>
