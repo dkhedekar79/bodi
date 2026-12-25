@@ -15,7 +15,7 @@ Copy `.env.example` to `.env.local` for keys. Without any AI key, Bodi falls bac
 
 ## How it fits together
 
-- There is no sign-up. `POST /api/start` creates a private workspace and sets an HTTP-only `bodi_auth` cookie (about 13 months). Only the token's hash is stored. `proxy.ts` sends browsers without the cookie to `/onboarding`.
+- With Clerk set up, people sign up at `/signup` or log in at `/login`. `POST /api/account` then checks their Clerk session once and sets Bodi's own HTTP-only `bodi_auth` cookie (30 days from last use), which everything else relies on. A workspace already in the browser is kept and becomes the account's. Without Clerk, `POST /api/start` creates a workspace that belongs to the browser (about 13 months). Only the token's hash is stored. `proxy.ts` sends browsers without the cookie to `/onboarding`.
 - Each workspace has one long-lived session. The extension pairs to it with a single-use code that lasts five minutes. Tokens (`bw_` web, `be_` extension) are 256-bit and stored as SHA-256 hashes.
 - `POST /api/agent` runs one turn of the browser agent. The extension sends the goal and the results of earlier actions. The server returns up to six validated actions or a final reply, with at most 30 actions per request. ElevenLabs goes first, then Groq, then Nebius, then rules.
 - `Find/Open/Read from Drive: ...` and `Find/Open from Classroom, Meet or Slack: ...` are looked up by the server with the person's own connection and never go to the AI.
@@ -27,6 +27,14 @@ Copy `.env.example` to `.env.local` for keys. Without any AI key, Bodi falls bac
 2. Host `web/` as a Next.js app (Vercel: set Root Directory to `web`). Set every variable server-side, never with `NEXT_PUBLIC_`.
 3. Point the extension at the site: see `extension/lib/config.js`.
 4. Check `GET /api/status`. It reports the database and what is wrong with it, if anything, the preferred AI provider and whether the last AI call worked.
+
+### Enable accounts (Clerk)
+
+1. Run the schema file again. It adds `users.clerk_user_id`.
+2. Create an application at clerk.com and set `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` and `CLERK_SECRET_KEY` on the host.
+3. Redeploy: the publishable key is built into the pages. `GET /api/status` should say `"accounts":"ready"`.
+
+Development keys (`pk_test_`) work on a `vercel.app` address, for up to 100 users. Production keys need a domain you own. `clerkMiddleware()` is left out on purpose: with development keys it would redirect visitors to the landing page.
 
 ### Enable ElevenLabs
 

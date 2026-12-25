@@ -8,7 +8,7 @@ import { HttpError, json, rateLimit, readJson, route } from "@/lib/http";
 export const GET = route(async (req) => {
   rateLimit(req, "challenges-read", 240, 60_000);
   const user = await requireUser(req);
-  return renewLogin(req, json({ user: publicUser(user), groups: await rankGroups(await db().listChallenges(user.id)) }));
+  return renewLogin(req, json({ user: publicUser(user), groups: await rankGroups(await db().listChallenges(user.id)) }), user);
 });
 
 export const POST = route(async (req) => {

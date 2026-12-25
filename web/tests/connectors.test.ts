@@ -26,7 +26,7 @@ afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); });
 
 async function login() {
   const user = await db().createUser({ name: null, terms_version: "test", terms_accepted_at: new Date().toISOString() });
-  const response = await startLogin(new Response(), user.id);
+  const response = await startLogin(new Response(), user);
   const cookie = response.headers.getSetCookie()[0].split(";")[0];
   async function post(provider: string, action: string, query?: string) {
     return POST(new Request(endpoint, { method: "POST", headers: { host: "localhost:3000", origin, cookie },

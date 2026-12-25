@@ -1,5 +1,6 @@
 import { connection } from "next/server";
 import { json, route, options } from "@/lib/http";
+import { clerkOn } from "@/lib/clerk";
 import { db } from "@/lib/db";
 import { getNebiusConfig } from "@/lib/nebius";
 import { configuredWebPlanner } from "@/lib/web-planner";
@@ -25,7 +26,10 @@ export const GET = route(async () => {
     databaseProblem = dbProblem(e);
     return null;
   });
+  // Log-in needs both Clerk keys and the users.clerk_user_id column.
+  const accounts = !clerkOn() ? "off" : await db().userByClerkId("status-check").then(() => "ready", () => "needs the latest schema file");
   return json({
+    accounts,
     database: db().kind,
     aiPlanner: planner,
     webPlanner: planner,

@@ -1,4 +1,4 @@
-// Workspaces: no sign-up. Agreeing to the Terms starts a private workspace tied to the browser by a
+// Workspaces without accounts (Clerk not set up; see clerk.test.ts for accounts). Agreeing to the Terms starts a private workspace tied to the browser by a
 // cookie. Runs the real route handlers on the in-memory store.
 import { describe, it, expect, beforeAll } from "vitest";
 import { cleanName, cleanPersonality } from "@/lib/accounts";

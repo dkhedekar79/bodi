@@ -6,7 +6,7 @@ import { PolicyHeading, PolicySection as S } from "../policy-parts";
 export const metadata: Metadata = { title: "Terms of Service · Bodi", description: "The terms for using Bodi, the Bodi website and the Bodi Chrome extension." };
 
 const SECTIONS: [string, string][] = [
-  ["accept", "1. Agreeing to these terms"], ["account", "2. Your workspace"], ["service", "3. What Bodi does"],
+  ["accept", "1. Agreeing to these terms"], ["account", "2. Your account"], ["service", "3. What Bodi does"],
   ["agent", "4. Bodi acting in your browser"], ["use", "5. Acceptable use"], ["content", "6. Your content"],
   ["health", "7. Not medical or academic advice"], ["availability", "8. Availability and changes"],
   ["liability", "9. Disclaimers and liability"], ["ending", "10. Deleting your data"], ["contact", "11. Changes and contact"],
@@ -17,7 +17,7 @@ export default function Terms() {
     <>
       <SiteHeader />
       <main className="site-width policy">
-        <PolicyHeading title="Terms of Service" updated="13 December 2026">Version 2026-12-13. Please read these; they&apos;re short.</PolicyHeading>
+        <PolicyHeading title="Terms of Service" updated="25 December 2026">Version 2026-12-25. Please read these; they&apos;re short.</PolicyHeading>
         <div className="policy-body">
           <nav aria-label="Contents" className="policy-toc">
             <p>Contents</p>
@@ -27,8 +27,8 @@ export default function Terms() {
             <p>These terms are an agreement between you and the Bodi team (&quot;Bodi&quot;, &quot;we&quot;) for the Bodi website and the Bodi Chrome extension (together, the &quot;service&quot;). By starting Bodi or using the service you agree to them and to our <Link className="link" href="/privacy">Privacy Policy</Link>. If you don&apos;t agree, don&apos;t use Bodi.</p>
             <p>You must be at least 13 years old. If you are under 18, or under the age of digital consent where you live, you confirm a parent or guardian has agreed to these terms with you.</p>
           </S>
-          <S id="account" title="2. Your workspace">
-            <p>There&apos;s no sign-up. When you start, Bodi creates a private workspace for you and links it to your browser with a cookie. Anyone using that browser profile can see your sessions and use your connected devices, so don&apos;t start Bodi on a shared computer profile. If you clear the cookie or switch browsers, you start a new workspace; we can&apos;t recover the old one for you. You&apos;re responsible for what happens in your workspace.</p>
+          <S id="account" title="2. Your account">
+            <p>You use Bodi through an account, which opens your private workspace in any browser you log in from. Keep your log-in details to yourself, and log out on shared computers: anyone using a browser where you&apos;re logged in can see your sessions and use your connected devices. If you started without an account, your workspace is linked only to that browser, and we can&apos;t recover it if you clear its cookies. You&apos;re responsible for what happens in your workspace.</p>
           </S>
           <S id="service" title="3. What Bodi does">
             <p>Bodi is a study and focus companion. It runs timed focus sessions, notices when you drift (through the Chrome extension), nudges you back, and keeps a history of your sessions. Its judgements are automatic and can be wrong: a useful page might be flagged, or a distraction missed. Use your own judgement.</p>

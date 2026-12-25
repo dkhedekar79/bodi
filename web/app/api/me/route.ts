@@ -1,3 +1,4 @@
+import { clerkOn, deleteClerkUser } from "@/lib/clerk";
 import { db } from "@/lib/db";
 import { json, readJson, route, rateLimit, HttpError } from "@/lib/http";
 import { cleanName, cleanPersonality, endLogin, publicUser, renewLogin, requireUser, workspace } from "@/lib/accounts";
@@ -10,7 +11,7 @@ export const GET = route(async (req) => {
   const [conns, events] = await Promise.all([db().listConnections(s.id), db().listEvents(s.id, 200)]);
   // Also the live feed /api/session returns, so the app needs one request per poll, not two in a row.
   const feed = events.slice(0, 50).filter((e) => e.type !== "heartbeat").map(publicEvent);
-  return renewLogin(req, json({ user: publicUser(user), session: publicSession(s), events: feed, connections: connectionState(conns) }));
+  return renewLogin(req, json({ user: publicUser(user), session: publicSession(s), events: feed, connections: connectionState(conns) }), user);
 });
 
 export const PATCH = route(async (req) => {
@@ -30,12 +31,14 @@ export const PATCH = route(async (req) => {
   return json({ user: publicUser({ ...user, ...patch }) });
 });
 
-// Delete this workspace and everything stored with it, then forget this browser.
+// Delete this workspace, everything stored with it and the account that owns it, then forget this browser.
 export const DELETE = route(async (req) => {
   rateLimit(req, "delete-workspace", 5, 60 * 60_000);
   const user = await requireUser(req);
   const body = await readJson(req);
   if (body.confirm !== "delete") throw new HttpError(400, "confirm_required", "Confirm to delete your data.");
   await db().deleteUser(user.id);
+  // Bodi's data goes first. If Clerk can't be reached, what is left is a log-in with nothing behind it.
+  if (user.clerk_user_id && clerkOn()) await deleteClerkUser(user.clerk_user_id).catch((e) => console.error("clerk_delete_failed", user.clerk_user_id, e?.message));
   return endLogin(req, json({ ok: true }));
 });

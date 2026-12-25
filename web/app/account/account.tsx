@@ -14,21 +14,12 @@ import { BodiPetPanel, ExtensionSettings } from "./extension-settings";
 
 export default function Account() {
   const { me, live, reload } = useLive(5000);
-  const [nameEdit, setName] = useState<string | null>(null);
-  const [saved, setSaved] = useState<"idle" | "saving" | "saved">("idle");
   const [busy, setBusy] = useState<string | null>(null);
   const [delErr, setDelErr] = useState<string | null>(null);
   const [confirmDel, setConfirmDel] = useState(false);
   if (!me || !live) return <AppShell me={me} active="account"><PageSkeleton kind="account" label="Loading settings" /></AppShell>;
   const owner = me.id;
-  const name = nameEdit ?? me.name;
 
-  const saveName = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setSaved("saving");
-    try { await api("/api/me", { method: "PATCH", body: { name } }); await reload(); setSaved("saved"); setTimeout(() => setSaved("idle"), 2000); }
-    catch { setSaved("idle"); }
-  };
   const del = async () => {
     setBusy("delete"); setDelErr(null);
     try {
@@ -63,11 +54,7 @@ export default function Account() {
         <BodiPetPanel />
         <section className="panel" id="profile">
           <div className="panel-head"><h2>Profile</h2></div>
-          <form onSubmit={saveName}>
-            <div className="field"><label htmlFor="acc-name">What Bodi calls you</label>
-              <input id="acc-name" value={name} onChange={(e) => setName(e.target.value)} maxLength={80} autoComplete="given-name" placeholder="Optional" /></div>
-            <div><button className="btn-main" disabled={saved === "saving" || name.trim() === me.name}>{saved === "saved" ? "Saved ✓" : saved === "saving" ? "Saving…" : "Save"}</button></div>
-          </form>
+          <p className="start-hint">Your name, photo, stats and log-in are on <Link className="link" href="/profile">your profile</Link>.</p>
         </section>
 
         <PersonalityPanel saved={me.personality ?? ""} onSaved={reload} />
@@ -76,14 +63,14 @@ export default function Account() {
 
         <section className="panel" id="data">
           <div className="panel-head"><h2>Your data</h2></div>
-          <p className="start-hint">There’s no account or password. Your sessions are linked to this browser by a private cookie, so clearing this site’s cookies starts you fresh. You agreed to the <Link className="link" href="/terms">Terms of Service</Link> and <Link className="link" href="/privacy">Privacy Policy</Link> when you started.</p>
+          <p className="start-hint">{me.account ? "Your sessions are saved to your account, so you can log in from any browser." : "Your sessions are linked to this browser by a private cookie, so clearing this site’s cookies starts you fresh."} You agreed to the <Link className="link" href="/terms">Terms of Service</Link> and <Link className="link" href="/privacy">Privacy Policy</Link> when you started.</p>
         </section>
 
-        <section className="panel danger-zone">
-          <div className="panel-head"><h2>Delete my data</h2></div>
-          <p className="start-hint">This permanently deletes your session history, local plan and settings, and disconnects your integrations and Chrome. It can’t be undone.</p>
+        <section className="panel danger-zone" id="delete">
+          <div className="panel-head"><h2>{me.account ? "Delete my account" : "Delete my data"}</h2></div>
+          <p className="start-hint">This permanently deletes {me.account && "your account, "}your session history, local plan and settings, and disconnects your integrations and Chrome. It can’t be undone.</p>
           {!confirmDel ? (
-            <div style={{ marginTop: 14 }}><button className="btn-quiet btn-danger" onClick={() => setConfirmDel(true)}>Delete my data</button></div>
+            <div style={{ marginTop: 14 }}><button className="btn-quiet btn-danger" onClick={() => setConfirmDel(true)}>{me.account ? "Delete my account" : "Delete my data"}</button></div>
           ) : (
             <div style={{ marginTop: 14, display: "grid", gap: 10 }}>
               <p className="start-hint" style={{ color: "var(--bad)", fontWeight: 600 }}>Are you sure? Everything goes, straight away.</p>

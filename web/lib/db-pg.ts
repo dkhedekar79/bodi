@@ -20,7 +20,7 @@ const CONNECTION_COLS = new Set(["id", "session_id", "device", "token_hash",
 const EVENT_COLS = new Set(["id", "session_id", "event_id", "type", "data", "occurred_at", "created_at"]);
 const COMMAND_COLS = new Set(["id", "session_id", "type", "payload", "status", "source", "created_at", "expires_at",
   "acked_at", "error"]);
-const USER_COLS = new Set(["id", "name", "terms_version", "terms_accepted_at", "onboarded_at", "current_session_id", "created_at", "personality"]);
+const USER_COLS = new Set(["id", "name", "terms_version", "terms_accepted_at", "onboarded_at", "current_session_id", "created_at", "personality", "clerk_user_id"]);
 const JSON_COLS = new Set(["data", "payload"]);
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const isUuid = (v: string) => UUID.test(v);
@@ -149,6 +149,13 @@ export class PgStore implements Store {
     return this.insert<UserRow>("users", r, USER_COLS);
   }
   async userById(id: string) { return isUuid(id) ? this.one<UserRow>("select * from users where id = $1", [id]) : null; }
+  async userByClerkId(clerkId: string) { return this.one<UserRow>("select * from users where clerk_user_id = $1", [clerkId]); }
+  async claimUser(id: string, clerkId: string) {
+    if (!isUuid(id)) return false;
+    // One statement, so two tabs signing in at once can't give an account two workspaces.
+    return !!(await this.one(`update users set clerk_user_id = $2 where id = $1 and clerk_user_id is null
+      and not exists (select 1 from users where clerk_user_id = $2) returning id`, [id, clerkId]));
+  }
   async updateUser(id: string, patch: Partial<Pick<UserRow, "name" | "onboarded_at" | "current_session_id" | "personality">>) {
     await this.update("users", patch, USER_COLS, "id = $1", [id]);
   }

@@ -1,7 +1,7 @@
 "use client";
 // Links for the public site that know whether this browser already has a Bodi workspace. The
 // readable bodi_signed_in cookie only says "probably": app pages check for real and send a
-// browser without one to /onboarding, where starting needs no sign-up.
+// browser without one to /onboarding.
 import Link from "next/link";
 import { useSyncExternalStore } from "react";
 

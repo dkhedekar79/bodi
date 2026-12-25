@@ -5,17 +5,19 @@ import { Brand } from "./brand";
 import Image from "next/image";
 import Link from "next/link";
 import { type ReactNode, useEffect, useRef, useState } from "react";
+import { ACCOUNTS, AccountPhoto, AccountWatch, LogOutButton } from "./accounts";
 import { type Me } from "./app-client";
 import BodiPet from "./bodi-pet";
 import { usePlanSync } from "./planner/plans";
 import "./app.css";
+import "./auth.css";
 
 const pages = [
   ["dashboard", "Home"], ["planner", "Planner"], ["lockin", "Focus"], ["progress", "Progress"],
   ["challenges", "Groups"], ["account", "Settings"],
 ] as const;
 
-export function AppShell({ me, active, children, wide }: { me: Me | null; active?: typeof pages[number][0]; children: ReactNode; wide?: boolean }) {
+export function AppShell({ me, active, children, wide }: { me: Me | null; active?: typeof pages[number][0] | "profile"; children: ReactNode; wide?: boolean }) {
   usePlanSync(me?.id);
   const [open, setOpen] = useState(false);
   const menu = useRef<HTMLDivElement>(null);
@@ -28,6 +30,7 @@ export function AppShell({ me, active, children, wide }: { me: Me | null; active
     return () => { removeEventListener("mousedown", close); removeEventListener("keydown", close); };
   }, [open]);
   const initials = me?.name ? me.name.split(" ").map((w) => w[0]).slice(0, 2).join("").toUpperCase() : "";
+  const face = initials || <Image className="app-avatar-blank" src="/bodi/mood/mood-watch-256.webp" width={40} height={40} alt="" />;
   return (
     <div className="app" data-view={active}>
       <Scenery view={active} />
@@ -46,15 +49,17 @@ export function AppShell({ me, active, children, wide }: { me: Me | null; active
           </nav>
           <div className="app-account" ref={menu}>
             <button type="button" className="app-avatar" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((o) => !o)} aria-label="Menu">
-              {initials || <Image className="app-avatar-blank" src="/bodi/mood/mood-watch-256.webp" width={40} height={40} alt="" />}
+              {ACCOUNTS && me?.account ? <AccountPhoto>{face}</AccountPhoto> : face}
             </button>
             {open && (
               <div className="app-menu" role="menu">
-                {me && <div className="app-menu-who"><strong>{me.name || "Your Bodi"}</strong><span>Saved in this browser</span></div>}
+                {me && <div className="app-menu-who"><strong>{me.name || "Your Bodi"}</strong><span>{me.account ? "Saved to your account" : "Saved in this browser"}</span></div>}
+                <Link role="menuitem" href="/profile" onClick={() => setOpen(false)}>Profile</Link>
                 <Link role="menuitem" href="/account" onClick={() => setOpen(false)}>Settings</Link>
                 <Link role="menuitem" href="/onboarding" onClick={() => setOpen(false)}>Setup checklist</Link>
                 <Link role="menuitem" href="/terms" onClick={() => setOpen(false)}>Terms</Link>
                 <Link role="menuitem" href="/privacy" onClick={() => setOpen(false)}>Privacy</Link>
+                {ACCOUNTS && me && (me.account ? <LogOutButton role="menuitem" /> : <Link role="menuitem" href="/signup" onClick={() => setOpen(false)}>Create account</Link>)}
               </div>
             )}
           </div>
@@ -62,6 +67,7 @@ export function AppShell({ me, active, children, wide }: { me: Me | null; active
       </header>
       <main className={`app-width app-main${wide ? " is-wide" : ""}`}>{children}</main>
       {me?.onboarded && <BodiPet />}
+      {ACCOUNTS && me?.account && <AccountWatch />}
     </div>
   );
 }

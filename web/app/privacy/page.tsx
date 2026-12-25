@@ -10,21 +10,22 @@ export default function Privacy() {
     <>
       <SiteHeader />
       <main className="site-width policy">
-        <PolicyHeading title="Privacy policy" updated="23 December 2026">
+        <PolicyHeading title="Privacy policy" updated="25 December 2026">
           This covers the Bodi website and the Bodi Chrome extension.
         </PolicyHeading>
         <div className="policy-body">
           <S title="The short version">
-            <p>Bodi keeps what it needs to run your focus sessions and show you your history. Live focus detection runs on your computer. Bodi reads a web page only when a focus check or a request you made needs it. We don&apos;t sell data, show ads or use analytics trackers. There are no accounts or passwords. Planner tasks are saved in local storage in this browser until you remove them, delete your data or clear site storage. You can delete everything at any time from <Link className="link" href="/account">Settings</Link>.</p>
+            <p>Bodi keeps what it needs to run your focus sessions and show you your history. Live focus detection runs on your computer. Bodi reads a web page only when a focus check or a request you made needs it. We don&apos;t sell data, show ads or use analytics trackers. You log in with an account, so your history follows you between browsers. Planner tasks are saved in local storage in this browser until you remove them, delete your data or clear site storage. You can delete everything at any time from <Link className="link" href="/account">Settings</Link>.</p>
           </S>
-          <S title="No account needed">
-            <p>Bodi doesn&apos;t ask for an email or a password. When you start, we create a private workspace and link it to your browser with a secure, HTTP-only cookie. We store only a hash of that cookie&apos;s token. The cookie lasts up to about a year and renews while you use Bodi. We also store the version and time of the Terms you agreed to and, if you give one, the name Bodi calls you. Clearing this site&apos;s cookies disconnects your browser from the workspace.</p>
+          <S title="Your account">
+            <p>Accounts are run by Clerk. When you sign up, Clerk stores your email address, your password (as a hash) or the Google or other account you log in with, your profile photo if you add one, and details of your log-ins such as device and IP address. Bodi&apos;s own database stores only the ID Clerk gives your account, not your email or password. Clerk sets the cookies it needs to keep you logged in.</p>
+            <p>Your sessions are kept in a private workspace. A secure, HTTP-only cookie opens it in your browser, and we store only a hash of that cookie&apos;s token. It lasts 30 days from when you last used Bodi. If you started Bodi before accounts existed, or where they are switched off, your workspace is linked only to your browser, that cookie lasts up to about a year, and clearing this site&apos;s cookies disconnects you from it. We also store the version and time of the Terms you agreed to and, if you give one, the name Bodi calls you.</p>
           </S>
           <S title="Group Challenges">
             <p>When you create or join a group, its members can see your Bodi name, how many lock-ins you complete after joining and whether you&apos;re focusing. An invite code or link lets someone join the group. Your tasks and browsing activity stay private to your workspace. Deleting your workspace removes your memberships and any groups you created.</p>
           </S>
           <S title="Your session history">
-            <p>For each focus session we store the task name you typed, its length, when it started, paused and ended, and the events below (for example &quot;tab drift to youtube.com&quot;). This is what powers your dashboard, streaks and stats. It stays until you delete it from Settings. A workspace left unused for about a year, after its browser cookie has expired, may be deleted. Old guest sessions without a workspace are deleted after 24 hours.</p>
+            <p>For each focus session we store the task name you typed, its length, when it started, paused and ended, and the events below (for example &quot;tab drift to youtube.com&quot;). This is what powers your dashboard, streaks and stats. It stays until you delete it from Settings. A workspace without an account that is left unused for about a year, after its browser cookie has expired, may be deleted. Old guest sessions without a workspace are deleted after 24 hours.</p>
           </S>
           <S title="Pages you visit (during a focus block only)">
             <p>To tell a revision video from a random one, the extension reads a page&apos;s title, search query, video channel, first heading and description, and counts scrolling, clicks and key presses (never which keys or what you type). This is judged inside your browser. Only for pages the local rules can&apos;t decide, and only if &quot;Ask Bodi&apos;s AI&quot; is on, the title, search, channel and site name (not the full URL or page content) are sent to Bodi for a verdict. When a page is off task, your history records the domain only. Outside a focus block the page reader does nothing.</p>
@@ -45,14 +46,14 @@ export default function Privacy() {
             <p>These lookups don’t post messages, submit assignments or enter meetings. When you ask Bodi to open a link, it goes straight to your paired Chrome. Disconnect in Settings or revoke access with the provider. Deleting the workspace removes its saved credentials.</p>
           </S>
           <S title="Who else processes data">
-            <p>Bodi runs on Vercel (hosting) and Supabase (database). Requests to the agent go to the AI provider configured at the time: ElevenLabs, Groq or Nebius Token Factory. They process data only to provide the service to us.</p>
+            <p>Bodi runs on Vercel (hosting), Supabase (database) and Clerk (accounts and log-in). Requests to the agent go to the AI provider configured at the time: ElevenLabs, Groq or Nebius Token Factory. They process data only to provide the service to us.</p>
           </S>
           <S title="Stored in your browser">
             <p>The extension keeps its pairing token, settings and recent nudges in <code>chrome.storage.local</code>; disconnecting removes the token. The website keeps your workspace cookie and your lock-in chat in the tab.</p>
             <p>During a focus session the extension measures how much of it you spend working, distracted, idle or away. It uses Chrome’s idle state (only whether there was keyboard or mouse input in the last 90 seconds, never what you typed) and whether the current tab is blocked. Bodi receives only the number of seconds in each of those four kinds.</p>
           </S>
           <S title="Your choices">
-            <p>You can see your history on the dashboard, change or remove your name, disconnect Chrome, and delete your data at any time. Deleting permanently removes your workspace, sessions, events and device connections straight away. Questions or requests: open an issue on the project&apos;s GitHub page.</p>
+            <p>You can see your history on the dashboard, change or remove your name, disconnect Chrome, and delete your data at any time. Deleting permanently removes your account, workspace, sessions, events and device connections straight away. Questions or requests: open an issue on the project&apos;s GitHub page.</p>
           </S>
           <S title="Not collected">
             <p>Bodi does not receive microphone recordings, browsing history beyond what is described above, keystrokes, contacts, passwords or payment details. No ads, no selling of data, no analytics trackers.</p>

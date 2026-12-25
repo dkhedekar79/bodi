@@ -1,17 +1,20 @@
 import "server-only";
-// Bodi workspaces. There is no sign-up or password: someone who agrees to the Terms gets a private
-// workspace tied to their browser by a long-lived httpOnly cookie. The workspace owns one long-lived
-// session that the extension pairs to; focus blocks are events inside it.
+// Bodi workspaces. A workspace belongs to a Clerk account (lib/clerk.ts), or, where Clerk isn't set up and
+// for people who started before it was, only to the browser that made it. Either way the browser holds an
+// httpOnly cookie that opens it. The workspace owns one long-lived session that the extension pairs to;
+// focus blocks are events inside it.
 import { newToken, sha256 } from "./auth";
 import { db, type SessionRow, type UserRow } from "./db";
 import { HttpError } from "./http";
 
-export const TERMS_VERSION = "2026-12-13";
+export const TERMS_VERSION = "2026-12-25";
 export const AUTH_COOKIE = "bodi_auth";
 /** Not a secret: lets pages show "Dashboard" instead of "Get started" without a request. */
 export const SIGNED_IN_COOKIE = "bodi_signed_in";
 // Browsers cap cookies at 400 days; the login slides forward while the workspace is used.
 const LOGIN_DAYS = 395;
+// With an account you can always log in again, so that cookie lasts a month from its last use.
+const ACCOUNT_LOGIN_DAYS = 30;
 const WORKSPACE_DAYS = 400;
 
 // ---------- validation ----------
@@ -45,26 +48,39 @@ function cookie(name: string, value: string, maxAge: number, httpOnly: boolean) 
   return `${name}=${encodeURIComponent(value)}; Path=/; Max-Age=${maxAge}; SameSite=Lax${httpOnly ? "; HttpOnly" : ""}${secure() ? "; Secure" : ""}`;
 }
 
+const loginDays = (user: Pick<UserRow, "clerk_user_id">) => (user.clerk_user_id ? ACCOUNT_LOGIN_DAYS : LOGIN_DAYS);
+const loginExpiry = (days: number) => new Date(Date.now() + days * 86400_000).toISOString();
+function setLoginCookies(res: Response, token: string, days: number) {
+  res.headers.append("Set-Cookie", cookie(AUTH_COOKIE, token, days * 86400, true));
+  res.headers.append("Set-Cookie", cookie(SIGNED_IN_COOKIE, "1", days * 86400, false));
+}
+
 /** Tie this browser to a workspace: store the token's hash and set both cookies on the response. */
-export async function startLogin(res: Response, userId: string) {
+export async function startLogin(res: Response, user: Pick<UserRow, "id" | "clerk_user_id">) {
   const token = newToken("bw").replace(/^bw_/, "bu_");
-  await db().createLogin(sha256(token), userId, new Date(Date.now() + LOGIN_DAYS * 86400_000).toISOString());
-  res.headers.append("Set-Cookie", cookie(AUTH_COOKIE, token, LOGIN_DAYS * 86400, true));
-  res.headers.append("Set-Cookie", cookie(SIGNED_IN_COOKIE, "1", LOGIN_DAYS * 86400, false));
+  const days = loginDays(user);
+  await db().createLogin(sha256(token), user.id, loginExpiry(days));
+  setLoginCookies(res, token, days);
   return res;
 }
-/** Keep a workspace in use from expiring: push the login and its cookies forward about monthly. */
-export async function renewLogin(req: Request, res: Response) {
+/** Keep a workspace in use from expiring: push the login and its cookies forward, daily for accounts and monthly otherwise. */
+export async function renewLogin(req: Request, res: Response, user: Pick<UserRow, "clerk_user_id">) {
   const token = readCookie(req, AUTH_COOKIE);
   if (!token) return res;
-  const days = Number(readCookie(req, "bodi_renewed") || 0);
+  const renewed = Number(readCookie(req, "bodi_renewed") || 0);
   const today = Math.floor(Date.now() / 86400_000);
-  if (today - days < 30) return res;
-  await db().extendLogin(sha256(token), new Date(Date.now() + LOGIN_DAYS * 86400_000).toISOString());
-  res.headers.append("Set-Cookie", cookie(AUTH_COOKIE, token, LOGIN_DAYS * 86400, true));
-  res.headers.append("Set-Cookie", cookie(SIGNED_IN_COOKIE, "1", LOGIN_DAYS * 86400, false));
-  res.headers.append("Set-Cookie", cookie("bodi_renewed", String(today), LOGIN_DAYS * 86400, true));
+  if (today - renewed < (user.clerk_user_id ? 1 : 30)) return res;
+  const days = loginDays(user);
+  await db().extendLogin(sha256(token), loginExpiry(days));
+  setLoginCookies(res, token, days);
+  res.headers.append("Set-Cookie", cookie("bodi_renewed", String(today), days * 86400, true));
   return res;
+}
+/** Swap whatever login this browser has for one to this workspace. */
+export async function switchLogin(req: Request, res: Response, user: Pick<UserRow, "id" | "clerk_user_id">) {
+  const old = readCookie(req, AUTH_COOKIE);
+  if (old) await db().deleteLogin(sha256(old));
+  return startLogin(res, user);
 }
 export async function endLogin(req: Request, res: Response) {
   const token = readCookie(req, AUTH_COOKIE);
@@ -115,5 +131,5 @@ export async function workspace(user: UserRow): Promise<SessionRow> {
 }
 
 export function publicUser(u: UserRow) {
-  return { id: u.id, name: u.name ?? "", firstName: u.name?.split(" ")[0] ?? "", onboarded: !!u.onboarded_at, memberSince: u.created_at, personality: u.personality ?? "" };
+  return { id: u.id, name: u.name ?? "", firstName: u.name?.split(" ")[0] ?? "", onboarded: !!u.onboarded_at, memberSince: u.created_at, personality: u.personality ?? "", account: !!u.clerk_user_id };
 }

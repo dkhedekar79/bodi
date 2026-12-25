@@ -36,6 +36,17 @@ function storeContract(name: string, make: () => Promise<Store>) {
       expect(await store.sessionById("not-a-uuid")).toBeNull();
     });
 
+    it("gives a workspace to one Clerk account, once", async () => {
+      const make = () => store.createUser({ name: null, terms_version: "t", terms_accepted_at: at(0) });
+      const [a, b] = [await make(), await make()], clerk = `user_${uniq()}`;
+      expect(await store.userByClerkId(clerk)).toBeNull();
+      expect(await store.claimUser(a.id, clerk)).toBe(true);
+      expect((await store.userByClerkId(clerk))?.id).toBe(a.id);
+      expect(await store.claimUser(a.id, `user_${uniq()}`)).toBe(false);
+      expect(await store.claimUser(b.id, clerk)).toBe(false);
+      expect(await store.claimUser(randomUUID(), `user_${uniq()}`)).toBe(false);
+    });
+
     it("uses a pairing code once, and only before it expires", async () => {
       const s = await newSession(store);
       const now = at(0);

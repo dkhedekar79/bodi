@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { askExtension, useExtensionInstalled, useLive, useNow } from "../app-client";
+import { ACCOUNTS, withChallenge } from "../accounts";
 import { api, ApiError, type Conns } from "../lib-client";
 import { MIN_EXTENSION_VERSION, isExtensionOutdated } from "../../lib/extension-version";
 import { normalizeChallengeCode } from "../../lib/challenges";
@@ -119,7 +120,7 @@ export default function Onboarding() {
             );
           })}
         </ol>
-        {missing ? <div className="onb-card"><Welcome name="" fresh onNext={async () => { await reload(); next("welcome"); }} /></div>
+        {missing ? <div className="onb-card"><Welcome name="" fresh challenge={challengeCode} onNext={async () => { await reload(); next("welcome"); }} /></div>
           : !step || !me ? <div className="onb-card"><div className="app-loading" style={{ minHeight: 240 }}><i /><span>Loading your setup…</span></div></div> : (
           <div className="onb-card" key={step}>
             {step === "welcome" && <Welcome name={me.firstName} onNext={() => next("welcome")} />}
@@ -138,12 +139,12 @@ export default function Onboarding() {
   );
 }
 
-function Welcome({ name, fresh = false, onNext }: { name: string; fresh?: boolean; onNext: () => void | Promise<void> }) {
+function Welcome({ name, fresh = false, challenge = null, onNext }: { name: string; fresh?: boolean; challenge?: string | null; onNext: () => void | Promise<void> }) {
   const [nick, setNick] = useState("");
   const [agree, setAgree] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  // First visit: no sign-up, just an optional name and agreeing to the Terms.
+  // First visit where accounts are off: no sign-up, just an optional name and agreeing to the Terms.
   const begin = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!agree) return;
@@ -163,10 +164,15 @@ function Welcome({ name, fresh = false, onNext }: { name: string; fresh?: boolea
           <p className="eyebrow">Setup · About 2 minutes</p>
           <h1>{name ? `Welcome, ${name}.` : "Welcome aboard."}</h1>
           <p className="lede">Pick Bodi’s voice, then connect Chrome. You can skip any step.</p>
-          <p className="start-hint">No account needed. Your workspace is linked to this browser.</p>
+          {!ACCOUNTS && <p className="start-hint">No account needed. Your workspace is linked to this browser.</p>}
         </div>
       </div>
-      {fresh ? (
+      {fresh && ACCOUNTS ? (
+        <div className="onb-actions">
+          <Link className="btn-main" href={withChallenge("/signup", challenge)}>Create account</Link>
+          <Link className="btn-quiet" href={withChallenge("/login", challenge)}>Log in</Link>
+        </div>
+      ) : fresh ? (
         <form className="onb-start" onSubmit={begin}>
           <div className="field">
             <label htmlFor="onb-name">What should Bodi call you? <span style={{ fontWeight: 500, color: "var(--mut)" }}>(optional)</span></label>

@@ -105,6 +105,8 @@ create table if not exists users (
 
 -- How the user wants Bodi to sound (Settings → Bodi's personality). Optional; Bodi's default voice when null.
 alter table users add column if not exists personality text check (personality is null or char_length(personality) between 1 and 300);
+-- The Clerk account that owns this workspace; null while it only belongs to one browser. Sign-in needs this column.
+alter table users add column if not exists clerk_user_id text unique;
 alter table sessions add column if not exists user_id uuid references users(id) on delete cascade;
 create index if not exists sessions_user on sessions(user_id) where user_id is not null;
 create index if not exists events_session_occurred on events(session_id, occurred_at desc);
@@ -148,7 +150,7 @@ grant delete on public.sessions to service_role;
 -- A workspace whose browser cookie has lapsed can't be reached any more, so it goes too (its sessions cascade).
 create or replace function cleanup_expired_guests() returns void language sql as $$
   delete from sessions where expires_at < now() and user_id is null;
-  delete from users u where u.created_at < now() - interval '1 day'
+  delete from users u where u.clerk_user_id is null and u.created_at < now() - interval '1 day'
     and not exists (select 1 from user_logins l where l.user_id = u.id and l.expires_at > now());
   delete from user_logins where expires_at < now();
 $$;

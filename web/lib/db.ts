@@ -21,6 +21,8 @@ export interface UserRow {
   current_session_id: string | null; created_at: string;
   /** How the user wants Bodi to sound (free text, up to 300 characters). Absent until the column exists. */
   personality?: string | null;
+  /** The Clerk account that owns this workspace. Null for a workspace that only lives in one browser. */
+  clerk_user_id?: string | null;
 }
 export interface ConnectionRow {
   id: string; session_id: string; device: "extension"; token_hash: string | null;
@@ -79,6 +81,9 @@ export interface Store {
   /** Returns null when the email is already registered. */
   createUser(r: Omit<UserRow, "id" | "created_at" | "onboarded_at" | "current_session_id">): Promise<UserRow>;
   userById(id: string): Promise<UserRow | null>;
+  userByClerkId(clerkId: string): Promise<UserRow | null>;
+  /** Give an unowned workspace to a Clerk account. False if it already has an owner or the account has a workspace. */
+  claimUser(id: string, clerkId: string): Promise<boolean>;
   updateUser(id: string, patch: Partial<Pick<UserRow, "name" | "onboarded_at" | "current_session_id" | "personality">>): Promise<void>;
   /** The chosen personality of the user who owns a session, in one query; null if none (or not set up). */
   personalityForSession(sessionId: string): Promise<string | null>;
@@ -177,6 +182,12 @@ class SupaStore implements Store {
     return res.data as UserRow;
   }
   async userById(id: string) { return this.one<UserRow>(await this.sb.from("users").select().eq("id", id).limit(1)); }
+  async userByClerkId(clerkId: string) { return this.one<UserRow>(await this.sb.from("users").select().eq("clerk_user_id", clerkId).limit(1)); }
+  async claimUser(id: string, clerkId: string) {
+    const r = await this.sb.from("users").update({ clerk_user_id: clerkId }).eq("id", id).is("clerk_user_id", null).select("id");
+    if (r.error?.code === "23505") return false;
+    return !!this.one(r);
+  }
   async updateUser(id: string, patch: any) { const r = await this.sb.from("users").update(patch).eq("id", id); if (r.error) throw new Error(r.error.message); }
   async personalityForSession(sessionId: string) {
     // sessions and users reference each other twice (user_id, current_session_id): name the join column.
@@ -332,6 +343,13 @@ export class MemStore implements Store {
     this.users.set(u.id, u); return { ...u };
   }
   async userById(id: string) { const u = this.users.get(id); return u ? { ...u } : null; }
+  async userByClerkId(clerkId: string) { for (const u of this.users.values()) if (u.clerk_user_id === clerkId) return { ...u }; return null; }
+  async claimUser(id: string, clerkId: string) {
+    const u = this.users.get(id);
+    if (!u || u.clerk_user_id || await this.userByClerkId(clerkId)) return false;
+    u.clerk_user_id = clerkId;
+    return true;
+  }
   async updateUser(id: string, patch: any) { const u = this.users.get(id); if (u) Object.assign(u, patch); }
   async personalityForSession(sessionId: string) {
     const userId = this.m.sessions.get(sessionId)?.user_id;
