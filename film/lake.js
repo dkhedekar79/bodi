@@ -24,7 +24,7 @@ const shader = { name: 'Lake',
     }` };
 
 export function makeLake({ ice, snow, sky, w, h }) {
-  const g = new Reflector(new CircleGeometry(1, 64), { shader, textureWidth: w, textureHeight: h, clipBias: .002, multisample: 4 }), u = g.material.uniforms;
+  const g = new Reflector(new CircleGeometry(1, 64), { shader, textureWidth: w, textureHeight: h, clipBias: .002, multisample: 0 }), u = g.material.uniforms;
   g.rotation.x = -Math.PI / 2; g.material.transparent = true; g.renderOrder = -5; u.mIce.value = ice; u.mSnow.value = snow; u.fogC.value = sky; u.fogR.value = { x: 14, y: 200 };
   return { mesh: g, u, at(l) { g.visible = !!l; if (!l) return; g.position.set(l.x, l.y, l.z); g.scale.set(l.r * 1.3, l.r * 1.3, 1); u.mid.value.set(l.x, l.y, l.z); u.R.value = l.r; u.clear.value = l.clear || 0; g.updateMatrixWorld(); } };
 }

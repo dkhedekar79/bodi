@@ -36,22 +36,15 @@
     const target=()=>Math.max(0,scrollY)/H;
     const timeAt=s=>s<=FILM?filmTime(s):s<FILM+1?END+(s-FILM)*2:21.4+(s-FILM-1)/Math.max(.5,end/H-FILM-1)*4;
     measure();p=target();say(timeAt(p));
+    let slid=-1;
     const stop=()=>{auto=0;};
-    // Glide: the wheel sets where you are heading and the page eases there, so a hard flick can't skip past a scene.
-    // Keys, the scrollbar, menu links and touch scroll as normal; the picture itself is smoothed for all of them.
-    let aim=null,pos=0,set=0;
-    addEventListener('wheel',e=>{if(e.ctrlKey||!ov.hidden||scrollY>FILM*H||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;
-      const d=e.deltaY*(e.deltaMode===1?32:e.deltaMode===2?innerHeight:1);e.preventDefault();
-      if(aim===null)aim=pos=set=scrollY;
-      aim=Math.max(0,Math.min(root.scrollHeight-innerHeight,Math.max(pos-H*1.1,Math.min(pos+H*1.1,aim+Math.sign(d)*Math.min(Math.abs(d),110)*.9))));},{passive:false});
     const frame=now=>{requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);last=now;
       if(auto){autoY+=dt*.5*H;if(autoY>=FILM*H-2)stop();scrollTo(0,autoY);}
-      if(aim!==null){if(Math.abs(scrollY-set)>3||auto)aim=null;            // something else moved the page: let it
-        else{pos+=(aim-pos)*(1-Math.exp(-dt*5.5));if(Math.abs(aim-pos)<.5)pos=aim;scrollTo(0,pos);set=scrollY;if(pos===aim)aim=null;}}
-      const g=target(),gap=g-p;let move=gap*(1-Math.exp(-dt*8));
-      if(Math.abs(gap)<4)move=Math.sign(move)*Math.min(Math.abs(move),dt*3.2);      // never faster than this, except on a long jump from the menu
+      // scrolling is the browser's own; the picture only takes the steps out of a mouse wheel
+      const g=target(),gap=g-p;let move=gap*(1-Math.exp(-dt*14));
+      if(Math.abs(gap)<4)move=Math.sign(move)*Math.min(Math.abs(move),dt*7);
       p=Math.abs(gap)<.0002?g:p+move;
-      const t=timeAt(p);say(t);slide(p);
+      const t=timeAt(p);say(t);if(p!==slid){slid=p;slide(p);}
       if(!eng)poster.style.opacity=p>.6?0:1;       // the picture is only the opening shot
       if(eng&&ov.hidden)eng.render(t,now);};
     // "Watch him work": plays the film by scrolling. Any input hands the scroll back.
@@ -61,17 +54,6 @@
     requestAnimationFrame(frame);
     import(new URL('film/film.js?v=@FILMV@',document.baseURI).href).then(m=>m.start(cv,{onReady:()=>cv.classList.add('ready')})).then(e=>{eng=e;measure();}).catch(err=>{
       console.warn('[Bodi] no 3D here, showing the still version',err);root.classList.remove('film');plain();beats.forEach(b=>{b.el.inert=false;});});
-  })();
-
-  // ---------- liquid glass: in Chromium the edge of a glass element really bends what is behind it. Elsewhere it is plain frost. ----------
-  if(navigator.userAgentData&&!matchMedia('(prefers-reduced-motion:reduce)').matches)(function(){
-    const NS='http://www.w3.org/2000/svg',svg=document.createElementNS(NS,'svg');svg.setAttribute('width',0);svg.setAttribute('height',0);svg.setAttribute('aria-hidden','true');svg.style.position='absolute';document.body.append(svg);
-    $$('.film .dock,.film .hero .btn-2').forEach((el,n)=>{let was='';const bend=()=>{const w=el.offsetWidth,h=el.offsetHeight;if(!w||was===w+'x'+h)return;was=w+'x'+h;
-      const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d'),im=x.createImageData(w,h),r=h/2,band=h*.42;
-      for(let j=0;j<h;j++)for(let i=0;i<w;i++){const cx=Math.min(w-r,Math.max(r,i+.5)),dx=i+.5-cx,dy=j+.5-r,d=Math.hypot(dx,dy)||1,k=Math.max(0,1-(r-d)/band)**2,o=(j*w+i)*4;im.data[o]=127.5-dx/d*k*127;im.data[o+1]=127.5-dy/d*k*127;im.data[o+3]=255;}
-      x.putImageData(im,0,0);svg.querySelector('#lens'+n)?.remove();
-      svg.insertAdjacentHTML('beforeend',`<filter id="lens${n}" filterUnits="userSpaceOnUse" x="0" y="0" width="${w}" height="${h}" color-interpolation-filters="sRGB"><feImage href="${c.toDataURL()}" x="0" y="0" width="${w}" height="${h}" result="m"/><feDisplacementMap in="SourceGraphic" in2="m" scale="${h*.9}" xChannelSelector="R" yChannelSelector="G"/></filter>`);
-      el.style.backdropFilter=`blur(3px) url(#lens${n}) saturate(1.3)`;};new ResizeObserver(bend).observe(el);});
   })();
 
   /*@FUNNEL@*/

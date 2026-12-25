@@ -172,8 +172,9 @@ export async function start(canvas, { onReady, still } = {}) {
   // an opaque canvas: the edges of the down write partial alpha, which must not let the page show through
   const renderer = new WebGLRenderer({ canvas, context: canvas.getContext('webgl2', { alpha: false, antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: !!still }) });
   renderer.toneMapping = NeutralToneMapping; renderer.toneMappingExposure = 1.06; renderer.shadowMap.enabled = true; renderer.shadowMap.type = PCFShadowMap;
-  renderer.transmissionResolutionScale = small() ? .35 : .32;
-  let dpr = Math.min(devicePixelRatio || 1, small() ? 2 : 1.75);
+  // never draw more than about two million pixels, however sharp the screen is
+  let dpr = Math.min(devicePixelRatio || 1, small() ? 1.6 : 1.75);
+  const ratio = () => Math.min(dpr, Math.sqrt(2.0e6 / (W * H)));
   const scene = new Scene(), camera = new PerspectiveCamera(38, 1, .1, 1400), world = new Group(); scene.add(world); scene.add(camera); camera.layers.enable(1);
   const sky = new Color('#BED5EE'); scene.background = sky; scene.fog = new Fog(sky, 20, 230);
   for (const k in S) world.add(S[k]);
@@ -184,7 +185,7 @@ export async function start(canvas, { onReady, still } = {}) {
     panel(-7, 6, 5, 7, 7, 5); panel(8, 3, 3, 3, 9, 3.2); panel(0, 9, -2, 9, 5, 3); panel(3, 2, -9, 9, 4, 2.4);
     const pm = new PMREMGenerator(renderer); scene.environment = pm.fromScene(room, .03).texture; scene.environmentIntensity = .72; pm.dispose(); }
   scene.add(new HemisphereLight('#F4F9FF', '#A9C3E2', .9));
-  const sun = new DirectionalLight('#FFF6EA', 2.5); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); sun.shadow.bias = -.0004; sun.shadow.normalBias = .02; sun.shadow.radius = 5;
+  const sun = new DirectionalLight('#FFF6EA', 2.5); sun.castShadow = true; sun.shadow.mapSize.set(768, 768); sun.shadow.bias = -.0004; sun.shadow.normalBias = .02; sun.shadow.radius = 5;
   Object.assign(sun.shadow.camera, { left: -4.5, right: 4.5, top: 4.5, bottom: -4.5, near: 1, far: 40 }); scene.add(sun, sun.target);
 
   // a cool light from behind, which draws a line around him
@@ -219,7 +220,7 @@ export async function start(canvas, { onReady, still } = {}) {
   const FR = 900, fa = (d) => Math.tan(d * Math.PI / 180) * FR, far = new Mesh(new CylinderGeometry(FR, FR, fa(12) + fa(2), 72, 1, true, 0), farM); far.renderOrder = -10; farT.offset.x = .5; scene.add(far);
 
   // ---------- Bodi ----------
-  const kit = bodiKit(bodiG, { shells: small() ? 12 : 22, low: small(), crowd: small() ? 6 : 10 }), { pose } = kit, bodi = kit.make(true); scene.add(bodi.wrap);
+  const kit = bodiKit(bodiG, { shells: small() ? 9 : 13, low: small(), crowd: small() ? 4 : 5 }), { pose } = kit, bodi = kit.make(true); scene.add(bodi.wrap);
   const flock = [null, ['#B8452F', '#F08A5B'], ['#1F7A5A', '#4FC08D'], ['#E8EEF6', '#FFFFFF'], ['#C98A12', '#F6C445']].map((tint) => { const b = kit.make(false, tint); b.wrap.visible = false; scene.add(b.wrap); return b; });
   // headphones on, laptop open: only in the lock-in scene
   const laptop = new Group(); { const c = new MeshStandardMaterial({ color: '#2C3A5C', roughness: .4, metalness: .3 }), base_ = new Mesh(rbox(1.05, .05, .68, .03), c), lid = new Group(), l = new Mesh(rbox(.98, .58, .035, .03), c); l.position.y = .29; lid.add(l); lid.rotation.x = .3; lid.position.set(0, .03, .33); laptop.add(base_, lid); laptop.traverse((o) => { o.castShadow = true; }); }
@@ -228,7 +229,9 @@ export async function start(canvas, { onReady, still } = {}) {
   // ---------- slabs: app screens as real objects ----------
   // Glass ones let the 3D scene through: the slab bends and frosts whatever is behind it, and the screen is printed on its face.
   const GLASS = /^(ask|s\d|nudge|plan|m\d|n\d|deal|kept)$/, TINT = /^(k\d(on)?|e\d|p\d|y\d)$/, shadowT = softShadow(), U = 1 / 150, cards = {}, paper = new MeshStandardMaterial({ color: '#EAF1F9', roughness: .6 });
-  const glassM = new MeshPhysicalMaterial({ color: '#F2F8FF', transmission: 1, roughness: .3, thickness: 1.1, ior: 1.32, attenuationColor: new Color('#A9D2FF'), attenuationDistance: 3.2, clearcoat: 1, clearcoatRoughness: .05, envMapIntensity: 1.25, specularIntensity: 1 }), blueM = glassM.clone(); blueM.color.set('#3F8BFF'); blueM.attenuationColor.set('#1668F0');
+  const glassM = new MeshPhysicalMaterial({ color: '#D9EBFF', roughness: .18, clearcoat: 1, clearcoatRoughness: .05, envMapIntensity: 1.35, transparent: true, opacity: .62, depthWrite: false }), blueM = glassM.clone(); blueM.color.set('#2F7BF5'); blueM.opacity = .86;
+  // thicker-looking at the edges, the way real glass is
+  for (const m of [glassM, blueM]) m.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', 'float edge=pow(1.-abs(dot(normalize(normal),normalize(vViewPosition))),2.);outgoingLight=mix(outgoingLight,vec3(.93,.97,1.),edge*.55);diffuseColor.a=mix(diffuseColor.a,.96,edge);\n#include <opaque_fragment>'); };
   const iceM2 = new MeshPhysicalMaterial({ color: '#E3F0FF', roughness: .16, clearcoat: 1, clearcoatRoughness: .05, envMapIntensity: 1.2 }), blueM2 = iceM2.clone(); blueM2.color.set('#1E6BEE');
   const BLUE = /^(e1|e3|e6|e7|k1on|y\d)$/;
   function slab(id, w, { d, r, back: bk } = {}) {
@@ -252,7 +255,7 @@ export async function start(canvas, { onReady, still } = {}) {
   const doc = slab('doc', 6.4), ask = slab('ask', 4.6, { d: .1 }), lines = ['l1', 'l2', 'l3', 'l4'].map((i) => decal(i, 3.7)), srcs = ['s1', 's2', 's3'].map((i) => slab(i, 2.15, { d: .09 })); S.work.add(doc, ask, ...srcs); doc.add(...lines);
   // lock-in timer: numerals cut from ice. They start full of blue and drain as the minutes go.
   const ring = new Group(); S.ring.add(ring); ring.position.y = 4.12; const DH = 2.05, DX = [-2.78, -1.12, 0, 1.12, 2.78], level = { value: 9 };
-  const digitM = glassM.clone(); Object.assign(digitM, { color: new Color('#fff'), roughness: .1, thickness: .9, ior: 1.3, attenuationDistance: 9, envMapIntensity: 1.5 });
+  const digitM = glassM.clone(); Object.assign(digitM, { color: new Color('#fff'), roughness: .1, envMapIntensity: 1.5, transparent: false, opacity: 1, depthWrite: true });
   digitM.onBeforeCompile = (sh) => { sh.uniforms.level = level; sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vD;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvD=(modelMatrix*vec4(position,1.)).xyz;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vD;uniform float level;').replace('#include <color_fragment>', `#include <color_fragment>
       float wv=level+.045*sin(vD.x*2.6)+.025*sin(vD.x*6.1+1.7),full=1.-smoothstep(-.012,.012,vD.y-wv);
@@ -321,7 +324,7 @@ export async function start(canvas, { onReady, still } = {}) {
 
   // ---------- size ----------
   let W = 0, H = 0, tall = false;
-  function size() { W = canvas.clientWidth || innerWidth; H = canvas.clientHeight || innerHeight; tall = W / H < .82; renderer.setPixelRatio(dpr); renderer.setSize(W, H, false); camera.aspect = W / H; { const k = dpr * (small() ? .5 : .55); lake.mesh.getRenderTarget().setSize(Math.round(W * k), Math.round(H * k)); } snowM.uniforms.px.value = H * dpr; }
+  function size() { W = canvas.clientWidth || innerWidth; H = canvas.clientHeight || innerHeight; tall = W / H < .82; renderer.setPixelRatio(ratio()); renderer.setSize(W, H, false); camera.aspect = W / H; { const k = ratio() * (small() ? .3 : .32); lake.mesh.getRenderTarget().setSize(Math.round(W * k), Math.round(H * k)); } snowM.uniforms.px.value = H * ratio(); }
   size(); addEventListener('resize', size);
 
   // ---------- one frame ----------
@@ -419,11 +422,10 @@ export async function start(canvas, { onReady, still } = {}) {
   const ca = new Color(), vis = (g, t, a, b) => { g.visible = t >= a && t <= b; };
 
   // ---------- run ----------
-  // on a slow machine the glass stops bending light and becomes simply see-through
-  const plainGlass = () => { for (const m of [glassM, blueM, digitM]) { m.transmission = 0; m.transparent = true; m.depthWrite = false; m.opacity = m === digitM ? .85 : .5; m.needsUpdate = true; } };
+  // on a slow machine, draw fewer pixels, one step at a time
   let slow = 0, last = 0;
   function render(t, now) { update(t, now); renderer.render(scene, camera);
-    if (still) return; const dt = now - last; last = now; if (dt < 200) { slow = slow * .97 + (dt > 21 ? 1 : 0) * .03; if (slow > .55 && dpr > .9) { dpr = Math.max(.9, dpr - .25); slow = 0; size(); } else if (slow > .55 && glassM.transmission) { slow = 0; plainGlass(); } } }
+    if (still) return; const dt = now - last; last = now; if (dt < 200) { slow = slow * .95 + (dt > 20 ? 1 : 0) * .05; if (slow > .5 && ratio() > .8) { dpr = Math.max(.8, ratio() * .84); slow = 0; size(); } } }
   // the opening shot first, then the rest of the screens in the background. Compiling before the first draw keeps the page responsive.
   update(0, 0); try { await renderer.compileAsync(scene, camera); } catch (err) { /* older browsers */ }
   render(0, 0); onReady?.();

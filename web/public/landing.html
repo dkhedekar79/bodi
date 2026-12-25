@@ -30,7 +30,7 @@
 <link rel="preload" href="bodi/manifest.json" as="fetch" crossorigin>
 <link rel="preload" href="fonts/MonaSans-SemiBold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/MonaSans-Regular.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="modulepreload" href="film/film.js?v=696cbd60">
+<link rel="modulepreload" href="film/film.js?v=6f40e5ce">
 <!-- Cloudflare Web Analytics goes here once CF_ANALYTICS_TOKEN is set in src/build.py (see docs/analytics.md) -->
 <style>/* Home page: a scroll-driven 3D film (film/) with the words on top. White, ice blue, one accent. Flat colour only. */
 @font-face{font-family:Mona;src:url(fonts/MonaSans-Regular.woff2) format('woff2');font-weight:400;font-display:swap}
@@ -40,7 +40,8 @@
 :root{--ink:#0E1B2E;--mid:#22354D;--soft:#5D6F86;--line:#DCE6F1;--ice:#EFF5FB;--sky:#BED5EE;--blue:#1668F0;--blue-d:#0B4BC4;--navy:#0B1E3F;--film:27;--gut:max(24px,calc((100vw - 1240px)/2));
   /* ice glass: barely any paint, light caught on the top and bottom edges, a soft shadow */
   --glass:linear-gradient(180deg,rgba(255,255,255,.46),rgba(236,245,255,.24) 45%,rgba(240,247,255,.38));--rim:inset 0 1.5px 1px rgba(255,255,255,.95),inset 0 -1.5px 1.5px rgba(255,255,255,.6),inset 0 0 0 1px rgba(255,255,255,.42),0 1px 2px rgba(11,30,63,.08),0 16px 36px rgba(11,30,63,.12)}
-.dock,.plans,.sheet,.cur,.film .btn-2{background:var(--glass);box-shadow:var(--rim);-webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3)}
+.dock,.plans,.sheet,.cur,.film .btn-2{background:var(--glass);box-shadow:var(--rim)}
+.dock,.film .btn-2{background:linear-gradient(180deg,rgba(255,255,255,.80),rgba(232,243,255,.66) 45%,rgba(240,247,255,.76))}
 *{box-sizing:border-box}
 html{background:var(--sky);-webkit-text-size-adjust:100%;scroll-padding-top:96px}
 body{margin:0;font:400 17px/1.5 Mona,-apple-system,'Segoe UI',sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;overflow-x:clip}
@@ -61,7 +62,7 @@ bodi-sprite{display:inline-block;line-height:0}
 .nav>.logo{justify-self:start}.nav-r{justify-self:end;display:flex;align-items:center;gap:22px}.nav-r a{font-size:16px;font-weight:500;letter-spacing:-.012em;color:var(--navy);text-decoration:none}.nav-r a:hover{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1.5px}.nav .slim{display:none}
 .dock{position:relative;display:flex;padding:5px;border-radius:27px}
 .dock a{position:relative;display:flex;align-items:center;height:44px;padding:0 16px;border-radius:22px;font-size:16px;font-weight:500;letter-spacing:-.014em;color:var(--navy);text-decoration:none;transition:color .2s}
-.past-film .dock,.plans,.sheet{background:linear-gradient(180deg,rgba(255,255,255,.74),rgba(232,243,255,.62) 45%,rgba(238,246,255,.70))}.past-film .dock{background:rgba(240,247,255,.86)}
+.past-film .dock,.plans,.sheet{background:linear-gradient(180deg,rgba(255,255,255,.74),rgba(232,243,255,.62) 45%,rgba(238,246,255,.70))}.past-film .dock{background:rgba(240,247,255,.94)}
 .dock a:hover{color:var(--blue-d)}
 .drop{position:absolute;left:0;top:5px;height:44px;border-radius:22px;opacity:0;background:linear-gradient(180deg,rgba(255,255,255,.96),rgba(255,255,255,.76));box-shadow:inset 0 1px 0 #fff,inset 0 -2px 3px rgba(150,190,240,.35),0 1px 2px rgba(11,30,63,.16),0 6px 14px rgba(11,30,63,.14);will-change:transform,width}
 
@@ -118,7 +119,7 @@ bodi-sprite{display:inline-block;line-height:0}
 .film .after,.film .foot{position:relative;z-index:3}
 
 @media (max-width:1180px){.dock{display:none}.nav{grid-template-columns:1fr auto}.nav .slim{display:block}}
-@media (max-width:760px){.nav{top:max(12px,env(safe-area-inset-top));left:12px;right:12px;padding:6px 6px 6px 12px;border-radius:32px;gap:12px;background:var(--glass);box-shadow:var(--rim);-webkit-backdrop-filter:blur(16px) saturate(1.3);backdrop-filter:blur(16px) saturate(1.3);pointer-events:auto}.nav .wide{display:none}.nav-r{gap:16px}.nav .logo{gap:9px;font-size:23px}.nav .face{width:34px;height:34px}.past-film .nav{background:rgba(240,247,255,.88)}}
+@media (max-width:760px){.nav{top:max(12px,env(safe-area-inset-top));left:12px;right:12px;padding:6px 6px 6px 12px;border-radius:32px;gap:12px;background:rgba(240,247,255,.82);box-shadow:var(--rim);pointer-events:auto}.nav .wide{display:none}.nav-r{gap:16px}.nav .logo{gap:9px;font-size:23px}.nav .face{width:34px;height:34px}.past-film .nav{background:rgba(240,247,255,.95)}}
 @media (min-width:1181px) and (max-width:1340px){.dock a{padding:0 12px;font-size:15px}.nav-r{gap:16px}}
 @media (max-aspect-ratio:82/100),(max-width:760px){
   .film .beat.beat{left:24px;right:24px;top:96px;width:auto;translate:none;text-align:left;justify-items:start;gap:14px}
@@ -211,7 +212,7 @@ html:not(.film) .run{position:relative}
 </style>
 </head>
 <body>
-<picture id="poster" aria-hidden="true"><source media="(max-aspect-ratio: 41/50)" srcset="film/poster-tall.webp?v=696cbd60"><img src="film/poster.webp?v=696cbd60" alt="" fetchpriority="high" decoding="async"></picture>
+<picture id="poster" aria-hidden="true"><source media="(max-aspect-ratio: 41/50)" srcset="film/poster-tall.webp?v=6f40e5ce"><img src="film/poster.webp?v=6f40e5ce" alt="" fetchpriority="high" decoding="async"></picture>
 <canvas id="film" aria-hidden="true"></canvas>
 
 <header class="nav" id="nav">
@@ -493,22 +494,15 @@ html:not(.film) .run{position:relative}
     const target=()=>Math.max(0,scrollY)/H;
     const timeAt=s=>s<=FILM?filmTime(s):s<FILM+1?END+(s-FILM)*2:21.4+(s-FILM-1)/Math.max(.5,end/H-FILM-1)*4;
     measure();p=target();say(timeAt(p));
+    let slid=-1;
     const stop=()=>{auto=0;};
-    // Glide: the wheel sets where you are heading and the page eases there, so a hard flick can't skip past a scene.
-    // Keys, the scrollbar, menu links and touch scroll as normal; the picture itself is smoothed for all of them.
-    let aim=null,pos=0,set=0;
-    addEventListener('wheel',e=>{if(e.ctrlKey||!ov.hidden||scrollY>FILM*H||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;
-      const d=e.deltaY*(e.deltaMode===1?32:e.deltaMode===2?innerHeight:1);e.preventDefault();
-      if(aim===null)aim=pos=set=scrollY;
-      aim=Math.max(0,Math.min(root.scrollHeight-innerHeight,Math.max(pos-H*1.1,Math.min(pos+H*1.1,aim+Math.sign(d)*Math.min(Math.abs(d),110)*.9))));},{passive:false});
     const frame=now=>{requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);last=now;
       if(auto){autoY+=dt*.5*H;if(autoY>=FILM*H-2)stop();scrollTo(0,autoY);}
-      if(aim!==null){if(Math.abs(scrollY-set)>3||auto)aim=null;            // something else moved the page: let it
-        else{pos+=(aim-pos)*(1-Math.exp(-dt*5.5));if(Math.abs(aim-pos)<.5)pos=aim;scrollTo(0,pos);set=scrollY;if(pos===aim)aim=null;}}
-      const g=target(),gap=g-p;let move=gap*(1-Math.exp(-dt*8));
-      if(Math.abs(gap)<4)move=Math.sign(move)*Math.min(Math.abs(move),dt*3.2);      // never faster than this, except on a long jump from the menu
+      // scrolling is the browser's own; the picture only takes the steps out of a mouse wheel
+      const g=target(),gap=g-p;let move=gap*(1-Math.exp(-dt*14));
+      if(Math.abs(gap)<4)move=Math.sign(move)*Math.min(Math.abs(move),dt*7);
       p=Math.abs(gap)<.0002?g:p+move;
-      const t=timeAt(p);say(t);slide(p);
+      const t=timeAt(p);say(t);if(p!==slid){slid=p;slide(p);}
       if(!eng)poster.style.opacity=p>.6?0:1;       // the picture is only the opening shot
       if(eng&&ov.hidden)eng.render(t,now);};
     // "Watch him work": plays the film by scrolling. Any input hands the scroll back.
@@ -516,19 +510,8 @@ html:not(.film) .run{position:relative}
     ['wheel','touchstart','keydown','pointerdown'].forEach(e=>addEventListener(e,stop,{passive:true}));
     addEventListener('resize',measure);new ResizeObserver(measure).observe(document.body);
     requestAnimationFrame(frame);
-    import(new URL('film/film.js?v=696cbd60',document.baseURI).href).then(m=>m.start(cv,{onReady:()=>cv.classList.add('ready')})).then(e=>{eng=e;measure();}).catch(err=>{
+    import(new URL('film/film.js?v=6f40e5ce',document.baseURI).href).then(m=>m.start(cv,{onReady:()=>cv.classList.add('ready')})).then(e=>{eng=e;measure();}).catch(err=>{
       console.warn('[Bodi] no 3D here, showing the still version',err);root.classList.remove('film');plain();beats.forEach(b=>{b.el.inert=false;});});
-  })();
-
-  // ---------- liquid glass: in Chromium the edge of a glass element really bends what is behind it. Elsewhere it is plain frost. ----------
-  if(navigator.userAgentData&&!matchMedia('(prefers-reduced-motion:reduce)').matches)(function(){
-    const NS='http://www.w3.org/2000/svg',svg=document.createElementNS(NS,'svg');svg.setAttribute('width',0);svg.setAttribute('height',0);svg.setAttribute('aria-hidden','true');svg.style.position='absolute';document.body.append(svg);
-    $$('.film .dock,.film .hero .btn-2').forEach((el,n)=>{let was='';const bend=()=>{const w=el.offsetWidth,h=el.offsetHeight;if(!w||was===w+'x'+h)return;was=w+'x'+h;
-      const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d'),im=x.createImageData(w,h),r=h/2,band=h*.42;
-      for(let j=0;j<h;j++)for(let i=0;i<w;i++){const cx=Math.min(w-r,Math.max(r,i+.5)),dx=i+.5-cx,dy=j+.5-r,d=Math.hypot(dx,dy)||1,k=Math.max(0,1-(r-d)/band)**2,o=(j*w+i)*4;im.data[o]=127.5-dx/d*k*127;im.data[o+1]=127.5-dy/d*k*127;im.data[o+3]=255;}
-      x.putImageData(im,0,0);svg.querySelector('#lens'+n)?.remove();
-      svg.insertAdjacentHTML('beforeend',`<filter id="lens${n}" filterUnits="userSpaceOnUse" x="0" y="0" width="${w}" height="${h}" color-interpolation-filters="sRGB"><feImage href="${c.toDataURL()}" x="0" y="0" width="${w}" height="${h}" result="m"/><feDisplacementMap in="SourceGraphic" in2="m" scale="${h*.9}" xChannelSelector="R" yChannelSelector="G"/></filter>`);
-      el.style.backdropFilter=`blur(3px) url(#lens${n}) saturate(1.3)`;};new ResizeObserver(bend).observe(el);});
   })();
 
     // Shared by the home page (home.js) and the old page (main.js): prices, spots left and the waitlist signup.
