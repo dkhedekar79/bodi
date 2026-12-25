@@ -52,6 +52,7 @@ test('allowlist: work site, Docs, Canvas pass; random sites do not', () => {
 test('never send mail, banking, messaging; URL key drops the hash', () => {
   assert.ok(neverSend('https://mail.google.com/mail/u/0'));
   assert.ok(neverSend('https://online.mybank.com/login'));
+  for (const h of ['chase.com/', 'app.revolut.com/', 'outlook.office365.com/mail', 'web.telegram.org/a']) assert.ok(neverSend('https://' + h), h);
   assert.ok(!neverSend('https://www.youtube.com/watch?v=1'));
   assert.equal(urlKey('https://a.com/x?y=1#frag'), 'https://a.com/x?y=1');
 });

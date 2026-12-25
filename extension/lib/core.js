@@ -185,11 +185,12 @@ export function isAllowlisted(url, workUrl, allowlist) {
 }
 
 // Pages whose text we never send anywhere, even when the AI check is on.
-const NEVER_SEND = ['mail.google.com', 'accounts.google.com', 'outlook.live.com', 'outlook.office.com', 'web.whatsapp.com', 'messenger.com', 'paypal.com'];
+const NEVER_SEND = ['mail.google.com', 'accounts.google.com', 'outlook.live.com', 'outlook.office.com', 'web.whatsapp.com', 'web.telegram.org', 'messenger.com'];
 export function neverSend(url) {
   const host = hostOf(url);
   if (!host) return true;
-  return NEVER_SEND.some((h) => host === h || host.endsWith('.' + h)) || /bank/.test(host);
+  return NEVER_SEND.some((h) => host === h || host.endsWith('.' + h)) || /bank/.test(host)
+    || ['mail', 'finance'].includes(hostCategory(host) || hostGuess(host));
 }
 
 const cap = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
