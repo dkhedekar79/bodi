@@ -254,3 +254,92 @@ alter table ai_usage enable row level security;
 grant select, insert, update on ai_usage to service_role;
 revoke execute on function claim_ai_call(int) from public, anon, authenticated;
 grant execute on function claim_ai_call(int) to service_role;
+
+-- ---------- December 2026: tasks, focus rooms, public groups, feedback ----------
+-- One task list per workspace. A task with a time ("at") is a planned block.
+create table if not exists tasks (
+  id uuid primary key,
+  user_id uuid not null references users(id) on delete cascade,
+  task text not null check (char_length(task) between 1 and 200),
+  minutes int not null check (minutes between 1 and 90),
+  at timestamptz,
+  due text check (due ~ '^\d{4}-\d\d-\d\d$'),
+  done_at timestamptz,
+  -- How many times the block was missed and moved, for the weekly review.
+  moves int not null default 0,
+  created_at timestamptz not null default now()
+);
+create index if not exists tasks_user on tasks(user_id, created_at);
+
+-- Public groups anyone can find. Reports go to group_reports; removed people can't rejoin.
+alter table group_challenges add column if not exists is_public boolean not null default false;
+alter table group_challenges add column if not exists about text check (about is null or char_length(about) between 1 and 200);
+create index if not exists group_challenges_public on group_challenges(id) where is_public;
+create table if not exists group_removed (
+  challenge_id uuid not null references group_challenges(id) on delete cascade,
+  user_id uuid not null references users(id) on delete cascade,
+  primary key (challenge_id, user_id)
+);
+create table if not exists group_reports (
+  id uuid primary key default gen_random_uuid(),
+  challenge_id uuid not null references group_challenges(id) on delete cascade,
+  reporter_id uuid not null references users(id) on delete cascade,
+  member_id uuid references users(id) on delete cascade,
+  reason text not null check (char_length(reason) between 1 and 500),
+  created_at timestamptz not null default now()
+);
+create index if not exists group_reports_group on group_reports(challenge_id);
+
+-- A focus room: people in a group start a block together on one countdown.
+create table if not exists focus_rooms (
+  id uuid primary key default gen_random_uuid(),
+  challenge_id uuid not null references group_challenges(id) on delete cascade,
+  minutes int not null check (minutes between 1 and 90),
+  starts_at timestamptz not null,
+  ends_at timestamptz not null
+);
+create index if not exists focus_rooms_group on focus_rooms(challenge_id, ends_at);
+create table if not exists focus_room_members (
+  room_id uuid not null references focus_rooms(id) on delete cascade,
+  user_id uuid not null references users(id) on delete cascade,
+  primary key (room_id, user_id)
+);
+
+-- "Tell Bodi what went wrong". actions holds Bodi's last few actions, only when the person ticked the box.
+create table if not exists feedback (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references users(id) on delete cascade,
+  message text not null check (char_length(message) between 1 and 2000),
+  actions jsonb,
+  created_at timestamptz not null default now()
+);
+
+-- The three numbers for the pilot: select * from pilot_numbers;
+create or replace view pilot_numbers as
+with people as (
+  select u.id, u.created_at,
+    exists (select 1 from sessions s join commands c on c.session_id = s.id
+      where s.user_id = u.id and c.status = 'executed' and c.type in ('agent_task','setup_workspace')) as did_setup,
+    exists (select 1 from sessions s join events e on e.session_id = s.id
+      where s.user_id = u.id and e.data ? 'lockinStartedAt') as did_block,
+    exists (select 1 from sessions s join events e on e.session_id = s.id
+      where s.user_id = u.id and e.type = 'session_started'
+        and e.occurred_at between u.created_at + interval '1 day' and u.created_at + interval '7 days') as came_back
+  from users u where u.onboarded_at is not null
+)
+select count(*) as people,
+  count(*) filter (where did_setup) as finished_first_setup,
+  count(*) filter (where did_block) as finished_first_block,
+  count(*) filter (where came_back) as came_back_within_a_week
+from people;
+
+alter table tasks enable row level security;
+alter table group_removed enable row level security;
+alter table group_reports enable row level security;
+alter table focus_rooms enable row level security;
+alter table focus_room_members enable row level security;
+alter table feedback enable row level security;
+revoke all on tasks, group_removed, group_reports, focus_rooms, focus_room_members, feedback, pilot_numbers from public, anon, authenticated;
+grant select, insert, update, delete on tasks, group_removed, group_reports, focus_rooms, focus_room_members, feedback to service_role;
+grant update, delete on group_challenges, group_challenge_members to service_role;
+grant select on pilot_numbers to service_role;

@@ -7,6 +7,7 @@ import type { Me } from "../app-client";
 import { api, ApiError } from "../lib-client";
 import { normalizeChallengeCode, type RankedChallenge } from "@/lib/challenges";
 import { GroupBoard } from "./board";
+import { PublicGroups } from "./manage";
 import "./challenges.css";
 
 type ChallengeData = { user: Me; groups: RankedChallenge[] };
@@ -153,6 +154,7 @@ export default function Challenges() {
               <p className="challenge-sharing">Members see your Bodi name, your Focus Score and its numbers (focus time, focus %, distractions, streak) and when you’re focusing. Task names and sites stay private.</p>
             </div>
 
+            {showForms && invite === null && <PublicGroups onJoined={async (id) => { setSelected(id); setManage(false); await load(); setNotice("You’re in the group."); }} />}
             {groups.length > 1 && (
               <nav className="challenge-picker" aria-label="Your groups">
                 {groups.map(item => (
@@ -161,7 +163,7 @@ export default function Challenges() {
                 ))}
               </nav>
             )}
-            {group && <GroupBoard key={group.id} group={group} viewerId={data.user.id} />}
+            {group && <GroupBoard key={group.id} group={group} viewerId={data.user.id} refresh={load} />}
           </>
         )}
       </div>

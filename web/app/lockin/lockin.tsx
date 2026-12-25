@@ -5,8 +5,9 @@ import { useSearchParams } from "next/navigation";
 import { usePlans } from "../planner/plans";
 import { useEffect, useState } from "react";
 import { AppShell, DeviceChips, PageSkeleton } from "../app-shell";
-import { chromeOnline, clock, controls, minutesLabel, useLaunchTime, useLive, useNow, type Live } from "../app-client";
-import { ApiError, type PubEvent } from "../lib-client";
+import { chromeOnline, clock, controls, minutesLabel, useLaunchTime, useLive, useNow, type FocusBlock, type Live, type Stats } from "../app-client";
+import { api, ApiError, type PubEvent } from "../lib-client";
+import { ShareCard, type Shared } from "../share-card";
 import { TimerDial } from "../timer-dial";
 import StartForm from "../start-form";
 import { FocusBreakdown, useCurrentBlock } from "../focus-breakdown";
@@ -107,6 +108,7 @@ function StartPanel({ owner, live, reload }: { owner: string; live: Live; reload
   const next = plans.find(p => !p.done && p.id !== selected);
   const [failed, setFailed] = useState(false);
   const [again, setAgain] = useState(false);
+  const [sharing, setSharing] = useState(false);
   const queued = useLaunchTime();
   const pending = queued && now - queued < 45000;
   const review = !pending && (justDone || plan);
@@ -119,12 +121,14 @@ function StartPanel({ owner, live, reload }: { owner: string; live: Live; reload
           <p className="start-hint">{session.task}</p>
           <div className="recap">
             {plan && !plan.done && <button className="btn-main" onClick={() => {
-              setFailed(!save(plans.map(p => p.id === plan.id ? { ...p, done:true } : p)));
+              setFailed(!save(plans.map(p => p.id === plan.id ? { ...p, done:true, doneAt:new Date().toISOString() } : p)));
             }}>Mark task complete</button>}
             {plan?.done && <span role="status">Task complete ✓</span>}
             {next && <Link className="btn-quiet" href={`/dashboard?plan=${next.id}`}>Next task · {next.minutes} min</Link>}
             <Link className="btn-quiet" href="/progress">See progress</Link>
+            {justDone && !sharing && <button className="btn-quiet" onClick={() => setSharing(true)}>Share it</button>}
           </div>
+          {sharing && <ShareDone task={session.task} minutes={session.duration} onClose={() => setSharing(false)} />}
           {failed && <p role="alert">Couldn’t save to your planner. Check browser storage.</p>}
           <button className="link" onClick={() => setAgain(!again)}>{again ? "Clear task" : "Use the same task again"}</button>
         </>
@@ -135,6 +139,20 @@ function StartPanel({ owner, live, reload }: { owner: string; live: Live; reload
       <DeviceChips conns={connections} />
     </section>
   );
+}
+
+/** The card for the block that just ended, with its measured focus when Chrome was there to see it. */
+function ShareDone({ task, minutes, onClose }: { task: string; minutes: number; onClose: () => void }) {
+  const [shared, setShared] = useState<Shared | null>(null);
+  useEffect(() => {
+    let stop = false;
+    api<{ blocks: FocusBlock[]; stats: Stats }>(`/api/history?tz=${new Date().getTimezoneOffset()}`).then(({ blocks, stats }) => {
+      const b = blocks.find((x) => x.task === task && x.outcome === "completed");
+      if (!stop) setShared({ task, minutes: b?.focusMinutes || minutes, percent: b?.focusPercent ?? null, streak: stats.streakDays });
+    }, () => { if (!stop) setShared({ task, minutes, percent: null, streak: 0 }); });
+    return () => { stop = true; };
+  }, [task, minutes]);
+  return shared ? <ShareCard shared={shared} onClose={onClose} /> : null;
 }
 
 /** What's happened this session, in plain words. */

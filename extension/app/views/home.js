@@ -39,9 +39,9 @@ function tiles() {
 function taskRows() {
   const tasks = (S.snap && S.snap.tasks) || [];
   if (!tasks.length) return '<div class="empty">Nothing yet. Add what you need to get done today, or wait for Bodi to ask.</div>';
-  return `<ul class="list">${tasks.map((t) => `<li class="item ${t.done ? 'done' : ''}"><input type="checkbox" class="check" data-toggle="${esc(t.id)}" ${t.done ? 'checked' : ''} aria-label="Done"><div class="grow"><b>${esc(t.text)}</b></div>
+  return `<ul class="list">${tasks.map((t) => `<li class="item ${t.done ? 'done' : ''}"><input type="checkbox" class="check" data-toggle="${esc(t.id)}" ${t.done ? 'checked' : ''} aria-label="Done"><div class="grow"><b>${esc(t.text)}</b>${t.at ? `<small>${new Date(t.at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}</small>` : ''}</div>
     ${t.done ? '' : `<button class="btn sm" data-focus="${esc(t.text)}">${icon('play', 14)}Lock in</button><a class="btn sm ghost" href="#setup?task=${encodeURIComponent(t.text)}">Set me up</a>`}
-    <button class="ibtn" data-rm="${esc(t.id)}" aria-label="Remove">${icon('x')}</button></li>`).join('')}</ul>`;
+    ${t.site ? '' : `<button class="ibtn" data-rm="${esc(t.id)}" aria-label="Remove">${icon('x')}</button>`}</li>`).join('')}</ul>`;
 }
 
 function topSites() {

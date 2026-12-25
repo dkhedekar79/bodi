@@ -69,10 +69,16 @@ const dayKey = (ms: number) => new Date(ms).toISOString().slice(0, 10);
 const clamp01 = (n: number) => Math.max(0, Math.min(1, n));
 const sumActivity = (a: Activity) => ACTIVITY_KINDS.reduce((s, k) => s + a[k], 0);
 
-/** When a period starts: 7 days ago, or when the member joined (at most MAX_LOOKBACK_DAYS ago). */
+/** The start of the week's season: Monday 00:00 UTC, the same moment for everyone in the group. */
+export function seasonStart(now: number): number {
+  const d = new Date(now);
+  return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() - ((d.getUTCDay() + 6) % 7));
+}
+
+/** When a period starts: this Monday, or when the member joined (at most MAX_LOOKBACK_DAYS ago). */
 export function periodStart(period: ChallengePeriod, joinedAt: string | undefined, now: number): number {
-  const cap = now - (period === "week" ? 7 : MAX_LOOKBACK_DAYS) * DAY;
-  if (period === "week") return cap;
+  if (period === "week") return seasonStart(now);
+  const cap = now - MAX_LOOKBACK_DAYS * DAY;
   const joined = joinedAt ? Date.parse(joinedAt) : NaN;
   return Number.isFinite(joined) ? Math.max(cap, joined) : now - 7 * DAY;
 }

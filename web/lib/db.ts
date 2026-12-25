@@ -47,6 +47,12 @@ export interface GoogleDriveConnection {
 
 export type ConnectorConnection = GoogleDriveConnection & { provider: Connector };
 
+/** Tables read and written with the plain find/add/change/remove calls below. */
+export type Table = "tasks" | "group_challenges" | "group_challenge_members" | "group_removed" | "group_reports" | "focus_rooms" | "focus_room_members" | "feedback";
+export type Match = Record<string, string | boolean | string[]>;
+/** True when the database hasn't had the latest schema file yet: a missing table or column. */
+export const schemaBehind = (e: unknown) => /^(42P01|42703|PGRST20[45])$/.test(String((e as { code?: string } | null)?.code ?? ""));
+
 export interface Store {
   kind: "postgres" | "supabase" | "memory";
   createSession(r: Omit<SessionRow, "id" | "created_at">): Promise<SessionRow>;
@@ -105,6 +111,12 @@ export interface Store {
   createChallenge(userId: string, name: string, code: string): Promise<string | null>;
   joinChallenge(userId: string, code: string): Promise<string | null>;
   listChallenges(userId: string): Promise<Challenge[]>;
+  /** Rows where every column equals its value, or is one of them when it's a list. At most 1000. */
+  find<T>(table: Table, match: Match): Promise<T[]>;
+  /** The new row, or null if it was already there. */
+  add<T>(table: Table, row: Record<string, unknown>): Promise<T | null>;
+  change<T>(table: Table, match: Match, patch: Record<string, unknown>): Promise<T[]>;
+  remove(table: Table, match: Match): Promise<void>;
 }
 
 // ---------------- Supabase ----------------
@@ -265,10 +277,34 @@ class SupaStore implements Store {
     if (error) throw new Error("db: " + error.message);
     return data as Challenge[];
   }
+  private rows<T>(r: { data: unknown; error: { message: string; code?: string } | null }) {
+    if (r.error) throw Object.assign(new Error("db: " + r.error.message), { code: r.error.code });
+    return (r.data ?? []) as T[];
+  }
+  async find<T>(table: Table, match: Match) {
+    let q = this.sb.from(table).select();
+    for (const [k, v] of Object.entries(match)) q = Array.isArray(v) ? q.in(k, v) : q.eq(k, v);
+    return this.rows<T>(await q.limit(1000));
+  }
+  async add<T>(table: Table, row: Record<string, unknown>) {
+    const r = await this.sb.from(table).insert(row).select();
+    return r.error?.code === "23505" ? null : this.rows<T>(r)[0] ?? null;
+  }
+  async change<T>(table: Table, match: Match, patch: Record<string, unknown>) {
+    let q = this.sb.from(table).update(patch);
+    for (const [k, v] of Object.entries(match)) q = Array.isArray(v) ? q.in(k, v) : q.eq(k, v);
+    return this.rows<T>(await q.select());
+  }
+  async remove(table: Table, match: Match) {
+    let q = this.sb.from(table).delete();
+    for (const [k, v] of Object.entries(match)) q = Array.isArray(v) ? q.in(k, v) : q.eq(k, v);
+    this.rows(await q);
+  }
 }
 
 // ---------------- In-memory fallback (single instance only; degraded) ----------------
-type StoredChallenge = Omit<Challenge, "members"> & { ownerId: string; membership: Map<string, string> };
+type StoredChallenge = Omit<Challenge, "members"> & { ownerId: string; membership: Map<string, string>; isPublic?: boolean; about?: string | null };
+type Row = Record<string, unknown>;
 interface Mem {
   sessions: Map<string, SessionRow>; conns: Map<string, ConnectionRow>; events: EventRow[];
   cmds: Map<string, CommandRow>;
@@ -276,6 +312,7 @@ interface Mem {
   challenges?: Map<string, StoredChallenge>;
   googleDrive?: Map<string, GoogleDriveConnection>;
   services?: Map<string, Map<Connector, ConnectorConnection>>;
+  tables?: Partial<Record<Table, Row[]>>;
 }
 export class MemStore implements Store {
   kind = "memory" as const;
@@ -369,6 +406,9 @@ export class MemStore implements Store {
     this.driveConnections.delete(id);
     this.services.delete(id);
     this.users.delete(id);
+    for (const table of Object.keys(this.tables) as Table[]) {
+      this.tables[table] = this.tables[table]!.filter((r) => ![r.user_id, r.reporter_id, r.member_id].includes(id));
+    }
   }
   private driveConnections = (this.m.googleDrive ??= new Map());
   async googleDriveConnection(userId: string) {
@@ -456,6 +496,44 @@ export class MemStore implements Store {
             return { id, name: user.name, focusing, lockIns: lockIns.size, joinedAt };
           }).sort((a, b) => b.lockIns - a.lockIns),
       }));
+  }
+  private tables = (this.m.tables ??= {});
+  /** Groups and their members live in `challenges`; here they look like the rows the real tables hold. */
+  private rowsOf(table: Table): Row[] {
+    const groups = [...this.challenges.values()];
+    if (table === "group_challenges") return groups.map((g) => ({ id: g.id, owner_id: g.ownerId, name: g.name, invite_code: g.inviteCode, is_public: g.isPublic ?? false, about: g.about ?? null }));
+    if (table === "group_challenge_members") return groups.flatMap((g) => [...g.membership].map(([user_id, joined_at]) => ({ challenge_id: g.id, user_id, joined_at })));
+    return this.tables[table] ?? [];
+  }
+  private matches(row: Row, match: Match) { return Object.entries(match).every(([k, v]) => (Array.isArray(v) ? v.includes(row[k] as string) : row[k] === v)); }
+  async find<T>(table: Table, match: Match) { return this.rowsOf(table).filter((r) => this.matches(r, match)).slice(0, 1000).map((r) => ({ ...r })) as T[]; }
+  async add<T>(table: Table, row: Row) {
+    const rows = (this.tables[table] ??= []);
+    const keys = table === "focus_room_members" ? ["room_id", "user_id"] : table === "group_removed" ? ["challenge_id", "user_id"] : ["id"];
+    const next: Row = keys[0] === "id" ? { id: randomUUID(), created_at: this.now(), ...row } : { ...row };
+    if (rows.some((r) => keys.every((k) => r[k] === next[k]))) return null;
+    rows.push(next);
+    return { ...next } as T;
+  }
+  async change<T>(table: Table, match: Match, patch: Row) {
+    if (table === "group_challenges") {
+      for (const r of await this.find<{ invite_code: string }>(table, match)) {
+        const g = this.challenges.get(r.invite_code)!;
+        if ("is_public" in patch) g.isPublic = patch.is_public as boolean;
+        if ("about" in patch) g.about = patch.about as string | null;
+      }
+      return this.find<T>(table, match);
+    }
+    const changed = (this.tables[table] ?? []).filter((r) => this.matches(r, match));
+    for (const r of changed) Object.assign(r, patch);
+    return changed.map((r) => ({ ...r })) as T[];
+  }
+  async remove(table: Table, match: Match) {
+    for (const g of [...this.challenges.values()]) {
+      if (table === "group_challenges" && g.id === match.id) this.challenges.delete(g.inviteCode);
+      if (table === "group_challenge_members" && g.id === match.challenge_id) g.membership.delete(match.user_id as string);
+    }
+    if (this.tables[table]) this.tables[table] = this.tables[table]!.filter((r) => !this.matches(r, match));
   }
 }
 

@@ -20,7 +20,7 @@ const STEPS: { id: Step; title: string; sub: string }[] = [
   { id: "chrome", title: "Chrome", sub: "Bodi's hands on your laptop" },
   { id: "done", title: "Ready", sub: "Start working" },
 ];
-const EXTENSION_ZIP = "https://github.com/dkhedekar79/bodi/archive/refs/heads/main.zip";
+const EXTENSION_ZIP = "/bodi-extension.zip";
 const SKIPPED = "bodi.onboarding.skipped";
 
 export default function Onboarding() {
@@ -231,7 +231,7 @@ function ChromeStep({ conns, done, onNext, onSkip }: { conns: Conns | null; done
           <div className="onb-status" data-tone="warn" role="status">Bodi {version} is installed, but connecting needs {MIN_EXTENSION_VERSION} or newer.</div>
           <ol className="onb-steps">
             <li><span><a className="link" href={EXTENSION_ZIP}>Download the extension</a> and unzip it.</span></li>
-            <li><span>In <code>chrome://extensions</code>, remove the old Bodi, then click <strong>Load unpacked</strong> and pick the <code>extension</code> folder inside it.</span></li>
+            <li><span>In <code>chrome://extensions</code>, remove the old Bodi, then click <strong>Load unpacked</strong> and pick the <code>bodi-extension</code> folder.</span></li>
             <li><span>Reload this page. The connect button appears once the new version is found.</span></li>
           </ol>
         </>
@@ -247,7 +247,7 @@ function ChromeStep({ conns, done, onNext, onSkip }: { conns: Conns | null; done
         <div id="chrome-install" hidden={!install}>
           <ol className="onb-steps">
             <li><span><strong>Download Bodi</strong> and unzip it. <a className="link" href={EXTENSION_ZIP}>Download the extension</a></span></li>
-            <li><span>Open <code>chrome://extensions</code>, turn on <strong>Developer mode</strong> (top right), then click <strong>Load unpacked</strong> and pick the <code>extension</code> folder inside the unzipped one.</span></li>
+            <li><span>Open <code>chrome://extensions</code>, turn on <strong>Developer mode</strong> (top right), then click <strong>Load unpacked</strong> and pick the <code>bodi-extension</code> folder you unzipped. Keep that folder: Chrome runs Bodi from it.</span></li>
             <li><span>Come back to this tab. It notices the extension and the button to connect appears here.</span></li>
           </ol>
           <div className="onb-status"><span className="spin" aria-hidden="true" />Looking for the extension in this browser…</div>

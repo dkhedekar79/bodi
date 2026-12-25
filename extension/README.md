@@ -7,6 +7,8 @@ Lock-in, drift and redirect. Everything lives in `chrome.storage.local`. No acco
 1. Open `chrome://extensions`.
 2. Turn on **Developer mode** (top right).
 3. Click **Load unpacked** and pick this `extension/` folder.
+
+Testers download `web/public/bodi-extension.zip` instead. Run `node extension/pack.mjs` after any change here to rebuild it (add `--store bodi-store.zip` for the Chrome Web Store upload).
 4. Pin Bodi from the puzzle-piece menu so the badge shows your minutes left.
 
 After you change code, click the refresh arrow on Bodi's card in `chrome://extensions`.

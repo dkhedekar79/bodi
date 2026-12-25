@@ -1,6 +1,7 @@
-import { CHALLENGE_PERIODS, MAX_LOOKBACK_DAYS, memberBlocks, memberStats, periodStart } from "./challenge-score";
+import { CHALLENGE_PERIODS, MAX_LOOKBACK_DAYS, memberBlocks, memberStats, periodStart, seasonStart } from "./challenge-score";
 import type { Challenge, RankedChallenge } from "./challenges";
-import { db } from "./db";
+import { db, schemaBehind } from "./db";
+import { openRooms, type GroupRow, type Room } from "./groups";
 import { HISTORY_TYPES, type FocusBlock } from "./history";
 
 // Every member's history is read for each board refresh; a short cache keeps a busy group cheap.
@@ -24,12 +25,30 @@ async function blocksFor(userId: string, focusing: boolean, now: number) {
 }
 
 /** Adds each member's Focus Score and stats. Task names and sites stay private: only numbers leave. */
-export async function rankGroups(groups: Challenge[], now = Date.now()): Promise<RankedChallenge[]> {
+export async function rankGroups(groups: Challenge[], viewerId: string, now = Date.now()): Promise<RankedChallenge[]> {
   const people = new Map<string, boolean>();
   for (const g of groups) for (const m of g.members) people.set(m.id, (people.get(m.id) ?? false) || m.focusing);
   const blocks = new Map(await Promise.all([...people].map(async ([id, focusing]) => [id, await blocksFor(id, focusing, now)] as const)));
+  const ids = groups.map((g) => g.id);
+  const [rows, rooms] = await Promise.all([
+    ids.length ? db().find<GroupRow>("group_challenges", { id: ids }) : [],
+    // No rooms on a database that hasn't had the latest schema file.
+    openRooms(viewerId, ids, now).catch((e) => { if (schemaBehind(e)) return new Map<string, Room>(); throw e; }),
+  ]);
+  const monday = seasonStart(now);
+  const lastWinner = (g: Challenge) => {
+    const board = g.members.filter((m) => m.joinedAt && Date.parse(m.joinedAt) < monday)
+      .map((m) => ({ id: m.id, name: m.name, stats: memberStats(blocks.get(m.id) ?? [], monday - 7 * 86400_000, monday - 1) }))
+      .sort((a, b) => b.stats.score - a.stats.score || b.stats.creditedMinutes - a.stats.creditedMinutes);
+    return board[0]?.stats.score ? { id: board[0].id, name: board[0].name, score: board[0].stats.score } : null;
+  };
   return groups.map((g) => ({
     ...g,
+    owner: rows.some((r) => r.id === g.id && r.owner_id === viewerId),
+    isPublic: rows.find((r) => r.id === g.id)?.is_public ?? false,
+    about: rows.find((r) => r.id === g.id)?.about ?? "",
+    room: rooms.get(g.id) ?? null,
+    lastWinner: lastWinner(g),
     members: g.members.map((m) => ({
       ...m,
       stats: Object.fromEntries(CHALLENGE_PERIODS.map((p) => [p, memberStats(blocks.get(m.id) ?? [], periodStart(p, m.joinedAt, now), now)])) as RankedChallenge["members"][number]["stats"],

@@ -2,7 +2,7 @@
   "name": "bodi-extension",
   "private": true,
   "type": "module",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "scripts": {
     "test": "node --test test/core.test.mjs test/focus.test.mjs test/setups.test.mjs test/insights.test.mjs test/plan.test.mjs test/typing.test.mjs test/docwrite.test.mjs test/agenda.test.mjs",
     "e2e": "node test/e2e.mjs",

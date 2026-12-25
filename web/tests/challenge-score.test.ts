@@ -56,5 +56,5 @@ it("counts parts it can't measure at a neutral 50%", () => {
 it("starts the since-joining period at the join date, capped at 30 days", () => {
   expect(periodStart("joined", at(60), now)).toBe(Date.parse(at(60)));
   expect(periodStart("joined", "2020-01-01T00:00:00Z", now)).toBe(now - 30 * 86400_000);
-  expect(periodStart("week", at(60), now)).toBe(now - 7 * 86400_000);
+  expect(periodStart("week", at(60), now)).toBe(Date.parse("2026-12-14T00:00:00Z"));
 });

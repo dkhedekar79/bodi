@@ -99,7 +99,7 @@ function watchExtension(cb: () => void) {
 export function useExtensionInstalled() {
   return useSyncExternalStore(watchExtension, extensionVersion, () => null);
 }
-export function askExtension(type: "pair" | "poll" | "sync_session" | "get_settings" | "set_settings" | "planner", extra: Record<string, unknown> = {}, timeoutMs = 15_000): Promise<{ ok: boolean; error?: string; data?: unknown }> {
+export function askExtension(type: "pair" | "poll" | "sync_session" | "get_settings" | "set_settings" | "planner" | "recent_actions", extra: Record<string, unknown> = {}, timeoutMs = 15_000): Promise<{ ok: boolean; error?: string; data?: unknown }> {
   return new Promise((resolve) => {
     const id = crypto.randomUUID();
     const done = (r: { ok: boolean; error?: string; data?: unknown }) => { removeEventListener("message", onMsg); clearTimeout(timer); resolve(r); };

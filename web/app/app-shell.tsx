@@ -55,6 +55,7 @@ export function AppShell({ me, active, children, wide }: { me: Me | null; active
                 <Link role="menuitem" href="/profile" onClick={() => setOpen(false)}>Profile</Link>
                 <Link role="menuitem" href="/account" onClick={() => setOpen(false)}>Settings</Link>
                 <Link role="menuitem" href="/onboarding" onClick={() => setOpen(false)}>Setup checklist</Link>
+                <Link role="menuitem" href="/feedback" onClick={() => setOpen(false)}>Tell Bodi what went wrong</Link>
                 <Link role="menuitem" href="/terms" onClick={() => setOpen(false)}>Terms</Link>
                 <Link role="menuitem" href="/privacy" onClick={() => setOpen(false)}>Privacy</Link>
                 {ACCOUNTS && me && (me.account ? <LogOutButton role="menuitem" /> : <Link role="menuitem" href="/signup" onClick={() => setOpen(false)}>Create account</Link>)}

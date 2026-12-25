@@ -7,6 +7,7 @@ import { refreshUsage } from '../../lib/ai.js';
 import { getToken, isConnected } from '../../lib/google.js';
 import { track } from '../../lib/track.js';
 import { icon } from '../../shared/icons.js';
+import { WEB_URL } from '../../lib/config.js';
 
 const saved = () => toast('Saved.');
 const toggle = (id, title, sub, on) => `<label class="toggle"><span><b>${title}</b><small>${sub}</small></span><input type="checkbox" id="${id}" ${on ? 'checked' : ''}></label>`;
@@ -52,6 +53,9 @@ export async function render(root) {
     ${toggle('chat-act', 'Let chat see where my time went', 'Chat gets a one-line summary like "docs.google.com 42m" so he can talk about your day. Never page addresses or what\'s on a page.', s.chatActivity !== false)}
     ${toggle('share', 'Share anonymous usage', 'Things like "a block was started". Tied to a random install ID. Never sites, addresses or page text. <a href="https://usebodi.vercel.app/privacy.html" target="_blank" rel="noopener">Privacy page</a>', s.shareUsage !== false)}
   </div></section>
+  <section class="set-sec"><div><h2>Something off?</h2><p>It goes to the person who makes Bodi.</p></div><div class="card">
+    <div class="row"><button class="btn sm" id="tell">Tell Bodi what went wrong</button><small class="hint">Opens on Bodi's website. You choose whether my last few actions go with it.</small></div>
+  </div></section>
   <section class="set-sec"><div><h2>Start over</h2><p>Run the welcome again, or wipe everything.</p></div><div class="card">
     <div class="row"><a class="btn sm" href="../onboard/onboard.html">${icon('sparkle', 14)}Run the welcome again</a><button class="btn sm danger" id="wipe-all">${icon('trash', 14)}Delete everything Bodi knows</button></div>
   </div></section>`;
@@ -72,6 +76,7 @@ export async function render(root) {
     if (!$('w-url').value) $('w-url').value = w.site;
   };
   paintW();
+  $('tell').addEventListener('click', async () => { const w = await ask('cloud:state').catch(() => null); chrome.tabs.create({ url: `${(w && w.site) || WEB_URL}/feedback` }); });
   const paintSpend = async () => {
     const u = await ask('cloud:usage').catch(() => null);
     if (!$('usage-sec')) return;

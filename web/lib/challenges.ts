@@ -1,3 +1,4 @@
+import type { Room } from "./groups";
 import type { ChallengePeriod, MemberStats } from "./challenge-score";
 
 export interface ChallengeMember {
@@ -16,6 +17,14 @@ export interface RankedMember extends ChallengeMember {
 
 export interface RankedChallenge extends Omit<Challenge, "members"> {
   members: RankedMember[];
+  /** The viewer made this group. */
+  owner: boolean;
+  isPublic: boolean;
+  about: string;
+  /** The block the group is starting, or is in, together. */
+  room: Room | null;
+  /** Whoever led the board when it reset on Monday. */
+  lastWinner: { id: string; name: string | null; score: number } | null;
 }
 
 export interface Challenge {

@@ -6,7 +6,7 @@ import { DEFAULT_PREFS, KIND_NAMES, titleKey, withKinds, workWindows } from './a
 const store = chrome.storage.local;
 const MIN = 60000, DAY = 86400000;
 const STALE_MS = 10 * MIN, MAX_CALENDARS = 8, MAX_LEARNED = 500;
-const KEYS = ['calendars', 'calendarItems', 'plannerTasks', 'plannerKinds', 'plannerPrefs'];
+const KEYS = ['calendars', 'calendarItems', 'plannerTasks', 'plannerKinds', 'plannerPrefs', 'plannerMarks'];
 const clip = (v, n) => String(v || '').replace(/\s+/g, ' ').trim().slice(0, n);
 
 async function read() {
@@ -24,7 +24,7 @@ const load = async (c, now) => {
 };
 
 /** askKinds(items) asks Bodi's AI about titles the rules can't place: resolves to a list of kinds, or null. */
-export function createPlanner({ askKinds = async () => null, changed = () => {} } = {}) {
+export function createPlanner({ askKinds = async () => null, changed = () => {}, schedules = async () => [], homeList = async () => [], homeSaved = async () => {} } = {}) {
   /** Everything ahead of now (and what's running), oldest first. */
   async function agenda(now = Date.now()) {
     const s = await read();
@@ -87,11 +87,30 @@ export function createPlanner({ askKinds = async () => null, changed = () => {} 
     changed();
   }
 
+  /** Scheduled blocks for the week. Only for looking at and planning around: they already start by themselves. */
+  async function scheduled(now) {
+    const out = [], list = (await schedules()).filter((x) => x.on !== false);
+    for (let i = 0; i < 7; i++) {
+      const d = new Date(now); d.setDate(d.getDate() + i);
+      for (const x of list) {
+        const [h, m] = String(x.time).split(':').map(Number);
+        if (!(x.days || []).includes(d.getDay()) || !Number.isInteger(h) || !Number.isInteger(m)) continue;
+        const start = new Date(d).setHours(h, m, 0, 0), end = start + (x.length || 25) * MIN;
+        if (end > now) out.push({ id: `schedule:${x.id}@${start}`, title: x.task || 'Focus block', start, end, allDay: false, link: '', from: 'schedule', calendar: 'Scheduled block', kind: 'work', kindBy: 'you', focusMinutes: x.length || 25 });
+      }
+    }
+    return out;
+  }
+
   async function view() {
-    const s = await read(), items = await agenda(), focus = workWindows(items);
+    const s = await read(), items = await agenda(), focus = workWindows(items), now = Date.now();
+    const { plannerMarks } = await store.get('plannerMarks');
     return {
+      // What changed on Bodi's own Home since the site last sent the list.
+      home: { marks: plannerMarks || {}, added: await homeList() },
       calendars: s.calendars.map(({ id, type, name, error, readAt }) => ({ id, type, name, error, readAt })), prefs: s.prefs,
-      items: items.slice(0, 200).map((x) => ({ ...x, focusMinutes: Math.round(focus.filter((w) => w.item.id === x.id).reduce((n, w) => n + w.end - w.start, 0) / MIN) })),
+      items: [...items.slice(0, 200).map((x) => ({ ...x, focusMinutes: Math.round(focus.filter((w) => w.item.id === x.id).reduce((n, w) => n + w.end - w.start, 0) / MIN) })), ...await scheduled(now)]
+        .sort((a, b) => a.start - b.start),
     };
   }
 
@@ -118,12 +137,18 @@ export function createPlanner({ askKinds = async () => null, changed = () => {} 
       const { prefs } = await read(), p = m.prefs || {};
       await store.set({ plannerPrefs: { lead: [0, 2, 5, 10, 15].includes(p.lead) ? p.lead : prefs.lead, auto: typeof p.auto === 'boolean' ? p.auto : prefs.auto, ai: typeof p.ai === 'boolean' ? p.ai : prefs.ai } });
     }),
-    tasks: (m) => alone(async () => {
+    tasks: async (m) => {
       const tasks = (Array.isArray(m.tasks) ? m.tasks : []).slice(0, 200).map((t) => ({
-        id: clip(t?.id, 64), task: clip(t?.task, 200), minutes: Math.min(90, Math.max(1, Math.round(Number(t?.minutes)) || 25)), done: t?.done === true, at: Date.parse(t?.at) || 0,
+        id: clip(t?.id, 64), task: clip(t?.task, 200), minutes: Math.min(90, Math.max(1, Math.round(Number(t?.minutes)) || 25)), done: t?.done === true, at: Date.parse(t?.at) || 0, due: /^\d{4}-\d\d-\d\d$/.test(t?.due) ? t.due : '',
       })).filter((t) => t.id && t.task);
-      await store.set({ plannerTasks: tasks });
-    }),
+      // A tick made on Home while this list was on its way still counts; one the list already has is settled.
+      await alone(async () => {
+        const { plannerMarks } = await store.get('plannerMarks'), marks = Object.fromEntries(Object.entries(plannerMarks || {}).filter(([id, done]) => tasks.some((t) => t.id === id && t.done !== done)));
+        await store.set({ plannerTasks: tasks.map((t) => (t.id in marks ? { ...t, done: marks[t.id] } : t)), plannerMarks: marks });
+      });
+      // Outside the queue above: it waits its turn in the background's own queue, which can be waiting on this one.
+      await homeSaved(tasks.map((t) => t.task));
+    },
   };
   /** One message from Bodi's site. Always answers with the whole plan. */
   async function handle(m) {
@@ -132,5 +157,19 @@ export function createPlanner({ askKinds = async () => null, changed = () => {} 
     if (m.op !== 'get') changed();
     return view();
   }
-  return { agenda, refresh, handle, prefs: async () => (await read()).prefs, openTasks: async () => (await read()).tasks.filter((t) => !t.done) };
+  /** Tick a task from Bodi's site on or off. The site picks it up the next time it's open. */
+  const mark = (id, done) => alone(async () => {
+    const { tasks } = await read(), { plannerMarks } = await store.get('plannerMarks');
+    if (!tasks.some((t) => t.id === id)) return false;
+    await store.set({ plannerTasks: tasks.map((t) => (t.id === id ? { ...t, done } : t)), plannerMarks: { ...plannerMarks, [id]: done } });
+    return true;
+  });
+  /** The site's tasks that belong on today's list: timed for today, due by today, or with no time at all. */
+  async function forToday(now = Date.now()) {
+    const end = new Date(now).setHours(24, 0, 0, 0), d = new Date(now);
+    const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    const { plannerMarks } = await store.get('plannerMarks');
+    return (await read()).tasks.filter((t) => (!t.done || plannerMarks?.[t.id]) && (!t.at || t.at < end || (t.due && t.due <= today))).slice(0, 30);
+  }
+  return { agenda, refresh, handle, mark, forToday, prefs: async () => (await read()).prefs, openTasks: async () => (await read()).tasks.filter((t) => !t.done) };
 }

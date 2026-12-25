@@ -3,7 +3,7 @@ import type { PoolConfig } from "pg";
 import type { Connector } from "./connector-types";
 import type { Challenge } from "./challenges";
 import type {
-  CommandRow, ConnectionRow, ConnectorConnection, EventRow, GoogleDriveConnection, SessionRow, Status, Store, TimerVersion, UserRow,
+  CommandRow, ConnectionRow, ConnectorConnection, EventRow, GoogleDriveConnection, Match, SessionRow, Status, Store, Table, TimerVersion, UserRow,
 } from "./db";
 
 // ---------------- Plain PostgreSQL (DATABASE_URL), e.g. a self-hosted server ----------------
@@ -21,9 +21,14 @@ const EVENT_COLS = new Set(["id", "session_id", "event_id", "type", "data", "occ
 const COMMAND_COLS = new Set(["id", "session_id", "type", "payload", "status", "source", "created_at", "expires_at",
   "acked_at", "error"]);
 const USER_COLS = new Set(["id", "name", "terms_version", "terms_accepted_at", "onboarded_at", "current_session_id", "created_at", "personality", "clerk_user_id"]);
-const JSON_COLS = new Set(["data", "payload"]);
+const JSON_COLS = new Set(["data", "payload", "actions"]);
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const isUuid = (v: string) => UUID.test(v);
+
+function column(name: string) {
+  if (!/^[a-z_]+$/.test(name)) throw new Error("db: bad column name");
+  return `"${name}"`;
+}
 
 /** Column names and values from an object, refusing any column the table does not have. */
 function fields(table: string, obj: object, allowed: ReadonlySet<string>): { cols: string[]; vals: unknown[] } {
@@ -232,6 +237,33 @@ export class PgStore implements Store {
   async listChallenges(userId: string) {
     const row = await this.one<{ groups: Challenge[] }>("select list_group_challenges($1) as groups", [userId]);
     return row?.groups ?? [];
+  }
+  /** "a = $1 and b = any($2)" for a Match. Column names come from Bodi's own code; anything odd is refused. */
+  private where(match: Match, params: unknown[]) {
+    const parts = Object.entries(match).map(([k, v]) => {
+      params.push(v);
+      return Array.isArray(v) ? `${column(k)}::text = any($${params.length}::text[])` : `${column(k)} = $${params.length}`;
+    });
+    if (!parts.length) throw new Error("db: empty match");
+    return parts.join(" and ");
+  }
+  async find<T>(table: Table, match: Match) {
+    const params: unknown[] = [];
+    return this.all<T>(`select * from ${table} where ${this.where(match, params)} limit 1000`, params);
+  }
+  async add<T>(table: Table, row: Record<string, unknown>) {
+    const entries = Object.entries(row);
+    return this.one<T>(`insert into ${table} (${entries.map(([k]) => column(k)).join(", ")}) values (${entries.map((_, i) => `$${i + 1}`).join(", ")})
+      on conflict do nothing returning *`, entries.map(([k, v]) => (JSON_COLS.has(k) && v !== null ? JSON.stringify(v) : v)));
+  }
+  async change<T>(table: Table, match: Match, patch: Record<string, unknown>) {
+    const params: unknown[] = Object.values(patch);
+    const set = Object.keys(patch).map((k, i) => `${column(k)} = $${i + 1}`).join(", ");
+    return this.all<T>(`update ${table} set ${set} where ${this.where(match, params)} returning *`, params);
+  }
+  async remove(table: Table, match: Match) {
+    const params: unknown[] = [];
+    await this.sql.query(`delete from ${table} where ${this.where(match, params)}`, params);
   }
 }
 

@@ -3,12 +3,13 @@ import { newPairingCode } from "@/lib/auth";
 import { rankGroups } from "@/lib/challenge-board";
 import { normalizeChallengeCode } from "@/lib/challenges";
 import { db } from "@/lib/db";
+import { joinWithCode } from "@/lib/groups";
 import { HttpError, json, rateLimit, readJson, route } from "@/lib/http";
 
 export const GET = route(async (req) => {
   rateLimit(req, "challenges-read", 240, 60_000);
   const user = await requireUser(req);
-  return renewLogin(req, json({ user: publicUser(user), groups: await rankGroups(await db().listChallenges(user.id)) }), user);
+  return renewLogin(req, json({ user: publicUser(user), groups: await rankGroups(await db().listChallenges(user.id), user.id) }), user);
 });
 
 export const POST = route(async (req) => {
@@ -18,9 +19,7 @@ export const POST = route(async (req) => {
   if (body.action === "join") {
     const code = normalizeChallengeCode(body.code);
     if (!code) throw new HttpError(400, "invalid_invite", "Enter the 12-character invite code.");
-    const id = await db().joinChallenge(user.id, code);
-    if (!id) throw new HttpError(404, "invite_not_found", "That invite code didn’t match a group. Check it and try again.");
-    return json({ id });
+    return json({ id: await joinWithCode(user.id, code) });
   }
 
   if (body.action !== "create") throw new HttpError(400, "invalid_action");

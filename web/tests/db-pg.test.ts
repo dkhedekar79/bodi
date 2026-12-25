@@ -47,6 +47,24 @@ function storeContract(name: string, make: () => Promise<Store>) {
       expect(await store.claimUser(randomUUID(), `user_${uniq()}`)).toBe(false);
     });
 
+    it("finds, adds, changes and removes rows only where they match", async () => {
+      const make = () => store.createUser({ name: null, terms_version: "t", terms_accepted_at: at(0) });
+      const [a, b] = [await make(), await make()], [one, two] = [randomUUID(), randomUUID()];
+      const row = (id: string, user_id: string) => ({ id, user_id, task: "Write", minutes: 25, at: at(MIN), due: "2027-01-04", done_at: null, moves: 0, created_at: at(0) });
+      await store.add("tasks", row(one, a.id));
+      await store.add("tasks", row(two, b.id));
+      const [found] = await store.find<Record<string, unknown>>("tasks", { user_id: a.id });
+      expect(found).toMatchObject({ id: one, minutes: 25, due: "2027-01-04", done_at: null });
+      await store.change("tasks", { id: two, user_id: a.id }, { task: "Not yours" });
+      await store.remove("tasks", { id: [two], user_id: a.id });
+      expect((await store.find<{ task: string }>("tasks", { id: [one, two] })).map((t) => t.task)).toEqual(["Write", "Write"]);
+      await store.add("feedback", { user_id: a.id, message: "Stuck", actions: [{ what: "Opened a tab" }] });
+      expect((await store.find<{ actions: unknown }>("feedback", { user_id: a.id }))[0].actions).toEqual([{ what: "Opened a tab" }]);
+      await store.deleteUser(a.id);
+      expect(await store.find("tasks", { user_id: a.id })).toEqual([]);
+      expect(await store.find("tasks", { user_id: b.id })).toHaveLength(1);
+    });
+
     it("uses a pairing code once, and only before it expires", async () => {
       const s = await newSession(store);
       const now = at(0);

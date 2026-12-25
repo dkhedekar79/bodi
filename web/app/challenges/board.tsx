@@ -1,5 +1,7 @@
 "use client";
 import Link from "next/link";
+import { ManageGroup, MemberActions } from "./manage";
+import { FocusRoom } from "./room";
 import { useEffect, useMemo, useState } from "react";
 import type { RankedChallenge, RankedMember } from "@/lib/challenges";
 import {
@@ -15,7 +17,7 @@ const KEYS = Object.keys(SCORE_WEIGHTS) as ScoreKey[];
 const ACTIVITY = [
   ["working", "Working"], ["distracted", "Distracted"], ["idle", "Idle"], ["away", "Away"],
 ] as const;
-const PERIODS: { id: ChallengePeriod; label: string }[] = [{ id: "week", label: "Last 7 days" }, { id: "joined", label: "Since joining" }];
+const PERIODS: { id: ChallengePeriod; label: string }[] = [{ id: "week", label: "This week" }, { id: "joined", label: "Since joining" }];
 const PERIOD_KEY = "bodi.challenges.period";
 
 const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? "" : "s"}`;
@@ -36,7 +38,7 @@ function ago(iso: string | null) {
 }
 const displayName = (m: RankedMember, viewerId: string) => m.name || (m.id === viewerId ? "You" : "Bodi member");
 
-export function GroupBoard({ group, viewerId }: { group: RankedChallenge; viewerId: string }) {
+export function GroupBoard({ group, viewerId, refresh }: { group: RankedChallenge; viewerId: string; refresh: () => Promise<void> }) {
   const [period, setPeriod] = useState<ChallengePeriod>("week");
   const [open, setOpen] = useState<Set<string>>(() => new Set());
   const [copyStatus, setCopyStatus] = useState("");
@@ -92,6 +94,8 @@ export function GroupBoard({ group, viewerId }: { group: RankedChallenge; viewer
         </div>
       </header>
 
+      <FocusRoom group={group} viewerId={viewerId} refresh={refresh} />
+      <p className="season">{group.lastWinner ? <><b>{group.lastWinner.id === viewerId ? "You" : group.lastWinner.name || "A Bodi member"}</b> won last week with {group.lastWinner.score}. </> : null}The board starts fresh every Monday.</p>
       <GroupSummary ranked={ranked} active={active} />
 
       <div className="challenge-board-grid">
@@ -122,7 +126,8 @@ export function GroupBoard({ group, viewerId }: { group: RankedChallenge; viewer
                     <span className="challenge-chevron" aria-hidden="true" />
                   </button>
                   <div id={panel} hidden={!expanded}>
-                    {expanded && <MemberDetail stats={s} lockIns={member.lockIns} />}
+                    {expanded && <><MemberDetail stats={s} lockIns={member.lockIns} />
+                      {!isYou && <MemberActions group={group} member={member.id} name={name} refresh={refresh} />}</>}
                   </div>
                 </li>
               );
@@ -143,6 +148,7 @@ export function GroupBoard({ group, viewerId }: { group: RankedChallenge; viewer
             <p className="challenge-message" role="status">{copyStatus}</p>
           </section>
           <ScoreExplainer />
+          <ManageGroup group={group} refresh={refresh} />
         </aside>
       </div>
     </section>

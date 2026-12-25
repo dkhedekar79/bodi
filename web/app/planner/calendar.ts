@@ -7,7 +7,7 @@ import { isExtensionOutdated, PLANNER_EXTENSION } from "@/lib/extension-version"
 export type Kind = "work" | "meeting" | "break" | "activity";
 export interface AgendaItem {
   id: string; title: string; start: number; end: number; allDay: boolean; link: string;
-  from: "ical" | "notion" | "planner"; calendar: string; kind: Kind | null; kindBy: "you" | "rule" | "ai" | null;
+  from: "ical" | "notion" | "planner" | "schedule"; calendar: string; kind: Kind | null; kindBy: "you" | "rule" | "ai" | null;
   /** Minutes of this event that will run as focus mode, once planned breaks are taken out. */
   focusMinutes: number;
 }

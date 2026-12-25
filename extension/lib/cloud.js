@@ -252,6 +252,8 @@ export function createCloud(host) {
       return siteSettings();
     },
     'cloud:planner': async (m, s) => { await trusted(s); return host.planner.handle(m.request); },
+    // For "Tell Bodi what went wrong": the page shows these, and sends them only if the person ticks the box.
+    'cloud:recent': async (m, s) => { await trusted(s); return host.recentActions(); },
     'cloud:approval-get': async (m, s) => view(own(s) || (await fromSite(s))),
     'cloud:approval-answer': async (m) => answer(String(m.id || ''), m.approved === true),
   };

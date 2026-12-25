@@ -187,3 +187,23 @@
 @media (prefers-reduced-motion: reduce) {
   .challenge-detail, .challenge-presence[data-active=true]::before { animation: none; }
 }
+
+/* Focus room, season line, open groups, group settings */
+.room { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:16px 28px; margin-top:22px; padding:18px 20px; border:1px solid var(--line); border-radius:16px; background:var(--soft); }
+.room[data-open=true] { border-color:var(--ink); background:var(--card); }
+.room > div:first-child { flex:1 1 280px; }
+.room h3 { font-variant-numeric:tabular-nums; }
+.room-start { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+.room-task { flex:1 1 240px; }
+.room .form-error { flex-basis:100%; }
+.challenge-board .season { margin-top:22px; }
+.season b { font-weight:600; color:var(--ink); }
+.public-groups { grid-template-columns:minmax(0,1fr); }
+.public-groups li { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px 20px; padding:14px 0; border-top:1px solid var(--line); overflow-wrap:anywhere; }
+.public-groups li > div:first-child { flex:1 1 240px; }
+.public-groups p { color:var(--ink2); font-size:14px; }
+.public-groups small { color:var(--mut); }
+.report { flex-basis:100%; }
+.challenge-copy { align-items:center; font-size:14px; }
+.challenge-explainer form { margin-top:12px; width:100%; }
+.member-actions { display:flex; flex-wrap:wrap; gap:16px; padding:0 16px 16px; font-size:14px; }

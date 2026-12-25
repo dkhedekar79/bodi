@@ -36,10 +36,10 @@ export function AgendaList({ agenda, running, ask, onAdd }: { agenda: Agenda; ru
             {agenda.prefs.auto && x.focusMinutes > 0 && <> · <em>focus mode {x.focusMinutes < Math.round((x.end - x.start) / 60_000) ? `for ${minutesLabel(x.focusMinutes)}` : "on"}</em></>}</small>
         </div>
         {x.allDay ? <button type="button" className="btn-quiet" onClick={() => onAdd(x)}>Add to tasks</button> : <>
-          <select aria-label={`What kind of thing is ${x.title}?`} value={x.kind ?? ""} onChange={e => void ask({ op: "kind", title: x.title, kind: e.target.value as Kind })}>
+          {x.from === "schedule" ? <span className="agenda-time">Starts by itself</span> : <select aria-label={`What kind of thing is ${x.title}?`} value={x.kind ?? ""} onChange={e => void ask({ op: "kind", title: x.title, kind: e.target.value as Kind })}>
             {!x.kind && <option value="" disabled>Not sure</option>}
             {Object.entries(KINDS).map(([k, label]) => <option key={k} value={k}>{label}</option>)}
-          </select>
+          </select>}
           {!running && x.kind === "work" && <Link className="btn-quiet" href={`/dashboard?${new URLSearchParams({ task: x.title, minutes: String(Math.min(90, Math.max(1, Math.round((x.end - x.start) / 60_000)))) })}`}>Start now</Link>}
         </>}
       </li>)}</ul>

@@ -65,11 +65,23 @@ async function setShown(s) { await sess.set({ shown: s }); }
 // ---------- Bodi's backend (lib/cloud.js) ----------
 // Everything it can ask this file to do. Each one goes through the queue like any other change.
 const change = (fn) => serial(async () => { const st = await load(); const now = Date.now(); account(st, now); const r = await fn(st, now); await commit(st); return r; });
-const planner = createPlanner({ askKinds: (items) => cloud.askKinds(items), changed: () => tickSoon() });
+const planner = createPlanner({
+  askKinds: (items) => cloud.askKinds(items), changed: () => tickSoon(),
+  schedules: async () => (await load()).settings.schedules || [],
+  // Tasks typed on Home join the site's list the next time it's open, and are then shown from there.
+  homeList: async () => (await getToday()).tasks.filter((t) => !t.done).map((t) => t.text),
+  homeSaved: (names) => serial(async () => {
+    const t = await getToday(), saved = new Set(names.map((n) => n.toLowerCase()));
+    await saveToday({ ...t, tasks: t.tasks.filter((x) => x.done || !saved.has(x.text.toLowerCase())) });
+  }),
+});
 const cloud = createCloud({
   planner,
   notify: (title, message) => notify(title, message),
   badge: () => load().then((st) => updateBadge(st)),
+  recentActions: async () => (await load()).log.slice(0, 10).map((e) => ({
+    at: e.ts, what: `${{ closed: 'Closed', blocked: 'Blocked', action: 'Did' }[e.type] || e.type}: ${e.type === 'action' ? e.title : e.host}${e.undone ? ' (undone)' : ''}`.slice(0, 160),
+  })),
   focusStatus: async () => {
     const st = await load(); const b = st.block; const { today } = await store.get('today');
     return {
@@ -1180,7 +1192,7 @@ const petHandlers = {
   'pet-state': async (msg, tab) => {
     const st = await load(), now = Date.now();
     const chat = tab.incognito ? { messages: [], confirm: null } : await petChat();
-    return { ok: true, snap: snapshot(st, now, await getToday(now)), messages: chat.messages, confirm: chat.confirm && { text: chat.confirm.text }, busy: petBusy };
+    return { ok: true, snap: snapshot(st, now, await withSiteTasks(await getToday(now), now)), messages: chat.messages, confirm: chat.confirm && { text: chat.confirm.text }, busy: petBusy };
   },
   'pet-ask': async (msg, tab) => {
     const text = String(msg.text || '').trim().slice(0, 800);
@@ -1559,6 +1571,12 @@ async function getToday(now = Date.now()) {
   return today && today.date === key ? today : { date: key, tasks: [], asked: false };
 }
 async function saveToday(t) { await store.set({ today: t }); }
+/** Today's list as shown: what you told Bodi here, plus today's tasks from his site. */
+async function withSiteTasks(today, now = Date.now()) {
+  const mine = new Set(today.tasks.map((x) => x.text.toLowerCase()));
+  const site = (await planner.forToday(now)).filter((t) => !mine.has(t.task.toLowerCase()));
+  return { ...today, tasks: [...today.tasks, ...site.map((t) => ({ id: t.id, text: t.task, done: t.done, site: true, at: t.at || 0 }))] };
+}
 
 // read-only: hover cards and the app's stats page poll this, so it never writes
 chrome.runtime.onMessage.addListener((msg, sender, reply) => {
@@ -1598,11 +1616,11 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
       for (const text of parseTaskList(msg.text)) if (!t.tasks.some((x) => x.text.toLowerCase() === text.toLowerCase())) t.tasks.push({ id: newId(), text, done: false });
       t.asked = true;
     }
-    if (msg.type === 'today-toggle') { const x = t.tasks.find((k) => k.id === msg.id); if (x) x.done = !x.done; }
+    if (msg.type === 'today-toggle') { const x = t.tasks.find((k) => k.id === msg.id); if (x) x.done = !x.done; else { const s = (await planner.forToday()).find((k) => k.id === msg.id); if (s) await planner.mark(s.id, !s.done); } }
     if (msg.type === 'today-remove') t.tasks = t.tasks.filter((k) => k.id !== msg.id);
     if (msg.type === 'today-asked') t.asked = true;
     await saveToday(t);
-    reply({ ok: true, today: t });
+    reply({ ok: true, today: await withSiteTasks(t) });
   });
   return true;
 });

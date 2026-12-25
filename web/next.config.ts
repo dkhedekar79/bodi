@@ -13,7 +13,7 @@ const nextConfig: NextConfig = {
   },
   // The app isn't public until launch, so keep its pages out of search results. The landing page and guides are in public/.
   async headers() {
-    const app = "account|challenges|dashboard|devices|lockin|login|onboarding|planner|privacy|profile|progress|signup|terms|welcome";
+    const app = "account|challenges|dashboard|devices|feedback|lockin|login|onboarding|planner|privacy|profile|progress|review|signup|terms|welcome";
     const keep = [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }];
     return [
       ...[`/:page(${app})`, `/:page(${app})/:rest*`].map((source) => ({ source, headers: [{ key: "X-Robots-Tag", value: "noindex" }] })),
