@@ -39,6 +39,9 @@ for (const [name, viewport] of [['desktop', { width: 1440, height: 810 }], ['pho
     assert.deepEqual(await p.evaluate(() => { const b = (e) => e.getBoundingClientRect(), h = b(document.querySelector('#h-plan')), c = b(document.querySelector('.cd.on')), k = b(document.querySelector('.day-b')); return [h.bottom <= c.top + 1, c.bottom <= k.top + 1]; }), [true, true], 'heading, card and buttons at ' + i); }
   // the room
   await p.click('#room-b'); assert.match(await p.textContent('#room-t'), /^4[45]:/); await p.click('#room-b'); assert.equal(await p.textContent('#room-t'), 'Tom opened a room');
+  // phones have their own menu, and show one plan at a time
+  if (name === 'phone') { await p.evaluate(() => scrollTo(0, 0)); await p.click('#menu-o'); await p.waitForTimeout(400); assert.equal(await p.locator('#menu').evaluate((e) => e.open), true); await p.click('#menu a[href="#pricing"]'); assert.equal(await p.locator('#menu').evaluate((e) => e.open), false); await p.waitForFunction(() => Math.abs(document.querySelector('#pricing').getBoundingClientRect().top) < 120);
+    for (const w of ['free', 'life', 'pro']) { await p.click(`[data-w="${w}"][aria-pressed]`); assert.deepEqual(await p.locator('.plan').evaluateAll((l) => l.filter((e) => e.offsetHeight).map((e) => e.dataset.p)), [w]); } }
   // currency, then the founding plan
   await p.click('[data-cur="GBP"]'); assert.match(await p.textContent('.plan-hi .price'), /£3\.99/); await p.click('.plan-hi [data-join]'); await p.waitForSelector('#f-email'); await p.click('#f-close');
   // the last box carries the task into the sign-up

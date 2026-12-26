@@ -4,7 +4,10 @@
   /*@SAVE@*/
 
   const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const nav=$('#nav'),solid=()=>nav.classList.toggle('solid',scrollY>24);solid();addEventListener('scroll',solid,{passive:true});
+  const nav=$('#nav'),menu=$('#menu');let was=scrollY;
+  // on phones the header steps aside while you read down, and comes back as soon as you scroll up
+  const solid=()=>{nav.classList.toggle('solid',scrollY>24);if(Math.abs(scrollY-was)>6){nav.classList.toggle('away',scrollY>was&&scrollY>200);was=scrollY;}};solid();addEventListener('scroll',solid,{passive:true});
+  $('#menu-o').onclick=()=>menu.showModal();$('#menu-x').onclick=()=>menu.close();$$('#menu a').forEach(a=>a.addEventListener('click',()=>menu.close()));
   // tells fn when el comes into view and when it leaves
   const seen=(el,fn,at=.3)=>new IntersectionObserver(es=>es.forEach(e=>fn(e.isIntersecting)),{threshold:at}).observe(el);
 
@@ -93,8 +96,8 @@
     const measure=()=>{w=rows.map(r=>r.offsetWidth+40);total=Math.max(w.reduce((a,b)=>a+b,0),innerWidth+420);};
     const place=()=>{let x=-off;const mid=innerWidth*.52,gap=(total-w.reduce((a,b)=>a+b,0))/rows.length;rows.forEach((r,i)=>{const c=((x+320)%total+total)%total-320,centre=c+w[i]/2;x+=w[i]+gap;const past=clamp((mid-centre)/(innerWidth*.36)),on=centre<mid+40;judge(r,on);const no=on&&r.dataset.open[q]!=='1';r.style.transform=`translate3d(${c}px,${no?past*past*150:Math.sin(c/170)*7}px,0) rotate(${no?-past*15:0}deg)`;r.style.opacity=no?1-past*.95:1;});};
     const tick=now=>{const d=Math.min(50,now-last);last=now;off=(off+d*.075)%total;place();raf=requestAnimationFrame(tick);};
-    const run=()=>{cancelAnimationFrame(raf);const flat=paused;list.classList.toggle('flat',flat);if(flat){rows.forEach(r=>judge(r,true));return;}measure();place();if(vis)raf=requestAnimationFrame(n=>{last=n;tick(n);});};
-    btns.forEach(b=>b.onclick=()=>{q=+b.dataset.q;btns.forEach(x=>x.setAttribute('aria-pressed',String(x===b)));task.textContent=NAMES[q];if(paused)rows.forEach(r=>judge(r,true));else place();track('cta_click',{location:'other',label:'blocking: '+b.textContent});});
+    const list_=matchMedia('(max-width:760px)'),run=()=>{cancelAnimationFrame(raf);const flat=paused||list_.matches;list.classList.toggle('flat',flat);if(flat){rows.forEach(r=>judge(r,true));return;}measure();place();if(vis)raf=requestAnimationFrame(n=>{last=n;tick(n);});};
+    btns.forEach(b=>b.onclick=()=>{q=+b.dataset.q;btns.forEach(x=>x.setAttribute('aria-pressed',String(x===b)));task.textContent=NAMES[q];if(paused||list_.matches)rows.forEach(r=>judge(r,true));else place();track('cta_click',{location:'other',label:'blocking: '+b.textContent});});
     onPause.push(run);addEventListener('resize',run);seen(sec,v=>{vis=v;run();},.05);document.fonts&&document.fonts.ready.then(run);run();
   })();
 
@@ -125,6 +128,9 @@
     btns.forEach(b=>b.onclick=()=>{const i=+b.dataset.cal,h=sec.offsetHeight-innerHeight,y=sec.getBoundingClientRect().top+scrollY;scrollTo({top:y+h*(i+(i===5?.5:.8))/N,behavior:still?'auto':'smooth'});track('cta_click',{location:'other',label:'calendar: '+b.textContent});});
     lay();read();
   })();
+
+  // ---------- pricing on phones: one plan at a time ----------
+  $$('.which button').forEach(b=>b.onclick=()=>{$('.plans').dataset.w=b.dataset.w;$$('.which button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));});
 
   // ---------- groups: lanterns rise to their score, and a room you can step into ----------
   (function(){
