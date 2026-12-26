@@ -1,5 +1,5 @@
 "use client";
-import { Check, Minus } from "lucide-react";
+import { Check, Minus } from "../icons";
 import { Brand } from "../brand";
 import { Button, ButtonLink, Checkbox, Field, Skeleton } from "../ui";
 import Image from "next/image";

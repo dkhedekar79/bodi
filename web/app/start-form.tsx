@@ -1,5 +1,5 @@
 "use client";
-import { ArrowUp, Plus } from "lucide-react";
+import { ArrowUp, Plus } from "./icons";
 import Link from "next/link";
 import { useRef, type ReactNode } from "react";
 import { chromeOnline } from "./app-client";

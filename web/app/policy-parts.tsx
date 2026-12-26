@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft } from "./icons";
 
 export function PolicySection({ id, title, children }: { id?: string; title: string; children: React.ReactNode }) {
   return <section id={id}><h2>{title}</h2>{children}</section>;

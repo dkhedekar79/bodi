@@ -12,7 +12,7 @@ import { agentText, type FocusPlan } from "@/lib/focus-plan";
 import Chat, { ChatComposer } from "./chat";
 import { Button, IconButton } from "./ui";
 import { useStats } from "./use-stats";
-import { X } from "lucide-react";
+import { X } from "./icons";
 
 // ---------- shared pet state (one pet per tab, survives page changes) ----------
 export interface PlanRequest { task: string; minutes: number; }

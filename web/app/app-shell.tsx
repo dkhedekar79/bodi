@@ -1,5 +1,5 @@
 "use client";
-import { CalendarDays, ChartColumn, Ellipsis, FileText, House, ListChecks, MessageSquareWarning, Settings, Shield, Timer, User, UserPlus, Users } from "lucide-react";
+import { CalendarDays, ChartColumn, Ellipsis, FileText, House, ListChecks, MessageSquareWarning, Settings, Shield, Timer, User, UserPlus, Users } from "./icons";
 import { Brand } from "./brand";
 import Image from "next/image";
 import Link from "next/link";

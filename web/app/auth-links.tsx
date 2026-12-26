@@ -2,7 +2,7 @@
 // Links for the public site that know whether this browser already has a Bodi workspace. The
 // readable bodi_signed_in cookie only says "probably": app pages check for real and send a
 // browser without one to /onboarding.
-import { ArrowRight } from "lucide-react";
+import { ArrowRight } from "./icons";
 import { useSyncExternalStore } from "react";
 import { ButtonLink } from "./ui";
 

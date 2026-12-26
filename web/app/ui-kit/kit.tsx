@@ -1,5 +1,5 @@
 "use client";
-import { Pause, Settings } from "lucide-react";
+import { Pause, Settings } from "../icons";
 import { useState } from "react";
 import { ChatComposer } from "../chat";
 import { Button, Checkbox, Dialog, EmptyState, ErrorState, Field, IconButton, Menu, PageHeader, ProgressBar, Segmented, Skeleton, SwitchRow, toast, Toasts } from "../ui";

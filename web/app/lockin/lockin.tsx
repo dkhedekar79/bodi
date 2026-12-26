@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { usePlans } from "../planner/plans";
-import { Activity, Coffee, Maximize2, Minimize2, X } from "lucide-react";
+import { Activity, Coffee, Maximize2, Minimize2, X } from "../icons";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AppShell } from "../app-shell";
 import { chromeOnline, clock, controls, minutesLabel, useLaunchTime, useLive, useNow, type FocusBlock, type Live, type Stats } from "../app-client";

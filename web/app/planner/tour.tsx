@@ -1,6 +1,6 @@
 "use client";
 // The walkthrough: opens by itself the first time someone sees the planner, and again from "How it works".
-import { ArrowLeft, ArrowRight, CalendarDays, Check, Flag, Clock3, Plus, Split } from "lucide-react";
+import { ArrowLeft, ArrowRight, CalendarDays, Check, Flag, Clock3, Plus, Split } from "../icons";
 import Image from "next/image";
 import { useState, useSyncExternalStore, type ReactNode } from "react";
 import { Lantern } from "../scenery";

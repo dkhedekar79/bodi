@@ -1,5 +1,5 @@
 "use client";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown } from "../icons";
 import { ManageGroup, MemberActions } from "./manage";
 import { FocusRoom } from "./room";
 import { useEffect, useMemo, useState } from "react";

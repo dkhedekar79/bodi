@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { Monitor, LinkIcon, Users, Shield, User, Cloud, MessageSquareWarning, ChartColumn, FileText } from "../icons";
 import { useState } from "react";
 import { AppShell, PageSkeleton } from "../app-shell";
 import { setStill, useStill } from "../alpine/environment";
@@ -42,11 +43,19 @@ export default function Account() {
     <AppShell me={me} active="account">
       <div className="page is-settings">
         <PageHeader title="Settings">Using Bodi since {since}.</PageHeader>
+        <div className="preferences">
         <nav className="settings-nav" aria-label="Settings sections">
-          <a href="#devices">Devices</a><a href="#google-drive">Connections</a><a href="#blocking">Blocking</a><a href="#bodi">Bodi</a>
-          <a href="#screen">Background</a><a href="#persona-title">Personality</a><a href="#usage">AI usage</a><a href="#data">Your data</a>
+          <a href="#devices"><Monitor />Devices</a>
+          <a href="#google-drive"><LinkIcon />Google Drive</a>
+          <a href="#work-connections"><Users />Work connections</a>
+          <a href="#blocking"><Shield />Blocking</a>
+          <a href="#bodi"><User />Bodi</a>
+          <a href="#screen"><Cloud />Background</a>
+          <a href="#persona-title"><MessageSquareWarning />Personality</a>
+          <a href="#usage"><ChartColumn />AI usage</a>
+          <a href="#data"><FileText />Your data</a>
         </nav>
-
+        <div className="preference-panels">
         <Devices c={live.connections} reload={reload} />
         <GoogleDrivePanel />
         <ServiceConnections />
@@ -70,6 +79,8 @@ export default function Account() {
           <div className="setting-row"><span><small>{warning}</small></span>
             <Button variant="danger" onClick={() => setConfirmDel(true)}>{what}…</Button></div>
         </section>
+        </div>
+        </div>
         {confirmDel && <Dialog title={`${what}?`} onClose={() => { if (!busy) { setConfirmDel(false); setDelErr(null); } }}>
           <p className="start-hint">{warning}</p>
           {delErr && <p className="form-error" role="alert">{delErr}</p>}

@@ -271,3 +271,7 @@ a{color:inherit}button{font:inherit;color:inherit;background:none;border:0;paddi
 @media (max-width:374px){.demo [data-tab=j3]{display:none}.demo .grp{display:none}}
 @media (max-aspect-ratio:4/5){.hero .scene{top:clamp(225px,36vw,275px);-webkit-mask-image:linear-gradient(transparent,#000 22%,#000 55%,transparent 88%);mask-image:linear-gradient(transparent,#000 22%,#000 55%,transparent 88%)}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition-duration:.01ms!important;transition-delay:0s!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}
+@media(prefers-reduced-motion:no-preference){
+  svg.bodi-glyph{transition:transform .28s cubic-bezier(.2,1.8,.4,1)}
+  :is(button,a):is(:hover,:focus-visible) svg.bodi-glyph,svg.bodi-glyph:hover{transform:translateY(-2px) rotate(-7deg) scale(1.08)}
+}

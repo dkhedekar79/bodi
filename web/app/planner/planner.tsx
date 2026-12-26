@@ -1,6 +1,6 @@
 "use client";
 // The planner, in the same valley as Home: say what needs doing, then see the day run down the left with everything unplaced beside it.
-import { CalendarClock, CalendarDays, CircleHelp, Clock3, Ellipsis, Flag, History, MoonStar, Play, Plus, Split, Trash2 } from "lucide-react";
+import { CalendarClock, CalendarDays, CircleHelp, Clock3, Ellipsis, Flag, History, MoonStar, Play, Plus, Split, Trash2 } from "../icons";
 import Link from "next/link";
 import { useEffect, useId, useRef, useState, type DragEvent, type ReactNode } from "react";
 import { PLANNER_EXTENSION } from "@/lib/extension-version";

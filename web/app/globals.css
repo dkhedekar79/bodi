@@ -25,3 +25,13 @@
   ::selection { background:rgba(139,227,240,.28); color:var(--text-primary); }
   code { font-family:var(--font-code); font-size:.92em; }
 }
+/* Bodi glyphs */
+.bodi-icon { flex-shrink:0; overflow:visible; }
+.bodi-icon .ink { opacity:.78; }
+@media (prefers-reduced-motion:no-preference) {
+  .bodi-icon, .bodi-icon .ink { transform-origin:center; transition:transform .28s cubic-bezier(.2,1.8,.4,1), opacity .2s; }
+  :is(a,button,label,[role="button"]):is(:hover,:focus-visible) .bodi-icon,
+  .bodi-icon:hover { transform:translateY(-2px) rotate(-7deg) scale(1.08); }
+  :is(a,button,label,[role="button"]):is(:hover,:focus-visible) .bodi-icon .ink,
+  .bodi-icon:hover .ink { transform:rotate(10deg); opacity:1; }
+}
