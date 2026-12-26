@@ -37,9 +37,13 @@ Run `npm run dev` and open `/ui-kit` to see every part. That page returns "not f
 
 "Keep the background still" in Settings stops the clouds.
 
+## Home
+
+Home answers three questions in this order: what now, what else today, how is it going. The start box is the one main thing on the page. `lib/home.ts` picks what goes in it, so the main button is ready to press on arrival; typing replaces it. On a laptop the week and the group sit in a second column; below 1120px everything is one column in the same order. The week and the start box are surfaces, the rest sits on the page. A section with nothing true to say isn't shown.
+
 ## Bodi
 
-Official artwork only, never redrawn. There is one Bodi on a page. On Home and Focus he sits in the snow with his laptop (`bodi-working.webp`, the official scene with its background removed). Elsewhere he is small in the corner, and on phones at the top of the page. Don't put him in a circle or a card, or add him to parts.
+Official artwork only, never redrawn. There is one Bodi on a page. On Focus he sits in the snow with his laptop (`bodi-working.webp`, the official scene with its background removed). On Home he sits on the top edge of the week, with the same picture. Elsewhere he is small in the corner, and on phones at the top of the page. Don't put him in a circle or a card, or add him to parts.
 
 ## Parts
 

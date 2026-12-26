@@ -29,7 +29,7 @@
   .alpine-near { height:34vh; background-position:97% 0; }
 }
 .alpine[data-scene=onboarding] { --side:.8; }
-.alpine[data-scene=home] { --stars:.6; --far:.75; --side:1; --drop:4vh; }
+.alpine[data-scene=home] { --stars:.5; --far:.6; --near:.85; --drop:10vh; --veil:.5; }
 .alpine[data-scene=focus] { --stars:.6; --far:.8; --centre:1; --drop:5vh; }
 .alpine[data-scene=break] { --stars:.8; --far:.7; --clouds:.8; --centre:.9; --drop:7vh; }
 .alpine[data-scene=deep] { --stars:.2; --far:.3; --clouds:.2; --near:.5; --centre:1; --drop:12vh; --veil:.35; }
@@ -37,10 +37,8 @@
 .alpine[data-scene=progress] { --stars:.2; --far:.45; --clouds:.2; --near:.7; --drop:14vh; --veil:.7; }
 .alpine[data-scene=settings] { --stars:.15; --far:.4; --near:.6; --drop:18vh; --veil:.82; }
 .alpine[data-scene=settings] .alpine-clouds { background:none; } /* too faint there to be worth the download */
-@media (max-width:1439px) { .alpine[data-scene=home] { --veil:.35; } }
-@media (max-width:1199px) { .alpine[data-scene=home] { --veil:.55; } }
 @media (max-width:767px) {
-  .alpine[data-scene=home] { --side:0; --veil:.5; --drop:8vh; } .alpine[data-scene=onboarding] { --side:0; --veil:.45; --drop:6vh; }
+  .alpine[data-scene=onboarding] { --side:0; --veil:.45; --drop:6vh; }
 }
 @media (prefers-reduced-motion:no-preference) {
   html:not([data-still]) .alpine-clouds { animation:cloud-drift 160s ease-in-out infinite alternate; }

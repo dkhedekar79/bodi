@@ -85,9 +85,11 @@ export function PageSkeleton({ kind, label }: { kind: "home" | "focus" | "list" 
   return (
     <div className={`page-skeleton is-${kind}`} role="status">
       <span className="sr-only">{label}…</span>
-      {kind === "focus" ? <><Skeleton shape="block" width="min(420px,80%)" height={120} /><Skeleton shape="block" width="min(560px,100%)" height={190} /></> : <>
+      {kind === "home" ? <>
+        <div><Skeleton shape="title" width="min(320px,70%)" /><Skeleton width="min(420px,90%)" /><Skeleton shape="block" height={220} />{[0, 1, 2].map((i) => <Skeleton key={i} shape="block" height={52} />)}</div>
+        <div><Skeleton shape="block" height={300} /><Skeleton shape="block" height={180} /></div></> : kind === "focus" ? <><Skeleton shape="block" width="min(420px,80%)" height={120} /><Skeleton shape="block" width="min(560px,100%)" height={190} /></> : <>
         <Skeleton shape="title" width="min(320px,70%)" /><Skeleton width="min(420px,90%)" />
-        {kind === "home" ? <Skeleton shape="block" height={180} /> : <Skeleton shape="block" height={64} />}
+        <Skeleton shape="block" height={64} />
         {[0, 1, 2].map((i) => <Skeleton key={i} shape="block" height={52} />)}</>}
     </div>
   );
