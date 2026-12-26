@@ -32,6 +32,7 @@ const open = async () => { const r = await send('pass-open'); if (!r || !r.ok) r
 const leftText = () => {
   if (info.paused) return ['Your block is on pause.'];
   const n = Math.max(1, Math.ceil((info.until - Date.now()) / 60000));
+  if (info.kind === 'page' && info.task) return ['That page didn’t look like part of ', bold(info.task), '. ', bold(minutes(n), 'num'), ' to go.'];
   return info.kind === 'asked' ? ['You asked me to keep it shut for another ', bold(minutes(n), 'num'), '.']
     : info.task ? ['You’re on ', bold(info.task), ' for another ', bold(minutes(n), 'num'), '.'] : [bold(minutes(n), 'num'), ' to go.'];
 };
@@ -109,7 +110,7 @@ async function refresh(force) {
 // A website could try to sit this page in a frame and have you press things you can't see.
 if (window.top === window) {
   document.body.hidden = false;
-  refresh(true).then(() => { if (q.get('ask') === '1' && info && !info.open && !info.final && !info.offer && !info.ended) ask(); });
+  refresh(true);
   setInterval(() => refresh(), 15000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
 }

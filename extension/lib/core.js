@@ -122,7 +122,6 @@ export const LINES = {
   done: 'Block done. Proud of you.',
   back: 'Back to it. I\'m here.',
   checkin: (min) => `You've been off task for ${min} minutes. Quick 20-minute block?`,
-  lock: ({ site, minLeft }) => `That's ${site}. Locked until the block's done. ${Math.max(1, Math.round(minLeft))} ${plural(Math.max(1, Math.round(minLeft)))} left.`,
   closing: ({ site, minLeft }) => `That's ${site}. Closing it and taking you back. ${Math.max(1, Math.round(minLeft))} ${plural(Math.max(1, Math.round(minLeft)))} left.`,
   idle: 'Got your back.',
 };

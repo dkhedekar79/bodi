@@ -49,13 +49,6 @@
     .pill{left:20px;bottom:20px;display:flex;align-items:center;gap:10px;max-width:min(380px,calc(100vw - 40px));height:48px;padding:0 6px 0 18px;border-radius:99px;background:#101B2D;box-shadow:inset 0 0 0 1px rgba(210,230,255,.16),0 18px 40px -12px rgba(2,8,20,.55);animation:in .28s cubic-bezier(.2,.9,.3,1.2)}
     .pill b{font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;color:#FFD79A}.pill span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;font-weight:500}
     .pill button{height:36px;border-radius:99px}
-    .scrim{inset:0;display:flex;align-items:center;justify-content:center;background:#0B111B;animation:fade .25s}
-    @keyframes fade{from{opacity:0}}
-    .card{width:min(420px,calc(100vw - 32px));text-align:center;background:#172436;border-radius:24px;padding:28px 26px 24px;box-shadow:inset 0 0 0 1px rgba(210,230,255,.1),0 40px 90px -20px rgba(2,8,20,.5);animation:in .3s cubic-bezier(.2,.9,.3,1.2)}
-    .card .big{width:150px;height:150px;margin:-6px auto 6px}
-    .card p{font-family:"Bodi Serif","Young Serif",Georgia,serif;font-weight:400;font-size:25px;line-height:1.2;letter-spacing:-.01em}
-    .card .row{justify-content:center;margin-top:20px}
-    .card small{display:block;margin-top:14px;font:500 11px/1.4 "Bodi Sans",system-ui,sans-serif;color:#A9B8CB}
     .bodi-img{display:block;width:100%;height:100%;object-fit:contain;transform-origin:50% 100%;animation:bodibob 3.2s ease-in-out infinite}
     @keyframes bodibob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3%)}}
     @media (prefers-reduced-motion:reduce){*{animation:none!important}}
@@ -77,7 +70,6 @@
     clearTimers();
     if (host) host.remove();
     host = shadow = null; showing = '';
-    document.querySelectorAll('[data-bodi-paused]').forEach((m) => delete m.dataset.bodiPaused);
   }
 
   /** After a bubble goes, the timer is still there. */
@@ -107,16 +99,10 @@
     clearTimers();
     mount();
     showing = 'bubble';
-    const fs = p.layout === 'lock';
-    const face = bodi ? bodi.bodiHTML(p.moment || 'idle', { size: fs ? 150 : 64 }) : '';
+    const face = bodi ? bodi.bodiHTML(p.moment || 'idle', { size: 64 }) : '';
     const btns = (p.buttons || []).map((b) => `<button data-id="${b.id}" class="${b.primary ? 'pri' : ''}">${esc(b.label)}</button>`).join('');
-    const fullscreen = p.layout === 'lock';
-    shadow.innerHTML = `<style>${CSS}</style>` + (fullscreen
-      ? `<div class="wrap scrim"><div class="card"><div class="big">${face}</div><p id="t">${esc(p.text)}</p>` +
-        `<div class="row">${btns}</div><small id="sub"></small></div></div>`
-      : `<div class="wrap bubble" role="status"><div class="face">${face}</div><div class="txt"><p id="t">${esc(p.text)}</p>` +
-        `<div class="row">${btns}</div>${p.auto ? `<div class="bar"><i style="animation-duration:${p.auto.seconds}s"></i></div>` : ''}</div></div>`);
-    if (fullscreen) pauseMedia();
+    shadow.innerHTML = `<style>${CSS}</style><div class="wrap bubble" role="status"><div class="face">${face}</div><div class="txt"><p id="t">${esc(p.text)}</p>` +
+      `<div class="row">${btns}</div>${p.auto ? `<div class="bar"><i style="animation-duration:${p.auto.seconds}s"></i></div>` : ''}</div></div>`;
 
     shadow.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
       const id = b.dataset.id;
@@ -129,10 +115,6 @@
       timers.push(setTimeout(() => { send(p.auto.id, p, true); done(); }, p.auto.seconds * 1000));
     }
     if (p.ttl) timers.push(setTimeout(done, p.ttl * 1000));
-  }
-
-  function pauseMedia() {
-    document.querySelectorAll('video,audio').forEach((m) => { try { if (!m.paused) { m.dataset.bodiPaused = '1'; m.pause(); } } catch (e) {} });
   }
 
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

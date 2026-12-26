@@ -22,7 +22,7 @@ const server = http.createServer(async (req, res) => {
     return setTimeout(() => res.end(JSON.stringify(next)), 300);
   }
   if (req.url.startsWith('/api/')) { res.setHeader('content-type', 'application/json'); return res.end('{"commands":[]}'); }
-  const t = { '/webhooks': 'Stripe webhooks tutorial', '/burgers': 'I ate 100 burgers', '/socks': 'Ranking my socks', '/essay': 'Checkout notes' }[req.url.split('?')[0]] || 'Videos';
+  const t = { '/webhooks': 'Stripe webhooks tutorial', '/burgers': 'I ate 100 burgers', '/socks': 'Ranking my socks', '/essay': 'Checkout notes', '/funny': 'Funny gameplay compilation' }[req.url.split('?')[0]] || 'Videos';
   res.setHeader('content-type', 'text/html');
   res.end(`<!doctype html><title>${t}</title><body style="font:20px Georgia;padding:40px"><h1>${t}</h1><a id="video" href="http://localhost:${server.address().port}/webhooks?v=1&t=2">The video</a> <a id="b" href="/burgers">Burgers</a> <a id="s" href="/socks">Socks</a></body>`);
 }).listen(0);
@@ -125,7 +125,16 @@ try {
   assert.ok((await get('today')).tasks.some((t) => t.text === 'im bored'));
   ok('boredom is a no, it can go on your list, and after two noes he stops');
 
-  // 8. Back to work, and open again once the block ends
+  // 8. A page he judged himself, on a site that isn't on the list, gets the same page and can be asked for
+  const own = await ctx.newPage(); await own.goto(`http://127.0.0.5:${port}/funny`).catch(() => {}); await shut(own);
+  assert.match(await own.textContent('#sub'), /didn’t look like part of fix the checkout bug/); await shot(own, '10-judged');
+  next = { answer: 'yes', minutes: 2, line: 'Go on then.' };
+  await own.click('#need'); await own.fill('#want', 'the gameplay capture for the demo'); await own.click('#send');
+  await own.getByRole('button', { name: /^Open/ }).click(); await own.waitForURL(`http://127.0.0.5:${port}/funny`);
+  await until(() => root(own, '#clock'), 'the timer there'); await own.close();
+  ok('pages he judges himself use the same page, not a card over the site');
+
+  // 9. Back to work, and open again once the block ends
   const pages = ctx.pages().length; await p.click('#back'); await until(() => ctx.pages().length === pages - 1, 'the tab to close');
   const q = await ctx.newPage(); await q.goto(good + '/essay'); await q.click('#video'); await shut(q);
   const ext = await ctx.newPage(); await ext.goto(sw.url().replace('background.js', 'popup/popup.html')); await ext.evaluate(() => chrome.runtime.sendMessage({ type: 'end' })); await ext.close();

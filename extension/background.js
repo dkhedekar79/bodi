@@ -377,7 +377,6 @@ async function intervene(st, tab, now, force = false) {
   track('drift_detected', { source: aiOff ? 'ai' : 'local', category: siteCategory(tab.url) });
   track('nudge_shown', { kind: step === 'lock' ? 'lock' : 'drift', mode: step });
   const line = aiOff ? aiDriftLine({ why: ver.why, minLeft: left, task: b.task }) : null;
-  const onTaskBtn = { id: 'ontask', label: "It's for the task" };
 
   if (step === 'lock') {
     // Log once per page or site per block. Undo lets it through until the block ends.
@@ -390,16 +389,14 @@ async function intervene(st, tab, now, force = false) {
       await installLock(st, b); // a tab on a blocked site reloads into the lock page
       if (hit) return;
     }
-    await showOnTab(tab.id, {
-      kind: 'lock', layout: 'lock', moment: 'lock', text: line || LINES.lock({ site, minLeft: left }),
-      buttons: [{ id: 'back', label: 'Ok ok, back', primary: true }, { id: 'askin', label: 'I need it for something' }, ...(aiOff ? [onTaskBtn] : [])],
-    });
+    // A page he judged himself, or one a site opened without loading it: the same page as every other shut site.
+    await chrome.tabs.update(tab.id, { url: `${blockPage(host)}#${tab.url}` }).catch(() => {});
     return;
   }
 
   const buttons = [{ id: 'back', label: 'Ok ok, back', primary: true }];
   if (!b.snoozeUsed) buttons.push({ id: 'snooze', label: '2 more min' });
-  buttons.push(onTaskBtn);
+  buttons.push({ id: 'ontask', label: "It's for the task" });
   const closing = step === 'redirect';
   await showOnTab(tab.id, {
     kind: 'drift', moment: closing ? (VIDEO_HOST.test(host) ? 'push-video' : 'redirect') : 'nudge',
@@ -973,7 +970,7 @@ async function bubbleAction(st, id, tabId, now, auto) {
   const b = st.block;
   const seen = await shown();
   const secs = tabId != null && seen[tabId] ? Math.round((now - seen[tabId].at) / 1000) : undefined; // how long the nudge was on screen
-  if (tabId != null && seen[tabId] && ['back', 'snooze', 'ontask', 'askin'].includes(id)) { seen[tabId].acted = true; await setShown(seen); }
+  if (tabId != null && seen[tabId] && ['back', 'snooze', 'ontask'].includes(id)) { seen[tabId].acted = true; await setShown(seen); }
   switch (id) {
     case 'back':
       if (auto) track('redirect', { seconds: secs }); else track('nudge_action', { action: 'back', seconds: secs });
@@ -1026,11 +1023,6 @@ async function bubbleAction(st, id, tabId, now, auto) {
       const last = (await store.get('lastBlock')).lastBlock;
       const tab = await activeTab();
       await startBlock(st, { task: last ? last.task : '', windowId: tab ? tab.windowId : undefined, length: last ? last.length : 25 }, now);
-      break;
-    }
-    case 'askin': { // the same page the lock shows, so there is one place to ask
-      const tab = tabId != null ? await chrome.tabs.get(tabId).catch(() => null) : null;
-      if (tab && b) await chrome.tabs.update(tabId, { url: `${blockPage(hostOf(tab.url))}&ask=1#${tab.url}` }).catch(() => {});
       break;
     }
     case 'pass-done': case 'pass-leave': case 'pass-honest':
