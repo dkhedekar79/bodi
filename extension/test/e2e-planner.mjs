@@ -117,8 +117,8 @@ try {
   // 5. The nudge, a few minutes before: a notification on Bodi's own site, a bubble everywhere else
   const notes = Object.keys(await sw.evaluate(() => chrome.notifications.getAll()));
   assert.ok(notes.some((x) => x.startsWith('bodi-plan:chem@')), notes.join());
-  await set({ plannerFired: {} });
   const page = await ctx.newPage(); await page.goto(`${base}/page`); await page.bringToFront(); await sleep(1200);
+  await set({ plannerFired: {} }); // only once he's on the page: any earlier and it's a notification again
   await tick();
   // His shadow root is closed to pages, so look at it from the extension's own world.
   const inPet = async (fn) => {
