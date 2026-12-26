@@ -64,15 +64,15 @@ export function Menu({ trigger, side = "bottom", children, className }: { trigge
 }
 
 /** The browser's own modal: it holds focus and closes on Escape. Focus goes back to where it was. A sheet on phones. */
-export function Dialog({ title, onClose, width, children }: { title: string; onClose: () => void; width?: number; children: ReactNode }) {
+export function Dialog({ title, onClose, width, className, heading = true, children }: { title: string; onClose: () => void; width?: number; className?: string; /** Off when the contents bring their own heading. */ heading?: boolean; children: ReactNode }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const d = ref.current, before = document.activeElement as HTMLElement | null;
-    if (d && !d.open) d.showModal();
+    if (d && !d.open) { d.showModal(); d.querySelector<HTMLElement>("[data-first]")?.focus(); }
     return () => { d?.close(); before?.focus?.({ preventScroll: true }); };
   }, []);
-  return <dialog ref={ref} className="dialog" aria-label={title} style={width ? { "--w": `${width}px` } as React.CSSProperties : undefined}
-    onCancel={(e) => { e.preventDefault(); onClose(); }} onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}><h2>{title}</h2>{children}</dialog>;
+  return <dialog ref={ref} className={cx("dialog", className)} aria-label={title} style={width ? { "--w": `${width}px` } as React.CSSProperties : undefined}
+    onCancel={(e) => { e.preventDefault(); onClose(); }} onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>{heading && <h2>{title}</h2>}{children}</dialog>;
 }
 
 // ---------- toasts: short confirmations, with Undo where a change can be taken back ----------

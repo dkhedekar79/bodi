@@ -16,6 +16,7 @@ import { useStart } from "../use-start";
 import { useStats } from "../use-stats";
 import { GroupPill, WeekPill } from "./glance";
 import { DoneSky, Lake } from "./lake";
+import { isFocusTask } from "@/lib/worth-focus";
 import { Pulse } from "./pulse";
 import { useGroups } from "./use-groups";
 import "./dashboard.css";
@@ -34,7 +35,7 @@ export default function Dashboard() {
 
   // To the minute, so the lists aren't worked out again every second.
   const now = Math.floor(useNow() / 60_000) * 60_000;
-  const picks = useMemo(() => (now && ready ? ideas(plans, history?.blocks ?? [], now) : []), [plans, history, now, ready]);
+  const picks = useMemo(() => (now && ready ? ideas(plans.filter((p) => isFocusTask(p.task)), history?.blocks ?? [], now) : []), [plans, history, now, ready]);
   const items = useMemo(() => (now ? restOfDay(plans, agenda?.items ?? [], now) : []), [plans, agenda, now]);
   const done = now ? plans.filter((p) => p.done && p.doneAt && dayKey(Date.parse(p.doneAt)) === dayKey(now)).length : 0;
 

@@ -1,52 +1,11 @@
 "use client";
 import { useState } from "react";
-import { Button, ButtonLink, SwitchRow } from "../ui";
-import { minutesLabel } from "../app-client";
-import type { Agenda, AgendaItem, Kind, PlannerRequest } from "./calendar";
+import { Button, SwitchRow } from "../ui";
+import type { Agenda, Kind, PlannerRequest } from "./calendar";
 
-type Ask = (request: PlannerRequest) => Promise<string | null>;
-const KINDS: Record<Kind, string> = { work: "Focused work", meeting: "Meeting", break: "Break", activity: "Activity" };
+export type Ask = (request: PlannerRequest) => Promise<string | null>;
+export const KINDS: Record<Kind, string> = { work: "Focused work", meeting: "Meeting", break: "Break", activity: "Activity" };
 const time = (ms: number) => new Date(ms).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
-const midnight = (ms: number) => new Date(ms).setHours(0, 0, 0, 0);
-const dayOf = (start: number) => Math.max(midnight(start), midnight(Date.now())); // started earlier and still on: today
-
-function dayName(day: number) {
-  const days = Math.round((day - midnight(Date.now())) / 86_400_000);
-  return days <= 0 ? "Today" : days === 1 ? "Tomorrow" : new Date(day).toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "short" });
-}
-
-/** The week ahead: calendar events and timed tasks, and which of them turn focus mode on. */
-export function AgendaList({ agenda, running, ask, onAdd }: { agenda: Agenda; running: boolean; ask: Ask; onAdd: (item: AgendaItem) => void }) {
-  const [all, setAll] = useState(false);
-  const days = new Map<number, AgendaItem[]>();
-  for (const x of agenda.items) {
-    const day = dayOf(x.start);
-    days.set(day, [...(days.get(day) ?? []), x]);
-  }
-  const shown = [...days].sort(([a], [b]) => a - b).slice(0, all ? undefined : 2);
-  if (!days.size) return <p className="start-hint">Nothing on for the next week.</p>;
-  return <>
-    {shown.map(([day, items]) => <div className="agenda-day" key={day}>
-      <h3>{dayName(day)}</h3>
-      <ul>{items.map(x => <li key={x.id} className="agenda-row" data-kind={x.kind ?? "unsure"}>
-        <span className="agenda-time">{x.allDay ? "All day" : time(x.start)}</span>
-        <div className="agenda-what">
-          <strong>{x.title}</strong>
-          <small>{x.allDay ? x.calendar : `${minutesLabel((x.end - x.start) / 60_000)} · ${x.calendar}`}
-            {agenda.prefs.auto && x.focusMinutes > 0 && <> · <em>focus mode {x.focusMinutes < Math.round((x.end - x.start) / 60_000) ? `for ${minutesLabel(x.focusMinutes)}` : "on"}</em></>}</small>
-        </div>
-        {x.allDay ? <Button size="sm" onClick={() => onAdd(x)}>Add to tasks</Button> : <>
-          {x.from === "schedule" ? <span className="agenda-time">Starts by itself</span> : <select className="select" aria-label={`What kind of thing is ${x.title}?`} value={x.kind ?? ""} onChange={e => void ask({ op: "kind", title: x.title, kind: e.target.value as Kind })}>
-            {!x.kind && <option value="" disabled>Not sure</option>}
-            {Object.entries(KINDS).map(([k, label]) => <option key={k} value={k}>{label}</option>)}
-          </select>}
-          {!running && x.kind === "work" && <ButtonLink size="sm" href={`/dashboard?${new URLSearchParams({ task: x.title, minutes: String(Math.min(90, Math.max(1, Math.round((x.end - x.start) / 60_000)))) })}`}>Start now</ButtonLink>}
-        </>}
-      </li>)}</ul>
-    </div>)}
-    {days.size > 2 && <button type="button" className="link" onClick={() => setAll(!all)}>{all ? "Show less" : "Show the whole week"}</button>}
-  </>;
-}
 
 const SOURCES = {
   google: {
@@ -99,11 +58,8 @@ export function ConnectCalendar({ ask, first }: { ask: Ask; first: boolean }) {
 
 export function CalendarSettings({ agenda, ask }: { agenda: Agenda; ask: Ask }) {
   const { prefs } = agenda;
-  const broken = agenda.calendars.filter(c => c.error);
-  return <>
-    {broken.map(c => <p key={c.id} role="alert" className="form-error">{c.name}: {c.error}</p>)}
-    <details className="cal-settings fold"><summary>Calendars and nudges</summary>
-      <ul>{agenda.calendars.map(c => <li key={c.id}><span>{c.name}<small>{c.type === "notion" ? "Notion" : "Calendar"} · read {time(c.readAt)}</small></span>
+  return <div className="cal-settings">
+      <ul>{agenda.calendars.map(c => <li key={c.id}><span>{c.name}{c.error ? <small className="cal-broken" role="alert">{c.error}</small> : <small>{c.type === "notion" ? "Notion" : "Calendar"}, read at {time(c.readAt)}</small>}</span>
         <Button variant="ghost" size="sm" onClick={() => void ask({ op: "remove", id: c.id })}>Remove</Button></li>)}</ul>
       <label className="setting-row"><span><b>Nudge me before something starts</b></span>
         <select className="select" value={prefs.lead} onChange={e => void ask({ op: "prefs", prefs: { lead: Number(e.target.value) } })}>
@@ -112,6 +68,5 @@ export function CalendarSettings({ agenda, ask }: { agenda: Agenda; ask: Ask }) 
       <SwitchRow title="Turn focus mode on during planned work" note="Breaks, activities and meetings don’t count." checked={prefs.auto} onChange={e => void ask({ op: "prefs", prefs: { auto: e.target.checked } })} />
       <SwitchRow title="Let Bodi’s AI sort titles it can’t place" note="Sends the title, start time and length only." checked={prefs.ai} onChange={e => void ask({ op: "prefs", prefs: { ai: e.target.checked } })} />
       <ConnectCalendar ask={ask} first={false} />
-    </details>
-  </>;
+  </div>;
 }

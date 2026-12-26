@@ -73,6 +73,7 @@ button.float:hover .lantern { transform:translateY(-4px); } [data-picked] .float
   .home { --edge:20px; margin-top:-50px; min-height:max(100svh,600px); padding:62px 20px calc(84px + env(safe-area-inset-bottom)); }
   .app[data-view=dashboard] .app-main { min-height:0; }
   .home-top { flex-direction:column; align-items:stretch; gap:10px; min-height:0; } .home-pills { margin:0; } .home-top > p { order:1; text-wrap:balance; font-size:14px; text-align:center; }
+  .lake-head { flex-wrap:wrap; padding-top:22px; } .lake-head h2 { flex-basis:100%; margin:0; text-align:center; }
   .lake-line { grid-auto-columns:minmax(118px,142px); justify-content:start; overflow-x:auto; margin-inline:-20px; padding-inline:20px; scrollbar-width:none; }
 }
 @media (max-width:640px) { .pulse { grid-template-columns:minmax(0,1fr); } }

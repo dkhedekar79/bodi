@@ -78,12 +78,17 @@ try {
   const now = Date.now();
   events = [['chem', 'Chem revision', now + 4 * MIN, 120], ['lunch', 'Lunch', now + 64 * MIN, 30], ['foot', 'Football', now + 200 * MIN, 60], ['sam', 'Sam', now + 300 * MIN, 30]];
   await site.goto(`${SITE}/planner`);
+  await site.locator('.tour').waitFor(); // opens by itself the first time
+  await shot(site, '2-tour');
+  await site.keyboard.press('Escape');
+  await site.locator('.planner-pills button').first().click();
   await site.getByRole('button', { name: 'Connect Google Calendar' }).click();
   await site.fill('#cal-secret', `${base}/wrong.ics`); await site.locator('.connect-cal form .btn-main').click();
   await site.getByText("That link doesn't work any more", { exact: false }).waitFor();
   await shot(site, '2-connect');
   await site.fill('#cal-secret', `${base}/secret-abc/basic.ics`); await site.locator('.connect-cal form .btn-main').click();
-  const row = (t) => site.locator('.agenda-row', { hasText: t });
+  const row = (t) => site.locator('.plan-event', { hasText: t }).first();
+  await site.locator('.cal-settings').waitFor(); await site.getByRole('button', { name: 'Close' }).click();
   await row('Chem revision').waitFor();
   assert.deepEqual(await Promise.all(['Chem revision', 'Lunch', 'Football', 'Sam'].map((t) => row(t).getAttribute('data-kind'))), ['work', 'break', 'activity', 'unsure']);
   assert.match(await row('Chem revision').textContent(), /focus mode for 1 h 30 min/);
@@ -92,18 +97,20 @@ try {
   ok('the site never gets the private link back');
 
   // 4. Notion, a timed task, and correcting a kind
-  await site.locator('.cal-settings summary').click();
+  await site.locator('.planner-pills button').first().click();
   await site.getByRole('button', { name: 'Add Notion tasks' }).click();
   await site.fill('#cal-secret', 'ntn_' + 'a'.repeat(40)); await site.locator('.connect-cal form .btn-main').click();
-  await row('Lab report due').waitFor();
+  await site.locator('.cal-settings li', { hasText: 'Notion', has: site.getByRole('button', { name: 'Remove' }) }).waitFor(); await site.getByRole('button', { name: 'Close' }).click();
+  await site.locator('.week button').nth(1).click(); // due tomorrow
+  await site.getByText('Lab report due').first().waitFor();
+  await site.locator('.week button').first().click();
   await row('Sam').locator('select').selectOption('work');
   await until(async () => (await row('Sam').getAttribute('data-kind')) === 'work', 'the new kind');
   await site.fill('#plan-task', 'Email the tutor');
-  await site.locator('.plan-options').click();
-  await site.fill('.plan-when input', await site.evaluate((t) => new Date(t - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16), now + 400 * MIN));
+  await site.locator('.pick-open').first().click();
+  await site.fill('.pick-list input', await site.evaluate((t) => new Date(t - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16), now + 400 * MIN));
   await site.locator('.plan-add .btn-main').click();
-  await row('Email the tutor').waitFor();
-  await site.locator('.cal-settings summary').click();
+  await site.locator('.plan-row', { hasText: 'Email the tutor' }).first().waitFor();
   await shot(site, '3-planner');
   ok('Notion tasks and timed tasks join in, and you can correct what something is');
 
@@ -174,7 +181,7 @@ try {
   ok('nothing locks you in at lunch, even inside a study block');
 
   // 10. Removing it
-  await site.bringToFront(); await site.reload(); await site.locator('.cal-settings summary').click();
+  await site.bringToFront(); await site.reload(); await site.locator('.planner-pills button').first().click();
   await site.locator('.cal-settings li', { hasText: 'School' }).getByRole('button', { name: 'Remove' }).click();
   await until(async () => (await get('calendars')).length === 1, 'the calendar to go');
   assert.ok(!JSON.stringify(await sw.evaluate(() => chrome.storage.local.get(null))).includes('secret-abc'));

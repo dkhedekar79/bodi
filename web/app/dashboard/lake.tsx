@@ -1,9 +1,10 @@
 "use client";
-// Today as lanterns on the lake: the next one nearest, the rest drifting away. Pick one to work on it; tick it and it goes up into the sky.
+// What is worth locking in for today, as lanterns on the lake; meetings, breaks and errands stay in the planner. The next one nearest, the rest drifting away. Pick one to work on it; tick it and it goes up into the sky.
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { dayKey, planDay } from "@/lib/day-plan";
 import type { DayItem } from "@/lib/home";
+import { isFocusTask } from "@/lib/worth-focus";
 import { minutesLabel } from "../app-client";
 import type { Agenda } from "../planner/calendar";
 import type { Plan } from "../planner/plans";
@@ -11,6 +12,7 @@ import { busyFrom, hourLabel, timeLabel, useHours } from "../planner/use-day";
 import { Lantern } from "../scenery";
 import type { Draft } from "../use-start";
 import { Button, Checkbox, toast } from "../ui";
+import { useLatest } from "../use-latest";
 
 const SHOWN = 6;
 const label = (ms: number) => timeLabel(new Date(ms).toISOString());
@@ -29,7 +31,8 @@ export function Lake({ plans, save, items, agenda, reading, best, now, picked, o
   const [hours] = useHours();
   const today = now ? dayKey(now) : "";
   const loose = plans.filter((p) => !p.done && !p.at).sort((a, b) => (a.due ?? "9999").localeCompare(b.due ?? "9999"));
-  const waiting: (DayItem | { kind: "loose"; id: string; task: Plan })[] = [...items, ...loose.map((task) => ({ kind: "loose" as const, id: task.id, task }))];
+  const waiting: (DayItem | { kind: "loose"; id: string; task: Plan })[] = [...items.filter((x) => x.focus), ...loose.filter((p) => isFocusTask(p.task)).map((task) => ({ kind: "loose" as const, id: task.id, task }))];
+  const more = items.length + loose.length - Math.min(waiting.length, SHOWN);
   const latest = useLatest(plans);
 
   // Undo puts back only what changed, so anything done in the meantime stays.
@@ -52,9 +55,9 @@ export function Lake({ plans, save, items, agenda, reading, best, now, picked, o
 
   return (
     <section className="lake" aria-labelledby="lake-title">
-      <div className="lake-head"><h2 id="lake-title">Today</h2>
+      <div className="lake-head"><h2 id="lake-title">Worth locking in for</h2>
         {loose.length > 0 && <Button size="sm" variant="ghost" disabled={reading} onClick={planIt}>Plan my day</Button>}
-        <Link className="btn-ghost" data-size="sm" href="/planner">{waiting.length > SHOWN ? `${waiting.length - SHOWN} more` : "Planner"}</Link></div>
+        <Link className="btn-ghost" data-size="sm" href="/planner">{more > 0 ? `${more} more in Planner` : "Planner"}</Link></div>
       {waiting.length > 0 ? <ol className="lake-line">
         {waiting.slice(0, SHOWN).map((x, i) => {
           const task = x.kind === "event" ? null : x.task;
@@ -71,7 +74,7 @@ export function Lake({ plans, save, items, agenda, reading, best, now, picked, o
               <span>{when}, {long}</span></span>
           </li>;
         })}
-      </ol> : <p className="lake-empty">Nothing planned yet. Anything you save for later floats here.</p>}
+      </ol> : <p className="lake-empty">{more > 0 ? "Nothing to lock in for right now. The rest of today is in your planner." : "Nothing planned yet. Work you save for later floats here."}</p>}
       {rising.map((r) => <span key={r.id} className="rising" style={{ left: r.x, top: r.y }} aria-hidden="true" onAnimationEnd={(e) => { if (e.target === e.currentTarget) setRising((all) => all.filter((x) => x !== r)); }}><Lantern /></span>)}
     </section>
   );
@@ -85,11 +88,4 @@ export function DoneSky({ count }: { count: number }) {
   return <div className="done-sky">
     {SKY.slice(0, count).map(([x, y], i) => <span key={i} style={{ left: `${x}%`, top: `${y}%`, "--s": 1 - (i % 3) * .2, "--d": `${-i * 1.700}s` } as React.CSSProperties}><Lantern /></span>)}
   </div>;
-}
-
-/** The list as it is when a toast's Undo is pressed, not as it was when the toast appeared. */
-function useLatest<T>(value: T) {
-  const ref = useRef(value);
-  useEffect(() => { ref.current = value; }, [value]);
-  return useCallback(() => ref.current, []);
 }

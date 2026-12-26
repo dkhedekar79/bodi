@@ -3,6 +3,7 @@ import { dayKey } from "./day-plan";
 import type { FocusBlock } from "./history";
 import type { RankedChallenge, RankedMember } from "./challenges";
 import type { Task } from "./tasks";
+import { isFocusEvent, isFocusTask } from "./worth-focus";
 
 const MIN = 60_000, DAY = 86400_000;
 
@@ -33,17 +34,17 @@ export function ideas(tasks: Task[], blocks: Pick<FocusBlock, "task" | "plannedM
   return out.filter((x) => { const k = x.task.toLowerCase(); return seen.has(k) ? false : (seen.add(k), true); });
 }
 
-export interface Event { id: string; title: string; start: number; end: number; allDay: boolean; from: string; link?: string }
-export type DayItem = { kind: "task"; id: string; title: string; start: number; end: number; task: Task } | { kind: "event"; id: string; title: string; start: number; end: number; link?: string };
+export interface Event { id: string; title: string; start: number; end: number; allDay: boolean; from: string; link?: string; kind?: string | null }
+export type DayItem = { id: string; title: string; start: number; end: number; /** Worth locking in for. */ focus: boolean } & ({ kind: "task"; task: Task } | { kind: "event"; link?: string });
 
 /** What is still to come today: timed tasks and calendar events in one order. The planner's own tasks come back through the calendar too, so those are dropped. */
 export function restOfDay(tasks: Task[], events: Event[], now: number): DayItem[] {
   const today = dayKey(now);
   return [
     ...tasks.filter((t) => !t.done && t.at && dayKey(startOf(t)) === today)
-      .map((t): DayItem => ({ kind: "task", id: t.id, title: t.task, start: startOf(t), end: startOf(t) + t.minutes * MIN, task: t })),
+      .map((t): DayItem => ({ kind: "task", id: t.id, title: t.task, start: startOf(t), end: startOf(t) + t.minutes * MIN, focus: isFocusTask(t.task), task: t })),
     ...events.filter((e) => !e.allDay && e.from !== "planner" && dayKey(e.start) === today && e.end > now)
-      .map((e): DayItem => ({ kind: "event", id: e.id, title: e.title, start: e.start, end: e.end, link: e.link || undefined })),
+      .map((e): DayItem => ({ kind: "event", id: e.id, title: e.title, start: e.start, end: e.end, focus: isFocusEvent(e), link: e.link || undefined })),
   ].sort((a, b) => a.start - b.start || a.end - b.end);
 }
 
