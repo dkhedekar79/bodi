@@ -24,16 +24,13 @@ for (const [name, viewport] of [['desktop', { width: 1440, height: 810 }], ['pho
   assert.equal(await p.evaluate(() => document.querySelector('#film-v').paused), true, 'the film stops with everything else');
   // what you type at the top goes into the sign-up, safely
   await p.evaluate(() => scrollTo(0, 0)); await p.fill('#try-t', 'My <b>essay</b>'); await p.click('#try button'); assert.match(await p.textContent('#f-body'), /My <b>essay<\/b>/); await p.click('#f-close');
-  // the game: a nudge, then he closes it, then it locks and you have to ask
-  const say = (re) => p.waitForFunction((s) => new RegExp(s).test(document.querySelector('#p-t').textContent), re, { timeout: 6000 }), wasted = async () => parseFloat(await p.textContent('#g-waste'));
-  await at(p, '#play'); await p.click('[data-app="yt"]'); await say('That’s YouTube'); assert.ok(await wasted() > 0, 'the counter runs'); await p.click('#p-b button');
-  assert.equal(await p.getAttribute('#play', 'data-on'), ''); const held2 = await wasted(); await p.waitForTimeout(400); assert.equal(await wasted(), held2, 'the counter stops with the page'); assert.equal(await p.getAttribute('#play', 'data-firm'), '2');
-  await p.click('[data-app="x"]'); await say('Closed X'); await p.waitForFunction(() => document.querySelector('#play').dataset.firm === '3');
-  await p.fill('#g-url', '<i>Tik</i>.com'); await p.click('#g-go button'); await p.waitForFunction(() => document.querySelector('#play').dataset.on === 'lock', null, { timeout: 4000 }); assert.match(await p.textContent('#p-h'), /<i>Tik<\/?i? can wait/i);
-  const ask = async (q) => { await p.fill('.ask-f input', q); await p.click('.ask-go'); }; await p.click('#p-ask button:nth-child(2)');
-  await ask('the demo'); assert.match(await p.textContent('#p-ask'), /What for, exactly/); await p.click('#p-ask .p-b button'); await ask('I am just bored'); assert.match(await p.textContent('#p-ask'), /Honest, but no/); await p.click('#p-ask button:nth-child(2)');
-  await p.click('.ask-m button:nth-child(4)'); await ask('The demo clip for the launch post'); assert.match(await p.textContent('#p-ask'), /15 is a lot for that. Have 5/); await p.click('#p-ask .p-b button'); await say('left. I’m checking'); await p.click('#p-b button'); await p.click('#p-b button'); assert.equal(await wasted(), 0);
-  await p.fill('#g-url', 'notion.so'); await p.click('#g-go button'); await say('is for the post'); assert.equal(await p.getAttribute('#play', 'data-on'), '');
+  // getting distracted: he nudges, then pushes it off the screen, then locks it and you have to ask
+  const how = (k) => p.getAttribute('#how', k), says = (re) => p.waitForFunction((s) => new RegExp(s).test(document.querySelector('#g-say').textContent), re, { timeout: 6000 }), press = () => p.click('#g-app', { force: true }), pick = async (t) => { await p.waitForTimeout(800); await p.click(`#g-b button:text-is("${t}")`, { force: true }); }; await p.waitForSelector('#f-email', { state: 'hidden' });
+  await p.locator('#how').evaluate((e) => e.scrollIntoView({ behavior: 'instant', block: 'start' })); const tall = () => p.evaluate(() => document.querySelector('#how').offsetHeight), h = await tall();
+  await press(); await says('for the launch post'); assert.equal(await how('data-on'), 'open'); await pick('No, take me back'); assert.equal(await how('data-firm'), '2');
+  await press(); await says('Closed it for you'); assert.equal(await how('data-on'), 'back'); assert.equal(await how('data-firm'), '3'); assert.equal(await p.evaluate(() => document.activeElement.id), 'g-app', 'the keyboard stays on the app');
+  await p.waitForTimeout(1100); await press(); await says('YouTube can wait'); assert.equal(await how('data-on'), 'lock'); await pick('I need it for something'); await pick('I’m just bored'); await says('Honest, but no'); await pick('Ask again'); await pick('The demo clip'); await pick('Open YouTube'); await says('^5:00'); await pick('I’m done with it'); assert.equal(await how('data-firm'), '1');
+  await p.waitForTimeout(500); await p.click('[data-l="rd"]', { force: true }); await says('Open Reddit'); await p.click('#how [data-f="3"]', { force: true }); await press(); await says('Reddit can wait'); await pick('Start again'); assert.equal(await tall(), h, 'the section never changes height under you');
   // the same page is open for one task and shut for the other
   const open_ = () => p.locator('#q-list li').evaluateAll((l) => l.map((e) => !e.classList.contains('no'))); const was = await open_(); await p.click('[data-q]:not([aria-pressed="true"])'); const now = await open_(); assert.ok(was.some((v, i) => v !== now[i]) && was.includes(false));
   await p.click('#d-pause');
@@ -54,6 +51,6 @@ for (const [name, viewport] of [['desktop', { width: 1440, height: 810 }], ['pho
 });
 test('reduced motion holds still', async () => {
   const { p, errs } = await open({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' }); await at(p, '#film-box'); await p.waitForTimeout(1200); assert.equal(await p.evaluate(() => document.querySelector('#film-v').currentSrc), '', 'the film waits for a press'); await p.click('#film-p'); await p.waitForFunction(() => !document.querySelector('#film-v').paused);
-  assert.equal(await p.locator('#q-list.flat .yes').count() + await p.locator('#q-list.flat .no').count(), 6); assert.equal(await p.getAttribute('#play', 'data-on'), '');
+  assert.equal(await p.locator('#q-list.flat .yes').count() + await p.locator('#q-list.flat .no').count(), 6); await p.click('#how [data-f="2"]'); await p.click('#g-app'); await p.waitForSelector('#how[data-on="back"]', { timeout: 1500 });
   await p.evaluate(() => scrollTo(0, 0)); await p.click('.hero .js-cta'); assert.equal(await p.locator('#f-email').isVisible(), true); assert.deepEqual(errs, []);
 });

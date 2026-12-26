@@ -58,74 +58,31 @@
   // ---------- the headline's last line ----------
   (function(){const words=$$('#turn>span');let word=0;setInterval(()=>{if(paused||document.hidden||scrollY>innerHeight)return;const old=words[word];word=(word+1)%words.length;words.forEach(w=>w.classList.toggle('off',w===old));old.classList.remove('on');words[word].classList.add('on');},2800);})();
 
-  // ---------- the desk: one story on a loop. Each moment is [ms, what changes]; css draws every state, so any step can be jumped to ----------
-  const POSTS=[['Dev','@dev','hot take: nobody needs a second monitor','linear-gradient(135deg,#F2A047,#D9704F)',''],['clips daily','@clips','he did NOT see that coming','linear-gradient(135deg,#8E75D6,#4C5FB5)','linear-gradient(160deg,#4C5FB5,#D9704F 90%)'],['Ana','@ana','thread on how I organise my desk, 1/34','linear-gradient(135deg,#86D5B2,#2F8C86)','']];
-  const xFeed=()=>POSTS.map(([n,h,t,a,b])=>`<div class="post"><i style="--a:${a}"></i><div><b>${n}<small>${h}</small></b><p>${t}</p>${b?`<u style="--b:${b}"></u>`:''}</div></div>`).join('');
-
-  // ---------- the game: each go he is a little firmer (nudge, close, lock), or as firm as you set him. The counter runs while something you shouldn't have is open ----------
+  // ---------- getting distracted: press the app. The first time he nudges, then he pushes it off the screen, then he sits on it. css draws every state from data-on ----------
   (function(){
-    const play=$('#play'),feed=$('#p-feed'),text=$('#p-t'),btns=$('#p-b'),ask=$('#p-ask'),lockEl=$('#p-lock'),title=$('#p-h'),bad=play.querySelector('.p-bad'),bar=bad.querySelector('.wb'),waste=$('#g-waste'),left=$('#g-left'),line=$('#g-line'),url=$('#g-url'),firms=$$('.firm [data-f]'),toasts=$$('.toasts button');
-    let firm=1,chosen=false,app='',name='',touched=false,busy=0,t0=0,total=0,noes=0,allowed=new Set(),shut=new Set(),lines=0;
-    const g=(a,b)=>`linear-gradient(145deg,${a},${b})`,NAME={yt:'YouTube',x:'X',ig:'Instagram',rd:'Reddit',nf:'Netflix'},TILES=[['#7B2E3B','#1A0D1F'],['#2B5C86','#0E1B33'],['#C97B3A','#3B1E1C'],['#3E7F6B','#0F2A2B'],['#8E75D6','#231B47'],['#D9704F','#4A1B2B']],FEED={
-      yt:()=>'<div class="thumbs">'+[['10 desks that changed my life','14:02','#F2A047','#8E3B5E'],['I tried waking up at 4am','22:40','#2F8C86','#1C2F57'],['Top 10 goals of the season','10:31','#4FA463','#1D4F3A'],['He built a house from cheese','31:15','#FFD068','#C9702F']].map(([t,l,a,b])=>`<div><u style="--b:${g(a,b)}" data-t="${l}"></u><p>${t}</p></div>`).join('')+'</div>',x:xFeed,
-      rd:()=>'<div class="rows">'+[['12.4k','What’s a small thing that made your life better?'],['8.1k','My cat has opinions about the new sofa'],['5.7k','Is a hot dog a sandwich, final answer'],['3.2k','I made a map of every bakery in town'],['2.9k','People who left their job to farm, how is it?']].map(([n,t])=>`<p><b>${n}</b>${t}</p>`).join('')+'</div>',
-      nf:()=>'<div class="reel"><h5>Still watching?</h5>'+TILES.map(([a,b])=>`<u style="--b:${g(a,b)}"></u>`).join('')+'</div>',
-      any:()=>'<div class="reel sq">'+TILES.concat(TILES.slice(0,3).reverse()).map(([a,b])=>`<u style="--b:${g(b,a)}"></u>`).join('')+'</div>'};
-    const POST=['One place where a request has to say who it’s for.',' No name on it, no work on it.',' It takes a minute to set up.',' That’s the whole idea.'];
-    const FUN=/youtu|tiktok|insta|facebook|reddit|netflix|twitter|^x$|twitch|discord|whatsapp|snap|pinterest|tumblr|hulu|disney|prime|spotify|steam|game|chess|wordle|shop|amazon|ebay|vinted|asos|shein|news|bbc|cnn|guardian|daily|sport|espn|football|hacker|tinder|hinge|chat|meme|9gag|buzz|zillow|rightmove/i,WORK=/\bdocs?\b|google\.?doc|drive|notion|gmail|github|figma|canva|linear|jira|calendar|product ?hunt|wiki|how to|launch|writ|grammar|thesaurus|dictionar|stack ?overflow|claude|chatgpt|usebodi|bodi/i;
-    const on=v=>{play.dataset.on=v;lockEl.inert=v!=='lock';},wait=(f,ms)=>{clearTimeout(busy);busy=setTimeout(f,ms);},put=(at,b)=>at.replaceChildren(...(b||[]).map(([t,f])=>{const e=el('button','',t);e.type='button';e.onclick=()=>{touched=true;f();};return e;}));
-    const say=(t,b,lean)=>{text.textContent=t;put(btns,b);play.classList.toggle('lean',!!lean);};
-    const spent=()=>total+(t0?performance.now()-t0:0),secs=n=>(n/1000).toFixed(1),meter=()=>{waste.textContent=secs(spent())+'s';if(t0)requestAnimationFrame(meter);},start=()=>{if(!t0){t0=performance.now();play.classList.add('losing');meter();}},stop=()=>{total=spent();t0=0;play.classList.remove('losing');waste.textContent=secs(total)+'s';};
-    const setFirm=n=>{firm=n;play.dataset.firm=n;firms.forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.f===n)));},firmer=()=>{if(!chosen)setFirm(Math.min(3,firm+1));};
-    // back on the post, the next sentence gets written
-    const write=()=>{if(lines<POST.length)line.append(el('span','new',POST[lines++]));};
-    const home=()=>{stop();on('');write();};
-    const shove=then=>{on('push');play.classList.remove('lean');stop();wait(()=>{home();then();},still?0:1500);};
-    const page=()=>{feed.innerHTML=(FEED[app]||FEED.any)();while(bar.childNodes.length>3)bar.lastChild.remove();bar.append(el('b','fi f-'+app,app==='yt'?'▶':name[0].toUpperCase()),name);on('');void bad.offsetWidth;on('in');};
-    const back=()=>{home();firmer();say(`Nice. That one cost you ${secs(total)} seconds.`,[['Try again',()=>{say('Go on, then. I’m firmer now.');}]].slice(0,chosen?0:1));};
-    function open(k,n,from){
-      app=k;name=n;clearTimeout(busy);
-      if(from){const a=from.getBoundingClientRect(),b=bad.parentElement.getBoundingClientRect();bad.style.setProperty('--ox',(a.left+a.width/2-b.left)+'px');bad.style.setProperty('--oy',(a.top+a.height/2-b.top)+'px');}else{bad.style.setProperty('--ox','30%');bad.style.setProperty('--oy','0px');}
-      if(allowed.has(n)){page();say(`You said ${n} is for the post. It stays open.`,[['Done with it',()=>{home();say('Good. Back to it.');}]]);return;}
-      if(shut.has(n)){lock();return;}
-      page();start();say('',[]);
-      if(firm===1)wait(nudge,900);
-      if(firm===2)wait(()=>{say(`${n}? Not now.`,[],true);wait(()=>shove(()=>{firmer();say(`Closed ${n}. You were on part two.`,[['Undo',()=>{page();start();say('Your call. It’s back. I’m still watching the clock.',[['Back to it',back]]);}]]);}),1000);},800);
-      if(firm===3)wait(lock,600);}
-    function nudge(){
-      const q=app==='ask';say(q?`Is ${name} for the launch post?`:`That’s ${name}. 31 minutes left on the launch post.`,[['Back to it',back],['It’s for this',()=>{stop();allowed.add(name);firmer();say('Fair enough. I’ll leave it open for this task.',[['Done with it',()=>{home();say('Good. Try another one.');}]]);}]],true);
-      // ignore him and he does it himself, unless you asked for nudges only
-      wait(()=>{if(chosen)say(`Still on ${name}. That’s ${secs(spent())} seconds.`,[['Back to it',back]],true);else{say('Right. My turn.',[],true);wait(()=>shove(()=>{firmer();say(`Closed ${name}. That was ${secs(total)} seconds.`);}),700);}},6500);}
-    const lockAll=()=>toasts.forEach((b,i)=>setTimeout(()=>{if(!allowed.has(NAME[b.dataset.app])){b.classList.add('shut');shut.add(NAME[b.dataset.app]);}},still?0:350+i*110));
-    const row=b=>{const e=el('div','p-b');put(e,b);return e;},focusIn=e=>{const b=e.querySelector('input,button');if(b&&touched)b.focus({preventScroll:true});};
-    function lock(){stop();shut.add(name);title.textContent=name+' can wait.';ask.replaceChildren(el('p','',`Shut until the post is done. You wasted ${secs(total)} seconds in all.`),row([['Back to work',reset],['I need it for something',noes>1?no:why]]));say('');on('lock');lockAll();focusIn(ask);}
-    function why(){
-      const f=el('form','ask-f'),i=el('input'),m=el('div','ask-m'),go=el('button','ask-go','Ask Bodi');let mins=5;i.type='text';i.maxLength=80;i.placeholder='What do you need it for?';i.setAttribute('aria-label','What do you need it for?');i.autocomplete='off';go.type='submit';
-      m.setAttribute('role','group');m.setAttribute('aria-label','For how long');[2,5,10,15].forEach(n=>{const b=el('button','',n+' min');b.type='button';b.setAttribute('aria-pressed',String(n===mins));b.onclick=()=>{mins=n;[...m.children].forEach(x=>x.setAttribute('aria-pressed',String(x===b)));};m.append(b);});
-      f.append(i,m,go);f.onsubmit=e=>{e.preventDefault();judge(i.value.trim(),mins);};
-      const ideas=el('p','ask-i','Try ');[['the demo clip for the post'],['I’m just bored']].forEach(([t],k)=>{if(k)ideas.append(' or ');const b=el('button','',t);b.type='button';b.onclick=()=>{i.value=t[0].toUpperCase()+t.slice(1);i.focus();};ideas.append(b);});
-      ask.replaceChildren(f,ideas);focusIn(f);}
-    function judge(q,mins){
-      if(!q){ask.querySelector('input').focus();return;}
-      const quote=el('q','',q),bored=/bor(ed|ing)|fun|break|relax|chill|scroll|laugh|tired|nothing|dunno|idk|because|please|want|miss/i.test(q),vague=q.split(/\s+/).length<3;
-      if(!bored&&vague){ask.replaceChildren(quote,el('p','big','What for, exactly?'),row([['Tell him more',why],['Back to work',reset]]));focusIn(ask);return;}
-      if(bored){noes++;if(noes>1)return no(quote);ask.replaceChildren(quote,el('p','big','Honest, but no. 31 minutes, then it’s all yours.'),row([['Back to work',reset],['Ask once more',why]]));focusIn(ask);return;}
-      const n=Math.min(mins,5);ask.replaceChildren(quote,el('p','big',mins>n?`${mins} is a lot for that. Have ${n}.`:`Fair enough. ${n} minutes.`),row([['Open it',()=>visit(n)]]));focusIn(ask);}
-    function no(quote){ask.replaceChildren(...(quote instanceof Node?[quote]:[]),el('p','big','That’s two noes. It’s shut until you’re done.'),row([['Start the game again',again]]));focusIn(ask);}
-    function visit(n){page();left.parentElement.classList.add('pass');let s=n*60;const show=()=>`${name}, ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')} left. I’m checking you meant it.`,done=()=>{clearInterval(id);left.parentElement.classList.remove('pass');home();say('Quicker than you said. Good.',[['Start again',again]]);},id=setInterval(()=>{if(play.dataset.on!=='in'){clearInterval(id);return;}if(!paused&&s>0){s--;text.textContent=show();}},1000);say(show(),[['Done with it',done]]);text.setAttribute('aria-live','off');setTimeout(()=>text.setAttribute('aria-live','polite'),(n*60+1)*1000);}
-    function reset(){home();say(`${secs(total)} seconds wasted. The rest went on the post.`,[['Beat it',again]]);}
-    function again(){clearTimeout(busy);t0=0;total=0;noes=0;allowed.clear();shut.clear();lines=0;line.textContent='';chosen=false;setFirm(1);toasts.forEach(b=>b.classList.remove('shut'));stop();on('');say('Pick one. I dare you.');}
-    const free=()=>play.dataset.on!=='push';
-    toasts.forEach(b=>b.onclick=()=>{touched=true;if(!free())return;open(b.dataset.app,NAME[b.dataset.app],b);track('cta_click',{location:'other',label:'game: '+NAME[b.dataset.app]+' '+firm});});
-    firms.forEach(b=>b.onclick=()=>{touched=chosen=true;setFirm(+b.dataset.f);if(play.dataset.on==='')say(['','Only nudges, then. I’ll be polite.','I’ll close them for you.','Strict. I like it.'][firm]);});
-    $('#g-go').addEventListener('submit',e=>{e.preventDefault();touched=true;if(!free())return;
-      const raw=url.value.trim().replace(/^https?:\/\//i,'').replace(/^www\./i,'').split('/')[0];if(!raw){url.focus();return;}url.value='';
-      const known=Object.entries(NAME).find(([k,n])=>raw.toLowerCase().replace(/\.\w+$/,'')===n.toLowerCase()),nice=raw.replace(/\.(com|org|net|co\.uk|tv|io|app)$/i,'').replace(/^./,x=>x.toUpperCase()).replace(/^Tiktok$/,'TikTok').replace(/^Whatsapp$/,'WhatsApp').replace(/^Linkedin$/,'LinkedIn').replace(/^Github$/,'GitHub');
-      track('cta_click',{location:'other',label:'game: typed a site'});
-      if(known)return open(known[0],known[1]);if(!FUN.test(raw)&&WORK.test(raw)){home();return say(`${nice} is for the post. I’d leave that open.`);}open(FUN.test(raw)?'any':'ask',nice);});
-    // so the section isn't empty for people who only look: the first one opens by itself, and he deals with it
-    let once=false;seen(play,v=>{play.classList.toggle('seen',v||once);if(v&&!once&&!paused){once=true;setTimeout(()=>{if(!touched&&!paused)open('yt','YouTube',toasts[0]);},2200);}if(!v&&t0&&!touched){stop();}},.45);
-    if(still)play.classList.add('seen');write();
+    const sec=$('#how'),app=$('#g-app'),say=$('#g-say'),sub=$('#g-sub'),row=$('#g-b'),flood=sec.querySelector('.gm-f'),firms=$$('.gm-n [data-f]'),apps=$$('.gm-l [data-l]'),NAME={yt:'YouTube',ig:'Instagram',x:'X',rd:'Reddit'};
+    let k='yt',firm=1,timer=0,clock=0,noes=0,held=false;const n=()=>NAME[k],wait=(f,ms)=>{clearTimeout(timer);timer=setTimeout(f,still?0:ms);};
+    const talk=(t,s,acts)=>{held=held&&document.activeElement===document.body||row.contains(document.activeElement)||document.activeElement===app;say.textContent=t;say.classList.toggle('clock',/^\d+:/.test(t));sub.textContent=s||'';if(!still)[say,sub].forEach(e=>{e.style.animation='none';void e.offsetWidth;e.style.animation='';});
+      row.replaceChildren(...(acts||[]).map(([l,f])=>{const b=el('button','',l);b.type='button';b.onclick=f;return b;}));if(held)(row.firstChild||app).focus({preventScroll:true});};
+    const on=v=>{sec.dataset.on=v;app.disabled=!['','back','lock'].includes(v);},setFirm=f=>{firm=f;sec.dataset.firm=f;firms.forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.f===f)));};
+    // the app's own colour grows out of its icon until it is the whole screen
+    const measure=()=>{const a=app.getBoundingClientRect(),s=sec.getBoundingClientRect(),v={t:a.top-s.top,r:s.right-a.right,b:s.bottom-a.bottom,l:a.left-s.left,x:a.left-s.left+a.width/2,y:a.top-s.top+a.height/2};for(const i in v)flood.style.setProperty('--'+i,v[i]+'px');};
+    const dare=()=>talk(...[,['Go on. Open '+n()+'.','You said you’d write the launch post.'],['Open it again.','See what happens this time.'],['Third time lucky?','I wouldn’t.']][firm]);
+    const reset=f=>{clearTimeout(timer);clearInterval(clock);noes=0;on('');setFirm(f);dare();};
+    function open(){
+      clearTimeout(timer);
+      if(sec.dataset.on==='lock'){app.classList.remove('no');void app.offsetWidth;app.classList.add('no');return;}
+      if(firm===3){on('lock');locked('It’s shut until the post is done.');return;}
+      measure();on('open');
+      if(firm===1){talk('Is this for the launch post?','',[['No, take me back',()=>reset(2)],['It is, honest',()=>{talk('Then it stays open.','I only shut the things that aren’t for the task.',[['I’m done with it',()=>reset(2)]]);}]]);return;}
+      talk('Nope.','');wait(()=>{on('push');wait(()=>{on('back');setFirm(3);talk('Closed it for you.','You can try once more.');},1700);},1000);}
+    const locked=s=>talk(n()+' can wait.',s,[['I need it for something',why],['Start again',()=>reset(1)]]);
+    function why(){talk('Go on then. What for?','',[['The demo clip',()=>talk('Fine. Five minutes.','I’ll check that’s what you’re doing.',[['Open '+n(),visit]])],['I’m just bored',()=>{noes++;if(noes>1)talk('Still no.','It’s all yours when the post is done.',[['Start again',()=>reset(1)]]);else talk('Honest, but no.','Finish the post, then it’s all yours.',[['Ask again',why],['Start again',()=>reset(1)]]);}]]);}
+    function visit(){let s=300;const show=()=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;measure();on('open');talk(show(),'Then it shuts itself.',[['I’m done with it',()=>{reset(1);talk('Quicker than you said. Good.','');}]]);say.setAttribute('aria-live','off');clearInterval(clock);clock=setInterval(()=>{if(sec.dataset.on!=='open'){clearInterval(clock);return;}if(!paused&&!document.hidden&&s>0)say.textContent=(s--,show());if(!s)reset(1);},1000);setTimeout(()=>say.setAttribute('aria-live','polite'),500);}
+    app.onclick=()=>{open();track('cta_click',{location:'other',label:'distracted: '+n()+' '+firm});};
+    apps.forEach(b=>b.onclick=()=>{k=b.dataset.l;sec.dataset.app=k;apps.forEach(x=>x.setAttribute('aria-pressed',String(x===b)));app.setAttribute('aria-label','Open '+n());sec.querySelectorAll('.gm-f use,.gm-t use').forEach(u=>u.setAttribute('href','#l-'+k));on('');dare();});
+    firms.forEach(b=>b.onclick=()=>reset(+b.dataset.f));
+    addEventListener('resize',()=>{if(sec.dataset.on==='open')measure();});seen(sec,v=>v&&sec.classList.add('seen'),.35);
   })();
 
   // ---------- the clock runs while you look at it, and pages drift through its light ----------
