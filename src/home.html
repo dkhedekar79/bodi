@@ -40,21 +40,27 @@
         <button type="button" id="film-s"><svg class="bodi-glyph" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10V14H7L12 18V6L7 10Z"/><path class="i-on" d="M15.5 9Q17.5 12 15.5 15M18 6.5Q22 12 18 17.5"/><path class="i-off" d="M16 10L20 14M20 10L16 14"/></svg><span>Sound on</span></button></div></div>
   </section>
 
-  <!-- 3. Drift, as something you can try -->
+  <!-- 3. Drift, as a game: waste as many seconds as you can before he stops you. home.js holds the rules -->
   <section class="game-s" id="how" data-scene="dusk" data-dim=".3" aria-labelledby="h-drift">
-    <div class="wrap game">
-      <div class="game-l"><h2 id="h-drift">Go on. Try to get distracted.</h2>
-        <p class="lead">You’re 14 minutes into the launch post. Open something you shouldn’t.</p>
-        <div class="apps" role="group" aria-label="Distractions to open"><button type="button" data-app="yt"><i class="a-yt">▶</i>YouTube</button><button type="button" data-app="x"><i class="a-x">X</i>X</button><button type="button" data-app="rd"><i class="a-rd">r</i>Reddit</button><button type="button" data-app="nf"><i class="a-nf">N</i>Netflix</button></div>
-        <ol class="ladder" id="ladder"><li><b>First, a nudge.</b> Friendly. Go back, or tell him it’s for the task.</li><li><b>Then he closes it.</b> One click brings the tab back.</li><li><b>Then he locks it.</b> It stays shut until your block ends.</li><li><b>Need it? Ask him.</b> Say what for and how long. He decides, then checks you meant it.</li></ol>
-        <p class="fine">You choose how far he goes. If you only want nudges, he only nudges.</p></div>
-      <div class="play" id="play" data-lv="0">
-        <div class="w p-work"><span class="wb"><i></i><i></i><i></i></span><div class="sheet"><h4>Launch post</h4><h5>1. The problem, in one line</h5><p>Every team we spoke to loses a day a week to work nobody asked for.</p><h5>2. What we built</h5><p>So we made one place where a request has to say who it’s for.</p><h5>3. Who it’s for</h5></div></div>
-        <div class="w p-bad" aria-hidden="true"><span class="wb"><i></i><i></i><i></i></span><div class="feed" id="p-feed"></div></div>
-        <img class="p-push" src="scenes/bodi-push.webp" width="640" height="588" alt="" loading="lazy">
-        <div class="p-lock"><img src="bodi/mood/mood-unimpressed-256.webp" width="150" height="150" alt="" loading="lazy"><h3 id="p-h">YouTube can wait.</h3><div id="p-ask"></div></div>
-        <div class="pop p-say"><img id="p-face" src="bodi/mood/mood-watch-256.webp" alt="" width="92" height="92" loading="lazy"><div><p id="p-t" aria-live="polite">I’m watching. Pick one.</p><p class="p-b" id="p-b"></p></div></div>
+    <div class="game">
+      <h2 id="h-drift">Go on. Try to get distracted.</h2>
+      <p class="lead">You’ve got 31 minutes left on the launch post. See how many seconds you can waste before Bodi gets you.</p>
+      <div class="play" id="play" data-on="" data-firm="1">
+        <div class="hud"><p class="hud-w"><span>Wasted</span><b id="g-waste">0.0s</b></p>
+          <div class="pick firm" role="group" aria-label="How firm Bodi is"><button type="button" data-f="1" aria-pressed="true">Nudge</button><button type="button" data-f="2" aria-pressed="false">Close</button><button type="button" data-f="3" aria-pressed="false">Lock</button></div>
+          <p class="hud-l"><span>Time left</span><b id="g-left">31:00</b></p></div>
+        <div class="desk">
+          <div class="w p-work"><div class="wb"><i></i><i></i><i></i><form id="g-go"><label class="sr" for="g-url">Type any site to try it</label><input id="g-url" type="text" maxlength="40" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Type any site you like"><button type="submit">Go</button></form></div>
+            <div class="sheet" aria-hidden="true"><h4>Launch post</h4><h5>1. The problem, in one line</h5><p>Every team we spoke to loses a day a week to work nobody asked for.</p><h5>2. What we built</h5><p id="g-line"></p></div></div>
+          <ul class="toasts" aria-label="Distractions to open"><li><button type="button" data-app="yt"><i class="a-yt" aria-hidden="true">▶</i><span><b>YouTube</b>He built a house from cheese</span><small>31:15</small></button></li><li><button type="button" data-app="x"><i class="a-x" aria-hidden="true">X</i><span><b>X</b>Dev replied to you</span><small>now</small></button></li><li><button type="button" data-app="ig"><i class="a-ig" aria-hidden="true">◎</i><span><b>Instagram</b>Ana and 14 others posted</span><small>2m</small></button></li><li><button type="button" data-app="rd"><i class="a-rd" aria-hidden="true">r</i><span><b>Reddit</b>Is a hot dog a sandwich, final answer</span><small>5m</small></button></li><li><button type="button" data-app="nf"><i class="a-nf" aria-hidden="true">N</i><span><b>Netflix</b>Episode 9 is ready. Still watching?</span><small>9m</small></button></li></ul>
+          <div class="w p-bad" aria-hidden="true"><span class="wb"><i></i><i></i><i></i></span><div class="feed" id="p-feed"></div></div>
+          <img class="p-push" src="scenes/bodi-push.webp" width="640" height="588" alt="" loading="lazy">
+          <div class="p-lock" id="p-lock" inert><img src="scenes/bodi-lock.webp" width="400" height="620" alt="" loading="lazy"><div><h3 id="p-h">YouTube can wait.</h3><div id="p-ask"></div></div></div>
+          <div class="p-lean" aria-hidden="true"><img src="scenes/bodi-lean.webp" width="640" height="521" alt="" loading="lazy"></div>
+          <div class="p-say"><p id="p-t" aria-live="polite">Pick one. I dare you.</p><p class="p-b" id="p-b"></p></div>
+        </div>
       </div>
+      <p class="fine">You choose how firm he is. His answers here are scripted. The real one reads what you write.</p>
     </div>
   </section>
 
@@ -74,22 +80,30 @@
       <div class="pick" role="group" aria-label="Change the task"><button type="button" data-q="0" aria-pressed="true">Launch post</button><button type="button" data-q="1" aria-pressed="false">Sign-up bug</button></div></div>
   </section>
 
-  <!-- 5. The calendar. The section is tall and its inside stays put: scrolling moves the sun across the day. data-d: 0 calendars in, 1 nudge, 2 starts itself, 3 re-plans -->
+  <!-- 5. The calendar. The section is tall and its inside stays put: scrolling carries the sun across the day and plays eight moments (data-d), each driven by --p, how far through it you are -->
   <section class="day-s" id="planning" data-scene="dawn" data-dim=".34" aria-labelledby="h-plan">
     <div class="day" id="cal" data-d="0">
-      <div class="arc" id="arc" role="img" aria-label="An example Thursday from 9 to 6. Stand-up, lunch and an investor call come from Google Calendar. The launch post, the sign-up bug, comparing email tools and answering beta users are lanterns around them. The last one moves from 4:00 to 5:00 when the call runs on."><svg aria-hidden="true"><path/></svg><div class="sun" id="sun"></div><b class="sun-t" id="cal-now">9:00</b></div>
+      <div class="arc" id="arc" role="img" aria-label="An example Thursday from 9 to 6. Stand-up, lunch and an investor call come from Google Calendar. The launch post, the sign-up bug, comparing email tools and answering beta users are lanterns around them. The last one moves from 4:00 to 5:00 when the call runs on."><svg aria-hidden="true"><path/><path id="arc-on"/></svg><div class="sun" id="sun"></div><b class="sun-t" id="cal-now">8:30</b></div>
       <h2 id="h-plan">Your calendar, with someone minding it.</h2>
       <div class="cards">
-        <div class="cd"><div><h3>It’s all in one place</h3><p>Your meetings, your Notion tasks and your own list, on one page. One press fits your work around them.</p></div>
-          <div class="cx-src" aria-hidden="true"><i class="src s-g"><b>31</b>Google Calendar</i><i class="src s-n"><b>N</b>Notion</i><i class="src s-i"><b>+</b>Any iCal link</i></div></div>
+        <div class="cd"><div><h3>It’s all in one place</h3><p>Your meetings, your Notion tasks and your own list land on one page.</p></div>
+          <div class="cx-src" aria-hidden="true"><i class="src s-g"><b>31</b>Google Calendar</i><i class="src s-n"><b>N</b>Notion</i><i class="src s-i"><b>+</b>Apple, Outlook, any iCal link</i></div></div>
+        <div class="cd"><div><h3>He knows what needs focus</h3><p>Work gets a lantern. Meetings, breaks and errands stay a small dot, so they never lock you in.</p></div>
+          <div class="cx-sort" aria-hidden="true"><span><svg class="lan" viewBox="0 0 64 76" aria-hidden="true"><use href="#lantern"/></svg>Launch post<em>Focused work</em></span><span><i></i>Investor call<em>Meeting</em></span><span><i></i>Lunch<em>Break</em></span></div></div>
+        <div class="cd"><div><h3>One press plans the day</h3><p>He fits your work around your meetings. Deadlines first, and the longest in your best hour.</p></div>
+          <div class="cx-plan" aria-hidden="true"><b>Plan my day</b><span><svg class="lan" viewBox="0 0 64 76" aria-hidden="true"><use href="#lantern"/></svg>10:10<em>Launch post, your best hour</em></span><span><svg class="lan" viewBox="0 0 64 76" aria-hidden="true"><use href="#lantern"/></svg>11:35<em>Sign-up bug, due today</em></span><span><svg class="lan" viewBox="0 0 64 76" aria-hidden="true"><use href="#lantern"/></svg>1:40<em>Email tools</em></span></div></div>
+        <div class="cd"><div><h3>Big jobs get cut up</h3><p>Too big to start? He splits it into blocks you can finish.</p></div>
+          <div class="cx-cut" aria-hidden="true"><b>Compare email tools</b><span style="--w:25">Collect<em>25 min</em></span><span style="--w:45">Compare<em>45 min</em></span><span style="--w:20">Decide<em>15 min</em></span></div></div>
         <div class="cd"><div><h3>He nudges you first</h3><p>A few minutes before, he says what’s next and offers to set it up.</p></div>
-          <div class="cx-say" aria-hidden="true"><img src="bodi/mood/mood-encourage-256.webp" alt="" width="92" height="92" loading="lazy"><span>Launch post is coming up in 5 min. Want me to set it up?<i><em>Set it up</em><em>I’m good</em></i></span></div></div>
-        <div class="cd"><div><h3>Focus starts by itself</h3><p>When work begins, the timer runs and distractions shut. You don’t press anything.</p></div>
-          <div class="cx-run" aria-hidden="true"><svg class="lan" viewBox="0 0 64 76" aria-hidden="true"><use href="#lantern"/></svg><span>Launch post<small>Locked in until 11:30</small></span><time>79:42</time></div></div>
+          <div class="cx-say" aria-hidden="true"><img src="bodi/mood/mood-encourage-256.webp" alt="" width="92" height="92" loading="lazy"><span>Launch post is coming up in 5 min. Want me to set it up?<i><em>Set it up</em><em>Not now</em></i></span></div></div>
+        <div class="cd"><div><h3>Focus starts by itself</h3><p>The timer runs and distractions shut, without you pressing anything. It stops for your breaks too.</p></div>
+          <div class="cx-run" aria-hidden="true"><svg class="lan" viewBox="0 0 64 76" aria-hidden="true"><use href="#lantern"/></svg><span><b id="cx-n">Launch post</b><small id="cx-s">Locked in until 11:30</small></span><time id="cx-t">80:00</time><i></i></div></div>
         <div class="cd"><div><h3>He re-plans when it slips</h3><p>The call ran on. He finds your last job a new time today, and asks before moving it to another day.</p></div>
-          <div class="cx-move" aria-hidden="true"><s>4:00</s><svg viewBox="0 0 60 20"><path d="M2 14Q28-6 54 12M46 12l9 1 1-9"/></svg><b>5:00</b><span>Answer beta users<em>Undo</em></span></div></div>
+          <div class="cx-move" aria-hidden="true"><s>4:00</s><svg viewBox="0 0 60 20"><path pathLength="1" d="M2 14Q28-6 54 12"/><path d="M46 12l9 1 1-9"/></svg><b>5:00</b><span>Answer beta users<em>Undo</em></span></div></div>
+        <div class="cd"><div><h3>He wraps up the week</h3><p>What got done, what slipped, and a draft of next week. Nothing is saved until you say so.</p></div>
+          <div class="cx-week" aria-hidden="true"><div><svg class="lan" viewBox="0 0 64 76" aria-hidden="true"><use href="#lantern"/></svg><svg class="lan" viewBox="0 0 64 76" aria-hidden="true"><use href="#lantern"/></svg><svg class="lan" viewBox="0 0 64 76" aria-hidden="true"><use href="#lantern"/></svg><small>Mon</small></div><div><svg class="lan" viewBox="0 0 64 76" aria-hidden="true"><use href="#lantern"/></svg><svg class="lan" viewBox="0 0 64 76" aria-hidden="true"><use href="#lantern"/></svg><small>Tue</small></div><div><svg class="lan" viewBox="0 0 64 76" aria-hidden="true"><use href="#lantern"/></svg><svg class="lan" viewBox="0 0 64 76" aria-hidden="true"><use href="#lantern"/></svg><svg class="lan" viewBox="0 0 64 76" aria-hidden="true"><use href="#lantern"/></svg><small>Wed</small></div><div><svg class="lan" viewBox="0 0 64 76" aria-hidden="true"><use href="#lantern"/></svg><svg class="lan" viewBox="0 0 64 76" aria-hidden="true"><use href="#lantern"/></svg><svg class="lan" viewBox="0 0 64 76" aria-hidden="true"><use href="#lantern"/></svg><svg class="lan" viewBox="0 0 64 76" aria-hidden="true"><use href="#lantern"/></svg><small>Thu</small></div><div><svg class="lan" viewBox="0 0 64 76" aria-hidden="true"><use href="#lantern"/></svg><svg class="lan" viewBox="0 0 64 76" aria-hidden="true"><use href="#lantern"/></svg><small>Fri</small></div><p>12 done, 2 to carry over</p></div></div>
       </div>
-      <div class="pick day-b" role="group" aria-label="Moments in the day"><button type="button" data-cal="0" aria-pressed="true">9:00</button><button type="button" data-cal="1" aria-pressed="false">10:05</button><button type="button" data-cal="2" aria-pressed="false">10:10</button><button type="button" data-cal="3" aria-pressed="false">3:50</button></div>
+      <div class="day-b" role="group" aria-label="What he does with your day"><button type="button" data-cal="0" aria-pressed="true"><i></i><span>Calendars</span></button><button type="button" data-cal="1" aria-pressed="false"><i></i><span>Sorts</span></button><button type="button" data-cal="2" aria-pressed="false"><i></i><span>Plans</span></button><button type="button" data-cal="3" aria-pressed="false"><i></i><span>Splits</span></button><button type="button" data-cal="4" aria-pressed="false"><i></i><span>Nudges</span></button><button type="button" data-cal="5" aria-pressed="false"><i></i><span>Starts</span></button><button type="button" data-cal="6" aria-pressed="false"><i></i><span>Re-plans</span></button><button type="button" data-cal="7" aria-pressed="false"><i></i><span>Reviews</span></button></div>
     </div>
   </section>
 
