@@ -21,10 +21,15 @@ for (const [name, viewport] of [['desktop', { width: 1440, height: 810 }], ['pho
   await p.click('[data-go="2"]'); await p.click('#d-pause'); const held = await word(); await p.waitForTimeout(6000); assert.equal(await word(), held, 'pause holds the headline too'); assert.equal(await p.getAttribute('#demo', 'data-step'), '2');
   // each job shows its own picture, by mouse and by keyboard
   await p.click('#jt1'); assert.equal(await p.locator('.j1').isVisible(), true); await p.keyboard.press('ArrowDown'); assert.equal(await p.locator('.j2').isVisible(), true); assert.equal(await p.evaluate(() => document.activeElement.id), 'jt2');
-  // the planner puts every task inside the day without touching a meeting, before and after stand-up runs over
-  for (const s of ['1', '2']) { await p.click('#day-go'); await p.waitForTimeout(1900); assert.equal(await p.getAttribute('#day', 'data-s'), s);
-    assert.deepEqual(await p.evaluate(() => { const box = (e) => e.getBoundingClientRect(), all = [...document.querySelectorAll('.track > span')], t = box(document.querySelector('.track')), out = [];
-      all.forEach((a, i) => { const x = box(a); if (x.left < t.left - 1 || x.right > t.right + 1) out.push(a.textContent + ' is outside'); all.slice(i + 1).forEach((c) => { const y = box(c); if (x.left < y.right - 1 && y.left < x.right - 1 && x.top < y.bottom - 1 && y.top < x.bottom - 1) out.push(a.textContent + ' overlaps ' + c.textContent); }); }); return out; }), []); }
+  // the plan pops up and the visitor's yes is what sets off the work
+  await p.click('#d-pause'); await p.click('[data-go="0"]'); await p.waitForFunction(() => document.querySelector('#demo').dataset.pop, null, { timeout: 5000 }); assert.equal(await p.locator('.demo [data-tab="doc"].open').count(), 0, 'nothing opens before the yes');
+  await p.waitForSelector('.demo [data-tab="notes"].open', { timeout: 9000 }); assert.equal(await p.locator('.demo [data-tab="j1"].open').count(), 0, 'the old tabs are closed'); await p.click('#d-pause');
+  // the same page is open for one task and shut for the other
+  const open_ = () => p.locator('#q-list li').evaluateAll((l) => l.map((e) => !e.classList.contains('no'))); const was = await open_(); await p.click('[data-q]:not([aria-pressed="true"])'); const now = await open_(); assert.notDeepEqual(now, was); assert.ok(was.includes(true) && was.includes(false) && now.includes(true) && now.includes(false));
+  // the calendar shows each moment when asked, and nothing overlaps at any of them
+  for (const i of [0, 1, 2, 3]) { await p.click(`[data-cal="${i}"]`); assert.equal(await p.getAttribute('#cal', 'data-d'), String(i)); assert.equal(await p.locator('[data-cal][aria-pressed="true"]').count(), 1); await p.waitForTimeout(1500);
+    assert.deepEqual(await p.evaluate(() => { const box = (e) => e.getBoundingClientRect(), day = box(document.querySelector('.book')), all = [...document.querySelectorAll('.bk')].sort((a, c) => box(a).top - box(c).top); return all.filter((e, i) => box(e).bottom > day.bottom || (all[i + 1] && box(e).bottom > box(all[i + 1]).top + 1)).map((e) => e.textContent); }), []); }
+  assert.equal(await p.textContent('#cal-now'), '4:50');
   // currency, then the founding plan
   await p.click('[data-cur="GBP"]'); assert.match(await p.textContent('.plan-hi .price'), /£3\.99/); await p.click('.plan-hi [data-join]'); await p.waitForSelector('#f-email'); await p.click('#f-close');
   // the last box carries the task into the sign-up

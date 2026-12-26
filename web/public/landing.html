@@ -112,33 +112,46 @@ a{color:inherit}button{font:inherit;color:inherit;background:none;border:0;paddi
 .win{position:relative;border-radius:16px;overflow:hidden;background:var(--raised);box-shadow:0 0 0 1px rgba(210,230,255,.16),0 40px 120px rgba(0,0,0,.55);font-size:15px}
 .tabs{display:flex;align-items:center;gap:4px;height:48px;padding:0 14px;background:#0E1622}
 .lights{display:flex;gap:7px;margin-right:14px}.lights i{width:11px;height:11px;border-radius:50%;background:#33445A}
-.tab{display:flex;align-items:center;gap:8px;height:34px;max-width:170px;padding:0 13px;border-radius:9px;color:var(--mid);font-size:13px;white-space:nowrap;overflow:hidden;transition:max-width .45s var(--ease),padding .45s var(--ease),opacity .3s,background .2s}.tab em{margin-left:6px;font-style:normal;color:var(--soft)}
+.demo .tab:not(.open),.grp:not(.open){max-width:0!important;padding-inline:0!important;margin-right:-4px;opacity:0;transform:translateY(12px)}.demo .tab.on{background:var(--sel);color:var(--ink)}
+.tab{display:flex;align-items:center;gap:8px;height:34px;max-width:170px;padding:0 13px;border-radius:9px;color:var(--mid);font-size:13px;white-space:nowrap;overflow:hidden;transition:max-width .45s var(--ease),padding .45s var(--ease),opacity .22s,transform .35s var(--ease),background .2s}.tab em{margin-left:6px;font-style:normal;color:var(--soft)}
 .fi{display:grid;place-items:center;flex:none;width:16px;height:16px;border-radius:4px;background:#5B8DEF;color:#fff;font:600 9px/1 Geist}.f-doc{background:linear-gradient(#fff,#fff) 50% 35%/8px 1.5px no-repeat,linear-gradient(#fff,#fff) 50% 65%/8px 1.5px no-repeat,#5B8DEF}.f-page{background:radial-gradient(circle,transparent 3px,#0C1924 3px 4.2px,transparent 4.5px),var(--cyan)}.f-notes{background:linear-gradient(#5a4416,#5a4416) 50% 40%/7px 1.5px no-repeat,var(--warm)}.f-x{background:#3B4B60}.f-tabs{background:linear-gradient(#0C1924,#0C1924) 50% 30%/8px 2px no-repeat,#86D5B2}.f-code{background:#A48CE0}.f-mail{background:#E58E73}
-.grp{max-width:120px;padding:4px 9px;border-radius:7px;background:var(--cyan);color:var(--on-cyan);font-size:12px;font-weight:550;white-space:nowrap;overflow:hidden;transition:max-width .4s var(--ease),padding .4s,opacity .3s}
+.grp{max-width:120px;padding:4px 9px;border-radius:7px;background:var(--cyan);color:var(--on-cyan);font-size:12px;font-weight:550;white-space:nowrap;overflow:hidden;transition:max-width .35s var(--ease),padding .35s,opacity .22s,transform .35s var(--ease)}
 .view{position:relative;height:clamp(330px,44vw,520px);background:var(--bg);overflow:hidden}
-.pane{position:absolute;inset:0;opacity:0;transition:opacity .4s}
+/* the camera leans in on the box you type in, and back out when the window opens */
+.cam{position:absolute;inset:0;transform-origin:50% 42%;transition:transform .7s var(--ease)}.demo[data-cam=in] .cam{transform:scale(1.16)}
+/* a page comes in from the right as its tab opens. The one you're sent back from drops away */
+.pane{position:absolute;inset:0;opacity:0;visibility:hidden;transform:translateX(9%) scale(.96);transition:opacity .2s,transform .45s var(--ease),visibility 0s .45s;will-change:transform}
+.demo[data-pane=home] .p-home,.demo[data-pane=doc] .p-doc,.demo[data-pane=page] .p-page,.demo[data-pane=notes] .p-notes,.demo[data-pane=x] .p-x{opacity:1;visibility:visible;transform:none;transition:opacity .2s,transform .45s var(--ease)}
+.demo.shut .p-x{transform:translateY(24%) scale(.82) rotate(2deg);opacity:0;transition:transform .35s cubic-bezier(.5,0,.9,.4),opacity .3s .05s}.demo.shut [data-tab=x]{animation:shake .3s}@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
 .p-home{display:grid;align-content:start;justify-items:center;padding:clamp(28px,3.4vw,56px) 24px 0;background:url(scenes/ridge-near.webp) 50% 100%/112% auto no-repeat,linear-gradient(#0B1220,#16273A)}
 .p-hi{width:min(560px,100%);font-size:30px;font-weight:600;letter-spacing:-.03em;margin-bottom:18px}
 .comp{width:min(560px,100%);padding:20px;border-radius:16px;background:var(--raised);box-shadow:0 0 0 1px var(--line),0 18px 48px rgba(0,0,0,.3)}.comp small{color:var(--mid);font-size:14px}
 .field{display:flex;align-items:center;height:50px;margin:10px 0 14px;padding:0 15px;border-radius:12px;background:var(--deep);box-shadow:inset 0 0 0 1px var(--ctl);font-size:17px}.caret{display:inline-block;width:1.5px;height:1.15em;margin-left:2px;background:var(--cyan);animation:blink 1.1s steps(1) infinite}@keyframes blink{50%{opacity:0}}
 .comp-r{display:flex;justify-content:space-between;align-items:center;gap:12px}.seg{display:flex;padding:3px;border-radius:10px;background:var(--deep)}.seg b{padding:7px 11px;border-radius:7px;font-weight:450;font-size:13px;color:var(--mid)}.seg .on{background:var(--sel);color:var(--ink)}
-.go{padding:12px 17px;border-radius:10px;background:var(--cyan);color:var(--on-cyan);font-weight:550;font-size:14px;transition:transform .15s,background .15s}.demo.press .go{transform:scale(.96);background:var(--cyan-h)}
+.go{padding:12px 17px;border-radius:10px;background:var(--cyan);color:var(--on-cyan);font-weight:550;font-size:14px;transition:transform .15s,background .15s}.go.hit,.ok.hit{transform:scale(.94);background:#fff!important}
 .p-doc{background:#DDE4EC;overflow:hidden}.sheet{width:min(620px,86%);height:120%;margin:34px auto 0;padding:44px 56px;border-radius:4px;background:#fff;color:#1B2838;box-shadow:0 2px 16px rgba(20,40,70,.12)}
-.sheet h4{font:400 32px/1.1 var(--serif);letter-spacing:-.01em}.sheet h5{margin-top:19px;font-size:15.5px;font-weight:600}.sheet p{margin-top:7px;color:#53657A;font-size:14.5px}.ln{opacity:0;transform:translateY(5px);transition:opacity .35s,transform .35s}
-.p-x{background:#0A0D12}.feed{width:min(460px,80%);margin:0 auto;border-inline:1px solid #1D2530;height:100%}.feed i{display:block;height:128px;border-bottom:1px solid #1D2530;background:radial-gradient(circle at 40px 36px,#2A3442 17px,transparent 18px),linear-gradient(#2A3442,#2A3442) 76px 26px/120px 9px no-repeat,linear-gradient(#1D2530,#1D2530) 76px 52px/70% 9px no-repeat,linear-gradient(#1D2530,#1D2530) 76px 74px/52% 9px no-repeat}
+.sheet h4{font:400 32px/1.1 var(--serif);letter-spacing:-.01em}.sheet h5{margin-top:19px;font-size:15.5px;font-weight:600}.sheet p{margin-top:7px;color:#53657A;font-size:14.5px}.sheet h5,.sheet p{min-height:1.5em}.sheet p:empty,.sheet h5:empty{min-height:0;margin:0}
+.p-page{background:linear-gradient(#101B2C,#24405C)}.site{display:grid;justify-items:center;padding:clamp(36px,6vw,84px) 24px;text-align:center}.site span{padding:5px 14px;border-radius:99px;background:rgba(210,230,255,.1);color:var(--mid);font-size:13px}.site b{margin-top:22px;font:400 clamp(30px,4.6vw,56px)/1.08 var(--serif)}.site i{width:150px;height:42px;margin-top:26px;border-radius:10px;background:var(--cyan)}.site u{width:min(640px,86%);height:300px;margin-top:40px;border-radius:14px 14px 0 0;background:linear-gradient(rgba(210,230,255,.16),rgba(210,230,255,.04))}
+.p-notes{display:grid;justify-items:center;align-content:start;padding-top:clamp(36px,5vw,72px);background:#E9E2D2}.pad{width:min(460px,84%);padding:32px 36px 60px;background:#FFFCF4;color:#33291A;box-shadow:0 10px 40px rgba(60,40,10,.14);border-radius:4px;rotate:-1deg}.pad b{font:400 27px/1.2 var(--serif)}.pad p{margin-top:14px;padding-bottom:13px;border-bottom:1px solid #EADFC6;font-size:15.5px}
+.p-x{background:#0A0D12}.feed{width:min(460px,80%);margin:0 auto;border-inline:1px solid #1D2530;}.demo[data-pane=x].playing .feed{animation:scroll 5.5s linear}@keyframes scroll{0%,12%{translate:0 0}30%{translate:0 -120px}36%{translate:0 -120px}58%{translate:0 -290px}64%{translate:0 -290px}100%{translate:0 -430px}}.feed i{display:block;height:128px;border-bottom:1px solid #1D2530;background:radial-gradient(circle at 40px 36px,#2A3442 17px,transparent 18px),linear-gradient(#2A3442,#2A3442) 76px 26px/120px 9px no-repeat,linear-gradient(#1D2530,#1D2530) 76px 52px/70% 9px no-repeat,linear-gradient(#1D2530,#1D2530) 76px 74px/52% 9px no-repeat}
 .timer{position:absolute;left:20px;bottom:20px;display:flex;align-items:center;gap:9px;padding:9px 15px;border-radius:99px;background:#131E2D;box-shadow:0 0 0 1px var(--line),0 8px 24px rgba(0,0,0,.25);font-variant-numeric:tabular-nums;font-weight:550;opacity:0;transform:translateY(8px);transition:.35s}.timer i{width:8px;height:8px;border-radius:50%;background:var(--cyan)}
 .say{position:absolute;right:20px;bottom:0;display:flex;align-items:flex-end;flex-direction:row-reverse;opacity:0;transform:translateY(14px);transition:opacity .3s,transform .4s var(--ease)}.say img{width:84px;height:84px;object-fit:contain}
 .say p{max-width:270px;margin:0 4px 46px 0;padding:14px 16px;border-radius:16px 16px 4px 16px;background:#1B293A;box-shadow:0 0 0 1px var(--line-2),0 18px 48px rgba(0,0,0,.35);line-height:1.42}.say span,.bub span{display:flex;gap:7px;margin-top:11px}.say span b,.bub span b{padding:7px 11px;border-radius:8px;background:rgba(210,230,255,.1);font-size:13px;font-weight:500;white-space:nowrap}.say span b:first-child,.bub span b:first-child{background:var(--cyan);color:var(--on-cyan)}
-.cur{position:absolute;left:0;top:0;width:20px;opacity:0;translate:62vw 40vh;transition:translate .9s var(--ease),opacity .2s;filter:drop-shadow(0 2px 4px rgba(0,0,0,.4))}
-/* story */
-.demo[data-step="0"] .p-home,.demo:is([data-step="1"],[data-step="3"]) .p-doc,.demo[data-step="2"] .p-x{opacity:1}
-.demo[data-step="0"] :is(.t-doc,.t-page,.t-notes,.grp),.demo:not([data-step="2"]) .t-x{max-width:0;padding-inline:0;opacity:0}.demo:not([data-step="0"]) .t-home{max-width:0;padding-inline:0;opacity:0}
-.demo[data-step="0"] .t-home,.demo:is([data-step="1"],[data-step="3"]) .t-doc,.demo[data-step="2"] .t-x{background:var(--sel);color:var(--ink)}
-.demo:not([data-step="0"]) .timer{opacity:1;transform:none}
-.demo:is([data-step="1"],[data-step="3"]) .ln:not(.draft),.demo[data-step="3"] .draft{opacity:1;transform:none}.demo[data-step="1"] .draft{display:none}
-.demo[data-step="1"] .ln{transition-delay:.35s}.demo[data-step="1"] .l2{transition-delay:.7s}.demo[data-step="1"] .l4{transition-delay:.95s}.demo[data-step="1"] .l6{transition-delay:1.2s}.demo[data-step="1"] .l7{transition-delay:1.45s}
-.demo[data-step="1"] .s1,.demo[data-step="2"] .s2,.demo[data-step="3"] .s3{opacity:1;transform:none;transition-delay:.9s}.demo[data-step="1"] .s1{transition-delay:1.7s}
-.steps{display:flex;gap:28px;margin-top:20px;font-size:15px}.steps button{min-height:44px;color:var(--soft);transition:color .2s}.steps button:hover,.steps [aria-pressed=true]{color:var(--ink)}.steps [data-go]{position:relative}.steps [data-go]::after{content:'';position:absolute;inset:auto 0 4px;height:2px;border-radius:1px;background:var(--cyan);transform:scaleX(0);transform-origin:0 50%;transition:transform .35s var(--ease)}.steps [aria-pressed=true]::after{transform:none}
+.demo.timed .timer{opacity:1;transform:none}
+.demo[data-pop=nudge] .s2,.demo[data-pop=done] .s3{opacity:1;transform:none;transition:opacity .2s,transform .5s cubic-bezier(.3,1.5,.5,1)}
+/* his plan. It stays in the corner while he works through it, ticking each line */
+.pop{position:absolute;right:20px;bottom:20px;width:min(350px,calc(100% - 24px));padding:18px;border-radius:18px;background:#1B293A;box-shadow:0 0 0 1px var(--line-2),0 28px 70px rgba(0,0,0,.45);opacity:0;visibility:hidden;transform:translateY(28px) scale(.92);transform-origin:100% 100%;transition:opacity .18s,transform .4s var(--ease),visibility 0s .4s}
+.demo:is([data-pop=plan],[data-pop=work]) .pop{opacity:1;visibility:visible;transform:none;transition:opacity .15s,transform .5s cubic-bezier(.3,1.45,.5,1)}
+.pop-h{display:flex;align-items:center;gap:12px}.pop-h img{width:44px;height:44px;object-fit:contain}.pop-h b{display:block;font-weight:550;font-size:16px}.pop-h small{color:var(--mid);font-size:13.5px}
+.pop ol{margin-top:12px}.pop li{display:flex;align-items:center;gap:11px;padding:7px 0;opacity:0;transform:translateX(14px);transition:opacity .2s,transform .35s var(--ease)}.demo:is([data-pop=plan],[data-pop=work]) .pop li{opacity:1;transform:none}.demo[data-pop=plan] .pop li:nth-child(1){transition-delay:.25s}.demo[data-pop=plan] .pop li:nth-child(2){transition-delay:.4s}.demo[data-pop=plan] .pop li:nth-child(3){transition-delay:.55s}.demo[data-pop=plan] .pop li:nth-child(4){transition-delay:.7s}
+.pop li i{display:grid;place-items:center;flex:none;width:19px;height:19px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--ctl);transition:background .15s,box-shadow .15s}.pop li i::after{content:'';width:9px;height:5px;margin-top:-2px;border:solid var(--on-cyan);border-width:0 0 2px 2px;rotate:-45deg;scale:0;transition:scale .3s cubic-bezier(.3,1.8,.5,1)}
+.demo:is([data-ticks="1"],[data-ticks="2"],[data-ticks="3"],[data-ticks="4"]) .pop li:nth-child(1) i,.demo:is([data-ticks="2"],[data-ticks="3"],[data-ticks="4"]) .pop li:nth-child(2) i,.demo:is([data-ticks="3"],[data-ticks="4"]) .pop li:nth-child(3) i,.demo[data-ticks="4"] .pop li:nth-child(4) i{background:var(--cyan);box-shadow:none}
+.demo:is([data-ticks="1"],[data-ticks="2"],[data-ticks="3"],[data-ticks="4"]) .pop li:nth-child(1) i::after,.demo:is([data-ticks="2"],[data-ticks="3"],[data-ticks="4"]) .pop li:nth-child(2) i::after,.demo:is([data-ticks="3"],[data-ticks="4"]) .pop li:nth-child(3) i::after,.demo[data-ticks="4"] .pop li:nth-child(4) i::after{scale:1}
+.pop-b{display:flex;gap:8px;max-height:44px;margin-top:12px;overflow:hidden;transition:max-height .35s var(--ease),margin .35s var(--ease),opacity .15s}.pop-b b{flex:1;padding:11px 0;border-radius:10px;background:rgba(210,230,255,.1);font-weight:500;font-size:14px;text-align:center;transition:transform .15s,background .15s}.pop-b .ok{background:var(--cyan);color:var(--on-cyan);font-weight:550}.demo[data-pop=work] .pop-b{max-height:0;margin-top:0;opacity:0}
+.cur{position:absolute;z-index:3;left:0;top:0;translate:62vw 40vh;opacity:0;transition:translate .5s cubic-bezier(.3,.1,.2,1),opacity .2s;filter:drop-shadow(0 2px 4px rgba(0,0,0,.4))}.cur svg{width:20px;fill:#F2F5F9;stroke:#0C1924;transition:transform .12s}.cur b{position:absolute;left:17px;top:19px;padding:3px 9px;border-radius:4px 9px 9px;background:var(--cyan);color:var(--on-cyan);font-size:12.5px;font-weight:600;opacity:0}
+.cur:is([data-who=you],[data-who=bodi]){opacity:1}.cur[data-who=bodi] svg{fill:var(--cyan)}.cur[data-who=bodi] b{opacity:1}.demo.paused .cur{opacity:0}
+.cur::before{content:'';position:absolute;left:-14px;top:-14px;width:32px;height:32px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--cyan);opacity:0;scale:.3}.cur.tap svg{transform:scale(.82)}.cur.tap::before{animation:tap .4s ease-out}@keyframes tap{20%{opacity:1}to{opacity:0;scale:1.5}}
+.steps{display:flex;gap:28px;margin-top:20px;font-size:15px}.steps button{min-height:44px;color:var(--soft);transition:color .2s}.steps button:hover,.steps [aria-pressed=true]{color:var(--ink)}.steps [data-go]{position:relative}.steps [data-go]::after{content:'';position:absolute;inset:auto 0 4px;height:2px;border-radius:1px;background:var(--cyan);transform:scaleX(0);transform-origin:0 50%;transition:transform .35s var(--ease)}.steps [aria-pressed=true]::after{transform:none}.playing .steps [aria-pressed=true]::after{animation:fillup var(--ms) linear}@keyframes fillup{from{transform:scaleX(0)}}
 .pause{display:grid;place-items:center;width:44px;margin-left:auto}.pause svg{width:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}.i-play{display:none;fill:currentColor;stroke:none}.paused .i-play{display:block}.paused .i-pause{display:none}
 
 /* ---------- 2. set-up ---------- */
@@ -178,28 +191,46 @@ a{color:inherit}button{font:inherit;color:inherit;background:none;border:0;paddi
 .drift{overflow:hidden}.climb li>p{color:#C6D2E0}
 
 /* ---------- 4. quiet ---------- */
-.quiet{position:relative;isolation:isolate;overflow:hidden;padding:clamp(80px,12vh,140px) 0 clamp(48px,7vh,80px);min-height:min(100svh,980px);display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(var(--bg),#101B2C 45%,#1B3047);text-align:center}
+.quiet{position:relative;isolation:isolate;overflow:hidden;margin-top:0;padding:clamp(80px,12vh,140px) 0 clamp(48px,7vh,80px);min-height:min(100svh,980px);display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(var(--bg),#101B2C 45%,#1B3047);text-align:center}
 .q-scene i{position:absolute;z-index:-1;inset:auto 0 0;background-repeat:no-repeat;background-size:cover}.q-far{height:max(52%,25vw);background-image:url(scenes/range-far.webp);opacity:.8}.q-near{height:max(46%,24vw);background-image:linear-gradient(transparent 40%,rgba(9,14,23,.88)),url(scenes/ridge-near.webp)}
 .q-clock small{display:block;color:var(--mid);font-size:16px}.q-clock b{font-weight:550;font-size:clamp(20px,2vw,28px);letter-spacing:-.015em}
-.q-clock time{display:block;margin:.04em 0 .1em;font-size:clamp(108px,23vw,340px);font-weight:550;letter-spacing:-.065em;line-height:.95;font-variant-numeric:tabular-nums}
+.q-clock time{display:block;margin:.04em 0 .1em;font-size:clamp(104px,19vw,280px);font-weight:550;letter-spacing:-.065em;line-height:.95;font-variant-numeric:tabular-nums}
 .q-clock>i{display:block;width:min(420px,70%);height:3px;margin:0 auto;border-radius:2px;background:rgba(210,230,255,.22)}.q-clock u{display:block;width:0;height:100%;border-radius:2px;background:var(--cyan)}
-.q-bodi{position:absolute;right:max(24px,calc(50% - 640px));bottom:clamp(36px,6vh,72px);width:clamp(180px,20vw,300px)}
-.q-words{margin-top:64px;text-align:left}.q-words p{margin-top:14px;max-width:46ch;color:#CAD5E2}
+.q-grid{display:grid;grid-template-columns:5fr 7fr;gap:40px clamp(40px,6vw,96px);align-items:end;margin-top:clamp(84px,9vw,128px);text-align:left}
+.q-words>p{margin-top:16px;max-width:40ch;color:#D5DEE9}.q-words .q-fine{margin-top:22px;color:#CAD5E2;font-size:15px}
+.q-pick{display:inline-flex;gap:4px;margin-top:26px;padding:4px;border-radius:13px;background:#0D1623;box-shadow:inset 0 0 0 1px var(--line-2)}.q-pick button{min-height:44px;padding:0 18px;border-radius:10px;color:var(--mid);font-weight:500;font-size:15px;transition:background .2s,color .2s}.q-pick [aria-pressed=true]{background:var(--sel);color:var(--ink)}
+.q-pages{position:relative}.q-bodi{position:absolute;right:26px;bottom:calc(100% - 9px);width:clamp(170px,17vw,232px)}
+.q-pages ul{padding:8px 24px;border-radius:20px;background:#131E2D;box-shadow:0 0 0 1px var(--line),0 30px 80px rgba(4,9,16,.5)}
+.q-pages li{display:flex;align-items:center;gap:14px;min-height:62px;padding:9px 0;border-top:1px solid var(--line);transition:color .3s}.q-pages li:first-child{border:0}
+.q-pages li span{flex:1;min-width:0;font-weight:500;line-height:1.35;background:linear-gradient(currentColor,currentColor) 0 .72em/0 1.5px no-repeat;transition:background-size .4s var(--ease)}.q-pages small{display:block;color:var(--soft);font-size:13.5px;font-weight:400}
+.q-pages em{min-width:60px;padding:5px 0;border-radius:99px;background:rgba(139,227,240,.14);color:var(--cyan);font-size:13.5px;font-style:normal;font-weight:550;text-align:center;transition:background .3s,color .3s}.q-pages .fi{width:24px;height:24px;border-radius:7px;font-size:12px}.f-yt{background:#D9534A;font-size:9px!important}.f-rd{background:#D8653A}.q-pages .f-code{font:600 12px/1 Geist}.f-code::before{content:'{ }';font:600 8px/1 Geist;color:#fff}
+.q-pages .no{color:var(--soft)}.q-pages .no em{background:rgba(244,217,172,.12);color:var(--warm)}.q-pages .no .fi{filter:grayscale(1);opacity:.7}
 
-/* ---------- 5. the day ---------- */
-.plan-s{padding-top:var(--gap)}
-.day{margin-top:clamp(48px,6vw,80px)}
-.hours{display:flex;justify-content:space-between;color:var(--mid);font-size:14px;font-variant-numeric:tabular-nums}.hours i{width:0;font-style:normal;white-space:nowrap}
-.track{position:relative;height:252px;margin-top:10px;isolation:isolate}
-.track::before{content:'';position:absolute;z-index:-1;inset:0 0 auto;height:150px;border-radius:14px;background:repeating-linear-gradient(90deg,transparent 0 calc(11.111% - 1px),rgba(12,25,36,.16) calc(11.111% - 1px) 11.111%),linear-gradient(90deg,#F6DDB3,#CFE0E6 20%,#A9D3E8 42%,#8DBBDD 62%,#8A93C4 82%,#C98F8C)}
-.ev,.tk{position:absolute;overflow:hidden;border-radius:9px;font-size:14px;line-height:1.3;white-space:nowrap}
-.ev{left:calc(var(--a)*1%);width:calc(var(--w)*1% - 4px);top:13px;height:124px;padding:11px 9px;background:rgba(255,255,255,.5);color:#14253A;font-size:13.5px;white-space:normal;transition:width .5s var(--ease)}
-.tk{left:calc(var(--t)*1%);width:calc(var(--tw)*1%);top:176px;height:64px;padding:11px 15px;background:var(--sel);color:var(--ink);transition:left .8s var(--ease),top .8s var(--ease),width .8s var(--ease),height .8s var(--ease),background .4s,color .4s}.tk b{display:block;font-weight:550;overflow:hidden;text-overflow:ellipsis}.tk small{font-size:13px;opacity:.85}
-.day:not([data-s="0"]) .tk{left:calc(var(--a)*1%);width:calc(var(--w)*1% - 4px);top:13px;height:124px;background:#14253A;color:#fff;white-space:normal}.day:not([data-s="0"]) .track{height:150px}.track{transition:height .8s var(--ease)}
-.k2{transition-delay:.09s}.k3{transition-delay:.18s}.k4{transition-delay:.27s}
-.day[data-s="2"] .e1{width:calc(8.4% - 4px);background:#fff;color:#14253A}.day[data-s="2"] .k1{--a:15.3!important;transition-delay:.35s}.day[data-s="2"] .k2{--a:49!important;transition-delay:.45s}.day[data-s="2"] .k3{--a:77!important;transition-delay:.6s}.day[data-s="2"] .k4{--a:57.5!important;transition-delay:.55s}
-.day-b{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px 32px;margin-top:26px}.day-b p{font-size:18px;max-width:56ch}
-.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:20px clamp(28px,5vw,72px);margin-top:clamp(48px,5vw,72px);padding-top:26px;border-top:1px solid var(--line);color:var(--mid)}.facts b{display:block;color:var(--ink);font-weight:550}
+/* ---------- 5. the calendar ---------- */
+.cal-s{padding-top:var(--gap);width:min(1280px,100% - 48px)}
+.cal-h{display:grid;justify-items:center;text-align:center}.cal-h h2{max-width:15em}.cal-h .lead{margin-top:18px;max-width:52ch}
+.cal{--now:0;--row:62px;display:grid;grid-template-columns:minmax(0,1fr) minmax(380px,440px) minmax(0,1fr);grid-template-rows:auto auto;gap:0 clamp(36px,4.4vw,68px);margin-top:clamp(48px,5vw,76px)}
+.book{grid-area:1/2/3/3;border-radius:22px;overflow:hidden;background:#F8FAFC;color:#1B2838;box-shadow:0 40px 110px rgba(0,0,0,.5)}
+.book-h{display:flex;align-items:center;justify-content:space-between;padding:20px 24px 16px}.book-h strong{font:400 26px/1 var(--serif)}.book-h span{display:flex;gap:4px}.book-h i{display:grid;justify-items:center;gap:3px;width:34px;color:#5A6B80;font-style:normal;font-size:12px}.book-h i b{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;font-size:14px;font-weight:500;color:#33455B}.book-h .on b{background:#14253A;color:#fff}
+.book-d{position:relative;height:calc(var(--row)*9 + 14px);margin:0 20px 8px 24px}
+.hr{position:absolute;left:0;right:0;top:calc(var(--h)*var(--row) + 10px);color:#5A6B80;font-size:13px;font-style:normal;line-height:0;font-variant-numeric:tabular-nums}.hr::after{content:'';position:absolute;left:28px;right:0;top:0;border-top:1px solid #E1E8EF}
+.bk{position:absolute;left:36px;right:0;top:calc(var(--h)*var(--row) + 11px);height:calc(var(--l)*var(--row) - 3px);padding:5px 12px;border-radius:8px;overflow:hidden;font-size:14px;line-height:1.35;transition:top .8s cubic-bezier(.3,1.25,.5,1),height .6s var(--ease),transform .55s var(--ease),opacity .35s,background .3s,box-shadow .3s}.bk b{font-weight:550}.bk small{display:block;font-size:12.5px;opacity:.85}
+.g{background:#DCE9FB;color:#123C72;box-shadow:inset 3px 0 #3B7DDB}.n{background:#14253A;color:#fff}
+/* 0: they come in from the two sides, meetings from one calendar and tasks from the other */
+.cal:not(.in) .g{transform:translateX(-60px);opacity:0}.cal:not(.in) .n{transform:translateX(60px);opacity:0}.g2,.n2{transition-delay:0s,0s,.09s,.09s}.g3,.n3{transition-delay:0s,0s,.18s,.18s}.n4{transition-delay:0s,0s,.27s,.27s}
+.cal[data-d="1"] .n1{box-shadow:0 0 0 3px #F4D9AC}.cal[data-d="2"] .n1{background:#0E6E80;box-shadow:0 0 0 3px #8BE3F0}
+.cal[data-d="3"] .n4{--h:8!important;background:#0E6E80;box-shadow:0 0 0 3px #8BE3F0}.cal[data-d="3"] .g3{--l:1.42!important}
+.now{position:absolute;z-index:2;left:0;right:0;top:calc(var(--now)*var(--row) + 10px);border-top:2px solid #C8402F}.now b{position:absolute;left:-14px;top:-13px;padding:3px 7px;border-radius:6px;background:#C8402F;color:#fff;font-size:12.5px;font-weight:600;line-height:18px;font-variant-numeric:tabular-nums}
+.cf{position:relative;display:block;align-self:center;padding:26px 0;text-align:left;color:var(--mid);font-size:16px;line-height:1.5}.cf0{grid-area:1/1}.cf1{grid-area:1/3}.cf2{grid-area:2/3}.cf3{grid-area:2/1}
+.cf>b,.cf>span{display:block}.cf>b{margin-bottom:9px;color:var(--ink);font:400 clamp(24px,2.1vw,30px)/1.18 var(--serif);letter-spacing:-.01em}.cf>span:not(.cx){max-width:34ch}
+/* the line from what he does to the hour he does it */
+.cf::after{content:'';position:absolute;top:46px;width:clamp(28px,3.6vw,54px);height:2px;background:var(--cyan);transform:scaleX(0);transition:transform .45s var(--ease)}.cf:is(.cf0,.cf3)::after{left:calc(100% + 5px);transform-origin:0}.cf:is(.cf1,.cf2)::after{right:calc(100% + 5px);transform-origin:100%}.cf[aria-pressed=true]::after{transform:none}
+.cf .cx{display:flex;width:fit-content;max-width:100%;margin-top:20px;color:var(--ink);font-size:15px;line-height:1.4;transition:opacity .3s,transform .5s cubic-bezier(.3,1.4,.5,1)}.cf[aria-pressed=false] .cx{opacity:.78;transform:scale(.97);transform-origin:0 50%}.cf i,.cf em{font-style:normal}
+.cx-src{flex-wrap:wrap;gap:8px}.src{display:flex;align-items:center;gap:9px;padding:9px 15px 9px 10px;border-radius:99px;background:var(--up);box-shadow:inset 0 0 0 1px var(--line)}.src b{display:grid;place-items:center;width:23px;height:23px;border-radius:7px;font:600 11px/1 Geist;background:#3B7DDB;color:#fff}.s-n b{background:#F2F5F9;color:#14253A;font-size:13px}.s-i b{background:#86D5B2;color:#0C1924;font-size:15px}
+.cx-say{align-items:flex-end;gap:6px}.cx-say img{flex:none;width:68px;height:68px;object-fit:contain}.cx-say>span{padding:13px 16px;border-radius:16px 16px 16px 4px;background:#1B293A;box-shadow:0 0 0 1px var(--line-2)}.cx-say i{display:flex;gap:7px;margin-top:10px}.cx-say em{padding:7px 11px;border-radius:8px;background:rgba(210,230,255,.1);font-size:13px;font-weight:500}.cx-say em:first-child{background:var(--cyan);color:var(--on-cyan)}
+.cx-run{align-items:center;gap:14px;padding:13px 20px 13px 17px;border-radius:15px;background:var(--up);box-shadow:inset 0 0 0 1px var(--line);font-weight:550}.cx-run i{width:9px;height:9px;border-radius:50%;background:var(--cyan)}.cx-run small{display:block;color:var(--mid);font-size:13.5px;font-weight:400}.cx-run time{margin-left:12px;font-size:25px;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.cx-move{align-items:center;gap:16px;padding:13px 17px;border-radius:13px;background:linear-gradient(rgba(244,217,172,.1),rgba(244,217,172,.1)),var(--raised)}.cx-move em{color:var(--cyan);font-weight:550}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:20px clamp(28px,5vw,72px);margin-top:clamp(56px,6vw,84px);padding-top:26px;border-top:1px solid var(--line);color:var(--mid)}.facts b{display:block;color:var(--ink);font-weight:550}
 
 /* ---------- 6. groups ---------- */
 .groups{display:grid;grid-template-columns:7fr 5fr;gap:56px clamp(40px,7vw,112px);align-items:center;padding-top:var(--gap)}
@@ -246,26 +277,30 @@ a{color:inherit}button{font:inherit;color:inherit;background:none;border:0;paddi
   .setup{grid-template-columns:1fr}.setup .aside{grid-column:1}.stage{min-height:clamp(420px,70vw,620px)}
   .groups{grid-template-columns:1fr}.g-words{order:-1}
 }
+/* narrower screens: the calendar stays put on the left while the four things run down the right */
+@media (min-width:861px) and (max-width:1160px){
+  .cal{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-rows:none}.book{grid-area:1/1/5/2;position:sticky;top:92px;align-self:start}.cf0,.cf1,.cf2,.cf3{grid-area:auto;grid-column:2}.cf:is(.cf0,.cf3)::after{left:auto;right:calc(100% + 5px);transform-origin:100%}
+}
 @media (max-width:860px){
   .split,.plans,.faq-s,.ask-s{grid-template-columns:1fr}.plan{padding:0 0 40px}.plan-hi{padding:28px 24px 32px}.life{grid-template-columns:1fr;justify-items:start}
   .climb{grid-template-columns:1fr;gap:44px;padding-left:28px;border-left:1.5px solid rgba(139,227,240,.55)}.climb li{padding:0}.climb h3{margin-top:14px}.art{height:auto;min-height:104px}.bub{margin-bottom:44px}.c2 .art{min-height:0;padding:0}.path{display:none}.shut{margin-bottom:26px}
   .ask-s img{width:200px;justify-self:start}
-  /* the day stands up */
-  .day{display:grid;grid-template-columns:26px 1fr;gap:0 12px}.hours{flex-direction:column;height:560px;grid-row:1}.hours i{width:auto;height:0;line-height:0}.track,.day:not([data-s="0"]) .track{height:560px;margin:0}.track::before{height:100%;background:repeating-linear-gradient(transparent 0 calc(11.111% - 1px),rgba(12,25,36,.16) calc(11.111% - 1px) 11.111%),linear-gradient(#F6DDB3,#CFE0E6 20%,#A9D3E8 42%,#8DBBDD 62%,#8A93C4 82%,#C98F8C)}
-  .ev,.day[data-s="2"] .e1{left:8px;width:calc(100% - 16px);top:calc(var(--a)*1%);height:calc(var(--w)*1% - 3px);padding:5px 12px}.day[data-s="2"] .e1{height:calc(8.4% - 3px)}
-  .tk{left:34%;width:66%;top:calc(var(--a)*1%);height:calc(var(--w)*1% - 3px);padding:6px 14px;opacity:0;transform:translateX(-12px);transition:top .7s var(--ease),opacity .4s,transform .5s var(--ease)}.day:not([data-s="0"]) .tk{left:8px;width:calc(100% - 16px);top:calc(var(--a)*1%);height:calc(var(--w)*1% - 3px);opacity:1;transform:none}.tk b{display:inline;margin-right:8px}
-  .day-b{grid-column:1/-1}.facts{grid-template-columns:1fr}
+  .q-grid{grid-template-columns:1fr}.q-pages{margin-top:clamp(120px,24vw,170px)}
+  /* the calendar first, then the four things he does under it */
+  .cal{--row:46px;grid-template-columns:minmax(0,1fr);grid-template-rows:none}.book,.cf0,.cf1,.cf2,.cf3{grid-area:auto}.book{order:-1;width:100%;max-width:520px;justify-self:center}.cf{width:100%;max-width:520px;justify-self:center;padding:24px 0;border-top:1px solid var(--line)}.book+.cf,.cf0{border:0;margin-top:14px}.cf::after{display:none}.cf>span:not(.cx){max-width:none}.bk{padding-block:3px}
+  .facts{grid-template-columns:1fr}
 }
 @media (max-width:700px){
   .hero{padding-top:104px}.hero .scene{top:275px;height:max(90svh,700px)}.hero-in{padding:0 20px}.demo{width:calc(100% - 24px)}
-  .lights,.t-page,.t-notes{display:none}.view{height:430px}.p-hi{font-size:24px}.comp-r{flex-direction:column;align-items:stretch}.seg b{flex:1;text-align:center}.go{text-align:center}.sheet{width:92%;margin-top:64px;padding:26px 24px}.sheet h4{font-size:26px}
-  .timer{left:12px;top:12px;bottom:auto}.say{right:10px;left:10px}.say img{width:64px;height:64px}.say p{flex:1;max-width:none;margin-bottom:22px}.cur{display:none}
+  .lights,.demo [data-tab=j2]{display:none}.tabs{padding:0 10px}.demo :is([data-tab=page],[data-tab=notes],[data-tab=doc]:not(.on)){gap:0;padding-inline:10px;font-size:0}.view{height:430px}.p-hi{font-size:24px}.comp-r{flex-direction:column;align-items:stretch}.seg b{flex:1;text-align:center}.go{text-align:center}.sheet{width:92%;margin-top:64px;padding:26px 24px}.sheet h4{font-size:26px}
+  .timer{left:12px;top:12px;bottom:auto}.say{right:10px;left:10px}.say img{width:64px;height:64px}.say p{flex:1;max-width:none;margin-bottom:22px}.pop{right:12px;bottom:12px}
   .steps{display:grid;grid-template-columns:1fr 1fr 44px;gap:0 20px;padding:0 8px;font-size:15px}.steps [data-go]{text-align:left;justify-self:start}.steps .pause{grid-area:1/3/3/4;align-self:center}
   .stage{width:calc(100% + 24px);margin-inline:-12px;min-height:480px}.paper,.paper.wide,.code{width:calc(100% - 40px);top:44%;padding:16px 22px 24px}.sl-a{display:none}.sl-b{left:20px;right:20px;bottom:20px}.code{padding-inline:18px}.code pre{font-size:12px}.code mark{margin:0 -18px;padding:0 18px}
-  .quiet{min-height:760px}.q-bodi{position:static;width:210px;margin:40px auto 0}.q-words{margin-top:32px}.q-near{background-image:linear-gradient(transparent 30%,rgba(9,14,23,.94)),url(scenes/ridge-near-s.webp);background-position:97% 0}.q-far{background-image:url(scenes/range-far-s.webp);background-position:9% 0}
+  .quiet{min-height:0}.q-grid{margin-top:56px}.q-pages{margin-top:130px}.q-bodi{width:160px;right:18px}.q-pages ul{padding:6px 16px}.q-near{background-image:linear-gradient(transparent 30%,rgba(9,14,23,.94)),url(scenes/ridge-near-s.webp);background-position:97% 0}.q-far{background-image:url(scenes/range-far-s.webp);background-position:9% 0}
   .ridge{height:300px}.ridge span{font-size:12px}.ridge span b{font-size:13px}.sums{display:grid;grid-template-columns:1fr 1fr}
   .ask{flex-direction:column;padding:10px}.ask input{min-height:50px}.end small{color:#fff}
 }
+@media (max-width:374px){.demo [data-tab=j3]{display:none}.demo .grp{display:none}}
 @media (max-aspect-ratio:4/5){.hero .scene{top:clamp(225px,36vw,275px);-webkit-mask-image:linear-gradient(transparent,#000 22%,#000 55%,transparent 88%);mask-image:linear-gradient(transparent,#000 22%,#000 55%,transparent 88%)}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition-duration:.01ms!important;transition-delay:0s!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}
 </style>
@@ -295,33 +330,37 @@ a{color:inherit}button{font:inherit;color:inherit;background:none;border:0;paddi
       <small>For Chrome. Free to join, no card needed.</small>
     </div>
 
-    <!-- The product, playing one short story: name it, he sets it up, you drift, he brings you back. data-step on .demo runs it. -->
-    <div class="demo" id="demo" data-step="0">
-      <p class="sr">An example, playing on a loop. You type “Write the launch post”. Bodi opens a document with an outline, your product page and your notes, and starts a 45 minute block. You open X. Bodi says there are 31 minutes left, closes the tab and puts the document back in front of you.</p>
+    <!-- The product, playing one short story, fast. home.js holds the script: a list of moments that patch data-* on .demo; home.css draws each state. -->
+    <div class="demo" id="demo" data-step="0" data-pane="home" data-pop="">
+      <p class="sr">An example, playing on a loop. You type “Write the launch post” and press “See what Bodi can do for you”. A window shows his plan: close three tabs that aren’t for this, make a doc with an outline, open your product page and notes, start 45 minutes. You press “OK, let’s go”. He closes the three tabs, opens the doc, the product page and the notes, and types the outline. Later you open X. He says there are 31 minutes left, you keep scrolling, and he closes the tab and puts the doc back in front of you.</p>
       <div class="win" aria-hidden="true">
         <div class="tabs"><span class="lights"><i></i><i></i><i></i></span>
-          <span class="tab t-home"><img src="bodi/brand/brand-mark-small-256.webp" alt="" width="16" height="16">Bodi</span>
-          <span class="grp">Launch post</span><span class="tab t-doc"><b class="fi f-doc"></b>Launch post</span><span class="tab t-page"><b class="fi f-page"></b>Your product</span><span class="tab t-notes"><b class="fi f-notes"></b>Notes</span>
-          <span class="tab t-x"><b class="fi f-x">X</b>Home<em>×</em></span>
+          <span class="tab" data-tab="home"><img src="bodi/brand/brand-mark-small-256.webp" alt="" width="16" height="16">Bodi</span>
+          <span class="tab" data-tab="j1"><b class="fi f-x">N</b>News</span><span class="tab" data-tab="j2"><b class="fi f-mail">S</b>Shoes, size 9</span><span class="tab" data-tab="j3"><b class="fi f-x">▶</b>Match highlights</span>
+          <span class="grp" data-tab="grp">Launch post</span><span class="tab" data-tab="doc"><b class="fi f-doc"></b>Launch post</span><span class="tab" data-tab="page"><b class="fi f-page"></b>Your product</span><span class="tab" data-tab="notes"><b class="fi f-notes"></b>Notes</span>
+          <span class="tab" data-tab="x"><b class="fi f-x">X</b>Home<em>×</em></span>
         </div>
         <div class="view">
-          <div class="pane p-home"><p class="p-hi">Morning, Maya.</p>
-            <div class="comp"><small>What are we working on?</small><div class="field"><span id="typed"></span><i class="caret"></i></div><div class="comp-r"><span class="seg"><b>25 min</b><b class="on">45 min</b><b>60 min</b></span><span class="go">See what Bodi can do for you</span></div></div>
+          <div class="cam">
+            <div class="pane p-home"><p class="p-hi">Morning, Maya.</p>
+              <div class="comp"><small>What are we working on?</small><div class="field"><span id="typed"></span><i class="caret"></i></div><div class="comp-r"><span class="seg"><b>25 min</b><b class="on">45 min</b><b>60 min</b></span><span class="go">See what Bodi can do for you</span></div></div>
+            </div>
+            <div class="pane p-doc"><div class="sheet"><h4>Launch post</h4><div id="lines"></div></div></div>
+            <div class="pane p-page"><div class="site"><span>yourproduct.com</span><b>Every request,<br>with a name on it.</b><i></i><u></u></div></div>
+            <div class="pane p-notes"><div class="pad"><b>Notes from Tuesday</b><p>Teams lose a day a week to work nobody asked for</p><p>“We just wanted to know who it was for”</p><p>Launch on Product Hunt, Monday</p></div></div>
+            <div class="pane p-x"><div class="feed"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
           </div>
-          <div class="pane p-doc"><div class="sheet">
-            <h4>Launch post</h4><p class="ln l1">Working title: the week we stopped losing Tuesdays</p>
-            <h5 class="ln l2">1. The problem, in one line</h5><p class="ln l3 draft">Every team we spoke to lost a day a week to work nobody had asked for.</p><h5 class="ln l4">2. What we built</h5><p class="ln l5 draft">So we made one place where a request has to say who it is for.</p><h5 class="ln l6">3. Who it’s for</h5><h5 class="ln l7">4. Try it</h5>
-          </div></div>
-          <div class="pane p-x"><div class="feed"><i></i><i></i><i></i><i></i></div></div>
           <div class="timer"><i></i><span id="d-time">45:00</span></div>
-          <div class="say s1"><img src="bodi/mood/mood-focus-256.webp" alt="" width="84" height="84"><p>Outline’s in, your notes are open. 45 minutes on the clock.</p></div>
+          <div class="pop pop-plan"><p class="pop-h"><img src="bodi/mood/mood-watch-256.webp" alt="" width="44" height="44"><span><b>Here’s what I’ll do</b><small>Write the launch post, 45 min</small></span></p>
+            <ol><li><i></i>Close 3 tabs that aren’t for this</li><li><i></i>Make a doc and outline it</li><li><i></i>Open your product page and notes</li><li><i></i>Start 45 minutes</li></ol>
+            <p class="pop-b"><b class="ok">OK, let’s go</b><b>Adjust the plan</b></p></div>
           <div class="say s2"><img src="bodi/mood/mood-encourage-256.webp" alt="" width="84" height="84"><p>That’s X. You’ve got 31 minutes left on the launch post.<span><b>Back to it</b><b>It’s for this</b></span></p></div>
           <div class="say s3"><img src="bodi/mood/mood-proud-256.webp" alt="" width="84" height="84"><p>Closed it. You were on part two.<span><b>Undo</b></span></p></div>
-          <svg class="cur" viewBox="0 0 20 24"><path d="M2 2v17l4.6-4.2 3 6.8 3.1-1.4-3-6.6H16z" fill="#F2F5F9" stroke="#0C1924" stroke-width="1.4" stroke-linejoin="round"/></svg>
+          <div class="cur" data-who="you"><svg viewBox="0 0 20 24"><path d="M2 2v17l4.6-4.2 3 6.8 3.1-1.4-3-6.6H16z" stroke-width="1.4" stroke-linejoin="round"/></svg><b>Bodi</b></div>
         </div>
       </div>
       <div class="steps" role="group" aria-label="Parts of the example">
-        <button type="button" data-go="0" aria-pressed="true">You name the task</button><button type="button" data-go="1" aria-pressed="false">He sets it up</button><button type="button" data-go="2" aria-pressed="false">You drift</button><button type="button" data-go="3" aria-pressed="false">He brings you back</button>
+        <button type="button" data-go="0" aria-pressed="true">You name the task</button><button type="button" data-go="1" aria-pressed="false">He does the set-up</button><button type="button" data-go="2" aria-pressed="false">You drift</button><button type="button" data-go="3" aria-pressed="false">He closes it</button>
         <button type="button" class="pause" id="d-pause" aria-label="Pause the animations"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="i-pause" d="M5 3.5v9M11 3.5v9"/><path class="i-play" d="M5 3l8 5-8 5z"/></svg></button>
       </div>
     </div>
@@ -358,7 +397,7 @@ a{color:inherit}button{font:inherit;color:inherit;background:none;border:0;paddi
   <!-- 3. Drift -->
   <section class="drift" id="how" aria-labelledby="h-drift">
     <div class="wrap">
-      <div class="split"><h2 id="h-drift">Drift, and he gets firmer.</h2><p class="lead">He reads the page, not just the address. A tutorial on YouTube is fine. The video after it isn’t.</p></div>
+      <div class="split"><h2 id="h-drift">Drift, and he gets firmer.</h2><p class="lead">It starts friendly. He only gets serious if you keep going.</p></div>
       <ol class="climb">
         <li class="c1"><div class="art" aria-hidden="true"><img src="bodi/mood/mood-encourage-256.webp" alt="" width="104" height="104" loading="lazy"><p class="bub">That’s YouTube. 18 minutes left on the launch post.<span><b>Back to it</b><b>It’s for this</b></span></p></div><h3>First, a nudge</h3><p>A small bubble on the page. Go back, or tell him it’s for the task.</p></li>
         <li class="c2"><div class="art" aria-hidden="true"><div class="strip"><span class="tab on"><b class="fi f-doc"></b>Launch post</span><span class="tab gone"><b class="fi f-x">▶</b>YouTube</span></div><p class="note">Closed YouTube. <b>Undo</b></p></div><h3>Then he closes it</h3><p>The tab goes and your work comes back. One click brings the tab back.</p></li>
@@ -369,29 +408,50 @@ a{color:inherit}button{font:inherit;color:inherit;background:none;border:0;paddi
     </div>
   </section>
 
-  <!-- 4. The focus screen, full width -->
+  <!-- 4. The focus screen, full width. Changing the task changes which pages stay open: that is the whole point of the blocking -->
   <section class="quiet" aria-labelledby="h-quiet">
     <div class="q-scene" aria-hidden="true"><i class="q-far"></i><i class="q-near"></i></div>
-    <div class="q-clock" aria-hidden="true"><small>Focusing on</small><b>Write the launch post</b><time id="q-time">24:59</time><i><u id="q-bar"></u></i></div>
-    <img class="q-bodi" src="scenes/bodi-working.webp" width="602" height="472" alt="Bodi working at his laptop by lamplight" loading="lazy">
-    <div class="q-words wrap"><h2 id="h-quiet">Then it all goes quiet.</h2><p>25, 45 or 60 minutes, or any length you like. All you see is the task and the time. Take a break and he starts you again after it.</p></div>
+    <div class="q-clock" aria-hidden="true"><small>Focusing on</small><b id="q-task">Write the launch post</b><time id="q-time">24:59</time><i><u id="q-bar"></u></i></div>
+    <div class="q-grid wrap">
+      <div class="q-words"><h2 id="h-quiet">Only the noise goes quiet.</h2>
+        <p>He reads the page, not just the address. The video you need stays open. The one after it doesn’t.</p>
+        <div class="q-pick" role="group" aria-label="Change the task"><button type="button" data-q="0" aria-pressed="true">Launch post</button><button type="button" data-q="1" aria-pressed="false">Sign-up bug</button></div>
+        <p class="q-fine">25, 45, 60 minutes or any length. Keep your own lists of what’s always open and always shut.</p></div>
+      <div class="q-pages"><img class="q-bodi" src="scenes/bodi-working.webp" width="602" height="472" alt="Bodi working at his laptop by lamplight" loading="lazy">
+        <ul id="q-list" aria-live="polite">
+          <li data-open="10"><b class="fi f-yt">▶</b><span>How to write a launch post<small>youtube.com</small></span><em></em></li>
+          <li data-open="01"><b class="fi f-yt">▶</b><span>Safari form bugs, explained<small>youtube.com</small></span><em></em></li>
+          <li data-open="00"><b class="fi f-yt">▶</b><span>Top 10 goals of the season<small>youtube.com</small></span><em></em></li>
+          <li data-open="10"><b class="fi f-rd">r</b><span>What worked for our launch<small>reddit.com</small></span><em></em></li>
+          <li data-open="01"><b class="fi f-code"></b><span>signup.ts<small>github.com</small></span><em></em></li>
+          <li data-open="00"><b class="fi f-x">X</b><span>Home<small>x.com</small></span><em></em></li>
+        </ul></div>
+    </div>
   </section>
 
-  <!-- 5. Planning: press the button and the day fills in -->
-  <section class="plan-s wrap" id="planning" aria-labelledby="h-plan">
-    <div class="split"><h2 id="h-plan">Your day, planned around your meetings.</h2><p class="lead">Bodi reads Google Calendar and Notion, fits your tasks into the gaps, and moves them when a call runs over.</p></div>
-    <div class="day" id="day" data-s="0">
-      <div class="hours" aria-hidden="true"><i>9</i><i>10</i><i>11</i><i>12</i><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i></div>
-      <div class="track" role="img" aria-label="An example day from 9 to 6. A stand-up, lunch and an investor call are fixed. Four tasks fit in around them.">
-        <span class="ev e1" style="--a:5.5;--w:5.6">Stand-up</span><span class="ev e2" style="--a:38.9;--w:8.3">Lunch</span><span class="ev e3" style="--a:66.7;--w:8.3">Investor call</span>
-        <span class="tk k1" style="--a:12.5;--w:16.7;--b:15.3;--t:0;--tw:23"><b>Launch post</b><small>90 min</small></span>
-        <span class="tk k2" style="--a:30;--w:8.3;--b:48.6;--t:25;--tw:23"><b>Sign-up bug</b><small>45 min</small></span>
-        <span class="tk k3" style="--a:49;--w:16.6;--b:76.4;--t:50;--tw:23"><b>Compare email tools</b><small>90 min</small></span>
-        <span class="tk k4" style="--a:77;--w:9;--b:58.4;--t:75;--tw:25"><b>Answer beta users</b><small>45 min</small></span>
+  <!-- 5. The calendar. One day plays down the page in the middle; each thing he does sits beside the hour it happens. data-d: 0 calendars in, 1 nudge, 2 starts itself, 3 re-plans -->
+  <section class="cal-s wrap" id="planning" aria-labelledby="h-plan">
+    <div class="cal-h"><h2 id="h-plan">Your calendar, with someone minding it.</h2><p class="lead">Bodi knows what’s coming, warns you before it starts, starts it for you, and fixes the day when it slips.</p></div>
+    <div class="cal" id="cal" data-d="0">
+      <button type="button" class="cf cf0" data-cal="0" aria-pressed="true"><b>It’s all in one place</b><span>Your meetings, your Notion tasks and your own list, on one page.</span>
+        <span class="cx cx-src" aria-hidden="true"><i class="src s-g"><b>31</b>Google Calendar</i><i class="src s-n"><b>N</b>Notion</i><i class="src s-i"><b>+</b>Any iCal link</i></span></button>
+      <button type="button" class="cf cf1" data-cal="1" aria-pressed="false"><b>He nudges you first</b><span>A few minutes before, he says what’s next and offers to set it up.</span>
+        <span class="cx cx-say" aria-hidden="true"><img src="bodi/mood/mood-encourage-256.webp" alt="" width="68" height="68" loading="lazy"><span>Launch post is coming up in 5 min. Want me to set it up?<i><em>Set it up</em><em>I’m good</em></i></span></span></button>
+      <button type="button" class="cf cf2" data-cal="2" aria-pressed="false"><b>Focus starts by itself</b><span>When work begins, the timer runs and distractions shut. You don’t press anything.</span>
+        <span class="cx cx-run" aria-hidden="true"><i></i><span>Launch post<small>Locked in until 11:30</small></span><time>79:42</time></span></button>
+      <button type="button" class="cf cf3" data-cal="3" aria-pressed="false"><b>He re-plans when it slips</b><span>The call ran on and you missed one. He finds it a new time today, and asks before moving it to another day.</span>
+        <span class="cx cx-move" aria-hidden="true"><span>“Answer beta users” moved to <b>5:00</b></span><em>Undo</em></span></button>
+      <div class="book" role="img" aria-label="An example Thursday from 9 to 6. Stand-up, lunch and an investor call come from Google Calendar. The launch post, the sign-up bug, comparing email tools and answering beta users are placed around them. The last one moves from 4:00 to 5:00 when the call runs on.">
+        <div class="book-h"><strong>Thursday</strong><span><i>M<b>11</b></i><i>T<b>12</b></i><i>W<b>13</b></i><i class="on">T<b>14</b></i><i>F<b>15</b></i></span></div>
+        <div class="book-d">
+          <i class="hr" style="--h:0">9</i><i class="hr" style="--h:1">10</i><i class="hr" style="--h:2">11</i><i class="hr" style="--h:3">12</i><i class="hr" style="--h:4">1</i><i class="hr" style="--h:5">2</i><i class="hr" style="--h:6">3</i><i class="hr" style="--h:7">4</i><i class="hr" style="--h:8">5</i>
+          <span class="bk g g1" style="--h:.42;--l:.5">Stand-up</span><span class="bk n n1" style="--h:1.17;--l:1.33"><b>Launch post</b><small>10:10 to 11:30</small></span><span class="bk n n2" style="--h:2.58;--l:.75"><b>Sign-up bug</b></span><span class="bk g g2" style="--h:3.5;--l:.75">Lunch</span>
+          <span class="bk n n3" style="--h:4.42;--l:1.42"><b>Compare email tools</b><small>1:25 to 2:50</small></span><span class="bk g g3" style="--h:6;--l:.75">Investor call</span><span class="bk n n4" style="--h:7;--l:.75"><b>Answer beta users</b></span>
+          <span class="now"><b id="cal-now">9:00</b></span>
+        </div>
       </div>
-      <div class="day-b"><p id="day-say" aria-live="polite">Four things to do, three meetings in the way.</p><button type="button" class="btn btn-line" id="day-go">Plan my day</button></div>
     </div>
-    <ul class="facts"><li><b>Starts by itself.</b> A short warning, then focus turns on when a work event begins.</li><li><b>Splits big jobs.</b> “Launch on Friday” becomes a few blocks across the week.</li><li><b>Reviews the week.</b> What got done, what slipped, and a draft of the next one.</li></ul>
+    <ul class="facts"><li><b>Plans the whole day.</b> One press fits your tasks around your meetings.</li><li><b>Splits big jobs.</b> “Launch on Friday” becomes a few blocks across the week.</li><li><b>Reviews the week.</b> What got done, what slipped, and a draft of the next one.</li></ul>
   </section>
 
   <!-- 6. Groups -->
@@ -585,26 +645,57 @@ a{color:inherit}button{font:inherit;color:inherit;background:none;border:0;paddi
   // tells fn when el comes into view and when it leaves
   const seen=(el,fn,at=.3)=>new IntersectionObserver(es=>es.forEach(e=>fn(e.isIntersecting)),{threshold:at}).observe(el);
 
-  // ---------- hero: four moments on a loop. It rests while off screen, paused, or with motion turned off ----------
+  // ---------- hero: one story on a loop. Each moment is [ms, what changes]; everything else is drawn from the state by css, so any step can be jumped to. It rests while off screen, paused, or with motion turned off ----------
   (function(){
-    const demo=$('#demo'),typed=$('#typed'),time=$('#d-time'),cur=demo.querySelector('.cur'),go=demo.querySelector('.go'),view=demo.querySelector('.view'),btns=$$('#demo [data-go]'),pause=$('#d-pause');
-    const TASK='Write the launch post',CLOCK=['45:00','44:52','31:06','30:58'],LONG=[5200,6200,5600,6200];
-    let step=0,timers=[],onScreen=false,paused=still;
-    const later=(f,ms)=>timers.push(setTimeout(f,ms)),clear=()=>{timers.forEach(clearTimeout);timers=[];};
-    const point=(el,dx=.5)=>{const a=el.getBoundingClientRect(),b=view.getBoundingClientRect();cur.style.translate=`${a.left-b.left+a.width*dx}px ${a.top-b.top+a.height*.55}px`;};
-    function show(i,play){
-      clear();step=i;demo.dataset.step=i;demo.classList.remove('press');time.textContent=CLOCK[i];cur.style.opacity=0;typed.textContent=TASK;
-      btns.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));
-      if(!play)return;
-      if(i===0){typed.textContent='';[...TASK].forEach((c,j)=>later(()=>{typed.textContent+=c;},700+j*75));
-        later(()=>{cur.style.opacity=1;point(go);},2500);later(()=>demo.classList.add('press'),3900);}
-      if(i===2)later(()=>{const b=demo.querySelector('.s2 b');cur.style.opacity=1;point(b);},2900);
-      later(()=>show((i+1)%4,true),LONG[i]);
+    const demo=$('#demo'),typed=$('#typed'),time=$('#d-time'),lines=$('#lines'),cur=demo.querySelector('.cur'),view=demo.querySelector('.view'),btns=$$('#demo [data-go]'),pause=$('#d-pause'),tabs=$$('#demo [data-tab]');
+    const TASK='Write the launch post',DOC=[['h5','1. The problem, in one line'],['p','Every team we spoke to loses a day a week to work nobody asked for.'],['h5','2. What we built'],['h5','3. Who it’s for'],['h5','4. Try it']],MORE='So we made one place where a request has to say who it’s for.';
+    lines.innerHTML=DOC.map(([t])=>`<${t}></${t}>`).join('');const more=document.createElement('p');lines.children[2].after(more);
+    const row=[...lines.children].filter(e=>e!==more);
+    const JUNK='home j1 j2 j3',WORK='grp doc page notes';
+    // text: the task box. doc: how many rows of the outline are in. more: the paragraph you add yourself. at: where the pointer goes
+    const STORY=[
+      {ms:4300,start:{tabs:JUNK,on:'home',pane:'home',pop:'',ticks:0,text:'',doc:0,more:false,clock:'45:00',timer:false,cam:'in'},cues:[
+        [250,{text:TASK}],[950,{who:'you',at:'.go'}],[1450,{tap:'.go'}],[1600,{pop:'plan',cam:''}],[2700,{at:'.ok'}],[3650,{tap:'.ok'}],[3850,{pop:'work'}]]},
+      {ms:6600,start:{text:TASK,cam:'',pop:'work'},cues:[
+        [150,{tabs:'home j2 j3'}],[270,{tabs:'home j3'}],[390,{tabs:'home',ticks:1}],[650,{tabs:'grp doc',on:'doc',pane:'doc',who:'bodi',at:'.sheet h4'}],
+        [1000,{doc:1,at:'#lines>:nth-child(1)'}],[1450,{doc:2}],[2350,{ticks:2,tabs:'grp doc page',on:'page',pane:'page',at:'.site b'}],[3150,{tabs:WORK,on:'notes',pane:'notes',ticks:3,at:'.pad p'}],
+        [3950,{on:'doc',pane:'doc',doc:3,at:'#lines>:nth-child(3)'}],[4350,{doc:4}],[4650,{doc:5}],[5000,{ticks:4,timer:true,who:''}],[5700,{pop:''}]]},
+      {ms:3500,start:{tabs:WORK,on:'doc',pane:'doc',doc:5,ticks:4,timer:true,pop:'',who:''},cues:[
+        [150,{clock:'31:06'}],[900,{tabs:WORK+' x',on:'x',pane:'x'}],[1700,{pop:'nudge'}]]},
+      {ms:4200,start:{tabs:WORK+' x',on:'x',pane:'x',pop:'nudge',clock:'31:06'},cues:[
+        [450,{shut:true}],[800,{tabs:WORK,on:'doc',pane:'doc',pop:'done',shut:false}],[1200,{more:true,clock:'30:58'}]]}];
+    let step=0,timers=[],raf=[],onScreen=false,paused=still,S={};
+    const later=(f,ms)=>timers.push(setTimeout(f,ms)),clear=()=>{timers.forEach(clearTimeout);timers=[];raf.forEach(cancelAnimationFrame);raf=[];};
+    const point=q=>{const el=demo.querySelector(q);if(!el)return;const a=el.getBoundingClientRect(),b=view.getBoundingClientRect(),x=Math.min(a.width*.55,a.width-24);cur.style.translate=`${a.left-b.left+Math.max(8,x)}px ${a.top-b.top+Math.min(a.height*.6,40)}px`;};
+    // letters arrive a few at a time, so long lines take no longer than short ones
+    const write=(el,text,ms)=>{const t0=performance.now();const tick=t=>{const n=Math.min(text.length,Math.ceil((t-t0)/ms*text.length));el.textContent=text.slice(0,Math.max(0,n));if(n<text.length)raf.push(requestAnimationFrame(tick));};raf.push(requestAnimationFrame(tick));};
+    const secs=c=>{const[m,s]=c.split(':');return m*60+ +s;},say=n=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(Math.round(n)%60).padStart(2,'0');
+    const spin=(from,to,ms)=>{const t0=performance.now(),a=secs(from),b=secs(to);const tick=t=>{const k=Math.min(1,(t-t0)/ms);time.textContent=say(a+(b-a)*(1-(1-k)**3));if(k<1)raf.push(requestAnimationFrame(tick));};raf.push(requestAnimationFrame(tick));};
+    function paint(p,play){
+      const was=S;S={...S,...p};
+      if('tabs'in p||'on'in p){const open=S.tabs.split(' ');tabs.forEach(t=>{t.classList.toggle('open',open.includes(t.dataset.tab));t.classList.toggle('on',t.dataset.tab===S.on);});}
+      ['pane','pop','ticks','cam'].forEach(k=>{if(k in p)demo.dataset[k]=S[k];});
+      if('shut'in p)demo.classList.toggle('shut',!!p.shut);if('timer'in p)demo.classList.toggle('timed',p.timer);
+      if('text'in p){if(play&&p.text)write(typed,p.text,620);else typed.textContent=p.text;}
+      if('doc'in p)row.forEach((e,i)=>{const full=DOC[i][1];if(i>=p.doc)e.textContent='';else if(play&&i===p.doc-1&&p.doc>(was.doc||0))write(e,full,i===1?750:280);else e.textContent=full;});
+      if('more'in p){if(play&&p.more)write(more,MORE,2200);else more.textContent=p.more?MORE:'';}
+      if('clock'in p){if(play&&was.clock&&secs(was.clock)-secs(p.clock)>60)spin(was.clock,p.clock,700);else time.textContent=p.clock;}
+      if('who'in p){cur.dataset.who=p.who;}if(p.at)point(p.at);
+      if(p.tap&&play){const el=demo.querySelector(p.tap);point(p.tap);cur.classList.add('tap');el.classList.add('hit');later(()=>{cur.classList.remove('tap');el.classList.remove('hit');},260);}
     }
-    const run=()=>{demo.classList.toggle('paused',paused);pause.setAttribute('aria-label',paused?'Play the animations':'Pause the animations');if(onScreen&&!paused)show(step,true);else clear();};
-    if(still)show(1,false);
+    function show(i,play){
+      clear();step=i;demo.dataset.step=i;$$('#demo .hit').forEach(e=>e.classList.remove('hit'));cur.classList.remove('tap');
+      btns.forEach((b,k)=>{b.setAttribute('aria-pressed',String(k===i));});demo.style.setProperty('--ms',STORY[i].ms+'ms');
+      // where the story stands by now, then this step's own opening
+      const before=Object.assign({who:'',shut:false},...STORY.slice(0,i).flatMap(s=>[s.start,...s.cues.map(c=>c[1])]),STORY[i].start);delete before.at;delete before.tap;paint(before,false);
+      if(!play){const end=Object.assign({},...STORY[i].cues.map(c=>c[1]),i===0?{pop:'plan',ticks:0}:i===1?{pop:'work'}:{},{who:''});delete end.at;delete end.tap;paint(end,false);return;}
+      STORY[i].cues.forEach(([ms,p])=>later(()=>paint(p,true),ms));
+      later(()=>show((i+1)%4,true),STORY[i].ms);
+    }
+    const run=()=>{const go=onScreen&&!paused;demo.classList.toggle('paused',paused);demo.classList.toggle('playing',go);pause.setAttribute('aria-label',paused?'Play the animations':'Pause the animations');if(go)show(step,true);else clear();};
+    show(still?1:0,false);if(!still)paint(STORY[0].start,false);
     btns.forEach(b=>b.onclick=()=>{show(+b.dataset.go,!paused);track('cta_click',{location:'hero',label:'demo: '+b.textContent});});
-    pause.onclick=()=>{paused=!paused;run();};
+    pause.onclick=()=>{paused=!paused;run();if(paused)show(step,false);};
     // the headline's last line changes every few seconds. The same pause button holds it, and reduced motion keeps the first one
     const words=$$('#turn>span');let word=0;
     setInterval(()=>{if(paused||document.hidden||scrollY>innerHeight)return;const old=words[word];word=(word+1)%words.length;words.forEach(w=>w.classList.toggle('off',w===old));old.classList.remove('on');words[word].classList.add('on');},2800);
@@ -638,12 +729,22 @@ a{color:inherit}button{font:inherit;color:inherit;background:none;border:0;paddi
     seen($('.quiet'),v=>{clearInterval(id);if(v)id=setInterval(()=>{left=left>0?left-1:1500;t.textContent=String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0');bar.style.width=(1500-left)/15+'%';},1000);});
   })();
 
-  // ---------- plan my day ----------
+  // ---------- selective blocking: the same pages, judged against whichever task you pick ----------
   (function(){
-    const day=$('#day'),say=$('#day-say'),go=$('#day-go');
-    const S=[['Four things to do, three meetings in the way.','Plan my day'],['The launch post goes first, while you’re fresh. The rest fits around your meetings.','What if stand-up runs over?'],['Stand-up ran over, so I’ve moved things along. It all still fits.','Start again']];
-    const set=i=>{day.dataset.s=i;say.textContent=S[i][0];go.textContent=S[i][1];};
-    go.onclick=()=>{const i=(+day.dataset.s+1)%3;set(i);track('cta_click',{location:'other',label:'plan my day '+i});};
+    const btns=$$('[data-q]'),rows=$$('#q-list li'),task=$('#q-task'),NAMES=['Write the launch post','Fix the sign-up bug'];
+    const set=i=>{btns.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));task.textContent=NAMES[i];rows.forEach(r=>{const open=r.dataset.open[i]==='1';r.classList.toggle('no',!open);r.querySelector('em').textContent=open?'Open':'Shut';});};
+    btns.forEach(b=>b.onclick=()=>{set(+b.dataset.q);track('cta_click',{location:'other',label:'blocking: '+b.textContent});});set(0);
+  })();
+
+  // ---------- the calendar: the day moves on by itself until you pick a moment ----------
+  (function(){
+    const cal=$('#cal'),btns=$$('[data-cal]'),now=$('#cal-now'),AT=[540,605,622,1010];let d=0,id,mins=AT[0],raf,held=still;
+    const say=m=>`${(Math.floor(m/60)+11)%12+1}:${String(Math.floor(m%60)).padStart(2,'0')}`,put=m=>{mins=m;now.textContent=say(m);cal.style.setProperty('--now',(m-540)/60);};
+    const move=to=>{cancelAnimationFrame(raf);if(still)return put(to);const from=mins,t0=performance.now(),ms=Math.min(1300,400+Math.abs(to-from)*4);const tick=t=>{const k=Math.min(1,(t-t0)/ms),e=k<.5?2*k*k:1-(2-2*k)**2/2;put(from+(to-from)*e);if(k<1)raf=requestAnimationFrame(tick);};raf=requestAnimationFrame(tick);};
+    const set=i=>{d=i;cal.dataset.d=i;btns.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));move(AT[i]);};
+    btns.forEach(b=>b.onclick=()=>{held=true;clearInterval(id);set(+b.dataset.cal);track('cta_click',{location:'other',label:'calendar: '+b.firstChild.textContent});});
+    put(AT[0]);$('#d-pause').addEventListener('click',()=>clearInterval(id));
+    seen(cal,v=>{clearInterval(id);cal.classList.toggle('in',v||cal.classList.contains('in'));if(v&&!held)id=setInterval(()=>{if(!$('#demo').classList.contains('paused'))set((d+1)%4);},3800);},.25);
   })();
 
     // Shared by the home page (home.js) and the old page (main.js): prices, spots left and the waitlist signup.

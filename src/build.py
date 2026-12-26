@@ -140,7 +140,7 @@ import guides as _guides
 # Shown in search results and share previews. The other pages swap these for their own.
 HOME_TITLE = 'Bodi: the AI focus app and focus buddy for Chrome'
 HOME_DESC = 'Tell Bodi the task. He sets up your work in Chrome, runs the timer and brings you back when you drift. Planning and focus groups too. Free to join.'
-HOME_UPDATED = '2026-12-25'  # change this when the home page text changes
+HOME_UPDATED = '2026-12-26'  # change this when the home page text changes
 OG_ALT = 'Bodi, a penguin in headphones, working on a laptop at night, under the words: The AI buddy that keeps you locked in'
 def head_for(h, file, title, desc):
     """The shared <head>, with this page's own title, description and address."""
