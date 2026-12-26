@@ -61,65 +61,6 @@
   // ---------- the desk: one story on a loop. Each moment is [ms, what changes]; css draws every state, so any step can be jumped to ----------
   const POSTS=[['Dev','@dev','hot take: nobody needs a second monitor','linear-gradient(135deg,#F2A047,#D9704F)',''],['clips daily','@clips','he did NOT see that coming','linear-gradient(135deg,#8E75D6,#4C5FB5)','linear-gradient(160deg,#4C5FB5,#D9704F 90%)'],['Ana','@ana','thread on how I organise my desk, 1/34','linear-gradient(135deg,#86D5B2,#2F8C86)','']];
   const xFeed=()=>POSTS.map(([n,h,t,a,b])=>`<div class="post"><i style="--a:${a}"></i><div><b>${n}<small>${h}</small></b><p>${t}</p>${b?`<u style="--b:${b}"></u>`:''}</div></div>`).join('');
-  (function(){
-    const demo=$('#demo'),box=$('.d-in'),typed=$('#typed'),time=$('#d-time'),wins=$('#wins'),plan=$('#plan'),cur=demo.querySelector('.cur'),btns=$$('.steps [data-go]'),jobs=$$('.jobs [data-job]'),note=$('#job-n'),NOTE=note.textContent;
-    demo.querySelector('.wx .feed').innerHTML=xFeed();demo.querySelector('.wx .wb').insertAdjacentHTML('beforeend','<b class="fi f-x">X</b>Home');
-    const doc=t=>`<div class="sheet"><h4>${t}</h4><h5></h5><p></p><h5></h5><h5></h5><h5></h5></div>`,pad=(h,...p)=>`<div class="pad"><b>${h}</b>${p.map(x=>`<p>${x}</p>`).join('')}</div>`;
-    const JOBS=[
-      {task:'Write the launch post',plan:['Close 3 tabs that aren’t for this','Make a doc and outline it','Open your product page and notes','Start 45 minutes'],
-       w:[['f-doc','Launch post',doc('Launch post')],['f-page','yourproduct.com','<div class="site">Every request,<br>with a name on it.<i></i></div>'],['f-notes','Notes from Tuesday',pad('Notes from Tuesday','Teams lose a day a week to work nobody asked for','“We just wanted to know who it was for”','Launch on Product Hunt, Monday')]],
-       rows:['1. The problem, in one line','Every team we spoke to loses a day a week to work nobody asked for.','2. What we built','3. Who it’s for','4. Try it']},
-      {task:'Compare five email tools',plan:['Close 3 tabs that aren’t for this','Search and read the pages','Put them in one table, with links','Start 45 minutes'],
-       w:[['f-doc','Email tools, compared','<div class="tbl"><h4>Email tools, compared</h4><div><span>Tool</span><span>Pricing page</span><span>Your note</span></div>'+['Resend','Postmark','Loops','Mailgun','Brevo'].map(n=>`<div><b>${n}</b><u>Open</u><s></s></div>`).join('')+'</div>'],['f-page','Resend pricing','<div class="card-t"><small>Page 1 of 5</small><b>Pricing, read<br>and added</b><small>5 tabs in one group: Email tools</small></div>'],['f-notes','What you asked for',pad('What matters to you','Good with 10,000 emails a month','Easy to set up','Has a free plan to try')]],rows:[]},
-      {task:'Fix the sign-up bug',plan:['Close 3 tabs that aren’t for this','Open the code and the issue','Look up the error','Start 45 minutes'],
-       w:[['f-code','signup.ts','<div class="codeb"><i>39</i><em>export async function</em> signUp(form) {\n<i>40</i>\n<i>41</i>  <em>const</em> email = form.get("email");\n<i>42</i>  <em>if</em> (!email) <em>return</em> fail("missing");\n<mark><i>43</i>  <em>await</em> createUser(email.trim());</mark><i>44</i>  redirect("/welcome");\n<i>45</i>}</div>'],['f-x','Issue 212','<div class="card-t"><small>Issue 212, opened yesterday</small><b>Sign-up fails on Safari</b><small>“Nothing happens when I press the button.”</small></div>'],['f-page','Safari and form data','<div class="card-t warm"><small>Found for you</small><b>Why Safari handles empty fields differently</b><small>The part you need is halfway down</small></div>']],rows:[]},
-      {task:'Get ready for the investor call',plan:['Close 3 tabs that aren’t for this','Make a one-page brief','Open the deck and your notes','Start 25 minutes'],clock:'25:00',
-       w:[['f-doc','Investor call, 2:00 PM',doc('One-page brief')],['f-page','Deck, slide 7','<div class="card-t"><small>Slide 7</small><b>People stay</b><div class="bars"><i style="--h:42%"></i><i style="--h:55%"></i><i style="--h:63%"></i><i style="--h:78%"></i><i style="--h:94%"></i></div></div>'],['f-notes','Last call',pad('Last time, they asked','How do people find you?','What happens after month one?','What would you do with more?')]],
-       rows:['1. What they asked last time','How people find you, and whether they stay past the first month.','2. Numbers to have ready','3. What you want from them','4. How to end it']}];
-    const esc=t=>t.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-    const own=t=>({task:t,own:true,plan:['Close 3 tabs that aren’t for this','Make a doc and outline it','Look up what you’ll need','Start 45 minutes'],
-      w:[['f-doc',esc(t),doc(esc(t))],['f-page','What he looked up','<div class="card-t"><small>Opened for you</small><b>A page that gets you started</b><small>Kept beside your doc</small></div>'],['f-notes','Notes',pad('Before you start','What does done look like?','Who is it for?','When is it due?')]],
-      rows:['1. What done looks like','Write one sentence. If it’s true at the end, you’re finished.','2. The first small step','3. The rest of it','4. Check it, then send it']});
-    let job=JOBS[0],step=0,timers=[],raf=[],onScreen=false,S={};
-    const STORY=()=>{const T=job.task,C=job.clock||'45:00',half=C==='45:00'?'31:06':'14:52',n=job.rows.length;return [
-      {ms:4700,start:{ask:true,junk:3,wins:0,x:'',pop:'',ticks:0,text:'',doc:0,clock:C,timer:false},cues:[[350,{text:T}],[1250,{who:'you',at:'.go'}],[1800,{tap:'.go'}],[1980,{pop:'plan'}],[3000,{at:'.ok'}],[3950,{tap:'.ok'}],[4200,{pop:'work'}]]},
-      {ms:6900,start:{ask:false,text:T,pop:'work'},cues:[[80,{junk:2,who:'bodi',at:'.k1'}],[330,{junk:1,at:'.k2'}],[580,{junk:0,at:'.k3',ticks:1}],[950,{wins:1,at:'.win0 .in-b'}],...(n?[[1500,{doc:1,at:'.win0 h5'}],[1900,{doc:2}]]:[]),[2550,{wins:2,ticks:2,at:'.win1 .in-b'}],[3350,{wins:3,ticks:3,at:'.win2 .in-b'}],...(n?[[3950,{doc:3,at:'.win0 h5:nth-of-type(2)'}],[4300,{doc:4}],[4600,{doc:5}]]:[]),[5100,{ticks:4,timer:true,who:''}],[5900,{pop:''}]]},
-      {ms:3500,start:{ask:false,junk:0,wins:3,doc:n,ticks:4,timer:true,pop:'',who:''},cues:[[200,{clock:half}],[950,{x:'in'}],[1800,{pop:'nudge'}]]},
-      {ms:4800,start:{x:'in',pop:'nudge',clock:half},cues:[[500,{x:'push',pop:''}],[2050,{pop:'done',x:''}],[4300,{pop:''}]]}];};
-    const later=(f,ms)=>timers.push(setTimeout(f,ms)),clear=()=>{timers.forEach(clearTimeout);timers=[];raf.forEach(cancelAnimationFrame);raf=[];};
-    // where something will rest, whatever it is doing now: offsets ignore transforms
-    const point=q=>{const e=demo.querySelector(q);if(!e)return;let x=0,y=0,p=e;while(p&&p!==box){x+=p.offsetLeft;y+=p.offsetTop;p=p.offsetParent;}const pop=e.closest('.askb,.pop');if(pop){const a=e.getBoundingClientRect(),b=box.getBoundingClientRect();x=a.left-b.left;y=a.top-b.top;}cur.style.translate=`${clamp(x+e.offsetWidth*.55,0,box.offsetWidth-30)}px ${y+Math.min(e.offsetHeight*.55,60)}px`;};
-    // letters arrive a few at a time, so long lines take no longer than short ones
-    const write=(e,text,ms)=>{const t0=performance.now(),tick=t=>{const n=clamp(Math.ceil((t-t0)/ms*text.length),0,text.length);e.textContent=text.slice(0,n);if(n<text.length)raf.push(requestAnimationFrame(tick));};raf.push(requestAnimationFrame(tick));};
-    const secs=c=>{const[m,s]=c.split(':');return m*60+ +s;},say=n=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(Math.round(n)%60).padStart(2,'0');
-    const spin=(a,b,ms)=>{const t0=performance.now(),tick=t=>{const k=clamp((t-t0)/ms);time.textContent=say(a+(b-a)*(1-(1-k)**3));if(k<1)raf.push(requestAnimationFrame(tick));};raf.push(requestAnimationFrame(tick));};
-    function build(){wins.innerHTML=job.w.map(([f,t,h],i)=>`<div class="w win win${i}"><div class="wb"><i></i><i></i><i></i><b class="fi ${f}">${f==='f-x'?'#':''}</b>${t}</div><div class="in-b">${h}</div></div>`).join('');plan.innerHTML=job.plan.map(t=>`<li>${t}</li>`).join('');}
-    function paint(p,play){
-      const was=S;S={...S,...p};
-      if('ask'in p)demo.dataset.ask=p.ask?1:0;if('junk'in p)demo.dataset.junk=p.junk;if('x'in p)demo.dataset.x=p.x;if('pop'in p)demo.dataset.pop=p.pop;if('timer'in p)demo.classList.toggle('timed',p.timer);
-      if('wins'in p)[...wins.children].forEach((e,i)=>e.classList.toggle('in',i<p.wins));if('ticks'in p)[...plan.children].forEach((e,i)=>e.classList.toggle('ok-l',i<p.ticks));
-      if('text'in p){if(play&&p.text)write(typed,p.text,700);else typed.textContent=p.text;}
-      if('doc'in p)wins.querySelectorAll('.sheet h5,.sheet p').forEach((e,i)=>{const full=job.rows[i]||'';if(i>=p.doc)e.textContent='';else if(play&&i===p.doc-1&&p.doc>(was.doc||0))write(e,full,i===1?600:260);else e.textContent=full;});
-      if('clock'in p){if(play&&was.clock&&secs(was.clock)-secs(p.clock)>60)spin(secs(was.clock),secs(p.clock),900);else time.textContent=p.clock;}
-      if('who'in p)cur.dataset.who=p.who;if(p.at)point(p.at);
-      if(p.tap&&play){const e=demo.querySelector(p.tap);point(p.tap);cur.classList.add('tap');e.classList.add('hit');later(()=>{cur.classList.remove('tap');e.classList.remove('hit');},260);}
-    }
-    function show(i,play){
-      clear();step=i;demo.dataset.step=i;const story=STORY();demo.querySelectorAll('.hit').forEach(e=>e.classList.remove('hit'));cur.classList.remove('tap');
-      btns.forEach((b,k)=>b.setAttribute('aria-pressed',String(k===i)));demo.parentElement.style.setProperty('--ms',story[i].ms+'ms');
-      const before=Object.assign({who:''},...story.slice(0,i).flatMap(s=>[s.start,...s.cues.map(c=>c[1])]),story[i].start);delete before.at;delete before.tap;paint(before,false);
-      if(!play){const end=Object.assign({},...story[i].cues.map(c=>c[1]),[{pop:'plan'},{pop:''},{pop:'nudge'},{pop:'done'}][i],{who:''});delete end.at;delete end.tap;paint(end,false);return;}
-      story[i].cues.forEach(([ms,p])=>later(()=>paint(p,true),ms));later(()=>show((i+1)%4,true),story[i].ms);
-    }
-    const run=()=>{const go=onScreen&&!paused;demo.classList.toggle('playing',go);if(go)show(step,true);else if(paused)show(step,false);else clear();};onPause.push(run);
-    const pick=(j,i)=>{job=j;jobs.forEach((b,k)=>b.setAttribute('aria-pressed',String(k===i)));note.textContent=j.own?'This one is an example. The real one is made for your task, from your own tabs.':NOTE;build();show(paused?1:0,!paused&&onScreen);};
-    build();show(still?1:0,false);if(!still)paint(STORY()[0].start,false);
-    btns.forEach(b=>b.onclick=()=>{show(+b.dataset.go,!paused);track('cta_click',{location:'hero',label:'demo: '+b.textContent});});
-    jobs.forEach((b,i)=>b.onclick=()=>{pick(JOBS[i],i);track('cta_click',{location:'hero',label:'job: '+b.textContent});});
-    // your own words, from the box at the top
-    $('#try').addEventListener('submit',e=>{e.preventDefault();const t=$('#try-t').value.trim();pick(t?own(t):JOBS[0],t?-1:0);const last=$('#ask-t');if(t&&!last.value)last.value=t;track('cta_click',{location:'hero',label:t?'try: own task':'try: example'});$('#features').scrollIntoView({behavior:still?'auto':'smooth'});});
-    seen(demo,v=>{if(v!==onScreen){onScreen=v;run();}},.2);
-  })();
 
   // ---------- the game: open something you shouldn't, and he answers a little more firmly each time ----------
   (function(){
@@ -197,6 +138,6 @@
 
   /*@FUNNEL@*/
 
-  // the last box on the page: carry the task into the sign-up
-  $('#ask').addEventListener('submit',e=>{e.preventDefault();const task=$('#ask-t').value.trim();if(!JOINED)send({stage:'click',plan:'free',page:'index',cur:CUR});open('free',false,task);});
+  // the box at the top and the one at the end: carry the task into the sign-up
+  [['#try','#try-t'],['#ask','#ask-t']].forEach(([f,i])=>$(f).addEventListener('submit',e=>{e.preventDefault();const task=$(i).value.trim();if(!JOINED)send({stage:'click',plan:'free',page:'index',cur:CUR});open('free',false,task);}));
 })();

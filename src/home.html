@@ -15,56 +15,29 @@
 <header class="nav" id="nav">
   <div class="nav-in">
     <a class="logo" href="./" aria-label="Bodi home"><img src="bodi/brand/brand-mark-small-256.webp" width="34" height="34" alt="">Bodi</a>
-    <nav class="nav-l" aria-label="Page"><a href="#features">Set up</a><a href="#how">Focus</a><a href="#planning">Planning</a><a href="#groups">Groups</a><a href="#pricing">Pricing</a></nav>
+    <nav class="nav-l" aria-label="Page"><a href="#features">Film</a><a href="#how">Focus</a><a href="#planning">Planning</a><a href="#groups">Groups</a><a href="#pricing">Pricing</a></nav>
     <div class="nav-r"><a class="btn btn-line btn-sm" href="waitlist.html">Leaderboard</a><button class="btn btn-sm js-cta" data-join="free">Join the waitlist</button></div>
   </div>
 </header>
 
 <main id="top" tabindex="-1">
 
-  <!-- 1. What he is. Whatever you type here is what he sets up in the next section -->
+  <!-- 1. What he is. What people type here goes into the sign-up, like the last box -->
   <section class="hero" id="s-hero" data-scene="aurora" data-dim=".05" aria-labelledby="h-hero">
     <h1 id="h-hero"><span class="sr">Bodi helps you lock in, stay focused and get stuff done.</span>
       <span aria-hidden="true">Bodi helps you <span class="turn" id="turn"><span class="on">lock in.</span><span>stay focused.</span><span>get stuff done.</span></span></span></h1>
     <p class="hero-p">Tell him the task. He opens what you need, starts the clock, and brings you back when you drift.</p>
-    <form class="try" id="try"><label class="sr" for="try-t">What do you need to finish?</label><input id="try-t" type="text" maxlength="60" autocomplete="off" placeholder="What do you need to finish?"><button type="submit">Watch him set it up</button></form>
-    <p class="hero-j"><button type="button" class="js-cta" data-join="free">Join the waitlist</button><span>For Chrome. Free to join, no card needed.</span></p>
+    <form class="try" id="try"><label class="sr" for="try-t">What do you need to finish?</label><input id="try-t" type="text" maxlength="60" autocomplete="off" placeholder="What do you need to finish?"><button class="js-cta" type="submit">Join the waitlist</button></form>
+    <p class="hero-j"><a href="#features">Watch the film</a><span>For Chrome. Free to join, no card needed.</span></p>
   </section>
 
-  <!-- 1b. The overview film. home.js loads it when it comes on screen, plays it without sound while it is on screen, and holds the two buttons -->
-  <section class="film-s" id="film" data-scene="aurora" data-dim=".3" aria-label="Bodi in 45 seconds">
+  <!-- 2. The overview film: the whole product in 45 seconds. home.js loads it when it comes on screen, plays it without sound while it is on screen, and holds the two buttons -->
+  <section class="film-s" id="features" data-scene="aurora" data-dim=".3" aria-labelledby="h-film">
+    <h2 class="sr" id="h-film">Bodi in 45 seconds</h2>
     <div class="film" id="film-box"><video id="film-v" poster="film/overview.webp" width="1920" height="1080" muted loop playsinline preload="none" aria-describedby="film-d" tabindex="-1"></video>
       <p class="sr" id="film-d">A short black and white animation. One task turns into 47 tabs. Bodi arrives, you tell him the task and he sets it up. When you drift he nudges, closes, then locks, and you can ask him for a few minutes. Only the noise goes. He plans your day, moves it and starts it. You focus with friends, and he learns your best hours.</p>
       <div class="film-b"><button type="button" id="film-p" aria-label="Play the film"><svg class="bodi-glyph" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path class="i-pause" d="M8 5V19M16 5V19"/><path class="i-play" d="M6 5Q6 2 9 4L20 11Q21 12 20 13L9 20Q6 22 6 19Z"/></svg></button>
         <button type="button" id="film-s"><svg class="bodi-glyph" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10V14H7L12 18V6L7 10Z"/><path class="i-on" d="M15.5 9Q17.5 12 15.5 15M18 6.5Q22 12 18 17.5"/><path class="i-off" d="M16 10L20 14M20 10L16 14"/></svg><span>Sound on</span></button></div></div>
-  </section>
-
-  <!-- 2. The product, playing one short story in the open. home.js holds the script and the four jobs; home.css draws each state -->
-  <section class="desk-s" id="features" data-scene="aurora" data-dim=".42" aria-labelledby="h-set">
-    <h2 id="h-set">Type one line. Your work is ready.</h2>
-    <div class="desk" id="demo" data-step="0" data-pop="">
-      <p class="sr">An example, playing on a loop. You type a task and press go. Bodi shows his plan and you say yes. He closes the tabs that aren’t for it, opens the ones that are, writes the outline and starts the clock. Later you open X. He nudges you, you keep scrolling, and he pushes it off the screen and puts your work back in front of you.</p>
-      <div class="d-in" aria-hidden="true">
-        <div class="w junk k1"><span class="wb"><i></i><i></i><i></i></span><div class="j-news"><b></b><u></u><u></u><u></u></div></div>
-        <div class="w junk k2"><span class="wb"><i></i><i></i><i></i></span><div class="j-shop"><i></i><i></i><i></i><i></i></div></div>
-        <div class="w junk k3"><span class="wb"><i></i><i></i><i></i></span><div class="j-goal"><em>▶</em></div></div>
-        <div class="askb"><span id="typed"></span><i class="caret"></i><p><span class="mins"><b>45</b> min<i></i></span><span class="go">See what Bodi can do for you</span></p></div>
-        <div id="wins"></div>
-        <div class="w wx"><span class="wb"><i></i><i></i><i></i></span><div class="feed"></div></div>
-        <img class="push" src="scenes/bodi-push.webp" width="640" height="588" alt="" loading="lazy">
-        <div class="clockl"><svg class="lan" viewBox="0 0 64 76" aria-hidden="true"><use href="#lantern"/></svg><span id="d-time">45:00</span></div>
-        <div class="pop pop-plan"><p class="pop-h"><img src="bodi/mood/mood-watch-256.webp" alt="" width="56" height="56"><b>Here’s what I’ll do</b></p><ol id="plan"></ol><p class="pop-b"><b class="ok">OK, let’s go</b><b>Adjust</b></p></div>
-        <div class="pop say s2"><img src="bodi/mood/mood-encourage-256.webp" alt="" width="92" height="92"><p>That’s X. You’ve got 31 minutes left on this.<span><b>Back to it</b><b>It’s for this</b></span></p></div>
-        <div class="pop say s3"><img src="bodi/mood/mood-proud-256.webp" alt="" width="92" height="92"><p>Gone. You were on part two.<span><b>Undo</b></span></p></div>
-        <div class="cur" data-who="you"><svg viewBox="0 0 20 24"><path d="M2 2v17l4.600-4.200 3 6.800 3.100-1.400-3-6.600H16z" stroke-width="1.400" stroke-linejoin="round"/></svg><b>Bodi</b></div>
-      </div>
-    </div>
-    <div class="steps" role="group" aria-label="Parts of the example">
-      <button type="button" data-go="0" aria-pressed="true">You name it</button><button type="button" data-go="1" aria-pressed="false">He sets it up</button><button type="button" data-go="2" aria-pressed="false">You drift</button><button type="button" data-go="3" aria-pressed="false">He gets you back</button>
-    </div>
-    <div class="jobs" role="group" aria-label="Try another task"><span>Try another</span>
-      <button type="button" data-job="0" aria-pressed="true">Write the launch post</button><button type="button" data-job="1" aria-pressed="false">Compare five email tools</button><button type="button" data-job="2" aria-pressed="false">Fix the sign-up bug</button><button type="button" data-job="3" aria-pressed="false">Get ready for the investor call</button></div>
-    <p class="fine jobs-n" id="job-n" aria-live="polite">You watch him do it, with his own cursor. Click on the page and he stops.</p>
   </section>
 
   <!-- 3. Drift, as something you can try -->
@@ -192,7 +165,7 @@
 <footer class="foot">
   <div class="foot-in wrap">
     <div><a class="logo" href="./"><img src="bodi/brand/brand-mark-small-256.webp" width="34" height="34" alt="" loading="lazy">Bodi</a><p>Got your back.</p></div>
-    <nav aria-label="Product"><b>Product</b><a href="#features">Work set-up</a><a href="#how">Focus</a><a href="#planning">Planning</a><a href="#groups">Groups</a><a href="#pricing">Pricing</a></nav>
+    <nav aria-label="Product"><b>Product</b><a href="#features">Film</a><a href="#how">Focus</a><a href="#planning">Planning</a><a href="#groups">Groups</a><a href="#pricing">Pricing</a></nav>
     <nav aria-label="Guides"><b>Guides</b><a href="what-is-bodi.html">What is Bodi?</a><a href="ai-focus-app.html">AI focus apps</a><a href="agentic-focus-app.html">Agentic focus apps</a><a href="best-ai-focus-apps.html">Focus apps compared</a><a href="guides.html">All guides</a></nav>
     <nav aria-label="Waitlist"><b>Waitlist</b><a href="waitlist.html">Leaderboard</a><a href="#faq">Questions</a><a href="privacy.html">Privacy</a></nav>
   </div>

@@ -67,7 +67,7 @@ const named = (evs, name) => evs.filter((e) => e.event === name);
   const cta = named(evs, 'cta_click').map((e) => e.properties.location);
   assert.ok(cta.includes('nav') && cta.includes('hero') && cta.includes('pricing'), cta.join());
   assert.ok(named(evs, 'cta_click').every((e) => e.properties.label.length > 0));
-  assert.deepEqual(named(evs, 'plan_click').map((e) => e.properties.plan), ['free', 'free', 'lifetime']);
+  assert.deepEqual(named(evs, 'plan_click').map((e) => e.properties.plan), ['free', 'lifetime']);
   ok('cta_click with location (nav, hero, pricing) and label; plan_click lifetime');
 
   // survey: email, then answer 3 and abandon

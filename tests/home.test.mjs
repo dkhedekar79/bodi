@@ -16,14 +16,14 @@ for (const [name, viewport] of [['desktop', { width: 1440, height: 810 }], ['pho
   const { p, errs, posts } = await open({ viewport });
   assert.equal(await p.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
   // the story moves by itself, and one button stops everything
-  await at(p, '#demo'); await p.waitForFunction(() => document.querySelector('#demo').dataset.step === '1', null, { timeout: 9000 }); assert.equal(await p.locator('#demo').getAttribute('data-ask'), '0', 'the yes on the plan sets off the work');
-  await p.waitForSelector('.win2.in', { timeout: 9000 }); assert.equal(await p.locator('#demo').getAttribute('data-junk'), '0', 'the old tabs are closed');
+  await at(p, '#film-box'); await p.waitForFunction(() => { const v = document.querySelector('#film-v'); return !v.paused && v.currentTime > .3; }, null, { timeout: 9000 }); assert.equal(await p.evaluate(() => document.querySelector('#film-v').muted), true, 'the film starts without sound');
+  assert.match(await p.evaluate(() => document.querySelector('#film-v').currentSrc), name === 'phone' ? /overview-s\.mp4$/ : /overview\.mp4$/);
+  await p.click('#film-s'); assert.equal(await p.evaluate(() => document.querySelector('#film-v').muted), false); await p.click('#film-s'); await p.click('#film-p'); await p.waitForSelector('#film-p[aria-label="Play the film"]', { timeout: 3000 }); await p.click('#film-p');
   await p.evaluate(() => scrollTo(0, 0)); const word = () => p.textContent('#turn .on'), first = await word(); await p.waitForTimeout(3000); assert.notEqual(await word(), first, 'the headline changes');
   await p.click('#d-pause'); assert.equal(await p.getAttribute('#d-pause', 'aria-label'), 'Play the animations'); const held = await word(), clock = await p.textContent('#q-time'); await p.waitForTimeout(3300); assert.equal(await word(), held); assert.equal(await p.textContent('#q-time'), clock);
-  // each step and each job can be picked
-  await p.click('.steps [data-go="2"]'); assert.equal(await p.getAttribute('#demo', 'data-pop'), 'nudge'); await p.click('.jobs [data-job="2"]'); assert.match(await p.textContent('#wins'), /signup\.ts/);
-  // your own words go into the example, safely, and wait in the last box
-  await p.evaluate(() => scrollTo(0, 0)); await p.fill('#try-t', 'My <b>essay</b>'); await p.click('#try button'); assert.equal(await p.textContent('.win0 h4'), 'My <b>essay</b>'); assert.equal(await p.inputValue('#ask-t'), 'My <b>essay</b>'); await p.waitForTimeout(900);
+  assert.equal(await p.evaluate(() => document.querySelector('#film-v').paused), true, 'the film stops with everything else');
+  // what you type at the top goes into the sign-up, safely
+  await p.evaluate(() => scrollTo(0, 0)); await p.fill('#try-t', 'My <b>essay</b>'); await p.click('#try button'); assert.match(await p.textContent('#f-body'), /My <b>essay<\/b>/); await p.click('#f-close');
   // the game: a nudge, then he closes it, then it locks and you can ask
   await at(p, '#play'); await p.click('[data-app="yt"]'); assert.match(await p.textContent('#p-t'), /That’s YouTube/); await p.click('[data-app="x"]'); await p.waitForFunction(() => /Closed X/.test(document.querySelector('#p-t').textContent), null, { timeout: 6000 });
   await p.click('[data-app="nf"]'); assert.match(await p.textContent('.p-lock h3'), /Netflix can wait/); await p.click('#p-ask button:nth-child(2)'); await p.click('#p-ask button:nth-child(2)'); assert.match(await p.textContent('#p-ask'), /Honest, but no/); await p.click('#p-ask button'); assert.equal(await p.getAttribute('#play', 'data-lv'), '0');
@@ -46,7 +46,7 @@ for (const [name, viewport] of [['desktop', { width: 1440, height: 810 }], ['pho
   assert.deepEqual(errs, []);
 });
 test('reduced motion holds still', async () => {
-  const { p, errs } = await open({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' }); await at(p, '#demo'); assert.equal(await p.getAttribute('#demo', 'data-step'), '1'); assert.equal(await p.locator('.win.in').count(), 3); await p.waitForTimeout(5000); assert.equal(await p.getAttribute('#demo', 'data-step'), '1');
+  const { p, errs } = await open({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' }); await at(p, '#film-box'); await p.waitForTimeout(1200); assert.equal(await p.evaluate(() => document.querySelector('#film-v').currentSrc), '', 'the film waits for a press'); await p.click('#film-p'); await p.waitForFunction(() => !document.querySelector('#film-v').paused);
   assert.equal(await p.locator('#q-list.flat .yes').count() + await p.locator('#q-list.flat .no').count(), 6); assert.equal(await p.getAttribute('#play', 'data-lv'), '0');
-  await p.evaluate(() => scrollTo(0, 0)); await p.click('.hero [data-join]'); assert.equal(await p.locator('#f-email').isVisible(), true); assert.deepEqual(errs, []);
+  await p.evaluate(() => scrollTo(0, 0)); await p.click('.hero .js-cta'); assert.equal(await p.locator('#f-email').isVisible(), true); assert.deepEqual(errs, []);
 });
