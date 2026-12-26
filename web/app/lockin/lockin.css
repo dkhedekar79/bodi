@@ -1,0 +1,62 @@
+/* Focus. The lantern crosses the sky as the block goes by, and the sun comes up behind it. */
+.app[data-view=lockin] .app-main { padding:0; margin-left:0; }
+.lock { position:relative; isolation:isolate; min-height:100svh; display:grid; grid-template-columns:minmax(0,1fr); }
+.lock[role=status] { place-content:center; justify-items:center; }
+.lock > .offline-note { position:absolute; z-index:3; top:20px; left:50%; translate:-50% 0; }
+:is(.flight,.lock-start) { display:grid; grid-template-columns:minmax(0,1fr); justify-items:center; text-align:center; padding:clamp(28px,6vh,64px) clamp(20px,4vw,72px) 32px calc(var(--side) + 20px); }
+.lock .scenery-shade { background:radial-gradient(ellipse 50% 44% at 50% 42%,rgba(4,12,28,.56),rgba(4,12,28,.4) 55%,transparent),linear-gradient(0deg,rgba(6,12,24,.86),rgba(6,12,24,.35) 34%,transparent 60%); }
+
+/* the way across */
+.arc { position:relative; width:min(1080px,100%); height:clamp(190px,38vh,360px); padding:44px 32px 0; }
+.arc-in { position:relative; height:100%; }
+.arc svg:not(.lantern svg) { position:absolute; inset:0; width:100%; height:100%; overflow:visible; }
+.arc-in > svg path { fill:none; stroke:rgba(230,240,255,.34); stroke-width:2; stroke-dasharray:2 9; stroke-linecap:round; vector-effect:non-scaling-stroke; }
+.arc-in > svg[data-full] path { stroke:#FFD79A; stroke-width:3; stroke-dasharray:none; filter:drop-shadow(0 0 6px rgba(255,190,98,.8)); }
+.arc-in > span { position:absolute; translate:-50% -50%; }
+.arc-lantern { transition:left .28s var(--ease),top .28s var(--ease); } .flight .arc-lantern { transition-duration:1s; transition-timing-function:linear; }
+.arc-tick { padding:2px 6px; margin-top:-26px; font-size:14px; line-height:20px; font-weight:500; color:#C9D6E6; font-variant-numeric:tabular-nums; } .arc-tick[data-on] { visibility:hidden; }
+.arc-drift { width:11px; height:11px; border-radius:50%; background:#F29B9B; box-shadow:0 0 0 3px rgba(6,14,30,.7); }
+.arc input { position:absolute; inset:0; width:100%; height:100%; margin:0; appearance:none; background:none; opacity:0; cursor:grab; touch-action:none; } .arc input:active { cursor:grabbing; }
+.arc input::-webkit-slider-thumb { appearance:none; width:64px; height:400px; } .arc input::-moz-range-thumb { width:64px; height:400px; border:0; }
+.arc:has(input:focus-visible) .arc-lantern { outline:2px solid var(--brand-primary); outline-offset:8px; border-radius:14px; }
+.arc[data-set]:hover .arc-lantern .lantern { transform:scale(1.120); } .arc-lantern .lantern { transition:transform .3s var(--ease); }
+
+/* the time, under the arch */
+.flight-time { display:block; font-size:clamp(88px,15.5vw,224px); line-height:.95; font-weight:500; letter-spacing:-.065em; color:#fff; font-variant-numeric:tabular-nums; white-space:nowrap; text-shadow:0 6px 60px rgba(3,10,24,.55); }
+.flight-time[data-long] { font-size:clamp(72px,12vw,176px); }
+.flight-time small { margin-left:.12em; font-size:.2em; letter-spacing:-.02em; font-weight:500; color:#FFE3B3; }
+.lock-start > .flight-time { margin-top:clamp(-250px,-25vh,-120px); font-size:clamp(88px,13vw,188px); pointer-events:none; }
+.flight { grid-template-rows:auto auto 1fr; } .flight-in { margin-top:clamp(-250px,-26vh,-120px); width:100%; }
+.flight-task { max-width:24ch; margin:0 auto var(--s2); font:400 clamp(24px,2.600vw,38px)/1.22 var(--font-serif); color:#FFE3B3; text-wrap:balance; overflow-wrap:anywhere; text-shadow:0 2px 20px rgba(3,10,24,.8); }
+.flight .ends-at { margin-top:var(--s3); font-size:18px; line-height:28px; color:#EDF3FA; font-variant-numeric:tabular-nums; text-shadow:0 1px 12px rgba(3,10,24,.9); }
+.flight-foot { align-self:end; display:grid; justify-items:center; gap:var(--s3); margin-top:var(--s8); }
+.flight-dock { display:flex; flex-wrap:wrap; justify-content:center; gap:6px; padding:7px; border-radius:24px; } .flight-dock > .btn-ghost,.flight-dock .btn-quiet,.flight-dock .btn-main { border-radius:18px; } .flight-dock .btn-quiet { background:rgba(220,235,255,.14); border-color:transparent; } .flight-dock .btn-ghost { color:#DCE6F2; }
+.flight .note { font-size:14px; line-height:21px; color:#E3EBF5; text-shadow:0 1px 10px rgba(3,10,24,.9); } .flight .note .link { color:#A9EEF8; }
+
+/* choosing */
+.lock .say { justify-items:center; max-width:920px; margin-top:clamp(20px,5vh,56px); } .lock .say-task { font-size:clamp(30px,3.600vw,52px); } .lock .say-task[data-size=l] { font-size:clamp(24px,2.400vw,34px); } .lock .say-task > * { text-align:center; }
+.lock .say-go { justify-content:center; margin-top:var(--s4); } .lock .say-times { margin-top:var(--s4); }
+
+/* done: the sun is up */
+.lock-start[data-review] .scenery-shade { background:linear-gradient(rgba(6,16,38,.5),rgba(6,16,38,.42) 45%,rgba(6,12,24,.8)); }
+.recap { width:100%; display:grid; justify-items:center; } .recap > img { margin-bottom:var(--s2); filter:drop-shadow(0 18px 30px rgba(3,10,24,.45)); }
+.recap h1 { font:400 clamp(42px,6.200vw,88px)/1.06 var(--font-serif); letter-spacing:-.02em; text-shadow:0 2px 30px rgba(3,10,24,.55); } .recap-task { margin-top:var(--s3); font-size:19px; line-height:28px; color:#FFE9C6; overflow-wrap:anywhere; text-shadow:0 1px 12px rgba(3,10,24,.8); }
+.recap-actions { display:flex; justify-content:center; flex-wrap:wrap; gap:var(--s3); margin-top:var(--s5); } .recap-actions .btn-quiet { background:rgba(8,16,30,.66); } .recap-actions .btn-ghost { color:#fff; background:rgba(8,16,30,.4); }
+[data-review] .say { max-width:760px; margin-top:clamp(40px,8vh,88px); } [data-review] .say-task { font-size:clamp(26px,3vw,40px)!important; } .again { min-height:44px; margin-top:var(--s2); color:#A9EEF8; overflow-wrap:anywhere; }
+
+/* Deep focus: everything but the task, the time and the sky steps back until someone moves. Keyboard focus counts as moving. */
+.lock :is(.tools,.flight-foot,.ends-at) { transition:opacity .5s var(--ease); }
+.lock[data-quiet=true][data-awake=false] :is(.tools,.flight-foot,.ends-at) { opacity:0; }
+.lock[data-quiet=true] :is(.tools,.flight-foot):has(:focus-visible) { opacity:1!important; }
+.lock[data-quiet=true] .flight { padding-left:clamp(20px,4vw,72px); }
+.lock .tools .icon-btn { background:rgba(8,16,30,.6); color:#EDF3FA; } 
+
+@media (max-width:899px) { .lock { margin-top:-50px; } :is(.flight,.lock-start) { padding:84px 20px 110px; } .arc { padding-inline:22px; height:clamp(170px,27vh,260px); } .lock-start > .flight-time,.flight-in { margin-top:clamp(-150px,-15vh,-100px); } }
+@media (max-width:899px) and (min-width:600px) { .flight-time { font-size:150px; } }
+@media (max-width:899px) { .arc input::-webkit-slider-thumb { width:44px; } .arc input::-moz-range-thumb { width:44px; } }
+@media (max-height:760px) and (min-width:900px) { .flight-time { font-size:clamp(88px,21vh,170px); } }
+/* He's already in the middle of the page, celebrating */
+.app[data-view=lockin]:has([data-review]) .pet .pet-large { display:none!important; } .app[data-view=lockin]:has([data-review]) .pet .pet-small { display:block!important; }
+/* A narrow arch only has room for the time, so the task goes under it */
+@media (max-width:599px) { .flight .flight-time { font-size:min(20vw,80px); } .flight .flight-time[data-long] { font-size:min(16vw,62px); } }
+@media (max-width:899px) { .flight-in { display:grid; } .flight-in .flight-task { order:1; margin:var(--s5) auto 0; } }

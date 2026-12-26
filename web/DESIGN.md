@@ -14,36 +14,46 @@ Run `npm run dev` and open `/ui-kit` to see every part. That page returns "not f
 | Base type | `app/globals.css` |
 | Shared parts | `app/ui/index.tsx`, `app/ui/ui.css` |
 | The landscape | `app/alpine/` and `public/alpine/` |
-| Sidebar, phone bar, page skeletons | `app/app-shell.tsx` |
+| The painted valley and lanterns | `app/scenery.tsx`, `app/scenery.css`, `public/scenes/` |
+| Menu, phone bar, page skeletons | `app/app-shell.tsx` |
 | Page layouts | `app/app.css`, then one small file per area |
 
 ## Rules
 
 - **Colour.** Navy does nearly all the work. Cyan (`--brand-primary`) marks the main action, the current place and data. Warm is for Bodi's light and gentle notices. No cyan headings, no purple, no glow.
 - **One main button per area.** Everything else is secondary or ghost.
-- **Surfaces.** Put content on the page first. Use a surface only when things need holding together, and never put one inside another. Frosted glass is for the sidebar and phone bar only.
+- **Surfaces.** Put content on the page first. Use a surface only when things need holding together, and never put one inside another. Frosted glass is for the menu, the phone bar and controls on a painting.
 - **Type.** Geist. At most three prominent sizes in a group. Numbers that change use tabular figures. Fields are at least 16px on phones, or iOS zooms in.
 - **Space.** Multiples of 4px, `--s1` to `--s24`.
 - **Edges you can use.** Fields and checkboxes use `--border-control`, which reaches 3:1. The fainter borders are decoration.
 - **Touch.** 44px on touch screens.
-- **Motion.** Use the `--t-*` and `--ease*` tokens. Nothing loops except a spinner, the typing dots and the slow clouds. All of it stops for reduced motion.
+- **Motion.** Use the `--t-*` and `--ease*` tokens. Nothing loops except a spinner, the typing dots, the slow clouds and the lanterns. All of it stops for reduced motion.
 - **Words.** British English, short, no exclamation marks. Say what happened and what to do: "That didn't save. Let's try again."
 - **Undo beats "are you sure?".** Use a toast with Undo when a change can be taken back, and a dialog only when it can't.
 - **Icons.** Lucide, stroke 1.7. An icon alone always goes in `IconButton`, which gives it a name and a tooltip.
 
 ## The landscape
 
-`AlpineEnvironment` is one fixed set of layers behind every page: sky, stars, far range, haze, clouds, near ridge, then three that protect the words (`veil`, `side`, `centre`). Each has its own strength, set per scene in `alpine.css`. The scene comes from the address. A page can ask for another with `useScene("break")`. Phones get their own crop.
+`AlpineEnvironment` is one fixed set of layers behind every page: sky, stars, far range, haze, clouds, near ridge, then three that protect the words (`veil`, `side`, `centre`). Each has its own strength, set per scene in `alpine.css`. The scene comes from the address. Phones get their own crop.
 
 "Keep the background still" in Settings stops the clouds.
 
-## Home
+## Home and Focus
 
-Home answers three questions in this order: what now, what else today, how is it going. The start box is the one main thing on the page. `lib/home.ts` picks what goes in it, so the main button is ready to press on arrival; typing replaces it. On a laptop the week and the group sit in a second column; below 1120px everything is one column in the same order. The week and the start box are surfaces, the rest sits on the page. A section with nothing true to say isn't shown.
+These two pages are places, not panels. They show the painted valley at full strength (`app/scenery.tsx`) and share one idea: **a task is a paper lantern**. No cards, no grid of widgets.
+
+**Home** is one scene. The painting follows the clock: dawn until 4 PM, dusk until 8 PM, then night. The headline is the field: it arrives filled in with the next task (`lib/home.ts` picks it) and typing replaces it. Under it, today floats on the lake: lit lanterns have a time, pale ones don't yet, blue ones are the calendar's. Press one to put it in the headline; tick one and it rises into the sky with the others finished today. Below the lake: the week as seven lanterns at their heights, then your group.
+
+**Focus** is the length of the block made visible. Before you start, drag the lantern along the arc to set the length (it is a real slider underneath). Once running, it crosses the sky by itself while night fades into morning. Pink dots mark where you drifted. A break is dusk; finishing is full sunrise.
+
+- Words on a painting sit on a shade layer. Check contrast against the actual pixels, at all three times of day.
+- Young Serif (`--font-serif`) is for the task and section headings on these two pages. Everything else stays Geist.
+- Warm (`#FFE3B3`) means lantern light: the chosen length, finished things, today. Cyan is still the one main button.
+- Lanterns bob a little. That stops with reduced motion and with "Keep the background still".
 
 ## Bodi
 
-Official artwork only, never redrawn. There is one Bodi on a page. On Focus he sits in the snow with his laptop (`bodi-working.webp`, the official scene with its background removed). On Home he sits on the top edge of the week, with the same picture. Elsewhere he is small in the corner, and on phones at the top of the page. Don't put him in a circle or a card, or add him to parts.
+Official artwork only, never redrawn. There is one Bodi on a page. On Home and Focus he sits on the near shore with his laptop (`bodi-working.webp`, the official scene with its background removed); on Home he says so when he has noticed something. Elsewhere he is small in the corner, and on phones at the top of the page. Don't put him in a circle or a card, or add him to parts.
 
 ## Parts
 
@@ -61,6 +71,6 @@ Official artwork only, never redrawn. There is one Bodi on a page. On Focus he s
 | `PageHeader` | The top of a page |
 | `Skeleton`, `PageSkeleton` | Loading, in the shape of what's coming |
 | `EmptyState`, `ErrorState` | Nothing yet, or something failed |
-| `ProgressBar`, `FocusTimer`, `ChatComposer` | As named |
+| `ProgressBar`, `ChatComposer` | As named |
 
 Not built, because nothing in Bodi uses them yet: tabs, radio group, date picker (the browser's own is used), popover, drawer, breadcrumbs, pagination.

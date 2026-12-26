@@ -1,0 +1,51 @@
+/* The painted valley and its lanterns: Home and Focus. */
+@font-face { font-family:"Young Serif"; src:url(/fonts/YoungSerif-Regular.woff2) format("woff2"); font-display:swap; }
+:root { --font-serif:"Young Serif",Georgia,serif; }
+
+.scenery { position:absolute; inset:0; z-index:-1; overflow:hidden; background:#07101E; pointer-events:none; animation:fade-in .7s var(--ease); }
+.scenery i { position:absolute; inset:0; background:50% 62%/cover no-repeat; transition:opacity 1.2s linear; }
+.scenery [data-hour=night] { background-image:url(/scenes/night.webp); }
+.scenery [data-hour=dawn] { background-image:url(/scenes/dawn.webp); }
+.scenery [data-hour=dusk] { background-image:url(/scenes/dusk.webp); }
+/* The two paintings sit a touch apart; this lines their shores up. */
+.scenery [data-hour=night]:has(+ [data-hour=dawn]) { transform:translateY(1.700%) scale(1.035); }
+@media (max-aspect-ratio:4/5) {
+  .scenery i { background-position:50% 100%; }
+  .scenery [data-hour=night] { background-image:url(/scenes/night-s.webp); } .scenery [data-hour=dawn] { background-image:url(/scenes/dawn-s.webp); } .scenery [data-hour=dusk] { background-image:url(/scenes/dusk-s.webp); }
+}
+
+.lantern { position:relative; display:block; width:58px; aspect-ratio:64/76; }
+.lantern svg { position:relative; z-index:1; display:block; width:100%; height:100%; overflow:visible; }
+.lantern .paper { fill:#FFC36B; } .lantern .flame { fill:#FFF6DC; filter:blur(3.500px); } .lantern .ribs { fill:none; stroke:#B4601F; stroke-opacity:.4; stroke-width:1.300; } .lantern .wood { fill:#5B3218; }
+.lantern::before { content:""; position:absolute; inset:-55% -65%; border-radius:50%; background:radial-gradient(closest-side,rgba(255,190,98,.62),rgba(255,166,66,.2) 48%,transparent); }
+.lantern[data-look=dim] .paper { fill:#C8BCA4; } .lantern[data-look=dim] .flame { opacity:.3; } .lantern[data-look=dim] .ribs { stroke:#5C5140; } .lantern[data-look=dim]::before { opacity:.18; }
+.lantern[data-look=cool] .paper { fill:#9CC4E8; } .lantern[data-look=cool] .flame { fill:#EAF7FF; } .lantern[data-look=cool] .ribs { stroke:#24507A; } .lantern[data-look=cool] .wood { fill:#1E3A57; } .lantern[data-look=cool]::before { background:radial-gradient(closest-side,rgba(130,190,240,.4),transparent); }
+
+/* Glass that holds controls on top of the painting */
+.glass { background:rgba(8,16,30,.66); border:1px solid rgba(220,235,255,.16); backdrop-filter:blur(18px); box-shadow:0 14px 40px rgba(2,8,20,.35); }
+
+/* The sentence you finish: it is a field, and looks like the headline */
+.say { width:100%; display:grid; grid-template-columns:minmax(0,1fr); justify-items:start; }
+.say-kicker { font-size:17px; line-height:26px; font-weight:500; color:#FFE3B3; text-shadow:0 1px 14px rgba(3,10,24,.7); }
+.say-task { display:grid; width:100%; margin-top:var(--s2); font:400 clamp(38px,5.200vw,76px)/1.08 var(--font-serif); letter-spacing:-.018em; color:#fff; text-shadow:0 2px 28px rgba(3,10,24,.6); }
+.say-task[data-size=m] { font-size:clamp(32px,4vw,58px); } .say-task[data-size=l] { font-size:clamp(26px,2.800vw,40px); line-height:1.18; }
+.say-task > * { grid-area:1/1; min-width:0; font:inherit; letter-spacing:inherit; white-space:pre-wrap; overflow-wrap:anywhere; padding:2px 4px 8px; margin:0 -4px; }
+.say-task > span { visibility:hidden; }
+.say-task > textarea { width:calc(100% + 8px); height:100%; resize:none; overflow:hidden; background:none; border-radius:var(--radius-md); color:inherit; text-shadow:inherit; outline-offset:4px;
+  text-decoration:underline dotted rgba(255,227,179,.65) 3px; text-underline-offset:.16em; }
+.say-task > textarea::placeholder { color:rgba(255,255,255,.78); } .say-task > textarea:is(:hover,:focus) { text-decoration-color:#FFE3B3; }
+.say-go { display:flex; flex-wrap:wrap; align-items:center; gap:var(--s3); }
+.say-go .btn-main { min-height:56px; padding:0 28px; border-radius:18px; font-size:17px; box-shadow:0 10px 34px rgba(4,30,44,.4); }
+.say-go .btn-quiet { min-height:56px; padding:0 22px; border-radius:18px; font-size:16px; background:rgba(8,16,30,.66); border-color:rgba(220,235,255,.24); backdrop-filter:blur(18px); } .say-go .btn-quiet:hover:not(:disabled) { background:rgba(24,40,62,.85); }
+.say-note { margin-top:var(--s3); font-size:14px; line-height:21px; color:#E3EBF5; text-shadow:0 1px 10px rgba(3,10,24,.9); } .say-note .link { color:#A9EEF8; }
+.say-times { display:flex; flex-wrap:wrap; gap:4px; padding:4px; border-radius:16px; }
+.say-times button { min-height:40px; min-width:46px; padding:0 13px; border-radius:12px; font-size:15px; font-weight:500; color:#DCE6F2; font-variant-numeric:tabular-nums; transition:background var(--t-control),color var(--t-control); }
+.say-times button:hover { background:rgba(220,235,255,.1); } .say-times button[aria-pressed=true] { background:#FFE3B3; color:#2B1A08; }
+.say .form-error { margin-top:var(--s2); padding:8px 14px; border-radius:12px; background:rgba(8,16,30,.8); }
+.say .pending-launch { background:rgba(8,16,30,.7); }
+@media (pointer:coarse) { .say-times button { min-height:44px; } }
+@media (max-width:640px) { .say-go { width:100%; } .say-go > .btn-main { order:-1; } .say-go > :is(.btn-main,.btn-quiet) { flex:1 1 100%; } }
+.say-task > textarea:focus-visible { outline:none; text-decoration:underline solid var(--brand-primary) 3px; } .say-task:has(textarea:focus-visible) { box-shadow:0 3px 0 -1px rgba(139,227,240,.55); }
+@media (max-width:400px) { .say-times { width:100%; flex-wrap:nowrap; } .say-times button { flex:1 1 auto; min-width:0; padding:0 6px; } .say-go > .btn-main { padding-inline:12px; font-size:16px; } }
+/* A lantern's glow can reach past the edge; the page never scrolls sideways for it */
+.home,.lock { overflow-x:clip; }

@@ -1,14 +1,14 @@
 "use client";
-import { CalendarDays, ChartColumn, Ellipsis, FileText, House, ListChecks, MessageSquareWarning, PanelLeft, Settings, Shield, Timer, User, UserPlus, Users } from "lucide-react";
+import { CalendarDays, ChartColumn, Ellipsis, FileText, House, ListChecks, MessageSquareWarning, Settings, Shield, Timer, User, UserPlus, Users } from "lucide-react";
 import { Brand } from "./brand";
 import Image from "next/image";
 import Link from "next/link";
-import { type ReactNode, useState, useSyncExternalStore } from "react";
+import { type ReactNode, useState } from "react";
 import { ACCOUNTS, AccountPhoto, AccountWatch, LogOutButton } from "./accounts";
 import { type Me } from "./app-client";
 import BodiPet from "./bodi-pet";
 import { usePlanSync } from "./planner/plans";
-import { Dialog, IconButton, Menu, Skeleton, Toasts } from "./ui";
+import { Dialog, Menu, Skeleton, Toasts } from "./ui";
 import "./app.css";
 import "./auth.css";
 
@@ -18,17 +18,10 @@ const pages = [
 type View = typeof pages[number][0] | "account" | "profile";
 const ICON = { size: 19, strokeWidth: 1.7, "aria-hidden": true } as const;
 
-// Whether the sidebar is folded to icons, remembered in this browser.
-const SIDE = "bodi.sidebar.folded";
-const sideSubs = new Set<() => void>();
-const readSide = () => { try { return localStorage.getItem(SIDE) === "1"; } catch { return false; } };
-function foldSide(on: boolean) { try { localStorage.setItem(SIDE, on ? "1" : "0"); } catch { /* only for this visit */ } sideSubs.forEach((f) => f()); }
-
 /** The frame around every app page. `bare` takes everything but the page away, for deep focus. */
 export function AppShell({ me, active, children, bare = false }: { me: Me | null; active?: View; children: ReactNode; bare?: boolean }) {
   usePlanSync(me?.id);
   const [more, setMore] = useState(false);
-  const folded = useSyncExternalStore((f) => { sideSubs.add(f); return () => { sideSubs.delete(f); }; }, readSide, () => false);
   const initials = me?.name ? me.name.split(" ").map((w) => w[0]).slice(0, 2).join("").toUpperCase() : "";
   const face = initials || <Image src="/bodi/mood/mood-watch-256.webp" width={32} height={32} alt="" />;
   const avatar = <span className="avatar">{ACCOUNTS && me?.account ? <AccountPhoto>{face}</AccountPhoto> : face}</span>;
@@ -43,20 +36,17 @@ export function AppShell({ me, active, children, bare = false }: { me: Me | null
     {ACCOUNTS && me && (me.account ? <LogOutButton role={role} /> : <Link role={role} href="/signup" onClick={close}><UserPlus {...ICON} />Create account</Link>)}
   </>;
   return (
-    <div className="app" data-view={active} data-bare={bare || undefined} data-folded={folded || undefined}>
+    <div className="app" data-view={active} data-bare={bare || undefined}>
       <a className="skip-link" href="#main">Skip to the page</a>
       <aside className="sidebar" inert={bare}>
-        <div className="side-top">
-          <Link className="app-brand" href="/dashboard" aria-label="Bodi home"><Brand /></Link>
-          <IconButton className="side-fold" label={folded ? "Expand sidebar" : "Fold sidebar"} side="right" aria-expanded={!folded} onClick={() => foldSide(!folded)}><PanelLeft {...ICON} /></IconButton>
-        </div>
+        <Link className="app-brand" href="/dashboard" aria-label="Bodi home"><Brand /></Link>
         <nav className="side-nav" aria-label="App">
-          {pages.map(([id, title, Icon]) => <Link key={id} href={`/${id}`} title={title} aria-current={active === id ? "page" : undefined}><Icon {...ICON} /><span>{title}</span></Link>)}
+          {pages.map(([id, title, Icon]) => <Link key={id} href={`/${id}`} aria-current={active === id ? "page" : undefined}><Icon {...ICON} /><span>{title}</span></Link>)}
         </nav>
         <div className="side-nav side-foot">
-          <Link href="/account" title="Settings" aria-current={active === "account" ? "page" : undefined}><Settings {...ICON} /><span>Settings</span></Link>
+          <Link href="/account" aria-current={active === "account" ? "page" : undefined}><Settings {...ICON} /><span>Settings</span></Link>
           <Menu side="top" trigger={(p) => <button type="button" className="side-me" aria-current={active === "profile" ? "page" : undefined} aria-label="Your menu" {...p}>
-            {avatar}<span><b>{me?.name || "Your Bodi"}</b>{me && <small>{me.account ? "Saved to your account" : "Saved in this browser"}</small>}</span></button>}>
+            {avatar}<span>You</span></button>}>
             {(close) => links("menuitem", close)}
           </Menu>
         </div>
@@ -86,8 +76,7 @@ export function PageSkeleton({ kind, label }: { kind: "home" | "focus" | "list" 
     <div className={`page-skeleton is-${kind}`} role="status">
       <span className="sr-only">{label}…</span>
       {kind === "home" ? <>
-        <div><Skeleton shape="title" width="min(320px,70%)" /><Skeleton width="min(420px,90%)" /><Skeleton shape="block" height={220} />{[0, 1, 2].map((i) => <Skeleton key={i} shape="block" height={52} />)}</div>
-        <div><Skeleton shape="block" height={300} /><Skeleton shape="block" height={180} /></div></> : kind === "focus" ? <><Skeleton shape="block" width="min(420px,80%)" height={120} /><Skeleton shape="block" width="min(560px,100%)" height={190} /></> : <>
+        <Skeleton width="min(300px,70%)" /><Skeleton shape="title" width="min(640px,90%)" /><Skeleton shape="title" width="min(420px,70%)" /><Skeleton shape="block" width="min(480px,100%)" height={56} /></> : kind === "focus" ? <><Skeleton shape="block" width="min(420px,80%)" height={120} /><Skeleton shape="block" width="min(560px,100%)" height={190} /></> : <>
         <Skeleton shape="title" width="min(320px,70%)" /><Skeleton width="min(420px,90%)" />
         <Skeleton shape="block" height={64} />
         {[0, 1, 2].map((i) => <Skeleton key={i} shape="block" height={52} />)}</>}

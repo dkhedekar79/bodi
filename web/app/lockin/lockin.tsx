@@ -4,14 +4,18 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { usePlans } from "../planner/plans";
 import { Activity, Coffee, Maximize2, Minimize2, X } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
-import { AppShell, DeviceChips, PageSkeleton } from "../app-shell";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { AppShell } from "../app-shell";
 import { chromeOnline, clock, controls, minutesLabel, useLaunchTime, useLive, useNow, type FocusBlock, type Live, type Stats } from "../app-client";
 import { api, ApiError, type PubEvent } from "../lib-client";
 import { ShareCard, type Shared } from "../share-card";
-import { useScene } from "../alpine/environment";
-import { FocusTimer } from "../focus-timer";
-import { Button, ButtonLink, IconButton, Menu } from "../ui";
+import { Scenery } from "../scenery";
+import { ideas } from "@/lib/home";
+import { useStart } from "../use-start";
+import { useStats } from "../use-stats";
+import { Arc } from "./arc";
+import "./lockin.css";
+import { Button, ButtonLink, IconButton, Menu, Skeleton } from "../ui";
 import StartForm from "../start-form";
 import { FocusBreakdown, useCurrentBlock } from "../focus-breakdown";
 
@@ -38,7 +42,6 @@ export default function LockIn() {
   const running = status === "active" || status === "break";
   const quiet = deep && running;
   const awake = useAwake(quiet);
-  useScene(quiet ? "deep" : status === "break" ? "break" : null);
   useEffect(() => {
     const close = (event: KeyboardEvent) => {
       if (event.key === "Escape") { setTool(null); setDeep(false); }
@@ -46,10 +49,10 @@ export default function LockIn() {
     window.addEventListener("keydown", close);
     return () => window.removeEventListener("keydown", close);
   }, []);
-  if (!me || !live) return <AppShell me={me} active="lockin"><div className="lock"><PageSkeleton kind="focus" label="Getting your session" /></div></AppShell>;
+  if (!me || !live) return <AppShell me={me} active="lockin"><div className="lock" role="status"><Scenery hour="night" /><span className="sr-only">Getting your session…</span><Skeleton shape="block" width="min(420px,80%)" height={150} /></div></AppShell>;
   return (
     <AppShell me={me} active="lockin" bare={quiet}>
-      <div className="lock" data-quiet={quiet} data-awake={awake}>
+      <div className="lock" data-running={running || undefined} data-quiet={quiet} data-awake={awake}>
         {offline && <p className="offline-note" role="status">You look offline. The timer carries on; changes will wait until you’re back.</p>}
         {running ? <Timer live={live} reload={reload} /> : <StartPanel owner={me.id} live={live} reload={reload} />}
         {running && <div className="tools">
@@ -94,22 +97,30 @@ function Timer({ live, reload }: { live: Live; reload: () => Promise<void> }) {
   };
   const endsLabel = new Date(session.endsAt).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
   const takeBreak = (minutes: number) => act("break", () => controls.break(connections, minutes));
+  const began = Date.parse(session.endsAt) - total;
+  const drifts = onBreak ? [] : events.filter((e) => e.type === "browser_distraction").map((e) => (Date.parse(e.occurredAt) - began) / total).filter((t) => t > 0 && t < 1);
   return (
-    <section className="timer-card" aria-label="Focus timer">
-      <p className="status-line" data-status={session.status}>{onBreak ? "Break" : "Focusing on"}</p>
-      <h1>{onBreak ? "Go look at something further away than your screen." : session.task}</h1>
-      <FocusTimer time={clock(left)} done={1 - pct} />
-      <p className="ends-at">{left === 0 && now ? "Wrapping up…" : onBreak ? `Back to it at ${endsLabel}` : `Until ${endsLabel}`}</p>
-      <div className="timer-actions">
-        {onBreak
-          ? <Button variant="primary" size="lg" disabled={!!busy} busy={busy === "resume"} onClick={() => act("resume", () => controls.start(connections, session.task, Math.max(5, session.duration)))}>{busy === "resume" ? "Starting" : "Back to it"}</Button>
-          : <Menu trigger={(p) => <Button size="lg" disabled={!!busy} busy={busy === "break"} {...p}>{busy !== "break" && <Coffee size={18} strokeWidth={1.7} aria-hidden="true" />}Take a break</Button>}>
-            {(close) => [5, 10].map((m) => <button key={m} type="button" role="menuitem" onClick={() => { close(); void takeBreak(m); }}>{m} minutes</button>)}
-          </Menu>}
-        <Button variant="ghost" size="lg" disabled={!!busy} busy={busy === "stop"} aria-live="polite" onClick={() => act("stop", () => controls.stop(session))}>{busy === "stop" ? "Ending" : "End session"}</Button>
+    <section className="flight" aria-label="Focus timer">
+      <Scenery hour={onBreak ? "dusk" : "dawn"} sun={onBreak ? 0 : Math.max(.001, 1 - pct)} />
+      <Arc at={1 - pct} drifts={drifts} />
+      <div className="flight-in">
+        <p className="flight-task">{onBreak ? "Break. Go and look at something far away." : session.task}</p>
+        <strong className="flight-time" data-long={left >= 3_600_000 || undefined} role="timer" aria-live="off">{clock(left)}</strong>
+        <p className="ends-at">{left === 0 && now ? "Wrapping up…" : onBreak ? `Back to it at ${endsLabel}` : `Until ${endsLabel}`}</p>
       </div>
-      {err && <p className="form-error" role="alert">{err}</p>}
-      <p className="note">{chromeOnline(connections) ? "Chrome is keeping you on task." : <Link className="link" href="/account#devices">Connect Chrome to block distractions</Link>}</p>
+      <h1 className="sr-only">{onBreak ? "On a break" : `Focusing on ${session.task}`}</h1>
+      <div className="flight-foot">
+        <div className="flight-dock glass">
+          {onBreak
+            ? <Button variant="primary" size="lg" disabled={!!busy} busy={busy === "resume"} onClick={() => act("resume", () => controls.start(connections, session.task, Math.max(5, session.duration)))}>{busy === "resume" ? "Starting" : "Back to it"}</Button>
+            : <Menu side="top" trigger={(p) => <Button size="lg" disabled={!!busy} busy={busy === "break"} {...p}>{busy !== "break" && <Coffee size={18} strokeWidth={1.7} aria-hidden="true" />}Take a break</Button>}>
+              {(close) => [5, 10].map((m) => <button key={m} type="button" role="menuitem" onClick={() => { close(); void takeBreak(m); }}>{m} minutes</button>)}
+            </Menu>}
+          <Button variant="ghost" size="lg" disabled={!!busy} busy={busy === "stop"} aria-live="polite" onClick={() => act("stop", () => controls.stop(session))}>{busy === "stop" ? "Ending" : "End session"}</Button>
+        </div>
+        {err && <p className="form-error" role="alert">{err}</p>}
+        <p className="note">{chromeOnline(connections) ? (drifts.length ? `Chrome is keeping you on task. ${drifts.length} ${drifts.length === 1 ? "drift" : "drifts"} so far.` : "Chrome is keeping you on task.") : <Link className="link" href="/account#devices">Connect Chrome to block distractions</Link>}</p>
+      </div>
     </section>
   );
 }
@@ -118,41 +129,44 @@ function StartPanel({ owner, live, reload }: { owner: string; live: Live; reload
   const { session, connections } = live;
   const now = useNow();
   const justDone = session.status === "completed" && !!now && now - Date.parse(session.endsAt) < 30 * 60_000 && session.task !== "Getting started";
-  const { plans, save } = usePlans(owner);
+  const { plans, save, ready } = usePlans(owner);
+  const history = useStats(session.status);
   const selected = useSearchParams().get("plan");
   const plan = plans.find(p => p.id === selected && p.task === session.task);
-  const next = plans.find(p => !p.done && p.id !== selected);
   const [failed, setFailed] = useState(false);
-  const [again, setAgain] = useState(false);
   const [sharing, setSharing] = useState(false);
   const queued = useLaunchTime();
   const pending = queued && now - queued < 45000;
   const review = !pending && (justDone || plan);
+  const minute = Math.floor(now / 60_000) * 60_000;
+  const next = useMemo(() => (minute && ready ? ideas(plans, history?.blocks ?? [], minute) : []).find((x) => !review || x.task !== session.task), [plans, history, minute, ready, review, session.task]);
+  const s = useStart({ suggested: next, conns: connections, onStarted: reload });
   return (
     <section className="lock-start" data-review={!!review || undefined}>
+      <Scenery hour={review ? "dawn" : "night"} />
       {review ? (
         <div className="recap">
-          <Image src="/bodi/mood/mood-proud-256.webp" width={120} height={120} alt="" />
+          <Image src={justDone || plan?.done ? "/bodi/mood/mood-celebrate.webp" : "/bodi/mood/mood-encourage.webp"} width={190} height={190} alt="" priority />
           <h1>{justDone ? `That’s ${minutesLabel(session.duration)} done.` : "Session ended."}</h1>
-          <p className="lede">{justDone ? session.task : "You can pick it up again whenever you like."}</p>
+          <p className="recap-task">{justDone || plan?.done ? session.task : "You can pick it up again whenever you like."}</p>
           <div className="recap-actions">
-            {plan && !plan.done && <Button variant="primary" onClick={() => {
+            {plan && !plan.done && <Button variant="primary" size="lg" onClick={() => {
               setFailed(!save(plans.map(p => p.id === plan.id ? { ...p, done:true, doneAt:new Date().toISOString() } : p)));
             }}>Mark task complete</Button>}
-            {next && <ButtonLink href={`/dashboard?plan=${next.id}`}>Next task, {next.minutes} min</ButtonLink>}
-            <ButtonLink href="/progress">See progress</ButtonLink>
-            {justDone && !sharing && <Button variant="ghost" onClick={() => setSharing(true)}>Share it</Button>}
+            {justDone && !sharing && <Button size="lg" onClick={() => setSharing(true)}>Share it</Button>}
+            <ButtonLink size="lg" variant="ghost" href="/progress">See progress</ButtonLink>
           </div>
-          {plan?.done && <p className="start-hint" role="status">Task complete. That’s one less thing to think about.</p>}
+          {plan?.done && <p className="say-note" role="status">Task complete. That’s one less thing to think about.</p>}
           {sharing && <ShareDone task={session.task} minutes={session.duration} onClose={() => setSharing(false)} />}
           {failed && <p className="form-error" role="alert">That didn’t save to your planner. Check your browser’s storage settings.</p>}
         </div>
       ) : (
-        <h1 className="sr-only">Set your focus timer</h1>
+        <><h1 className="sr-only">Set your focus timer</h1>
+        <Arc minutes={s.minutes} onMinutes={s.setMinutes} />
+        <p className="flight-time" aria-hidden="true">{s.minutes}<small>min</small></p></>
       )}
-      <StartForm preview={!review} key={String(again)} initial={again ? { task:session.task, minutes:session.duration } : undefined} conns={connections} onStarted={reload} idPrefix="lock" />
-      {review && <button type="button" className="link" onClick={() => setAgain(!again)}>{again ? "Clear task" : "Use the same task again"}</button>}
-      <DeviceChips conns={connections} />
+      <StartForm s={s} conns={connections} id="lock" times={!!review} kicker={review ? (s.task === session.task ? "Same again" : "Ready for another?") : undefined} />
+      {review && s.task !== session.task && <button type="button" className="link again" onClick={() => s.pick({ task: session.task, minutes: session.duration })}>Carry on with {session.task}</button>}
     </section>
   );
 }

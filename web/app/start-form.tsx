@@ -1,79 +1,40 @@
 "use client";
 import Link from "next/link";
-import { useState } from "react";
-import { chromeOnline, controls, markLaunchQueued, useLaunchTime, useNow } from "./app-client";
-import { ApiError, type Conns } from "./lib-client";
-import { openBodiPlan } from "./bodi-pet";
-import { FocusTimer } from "./focus-timer";
-import type { Idea } from "@/lib/home";
+import type { ReactNode } from "react";
+import { chromeOnline } from "./app-client";
+import type { Conns } from "./lib-client";
+import type { Start } from "./use-start";
 import { Button } from "./ui";
 
-const LENGTHS = [25, 45, 60];
-const lengthOf = (minutes: number) => (LENGTHS.includes(minutes) ? { minutes, custom: "" } : { minutes: 25, custom: String(minutes) });
+const LENGTHS = [15, 25, 45, 60, 90];
 
-/** Start a focus block from Home or the Focus page. */
-export default function StartForm({ conns, onStarted, initial, submitLabel = "Just start the timer", idPrefix = "start", preview = false, ideas = [], ideaNote }: { /** What to work on, best first. The first one is filled in until you type. */ ideas?: Idea[]; ideaNote?: (idea: Idea) => string; preview?: boolean; conns: Conns | null; onStarted: (task: string) => void | Promise<void>; initial?: { task: string; minutes: number }; submitLabel?: string; idPrefix?: string }) {
-  // Null until you type or pick, so the first idea can arrive, or change, without wiping anything you wrote.
-  const [typed, setTask] = useState<string | null>(initial?.task ?? null);
-  const [length, setLength] = useState<{ minutes: number; custom: string } | null>(initial ? lengthOf(initial.minutes) : null);
-  const first = typed === null ? ideas[0] : undefined;
-  const task = typed ?? first?.task ?? "";
-  const { minutes, custom } = length ?? lengthOf(first?.minutes ?? 25);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const others = ideas.filter((x) => x.task !== task).slice(0, 2);
-  const online = chromeOnline(conns);
-  const queuedAt = useLaunchTime();
-  const now = useNow();
-  const waiting = queuedAt && now ? now - queuedAt : 0;
-  const duration = custom ? Math.min(90, Math.max(1, Math.round(Number(custom) || 0))) : minutes;
-  // The main button, and Enter: Bodi says what he'll set up, and the timer starts once you agree.
-  const plan = (e: React.FormEvent) => {
-    e.preventDefault();
-    const t = task.replace(/\s+/g, " ").trim();
-    if (t && duration && !busy) openBodiPlan({ task: t, minutes: duration });
-  };
-  const start = async () => {
-    const t = task.replace(/\s+/g, " ").trim();
-    if (!t || !duration || busy) return;
-    setBusy(true); setError(null);
-    try {
-      if (await controls.start(conns, t, duration) === "chrome") markLaunchQueued();
-      await onStarted(t);
-    } catch (err) {
-      setError(err instanceof ApiError ? err.message.replace(/_/g, " ") : "That didn’t start. Check your connection and let’s try again.");
-    } finally { setBusy(false); }
-  };
-  if (queuedAt && waiting < 45000) return (
-    <div className="pending-launch" role="status">
-      <span className="spin" aria-hidden="true" />
+/** The headline you finish: what to work on, how long, go. `times` is off where the length is set another way. */
+export default function StartForm({ s, conns, kicker, id, times = true }: { s: Start; conns: Conns | null; kicker?: ReactNode; id: string; times?: boolean }) {
+  if (s.waiting !== null && s.waiting < 45_000) return (
+    <div className="say"><div className="pending-launch" role="status"><span className="spin" aria-hidden="true" />
       <div>Waiting for Chrome to start the timer…
-        {waiting > 10000 && <p className="start-hint">Keep the paired browser open. <Link className="link" href="/account#devices">Check connection</Link></p>}
-      </div>
-    </div>
+        {s.waiting > 10_000 && <p className="start-hint">Keep the paired browser open. <Link className="link" href="/account#devices">Check connection</Link></p>}</div></div></div>
   );
+  const none = !s.clean;
   return (
-    <form id={`${idPrefix}-focus`} className="launch-form" onSubmit={plan}>
-      {waiting >= 45000 && waiting < 300000 && <p role="status" className="start-hint">Chrome hasn’t confirmed yet. Check your browser before trying again.</p>}
-      {preview && <FocusTimer time={`${String(duration).padStart(2, "0")}:00`} idle />}
-      <div className="composer">
-        <div className="composer-top"><label htmlFor={`${idPrefix}-task`}>What are we working on?</label>{first && ideaNote && <span>{ideaNote(first)}</span>}</div>
-        <input id={`${idPrefix}-task`} className="task-input" value={task} onChange={(e) => setTask(e.target.value)} onFocus={(e) => { if (first) e.target.select(); }} maxLength={200} placeholder="Write the first paragraph" autoComplete="off" required />
-        {others.length > 0 && <ul className="ideas" aria-label="Or pick one of these">{others.map((x) => <li key={x.id ?? x.task}>
-          <button type="button" onClick={() => { setTask(x.task); setLength(lengthOf(x.minutes)); }}><span>{x.task}</span><small>{x.why === "again" ? "Carry on, " : ""}{x.minutes} min</small></button></li>)}</ul>}
-        <div className="start-row">
-          <div className="seg seg-pick" role="group" aria-label="Session length">
-            {LENGTHS.map((m) => <button key={m} type="button" aria-pressed={!custom && minutes === m} onClick={() => setLength({ minutes: m, custom: "" })}>{m} min</button>)}
-            <label data-on={!!custom || undefined}><input aria-label="Another length, in minutes" type="number" min={1} max={90} inputMode="numeric" placeholder="Other" value={custom} onChange={(e) => setLength({ minutes, custom: e.target.value.replace(/\D/g, "").slice(0, 2) })} />{custom && " min"}</label>
-          </div>
-          <div className="start-buttons">
-            <Button className="just-start" disabled={!task.trim() || !duration} busy={busy} onClick={() => void start()}>{busy ? "Starting" : submitLabel}</Button>
-            <Button type="submit" variant="primary" disabled={busy || !task.trim() || !duration}>See what Bodi can do for you</Button>
-          </div>
-        </div>
+    <form className="say" id={`${id}-focus`} onSubmit={(e) => { e.preventDefault(); s.plan(); }}>
+      <label className="say-kicker" htmlFor={`${id}-task`}>{kicker ?? "What are we working on?"}</label>
+      <div className="say-task" data-size={s.task.length > 70 ? "l" : s.task.length > 28 ? "m" : "s"}>
+        <span aria-hidden="true">{s.task || "Type it here"} </span>
+        <textarea id={`${id}-task`} rows={1} value={s.task} maxLength={200} required placeholder="Type it here" autoComplete="off" spellCheck={false}
+          onChange={(e) => s.setTask(e.target.value.replace(/\n/g, " "))} onFocus={(e) => { if (!s.typed) e.target.select(); }}
+          onKeyDown={(e) => { if (e.key === "Enter" && !e.nativeEvent.isComposing) { e.preventDefault(); e.currentTarget.form?.requestSubmit(); } }} />
       </div>
-      <p className="blocking-note">{online ? "Distractions are blocked while you focus." : <>Timer only for now. <Link className="link" href="/onboarding?step=chrome">Connect Chrome</Link> to block distractions.</>}</p>
-      {error && <p className="form-error" role="alert">{error}</p>}
+      {times && <div className="say-times glass" role="group" aria-label="How long, in minutes">
+        {[...new Set([...LENGTHS, s.minutes])].sort((a, b) => a - b).map((m) => <button key={m} type="button" aria-pressed={m === s.minutes} onClick={() => s.setMinutes(m)}>{m}{m === s.minutes && " min"}</button>)}
+      </div>}
+      <div className="say-go">
+        <Button type="submit" variant="primary" disabled={s.busy || none}>See what Bodi can do for you</Button>
+        <Button disabled={none} busy={s.busy} onClick={() => void s.start()}>{s.busy ? "Starting" : "Just start the timer"}</Button>
+      </div>
+      {s.waiting !== null && s.waiting < 300_000 ? <p role="status" className="say-note">Chrome hasn’t confirmed yet. Check your browser before trying again.</p>
+        : <p className="say-note">{chromeOnline(conns) ? "Distractions are blocked while you focus." : <>Timer only for now. <Link className="link" href="/onboarding?step=chrome">Connect Chrome</Link> to block distractions.</>}</p>}
+      {s.error && <p className="form-error" role="alert">{s.error}</p>}
     </form>
   );
 }

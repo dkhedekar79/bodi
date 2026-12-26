@@ -2,7 +2,6 @@
 import { Pause, Settings } from "lucide-react";
 import { useState } from "react";
 import { ChatComposer } from "../chat";
-import { FocusTimer } from "../focus-timer";
 import { Button, Checkbox, Dialog, EmptyState, ErrorState, Field, IconButton, Menu, PageHeader, ProgressBar, Segmented, Skeleton, SwitchRow, toast, Toasts } from "../ui";
 import "../app.css";
 
@@ -31,7 +30,7 @@ export default function Kit() {
           <Menu trigger={(p) => <Button {...p}><Settings size={17} aria-hidden="true" />Menu</Button>}>{(close) => ["First", "Second"].map((x) => <button key={x} type="button" role="menuitem" onClick={close}>{x}</button>)}</Menu>
           <Button onClick={() => toast("That’s one less thing to think about.", { label: "Undo", run: () => undefined })}>Toast</Button></div>
         {open && <Dialog title="Delete this group?" onClose={() => setOpen(false)}><p className="start-hint">Says what goes, and that it can’t be undone.</p><div className="dialog-actions"><Button onClick={() => setOpen(false)}>Keep it</Button><Button variant="solid-danger" onClick={() => setOpen(false)}>Delete it</Button></div></Dialog>}</section>
-      <section className="settings-group"><h2>Timer and progress</h2><FocusTimer time="24:59" done={.35} /><ProgressBar value={.6} label="Example" /></section>
+      <section className="settings-group"><h2>Timer and progress</h2><ProgressBar value={.6} label="Example" /></section>
       <section className="settings-group"><h2>Chat</h2><p className="msg bodi">Bodi’s words sit on the page.</p><ChatComposer id="kit-chat" label="Message" placeholder="Ask Bodi" send="Send" value={text} onChange={setText} onSend={() => setText("")} max={500} /></section>
       <section className="settings-group"><h2>Loading, empty, error</h2><div className="page-skeleton"><Skeleton shape="title" width="40%" /><Skeleton /><Skeleton shape="block" height={52} /></div>
         <EmptyState title="Nothing here yet">Says what will appear, and the way to start.</EmptyState><ErrorState title="That didn’t load." onRetry={() => undefined}>Check your connection and let’s try again.</ErrorState></section>
