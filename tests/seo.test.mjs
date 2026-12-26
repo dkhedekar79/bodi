@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 const root = new URL('../bodi-site/', import.meta.url).pathname;
-const BASE = 'https://usebodi.vercel.app/';
+const BASE = 'https://www.usebodi.com/';
 const pages = readdirSync(root).filter((f) => f.endsWith('.html') && f !== 'welcome.html').map((f) => ({ f, h: readFileSync(root + f, 'utf8') }));
 const one = (h, re) => { const m = [...h.matchAll(re)]; assert.equal(m.length, 1, `${re} found ${m.length} times`); return m[0][1]; };
 const un = (s) => s.replace(/&#x27;/g, "'").replace(/&amp;/g, '&').replace(/&quot;/g, '"');

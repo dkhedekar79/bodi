@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Bodi",
-  "version": "0.6.1",
+  "version": "0.6.2",
   "description": "Bodi keeps you locked in. He times your focus blocks and pulls you back when you drift. Got your back.",
   "icons": {
     "16": "icons/icon16.png",

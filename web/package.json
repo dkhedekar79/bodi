@@ -25,9 +25,9 @@
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.3",
     "@tailwindcss/turbopack": "4.3.3",
-    "@types/node": "^22.20.8",
+    "@types/node": "22.20.8",
     "@types/pg": "^8.23.1",
-    "@types/react": "^19",
+    "@types/react": "19.3.4",
     "@types/react-dom": "^19",
     "eslint": "^10",
     "eslint-config-next": "16.5.1",

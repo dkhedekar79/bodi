@@ -12,7 +12,7 @@ import { track } from './lib/track.js';
 import { loadSetups, saveSetups, relevant, forWire, learn } from './lib/setups.js';
 import { dueSchedule } from './lib/insights.js';
 import { localVerdict, pickReturnTab, blocklistToRules, fmtHMS, casualLine, parseTaskList, NUDGE_EVERY_MIN, relevance, nudgeGapMs, MAX_NUDGES, takeReport, pushLimit, stepFor, firmer, sameVisit } from './lib/focus.js';
-import { SITE_URL, WEB_URL } from './lib/config.js';
+import { OLD_WEB_URLS, SITE_URL, WEB_URL } from './lib/config.js';
 import { createCloud } from './lib/cloud.js';
 import { createPlanner } from './lib/planner.js';
 import { dueNudge, dueWork, nudgeFor, pruneFired } from './lib/agenda.js';
@@ -853,7 +853,8 @@ function boot() {
   installId(); // make the anonymous install ID now, once
   refreshUsage().catch(() => {});
   // Pages read the backend's address from storage, to know Bodi's own site when they see it.
-  if (WEB_URL) store.get('webUrl').then((d) => { if (!d.webUrl) store.set({ webUrl: WEB_URL }); });
+  // A connected browser stays on the address it connected to, because that is where its owner is logged in.
+  if (WEB_URL) store.get(['webUrl', 'pairing']).then((d) => { if (!d.webUrl || (!d.pairing && OLD_WEB_URLS.includes(d.webUrl))) store.set({ webUrl: WEB_URL }); });
   return serial(async () => {
     const st = await load();
     if (st.block && !st.block.paused) scheduleBlockAlarms(st.block);

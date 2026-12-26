@@ -16,15 +16,15 @@ Bodi the focus buddy is not connected to BODi, the fitness service formerly call
 
 ## Pages
 
-- [Home](https://usebodi.vercel.app/): what Bodi does, pricing and questions
-- [What is Bodi?](https://usebodi.vercel.app/what-is-bodi.html): Bodi is an AI focus buddy that lives in Chrome. What he does, what he costs, what he can see, who he's for and when you can use him.
-- [AI focus apps, explained](https://usebodi.vercel.app/ai-focus-app.html): An AI focus app judges whether what you're doing matches your task, then helps you get back. How the four kinds of focus app differ and how to pick one.
-- [Agentic focus apps](https://usebodi.vercel.app/agentic-focus-app.html): An agentic focus app takes action for you. It opens and sets up your work, spots drift and brings you back. What that looks like and what to check first.
-- [Best AI focus apps compared](https://usebodi.vercel.app/best-ai-focus-apps.html): Eight focus apps compared on price, platform and what they do when you drift. Written by the team behind one of them, with the cases where another app is better.
-- [Bodi vs Focusmate](https://usebodi.vercel.app/bodi-vs-focusmate.html): Focusmate pairs you with a person on video. Bodi is an AI buddy in Chrome that sets up your work and catches drift. Price, privacy and which one suits you.
-- [Bodi vs Freedom](https://usebodi.vercel.app/bodi-vs-freedom.html): Freedom blocks a list of sites and apps on all your devices. Bodi understands your task and sets up the work in Chrome. Prices, limits and who each suits.
-- [Focus apps for ADHD](https://usebodi.vercel.app/adhd-focus-app.html): Many focus apps assume starting is easy. What to look for in an ADHD focus app, which features tend to backfire, and a simple way to test one in a week.
-- [AI focus buddies and body doubling](https://usebodi.vercel.app/ai-focus-buddy.html): An AI focus buddy keeps you company while you work and checks you're on task. What the early research says, and when a real person is the better choice.
-- [Block Shorts, keep YouTube](https://usebodi.vercel.app/how-to-block-youtube-shorts.html): Three ways to stop YouTube Shorts while keeping the lectures you need: YouTube's own limit on your phone, a blocker rule on your computer, or an AI focus app.
-- [Waitlist](https://usebodi.vercel.app/waitlist.html): join for early access
-- [Privacy](https://usebodi.vercel.app/privacy.html): what Bodi collects
+- [Home](https://www.usebodi.com/): what Bodi does, pricing and questions
+- [What is Bodi?](https://www.usebodi.com/what-is-bodi.html): Bodi is an AI focus buddy that lives in Chrome. What he does, what he costs, what he can see, who he's for and when you can use him.
+- [AI focus apps, explained](https://www.usebodi.com/ai-focus-app.html): An AI focus app judges whether what you're doing matches your task, then helps you get back. How the four kinds of focus app differ and how to pick one.
+- [Agentic focus apps](https://www.usebodi.com/agentic-focus-app.html): An agentic focus app takes action for you. It opens and sets up your work, spots drift and brings you back. What that looks like and what to check first.
+- [Best AI focus apps compared](https://www.usebodi.com/best-ai-focus-apps.html): Eight focus apps compared on price, platform and what they do when you drift. Written by the team behind one of them, with the cases where another app is better.
+- [Bodi vs Focusmate](https://www.usebodi.com/bodi-vs-focusmate.html): Focusmate pairs you with a person on video. Bodi is an AI buddy in Chrome that sets up your work and catches drift. Price, privacy and which one suits you.
+- [Bodi vs Freedom](https://www.usebodi.com/bodi-vs-freedom.html): Freedom blocks a list of sites and apps on all your devices. Bodi understands your task and sets up the work in Chrome. Prices, limits and who each suits.
+- [Focus apps for ADHD](https://www.usebodi.com/adhd-focus-app.html): Many focus apps assume starting is easy. What to look for in an ADHD focus app, which features tend to backfire, and a simple way to test one in a week.
+- [AI focus buddies and body doubling](https://www.usebodi.com/ai-focus-buddy.html): An AI focus buddy keeps you company while you work and checks you're on task. What the early research says, and when a real person is the better choice.
+- [Block Shorts, keep YouTube](https://www.usebodi.com/how-to-block-youtube-shorts.html): Three ways to stop YouTube Shorts while keeping the lectures you need: YouTube's own limit on your phone, a blocker rule on your computer, or an AI focus app.
+- [Waitlist](https://www.usebodi.com/waitlist.html): join for early access
+- [Privacy](https://www.usebodi.com/privacy.html): what Bodi collects

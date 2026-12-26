@@ -51,7 +51,7 @@ export async function render(root) {
   </div></section>
   <section class="set-sec"><div><h2>Privacy</h2><p>What leaves this browser, and when.</p></div><div class="card">
     ${toggle('chat-act', 'Let chat see where my time went', 'Chat gets a one-line summary like "docs.google.com 42m" so he can talk about your day. Never page addresses or what\'s on a page.', s.chatActivity !== false)}
-    ${toggle('share', 'Share anonymous usage', 'Things like "a block was started". Tied to a random install ID. Never sites, addresses or page text. <a href="https://usebodi.vercel.app/privacy.html" target="_blank" rel="noopener">Privacy page</a>', s.shareUsage !== false)}
+    ${toggle('share', 'Share anonymous usage', 'Things like "a block was started". Tied to a random install ID. Never sites, addresses or page text. <a href="https://www.usebodi.com/privacy.html" target="_blank" rel="noopener">Privacy page</a>', s.shareUsage !== false)}
   </div></section>
   <section class="set-sec"><div><h2>Something off?</h2><p>It goes to the person who makes Bodi.</p></div><div class="card">
     <div class="row"><button class="btn sm" id="tell">Tell Bodi what went wrong</button><small class="hint">Opens on Bodi's website. You choose whether my last few actions go with it.</small></div>
