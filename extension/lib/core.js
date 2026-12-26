@@ -17,7 +17,6 @@ export const DEFAULT_SETTINGS = {
   checkinMinutes: 25, // off-task minutes (outside a block) before Bodi offers a block
   snoozeMinutes: 2,
   breakMinutes: 5,
-  lockCooldownSeconds: 60,
   nudgeLevel: 'normal', // how often Bodi speaks up on his own when nothing is due: off, gentle, normal, pushy
   companion: true, // the floating Bodi on every page
   redirectClosesAll: true, // Redirect closes every distraction in the window, not just the one you opened

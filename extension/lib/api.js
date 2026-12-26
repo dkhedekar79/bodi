@@ -20,13 +20,13 @@ export class ApiError extends Error {
   constructor(status, code, message) { super(message || code); this.status = status; this.code = code; }
 }
 
-async function call(path, { method = 'GET', token, body } = {}) {
+async function call(path, { method = 'GET', token, body, timeout = 75000 } = {}) {
   const base = await webUrl();
   if (!base) throw new ApiError(0, 'no_backend', "Bodi's website isn't set yet.");
   let res;
   try {
     res = await fetch(`${base}/api${path}`, {
-      method, body: body ? JSON.stringify(body) : undefined, signal: AbortSignal.timeout(75000),
+      method, body: body ? JSON.stringify(body) : undefined, signal: AbortSignal.timeout(timeout),
       headers: { 'content-type': 'application/json', ...(token && { authorization: `Bearer ${token}` }) },
     });
   } catch (e) { throw new ApiError(0, 'network', "Couldn't reach Bodi's website."); }
@@ -44,6 +44,7 @@ export const api = {
   agentStep: (token, body) => call('/agent', { method: 'POST', token, body }),
   agentReply: (token, body) => call('/agent/reply', { method: 'POST', token, body }),
   kinds: (token, items) => call('/planner/kinds', { method: 'POST', token, body: { items } }),
+  unlock: (token, body) => call('/unlock', { method: 'POST', token, body, timeout: 25000 }),
   usage: (token, dayStart) => call(`/usage?dayStart=${dayStart}`, { token }),
   disconnect: (token) => call('/disconnect', { method: 'POST', token, body: {} }),
 };

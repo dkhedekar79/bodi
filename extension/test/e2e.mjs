@@ -133,25 +133,16 @@ ok('second drift: the tab closes without a nudge first');
 // 6c. Third drift: locked until the block ends
 const d3 = await open('/reddit/r/adhd');
 await until(async () => (await get('block')).locked, 'the lock');
-await until(() => d3.evaluate(() => !!document.getElementById('bodi-root-7f3a')?.shadowRoot.querySelector('.scrim')), 'the lock screen');
+await until(async () => /blocked\/blocked\.html/.test(d3.url()), 'the block page'); await d3.locator('#title:not(:empty)').waitFor();
 await shot(d3, '05-lock-overlay');
 log = await get('log');
 assert.equal(log[0].type, 'blocked');
 assert.ok((await sw.evaluate(() => chrome.declarativeNetRequest.getDynamicRules())).some((r) => r.id >= 5000));
 ok('third drift: the sites lock, with no settings changed');
-await d3.evaluate(() => document.getElementById('bodi-root-7f3a').shadowRoot.querySelector('[data-id=unlockStart]').click());
-await sleep(1500);
-const label = await d3.evaluate(() => document.getElementById('bodi-root-7f3a').shadowRoot.querySelector('[data-id=unlockStart]').textContent);
-assert.match(label, /Unlocking in \d+s/);
-ok('"Let me in" starts the cooldown: ' + label);
-const ask = (m) => popup.evaluate((m) => chrome.runtime.sendMessage(m), m);
-await ask({ type: 'unblock-rule', id: 5000, start: true });
-assert.equal((await ask({ type: 'unblock-rule', id: 5000 })).ok, false);
-ok('the lock page cannot skip the 60 second wait');
-await sw.evaluate(() => chrome.storage.session.set({ 'unblock:5000': Date.now() - 61000 }));
-assert.equal((await ask({ type: 'unblock-rule', id: 5000 })).ok, true);
-assert.deepEqual((await get('block')).unlocked, ['localhost/shorts']);
-ok('after the wait the site stays open for the rest of the block');
+assert.match(await d3.textContent('#title'), /can wait/);
+const asked = await popup.evaluate((url) => Promise.race([chrome.runtime.sendMessage({ type: 'pass-ask', url, want: 'the essay source', minutes: 5 }).then((r) => r ?? null, () => null), new Promise((r) => setTimeout(() => r(null), 800))]), base + '/reddit/r/adhd');
+assert.equal(asked, null);
+ok('only the block page itself can ask to go in (see e2e-ask.mjs)');
 await d3.close();
 
 // 6d. Undo reopens a closed tab, and the site is let through

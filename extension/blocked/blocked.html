@@ -1,22 +1,35 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>Blocked · Bodi</title>
-<link rel="stylesheet" href="../shared/ui.css">
-<style>
-body{min-height:100vh;display:grid;place-items:center;padding:24px;background:var(--bg)}
-.card{max-width:460px;text-align:center;padding:34px 30px 28px;border-radius:24px;background:#FFFFFF;}
-#face{width:150px;margin:-6px auto 4px}
-.eyebrow{margin-bottom:12px}
-h1{font-size:32px;line-height:1.15;margin-bottom:10px}
-p{color:var(--ink2);margin-bottom:22px;font-size:15px}
-.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
-</style></head>
-<body><main class="card">
-  <div id="face"><bodi-sprite moment="lock" size="150" loading="eager"></bodi-sprite></div>
-  <span class="eyebrow" id="e">Locked in</span>
-  <h1 id="t"></h1>
-  <p id="s"></p>
-  <div class="row"><button class="btn pri lg" id="back">Ok ok, back to work</button><button class="btn lg ghost" id="let">Let me in</button></div>
+<html lang="en"><head><meta charset="utf-8"><title>Not now · Bodi</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../shared/ui.css"><link rel="stylesheet" href="blocked.css">
+</head><body hidden>
+<main>
+  <div id="face"><bodi-sprite id="sprite" moment="lock" size="176" loading="eager"></bodi-sprite></div>
+  <div id="say" aria-live="polite"><h1 id="title" tabindex="-1"></h1><p id="sub"></p></div>
+
+  <div id="first" class="acts" hidden>
+    <button class="btn pri lg" id="back">Back to work</button>
+    <button class="btn lg soft" id="need">I need it for something</button>
+  </div>
+
+  <form id="ask" hidden>
+    <div class="box">
+      <label for="want" id="want-l">What do you need it for?</label>
+      <textarea id="want" rows="2" maxlength="240" required></textarea>
+      <div class="line">
+        <fieldset id="times"><legend class="sr">How long?</legend>
+          <label><input type="radio" name="min" value="2"><span>2 min</span></label><label><input type="radio" name="min" value="5" checked><span>5 min</span></label><label><input type="radio" name="min" value="10"><span>10 min</span></label><label><input type="radio" name="min" value="15"><span>15 min</span></label>
+        </fieldset>
+        <button class="btn pri" id="send">Ask Bodi</button>
+      </div>
+    </div>
+    <p class="how">I’ll say yes, less, or no. While you’re in, I use AI to check the titles of the pages you open there. Wander off and I’ll shut it early.</p>
+    <button type="button" class="btn soft" id="never">Never mind, back to work</button>
+  </form>
+
+  <div id="answer" class="acts" hidden></div>
+  <p id="note" class="how" hidden></p>
 </main>
 <script type="module" src="../bodi/bodi.js"></script>
-<script src="blocked.js"></script>
+<script type="module" src="blocked.js"></script>
 </body></html>

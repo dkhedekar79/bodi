@@ -17,7 +17,8 @@ After you change code, click the refresh arrow on Bodi's card in `chrome://exten
 
 - **Lock in.** Popup: task name, work tab (this tab by default), 25, 45 or 90 minutes. The badge shows minutes left. Hover the toolbar icon for today's numbers.
 - **Drift.** Open a blocked site during a block and Bodi's bubble shows up bottom-right with a random line. **Ok ok, back** closes the tab and focuses your work tab. **2 more min** snoozes once per block.
-- **He gets firmer by himself.** Nothing to set up: the first time you drift he nudges, the second time (or if you stay 45 seconds) he takes you back to your work, and from the third he locks what pulled you away until the block ends. A locked page has **Let me in** with a 60-second wait. **It's for the task** clears that drift and he remembers the page for the block.
+- **He gets firmer by himself.** Nothing to set up: the first time you drift he nudges, the second time (or if you stay 45 seconds) he takes you back to your work, and from the third he locks what pulled you away until the block ends. A locked site shows Bodi's own page instead. **It's for the task** clears that drift and he remembers the page for the block.
+- **Asking to get in.** On that page, say what you need and for how long. He says yes, yes for less, asks one thing back, or no; after two noes for a site he stops discussing it until the block ends. The clock starts when you go in, and a small timer stays on the page. He compares each page's title and address with what you said (local rules first, then the website's AI): one warning, "It is, honest" works once, then he shuts it. Without the website, `lib/pass.js` decides by simple rules. Ending the block still opens everything.
 - **How far may he go?** (Rules) Stop at a nudge, stop at taking you back, or go all the way to a lock (the default). Free stops at the nudge.
 - **Check-ins.** 25 minutes on blocked sites outside a block: "You've been off task for 25 minutes. Quick 20-minute block?"
 - **Breaks.** Halfway: "Halfway. Take 5, I'll call you back." (Take 5 stops the block's clock and the drift checks for 5 minutes, then carries on by itself.) At the end: "Block done. Proud of you."
@@ -80,7 +81,7 @@ Everything new here (recaps, notes, the three-liner, schedules) is plain math on
 Bodi counts time per site (names only, on your device, nothing while you're idle) and how engaged you are (counts of clicks, key presses and scrolls, never what you typed or clicked). Drift is decided in three steps: **free local checks first** (blocklist, allowlist, and whether the page's title and address match your task or look like entertainment), then the AI for pages still unclear.
 
 - **Redirect goes to the right tab**, not the newest one: it scores your tabs by how well they fit the task, how long you really worked in them, and how recently you used them. A textbook you spent 25 minutes in beats an inbox you opened a second ago. It also closes **every** distraction in the window, each in the log with an undo.
-- **Lock mode really locks**: the blocklist is blocked at the network level (declarativeNetRequest) for the whole block, so closing the tab or opening a new one doesn't help. "Let me in" takes 60 seconds. The lock lifts when the block ends.
+- **Lock mode really locks**: the blocklist is blocked at the network level (declarativeNetRequest) for the whole block, so closing the tab or opening a new one doesn't help. To get in early you ask Bodi (below). The lock lifts when the block ends.
 - The whole window you locked in from is watched. There is no work tab.
 
 ## Connected to Bodi's website: the browser agent
@@ -169,7 +170,7 @@ To use a Chrome you already have instead of Playwright's: `CHROME=/path/to/chrom
 ```bash
 ```
 
-The e2e run covers the full loop: lock in, drift to Shorts, bubble, back to work, snooze, undo, Lock overlay and cooldown, halfway, block done, streak, check-in, settings, and no console errors.
+The e2e run covers the full loop: lock in, drift to Shorts, bubble, back to work, snooze, undo, the lock, halfway, block done, streak, check-in, settings, and no console errors.
 
 ## Filming 5 "Bodi caught me" clips
 
@@ -177,7 +178,7 @@ Set Settings to **Redirect** and lock in for 25 minutes on a real task with a re
 
 1. **The Shorts catch.** In a Google Doc, 10 seconds in, open a YouTube Shorts link in a new tab. Let the bubble say "That's YouTube. 24 minutes left on the intro." Let the countdown bar run. The tab closes and you land back in the doc. Caption: "I opened Shorts. He closed it."
 2. **The 2 more min.** Open Reddit. Hit **2 more min**, scroll for a beat, then watch Bodi come back when the 2 minutes are up. Caption: "I asked for 2 minutes."
-3. **The Lock.** Switch to **Lock**, open Instagram. Show the full-page "Locked until the block's done." Click **Let me in** and let the 60-second cooldown tick down to show how annoying it is. Caption: "I tried to unlock it."
+3. **The Lock.** Switch to **Lock**, open Instagram. Show the full-page "Locked until the block's done." Click **I need it for something**, type a bad excuse and let him say no. Caption: "I tried to unlock it."
 4. **The off-task check-in.** Browse blocked sites with no block running (set the check-in to 5 minutes in Settings so you can film it). Let the "You've been off task" bubble appear and tap **I'm in**. Caption: "He noticed before I did."
 5. **The finish.** Use a 25-minute block with the halfway and done messages. Cut to the badge at 12m ("Halfway. Take 5, I'll call you back."), then jump to "Block done. Proud of you." and the popup showing the streak. Caption: "Day 4."
 

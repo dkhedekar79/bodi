@@ -197,6 +197,12 @@ export function createCloud(host) {
     return p ? (await api.kinds(p.token, items)).kinds : null;
   }
 
+  /** Asking to open a site for a while, and whether a page is what was asked for. null when this browser isn't connected. */
+  async function unlock(body) {
+    const p = await pairing();
+    return p ? api.unlock(p.token, body) : null;
+  }
+
   // ---------- yes or no before tabs close ----------
   // The question shows on every open page and as a notification. The first answer wins. Silence is "unanswered", never "no".
   let approval = null;
@@ -295,5 +301,5 @@ export function createCloud(host) {
     return true;
   });
 
-  return { pairing, event, tick, ask, askKinds, reminder: (name) => fireReminder(name, host.notify) };
+  return { pairing, event, tick, ask, askKinds, unlock, reminder: (name) => fireReminder(name, host.notify) };
 }

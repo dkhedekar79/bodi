@@ -168,7 +168,7 @@ const third = await ctx.newPage(); await third.goto(at('localhost', '/third', 'T
 const rules = await sw.evaluate(async () => (await chrome.declarativeNetRequest.getDynamicRules()).filter((r) => r.id >= 5000).length);
 assert.ok(rules >= 2, 'lock rules installed: ' + rules);
 const victim = await ctx.newPage(); await victim.goto(at('127.0.0.9', '/page', 'Locked site')).catch(() => {}); await sleep(600);
-assert.match(victim.url(), /blocked\/blocked\.html.*lock=1/); assert.match(await victim.textContent('#t'), /locked until the block ends/i);
+assert.match(victim.url(), /blocked\/blocked\.html\?site=/); assert.match(await victim.textContent('#sub'), /You’re on lock test for another/);
 await shot(victim, 'comp-05-locked-page');
 ok('Lock mode blocks the site at the network level (declarativeNetRequest), not just with an overlay');
 await send({ type: 'end' }); await sleep(800);

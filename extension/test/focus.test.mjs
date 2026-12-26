@@ -31,7 +31,11 @@ test('return tab: the one that fits the task and where you worked, not just the 
 test('lock rules: one per entry, whole sites and paths', () => {
   const rules = blocklistToRules(['reddit.com', 'youtube.com/shorts'], 1000, (h, id) => `/blocked/blocked.html?id=${id}&site=${h}`);
   assert.equal(rules.length, 2);
-  assert.deepEqual(rules[0].condition.requestDomains, ['reddit.com']); assert.equal(rules[1].condition.urlFilter, '||youtube.com/shorts');
+  assert.deepEqual(rules[0].condition.requestDomains, ['reddit.com']); 
+  const path = new RegExp(rules[1].condition.regexFilter);
+  for (const u of ['https://www.youtube.com/shorts/abc', 'https://youtube.com/shorts', 'http://m.youtube.com:80/shorts?x=1']) assert.ok(path.test(u), u);
+  for (const u of ['https://www.youtube.com/watch?v=/shorts', 'https://www.youtube.com/shortstop', 'https://notyoutube.com/shorts', 'https://x.com/youtube.com/shorts']) assert.ok(!path.test(u), u);
+  assert.match(rules[0].action.redirect.regexSubstitution, /site=reddit\.com#\\0$/);
   assert.deepEqual(rules.map((r) => r.id), [1000, 1001]);
 });
 test('durations to the second, and Bodi\'s casual lines', () => {

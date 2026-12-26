@@ -11,7 +11,8 @@ import { parseCommand, tabMatches, wantsDeep } from './lib/commands.js';
 import { track } from './lib/track.js';
 import { loadSetups, saveSetups, relevant, forWire, learn } from './lib/setups.js';
 import { dueSchedule } from './lib/insights.js';
-import { localVerdict, pickReturnTab, blocklistToRules, fmtHMS, casualLine, parseTaskList, NUDGE_EVERY_MIN, relevance, nudgeGapMs, MAX_NUDGES, takeReport, pushLimit, stepFor, firmer, sameVisit } from './lib/focus.js';
+import { localVerdict, pickReturnTab, blocklistToRules, redirectTo, fmtHMS, casualLine, parseTaskList, NUDGE_EVERY_MIN, relevance, nudgeGapMs, MAX_NUDGES, takeReport, pushLimit, stepFor, firmer, sameVisit } from './lib/focus.js';
+import { GRACE_MS, localAnswer, localFits, MAX_NOES, nextLook, PASS_MAX, passFor, passRule, passUrl, sameSite } from './lib/pass.js';
 import { OLD_WEB_URLS, SITE_URL, WEB_URL } from './lib/config.js';
 import { createCloud } from './lib/cloud.js';
 import { isBodiSite, openSite } from './lib/site.js';
@@ -29,7 +30,7 @@ const MIN = 60000;
 
 // ---------- state ----------
 async function load() {
-  const d = await store.get(['block', 'settings', 'stats', 'days', 'log', 'track', 'activity', 'plan']);
+  const d = await store.get(['block', 'settings', 'stats', 'days', 'log', 'track', 'activity', 'plan', 'passes']);
   return {
     block: d.block || null,
     // Free gets Nudge only and no scheduled blocks (see lib/plan.js). The saved settings are untouched.
@@ -39,6 +40,7 @@ async function load() {
     log: d.log || [],
     track: d.track || { at: 0, off: false, offOutside: 0 },
     activity: d.activity || {},
+    passes: d.passes || [], // sites Bodi agreed to open for a while
   };
 }
 
@@ -50,7 +52,7 @@ async function commit(st) {
   st.days = st.days.slice(-400);
   const adays = Object.keys(st.activity).sort();
   while (adays.length > 30) delete st.activity[adays.shift()];
-  await store.set({ block: st.block, stats: st.stats, days: st.days, log: st.log, track: st.track, activity: st.activity });
+  await store.set({ block: st.block, stats: st.stats, days: st.days, log: st.log, track: st.track, activity: st.activity, passes: st.passes });
   updateBadge(st);
 }
 
@@ -275,13 +277,15 @@ function verdictFor(st, tab) {
 function isOffTask(st, tab) {
   if (!tab || !tab.url) return false;
   if (st.block && st.block.windowId != null && tab.windowId !== st.block.windowId) return false; // other windows aren't shared
+  const pass = passFor(st.passes, tab.url);
+  if (pass) return pass.pages[urlKey(tab.url)] === 'off'; // he let you in: only a page you didn't ask for counts
   const v = verdictFor(st, tab);
   if (v && v.user) return false; // you said this page is for the task
   if (matchBlocklist(tab.url, st.settings.blocklist)) return true;
   return !!(v && v.on_task === false);
 }
 
-// The key we use to let a page through (Undo, Let me in): a blocklist entry, or the exact page for AI verdicts.
+// The key we use to let a page through (Undo): a blocklist entry, or the exact page for AI verdicts.
 function entryFor(st, tab) {
   const hit = matchBlocklist(tab.url, st.settings.blocklist);
   if (hit) return hit;
@@ -321,20 +325,21 @@ async function intervene(st, tab, now, force = false) {
   const seen = await shown();
   const b = st.block;
   const otherWindow = !!(b && b.windowId != null && tab.windowId !== b.windowId);
-  const yours = !!(verdictFor(st, tab) || {}).user; // "It's for the task" beats the blocklist
+  const pass = passFor(st.passes, tab.url); // watchPass looks after these
+  const yours = !!pass || !!(verdictFor(st, tab) || {}).user; // "It's for the task" beats the blocklist
   const hit = tab.url && !yours ? matchBlocklist(tab.url, st.settings.blocklist) : null;
-  if (!hit && b && !otherWindow && tab.url && /^https?:/.test(tab.url) && !verdictFor(st, tab)) {
+  if (!hit && !pass && b && !otherWindow && tab.url && /^https?:/.test(tab.url) && !verdictFor(st, tab)) {
     // A free check first: does the page's title and address match the task, or look like entertainment?
     const lv = localVerdict(b.task, { title: tab.title, url: tab.url });
     if (lv) { b.verdicts = b.verdicts || {}; b.verdicts[urlKey(tab.url)] = { ...lv, at: now }; }
   }
-  const ver = !hit ? verdictFor(st, tab) : null;
+  const ver = !hit && !pass ? verdictFor(st, tab) : null;
   const aiOff = !!(ver && ver.on_task === false);
 
   if ((!hit && !aiOff) || otherWindow) {
     if (b && b.visit && !b.visit.left) { b.visit.left = now; reportDrift(b); }
     if (seen[tab.id]) { if (seen[tab.id].kind === 'drift' && !seen[tab.id].acted) track('nudge_action', { action: 'ignore' }); delete seen[tab.id]; await setShown(seen); hideOnTab(tab.id); }
-    if (b && !otherWindow && !hit && !ver) await maybeAskAi(st, tab, now);
+    if (b && !otherWindow && !hit && !ver && !pass) await maybeAskAi(st, tab, now);
     return;
   }
   if (!b) return; // outside a block we only do check-ins (see tick)
@@ -387,8 +392,7 @@ async function intervene(st, tab, now, force = false) {
     }
     await showOnTab(tab.id, {
       kind: 'lock', layout: 'lock', moment: 'lock', text: line || LINES.lock({ site, minLeft: left }),
-      cooldown: st.settings.lockCooldownSeconds,
-      buttons: [{ id: 'back', label: 'Ok ok, back', primary: true }, { id: 'unlockStart', label: 'Let me in' }, ...(aiOff ? [onTaskBtn] : [])],
+      buttons: [{ id: 'back', label: 'Ok ok, back', primary: true }, { id: 'askin', label: 'I need it for something' }, ...(aiOff ? [onTaskBtn] : [])],
     });
     return;
   }
@@ -478,16 +482,10 @@ async function askAi(tabId, key) {
   });
 }
 
-async function closeAndReturn(st, tabId, now) {
+/** Back to the right tab: the one that fits the task and where you were really working, never a distraction. */
+async function goToWork(st, tab, now) {
   const b = st.block;
-  let tab = null;
-  try { tab = await chrome.tabs.get(tabId); } catch (e) { return; }
-  const host = hostOf(tab.url);
-  const entry = entryFor(st, tab);
-  st.log.unshift({ id: newId(), ts: now, type: 'closed', url: tab.url, title: tab.title || host, host, entry, tabId, blockAt: b ? b.startedAt : 0 });
-
-  // Back to the right tab: the one that fits the task and where you were really working, never a distraction.
-  const others = (await chrome.tabs.query({ windowId: tab.windowId })).filter((t) => t.id !== tabId);
+  const others = (await chrome.tabs.query({ windowId: tab.windowId })).filter((t) => t.id !== tab.id);
   const work = pickReturnTab(others, {
     task: b ? b.task : '', engaged: (b && b.engaged) || {}, blocklist: st.settings.blocklist, verdicts: (b && b.verdicts) || {},
     now, urlKey, matchBlocklist, isAllowlisted: (u) => isAllowlisted(u, null, st.settings.allowlist || DEFAULT_ALLOWLIST),
@@ -498,6 +496,18 @@ async function closeAndReturn(st, tabId, now) {
   } else {
     await chrome.tabs.create({ url: 'chrome://newtab', windowId: tab.windowId }).catch(() => {});
   }
+  return { work, others };
+}
+
+async function closeAndReturn(st, tabId, now) {
+  const b = st.block;
+  let tab = null;
+  try { tab = await chrome.tabs.get(tabId); } catch (e) { return; }
+  const host = hostOf(tab.url);
+  const entry = entryFor(st, tab);
+  st.log.unshift({ id: newId(), ts: now, type: 'closed', url: tab.url, title: tab.title || host, host, entry, tabId, blockAt: b ? b.startedAt : 0 });
+
+  const { work, others } = await goToWork(st, tab, now);
   await chrome.tabs.remove(tabId).catch(() => {});
   // Redirect clears every distraction in the window, so you don't just find the next one.
   if (st.settings.redirectClosesAll) {
@@ -571,22 +581,24 @@ async function resumeBlock(st, now) {
   return true;
 }
 
+/** Bodi's own page, shown instead of a site he keeps shut. */
+const blockPage = (host) => chrome.runtime.getURL(`blocked/blocked.html?site=${encodeURIComponent(host)}`);
 // The lock blocks the sites at the network level until the block ends. Closing the tab or opening a new one doesn't get around it.
 const LOCK_FIRST_ID = 5000;
 const YOUR_PAGES_ID = 6000;
 async function installLock(st, b) {
   const list = cleanList(st.settings.blocklist).filter((e) => !(b.unlocked || []).includes(e)).slice(0, YOUR_PAGES_ID - LOCK_FIRST_ID);
-  const rules = blocklistToRules(list, LOCK_FIRST_ID, (host, id) => `/blocked/blocked.html?id=${id}&site=${encodeURIComponent(host)}&until=${b.endsAt}&lock=1`);
+  const rules = blocklistToRules(list, LOCK_FIRST_ID, blockPage);
   // Pages you said are for the task stay open, even on a locked site.
   const yours = Object.entries(b.verdicts || {}).filter(([, v]) => v.user).map(([url]) => url).slice(-50);
   rules.push(...yours.map((url, i) => ({ id: YOUR_PAGES_ID + i, priority: 3, action: { type: 'allow' }, condition: { urlFilter: `|${url}`, resourceTypes: ['main_frame'] } })));
   await removeLock();
+  await openPasses(st);
   if (!list.length) return;
   await chrome.declarativeNetRequest.updateDynamicRules({ addRules: rules });
-  b.lockEntries = Object.fromEntries(list.map((e, i) => [LOCK_FIRST_ID + i, e])); // so "Let me in" knows which site it opens
   // tabs that are already on a blocked site go to the lock page too
   for (const t of await chrome.tabs.query({ windowId: b.windowId ?? undefined })) {
-    if (t.url && matchBlocklist(t.url, list) && !((b.verdicts || {})[urlKey(t.url)] || {}).user) chrome.tabs.reload(t.id).catch(() => {});
+    if (t.url && matchBlocklist(t.url, list) && !passFor(st.passes, t.url) && !((b.verdicts || {})[urlKey(t.url)] || {}).user) chrome.tabs.reload(t.id).catch(() => {});
   }
 }
 async function removeLock() {
@@ -617,6 +629,7 @@ async function startBlock(st, { task, length, windowId, plan }, now) {
     verdicts: {},
     ...(plan && { plan }), // the calendar event or planned task this block came from
   };
+  await forgetPasses(st);
   st.track.offOutside = 0;
   st.track.at = now;
   await setShown({});
@@ -654,6 +667,7 @@ async function finishBlock(st, now, completed) {
   st.track.offOutside = 0;
   clearBlockAlarms();
   await removeLock();
+  await forgetPasses(st);
   const tab = await activeTab();
   if (completed) {
     notify('Bodi', LINES.done, 'block-done');
@@ -706,6 +720,7 @@ async function tick(now = Date.now()) {
   const spoke = await maybePlanned(st, tab, now);
   if (!spoke) { await maybeCheckin(st, tab, now); await maybeCasual(st, tab, now); }
   await maybeScheduled(st, tab, now);
+  await watchPasses(st, tab, now);
   await commit(st);
 }
 
@@ -819,6 +834,7 @@ async function onTabEvent(_tabId, now = Date.now()) {
   const tab = await activeTab();
   setTrackTab(st, tab, now);
   if (tab) await intervene(st, tab, now);
+  await watchPasses(st, tab, now);
   await maybeCheckin(st, tab, now);
   await commit(st);
 }
@@ -837,7 +853,7 @@ chrome.windows.onFocusChanged.addListener(() => serial(() => onTabEvent(null)));
 chrome.alarms.onAlarm.addListener((a) => serial(async () => {
   const now = Date.now();
   if (a.name === 'tick') cloud.tick().catch((e) => console.warn('[bodi] backend', e));
-  if (a.name === 'tick' || a.name === 'end' || a.name === 'half' || a.name === 'linger') return tick(now);
+  if (a.name === 'tick' || a.name === 'end' || a.name === 'half' || a.name === 'linger' || a.name === 'pass') return tick(now);
   if (a.name.startsWith('bodi-remind-')) return cloud.reminder(a.name);
   if (a.name === 'plan') return refreshUsage().catch(() => {});
   if (a.name === 'snoozeEnd' || a.name === 'breakEnd') {
@@ -851,7 +867,7 @@ chrome.alarms.onAlarm.addListener((a) => serial(async () => {
   }
 }));
 
-const OWN_LISTENER = new Set(['chat-send', 'pet-state', 'pet-ask', 'pet-confirm', 'pet-hide', 'setup-essay', 'run-action', 'unblock-rule', 'snapshot', 'companion-stats', 'engagement', 'today-add', 'today-toggle', 'today-remove', 'today-get', 'today-asked', 'companion-action', 'plan-request', 'plan-run']);
+const OWN_LISTENER = new Set(['chat-send', 'pet-state', 'pet-ask', 'pet-confirm', 'pet-hide', 'setup-essay', 'run-action', 'pass-info', 'pass-ask', 'pass-open', 'pass-back', 'snapshot', 'companion-stats', 'engagement', 'today-add', 'today-toggle', 'today-remove', 'today-get', 'today-asked', 'companion-action', 'plan-request', 'plan-run']);
 
 function boot() {
   chrome.alarms.create('tick', { periodInMinutes: 0.5 });
@@ -864,7 +880,7 @@ function boot() {
   return serial(async () => {
     const st = await load();
     if (st.block && !st.block.paused) scheduleBlockAlarms(st.block);
-    if (!st.block) await removeLock(); // a lock never outlives its block
+    if (!st.block) { await removeLock(); await openPasses(st); } // a lock never outlives its block
     await tick();
   });
 }
@@ -957,7 +973,7 @@ async function bubbleAction(st, id, tabId, now, auto) {
   const b = st.block;
   const seen = await shown();
   const secs = tabId != null && seen[tabId] ? Math.round((now - seen[tabId].at) / 1000) : undefined; // how long the nudge was on screen
-  if (tabId != null && seen[tabId] && ['back', 'snooze', 'ontask', 'unlockStart', 'unlockNow'].includes(id)) { seen[tabId].acted = true; await setShown(seen); }
+  if (tabId != null && seen[tabId] && ['back', 'snooze', 'ontask', 'askin'].includes(id)) { seen[tabId].acted = true; await setShown(seen); }
   switch (id) {
     case 'back':
       if (auto) track('redirect', { seconds: secs }); else track('nudge_action', { action: 'back', seconds: secs });
@@ -1012,24 +1028,14 @@ async function bubbleAction(st, id, tabId, now, auto) {
       await startBlock(st, { task: last ? last.task : '', windowId: tab ? tab.windowId : undefined, length: last ? last.length : 25 }, now);
       break;
     }
-    case 'unlockStart':
-      if (tabId != null) { seen[tabId] = { ...(seen[tabId] || {}), unlockAt: now }; await setShown(seen); }
-      break;
-    case 'unlockNow': {
-      const cd = st.settings.lockCooldownSeconds * 1000;
-      const rec = tabId != null ? seen[tabId] : null;
-      if (b && rec && rec.unlockAt && now - rec.unlockAt >= cd - 2000) {
-        const tab = await chrome.tabs.get(tabId).catch(() => null);
-        const entry = tab ? entryFor(st, tab) : null;
-        track('unlock_early');
-        if (entry && !b.unlocked.includes(entry)) b.unlocked.push(entry);
-        const e = st.log.find((x) => x.type === 'blocked' && x.entry === entry && x.blockAt === b.startedAt && !x.undone);
-        if (e) e.undone = true;
-        for (const k of Object.keys(seen)) if (+k === tabId) delete seen[k];
-        await setShown(seen);
-      }
+    case 'askin': { // the same page the lock shows, so there is one place to ask
+      const tab = tabId != null ? await chrome.tabs.get(tabId).catch(() => null) : null;
+      if (tab && b) await chrome.tabs.update(tabId, { url: `${blockPage(hostOf(tab.url))}&ask=1#${tab.url}` }).catch(() => {});
       break;
     }
+    case 'pass-done': case 'pass-leave': case 'pass-honest':
+      await passAction(st, id, tabId, now);
+      break;
     case 'recap':
       await openSite('recap');
       break;
@@ -1274,8 +1280,8 @@ async function addBlockRule(sites, minutes, now) {
   await chrome.declarativeNetRequest.updateDynamicRules({
     addRules: [{
       id, priority: 1,
-      action: { type: 'redirect', redirect: { extensionPath: `/blocked/blocked.html?id=${id}&site=${encodeURIComponent(sites[0])}&until=${until}` } },
-      condition: { requestDomains: sites, resourceTypes: ['main_frame'] },
+      action: redirectTo(blockPage(sites[0])),
+      condition: { regexFilter: '^https?://.*', requestDomains: sites, resourceTypes: ['main_frame'] },
     }],
   });
   rules[id] = { sites, until };
@@ -1373,30 +1379,175 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
   return true;
 });
 
-// "Let me in" on the blocked page. The page counts down; the wait is checked here too, so a page can't skip it.
-chrome.runtime.onMessage.addListener((msg, sender, reply) => {
-  if (!msg || msg.type !== 'unblock-rule') return;
-  (async () => {
-    const id = +msg.id;
-    const key = `unblock:${id}`;
-    if (msg.start) { await sess.set({ [key]: Date.now() }); return reply({ ok: true }); }
-    const asked = (await sess.get(key))[key];
-    const { settings } = await load();
-    if (!asked || Date.now() - asked < settings.lockCooldownSeconds * 1000 - 2000) return reply({ ok: false });
-    await sess.remove(key);
-    await removeBlockRule(id);
-    await serial(async () => {
-      const st = await load(), b = st.block;
-      const site = b && b.lockEntries && b.lockEntries[id];
-      if (site && !b.unlocked.includes(site)) b.unlocked.push(site); // stays open until the block ends
-      const e = st.log.find((x) => !x.undone && (site ? x.type === 'blocked' && x.entry === site && x.blockAt === b.startedAt
-        : x.type === 'action' && x.undo && x.undo.kind === 'unblock' && x.undo.ruleId === id));
-      if (e) e.undone = true;
-      if (e || site) await commit(st);
+// ---------- asking Bodi to open a site (lib/pass.js) ----------
+// On his page you say what you need and for how long. He says yes, yes for less, asks one thing back, or no. A yes is a pass:
+// the site opens for that long, he compares the pages you open with what you said, and he shuts it when time's up or you wander off.
+const PASS_FIRST_ID = 7000; // above LOCK_FIRST_ID, so removeLock clears these too
+async function openPasses(st) {
+  const old = (await chrome.declarativeNetRequest.getDynamicRules()).filter((r) => r.id >= PASS_FIRST_ID).map((r) => r.id);
+  const addRules = st.passes.map((p, i) => passRule(p.entry, PASS_FIRST_ID + i));
+  if (old.length || addRules.length) await chrome.declarativeNetRequest.updateDynamicRules({ removeRuleIds: old, addRules });
+}
+/** What was said about each site, until the block starts or ends. */
+const getTalks = async () => (await sess.get('talks')).talks || {};
+async function talk(entry, patch) {
+  const talks = await getTalks();
+  talks[entry] = { turns: [], noes: 0, strayed: 0, ...talks[entry], ...patch };
+  await sess.set({ talks });
+  return talks[entry];
+}
+async function forgetPasses(st) {
+  if (st.passes.length) { st.passes = []; await openPasses(st); }
+  await sess.remove('talks');
+}
+
+/** Why this address is shut right now, or null when it isn't. Never taken from the page's word. */
+async function whyShut(st, url, now) {
+  const b = st.block, host = hostOf(url);
+  if (!host || passFor(st.passes, url)) return null;
+  const until = b ? (b.paused ? now + (b.remainingMs || 0) : b.endsAt) : 0;
+  if (b && b.locked) {
+    const entry = matchBlocklist(url, cleanList(st.settings.blocklist).filter((e) => !(b.unlocked || []).includes(e)));
+    if (entry) return { kind: 'lock', entry, until };
+  }
+  const { dnr } = await store.get('dnr');
+  for (const r of Object.values(dnr || {})) {
+    const entry = r.until > now && r.sites.find((s) => sameSite(host, s));
+    if (entry) return { kind: 'asked', entry, until: r.until };
+  }
+  if (b && b.locked && (b.verdicts || {})[urlKey(url)]?.on_task === false) return { kind: 'page', entry: host, until };
+  return null;
+}
+
+async function watchPasses(st, tab, now) {
+  for (const p of [...st.passes]) {
+    const here = !!tab && passFor([p], tab.url), key = here ? urlKey(tab.url) : '';
+    if (now >= p.until) { await endPass(st, p, 'time', tab, now); continue; }
+    if (p.leaveBy && now >= p.leaveBy) {
+      if (here && p.pages[key] === 'off') { await endPass(st, p, 'strayed', tab, now); continue; }
+      p.leaveBy = 0;
+    }
+    if (here && tab.status !== 'loading') {
+      await showOnTab(tab.id, { kind: 'pass', layout: 'pill', text: p.want, until: p.until });
+      if (!p.warned && p.minutes >= 3 && p.until - now <= MIN) {
+        p.warned = true;
+        await showOnTab(tab.id, { kind: 'pass', moment: 'watch', text: `One minute left on ${siteName(tab.url)}. Grab what you came for.`, ttl: 12, buttons: [{ id: 'dismiss', label: 'Got it', primary: true }] });
+      }
+      if (!p.pages[key]) lookSoon(p.id, tab.id, key);
+    }
+  }
+  const next = Math.min(...st.passes.map((p) => nextLook(p, now)));
+  if (Number.isFinite(next)) {
+    chrome.alarms.create('pass', { when: next + 100 });
+    if (next - now < 30000) setTimeout(tickSoon, next - now + 100); // Chrome rounds short alarms up
+  } else chrome.alarms.clear('pass');
+}
+
+// One look per page, once its title has settled. Only the title and address are read, never the page itself; the form says so before you ask.
+const looking = new Set();
+function lookSoon(passId, tabId, key) {
+  if (looking.has(key)) return;
+  looking.add(key);
+  setTimeout(() => lookAt(passId, tabId, key).catch((e) => console.warn('[bodi] pass', e)).finally(() => looking.delete(key)), 2500);
+}
+async function lookAt(passId, tabId, key) {
+  const st = await load(), p = st.passes.find((x) => x.id === passId), tab = await chrome.tabs.get(tabId).catch(() => null);
+  if (!p || !tab || urlKey(tab.url) !== key) return;
+  const task = st.block ? st.block.task : '';
+  let fits = localFits({ want: p.want, task, title: tab.title, url: tab.url });
+  if (fits === null && !tab.incognito && !neverSend(tab.url)) {
+    const r = await cloud.unlock({ op: 'check', site: hostOf(tab.url), task, want: p.want, title: tab.title, address: key }).catch(() => null);
+    if (r) fits = r.fits;
+  }
+  await change(async (st2, now) => {
+    const q = st2.passes.find((x) => x.id === passId), t = await chrome.tabs.get(tabId).catch(() => null);
+    if (!q || q.pages[key]) return;
+    q.pages[key] = fits === false ? 'off' : 'ok'; // not sure means fine
+    if (fits !== false || !t || !t.active || urlKey(t.url) !== key) return;
+    q.strikes += 1;
+    if (q.strikes > 1) return void (await endPass(st2, q, 'strayed', t, now));
+    q.leaveBy = now + GRACE_MS;
+    await showOnTab(tabId, {
+      kind: 'pass', moment: 'nudge', text: `You said “${clip(q.want, 60)}”. This doesn't look like it.`,
+      buttons: [{ id: 'pass-leave', label: 'Ok, going back', primary: true }, { id: 'pass-honest', label: 'It is, honest' }], ttl: GRACE_MS / 1000,
     });
-    track('unlock_early');
-    reply({ ok: true });
-  })();
+    await watchPasses(st2, t, now);
+  });
+}
+
+async function endPass(st, p, why, tab, now) {
+  st.passes = st.passes.filter((x) => x.id !== p.id);
+  await openPasses(st);
+  const t = (await getTalks())[p.entry] || {};
+  await talk(p.entry, { turns: [], offer: null, strayed: (t.strayed || 0) + (why === 'strayed' ? 1 : 0), ended: why === 'done' ? null : { why, want: p.want, at: now } });
+  track('nudge_action', { action: `pass_${why}`, seconds: Math.round((now - p.start) / 1000) });
+  if (why === 'done') return;
+  for (const x of await chrome.tabs.query({})) {
+    if (x.url && passFor([p], x.url) && (await whyShut(st, x.url, now))) chrome.tabs.update(x.id, { url: `${blockPage(hostOf(x.url))}#${x.url}` }).catch(() => {});
+  }
+}
+async function passAction(st, id, tabId, now) {
+  const tab = tabId != null ? await chrome.tabs.get(tabId).catch(() => null) : null;
+  const p = tab && passFor(st.passes, tab.url);
+  if (!p) return;
+  if (id === 'pass-done') { await endPass(st, p, 'done', tab, now); return void (await closeAndReturn(st, tabId, now)); }
+  p.leaveBy = 0;
+  if (id === 'pass-honest') { p.pages[urlKey(tab.url)] = 'ok'; return; } // taken at your word once: the next one closes it
+  if (id === 'pass-leave') { p.leaveBy = now + GRACE_MS; await chrome.tabs.goBack(tabId).catch(() => chrome.tabs.update(tabId, { url: `https://${p.host}` })); }
+}
+
+async function passInfo(st, url, now) {
+  const why = await whyShut(st, url, now);
+  if (!why) return { ok: true, open: true, name: siteName(url) };
+  const t = (await getTalks())[why.entry] || {};
+  const recent = t.ended && now - t.ended.at < 10 * MIN ? t.ended : null;
+  return {
+    ok: true, name: siteName(url), kind: why.kind, task: st.block && st.block.task !== 'your work' ? st.block.task : '', until: why.until, paused: !!(st.block && st.block.paused && why.kind !== 'asked'),
+    final: (t.noes || 0) >= MAX_NOES, offer: t.offer || null, ended: recent,
+  };
+}
+async function askPass(url, msg) {
+  const now = Date.now(), st = await load(), why = await whyShut(st, url, now);
+  if (!why) return { ok: true, open: true };
+  const t = await talk(why.entry, {});
+  if (t.noes >= MAX_NOES) return { ok: true, answer: 'no', final: true, minutes: 0, line: "We've been through this. It opens when the time’s up." };
+  const want = clip(msg.want, 240), minutes = Math.min(PASS_MAX, Math.max(1, Math.round(+msg.minutes) || 5));
+  if (!want) return { ok: false };
+  const task = st.block ? st.block.task : '', minutesLeft = Math.max(1, Math.ceil((why.until - now) / MIN));
+  const mine = t.turns.length ? `${t.turns[0].said}. ${want}` : want; // an answer to his question adds to the first reason
+  const sent = { op: 'ask', site: hostOf(url), task, minutesLeft, want, minutes, earlier: t.turns, strayed: t.strayed };
+  const r = (await cloud.unlock(sent).catch(() => null)) || localAnswer({ want: mine, minutes, task, asked: t.turns.length > 0, strayed: t.strayed });
+  return serial(async () => {
+    const yes = r.answer === 'yes' || r.answer === 'less';
+    const noes = t.noes + (r.answer === 'no' ? 1 : 0);
+    const reason = clip(t.turns.length ? `${t.turns[0].said}, ${want}` : want, 160);
+    await talk(why.entry, { noes, ended: null, turns: r.answer === 'no' ? [] : [...t.turns, { said: want, you: r.line }].slice(-3), offer: yes ? { minutes: r.minutes, want: reason, line: r.line, answer: r.answer } : null });
+    return { ok: true, answer: r.answer, minutes: r.minutes, line: r.line, want: reason, final: noes >= MAX_NOES };
+  });
+}
+/** The clock starts here, when you go in, not when he says yes. */
+const openPass = (url, tabId) => change(async (st, now) => {
+  const why = await whyShut(st, url, now);
+  if (!why) { await chrome.tabs.update(tabId, { url }); return { ok: true }; }
+  const offer = ((await getTalks())[why.entry] || {}).offer;
+  if (!offer) return { ok: false };
+  await talk(why.entry, { offer: null, turns: [], ended: null });
+  const p = { id: newId(), entry: why.entry, host: hostOf(url), want: offer.want, minutes: offer.minutes, start: now, until: Math.min(why.until, now + offer.minutes * MIN), strikes: 0, pages: {}, leaveBy: 0, warned: false };
+  st.passes = [...st.passes.filter((x) => x.entry !== p.entry), p];
+  await openPasses(st);
+  track('unlock_early');
+  chrome.alarms.create('pass', { when: nextLook(p, now) + 100 });
+  await chrome.tabs.update(tabId, { url: passUrl(url, p.entry) });
+  return { ok: true };
+});
+chrome.runtime.onMessage.addListener((msg, sender, reply) => {
+  if (!msg || !['pass-info', 'pass-ask', 'pass-open', 'pass-back'].includes(msg.type)) return;
+  // Only the block page itself, in its own tab: a website can lead there but can't sit it in a frame and press its buttons.
+  if (sender.id !== chrome.runtime.id || !sender.tab || sender.frameId !== 0 || !(sender.url || '').startsWith(chrome.runtime.getURL('blocked/blocked.html'))) return;
+  const url = /^https?:\/\//.test(msg.url || '') ? String(msg.url) : '', tabId = sender.tab.id;
+  const run = { 'pass-info': async () => passInfo(await load(), url, Date.now()), 'pass-ask': () => askPass(url, msg), 'pass-open': () => openPass(url, tabId),
+    'pass-back': () => change(async (st, now) => { await goToWork(st, sender.tab, now); await chrome.tabs.remove(tabId).catch(() => {}); return { ok: true }; }) }[msg.type];
+  run().then(reply, (e) => { console.warn('[bodi] pass', e); reply({ ok: false }); });
   return true;
 });
 

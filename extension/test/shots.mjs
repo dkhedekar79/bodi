@@ -101,7 +101,7 @@ const show = (payload) => sw.evaluate(async ([tabId, payload]) => { await chrome
 await show({ kind: 'drift', moment: 'push-video', text: "That's YouTube. 24 minutes left on the launch post.", buttons: [{ id: 'back', label: 'Ok ok, back', primary: true }, { id: 'snooze', label: '2 more min' }, { id: 'ontask', label: "It's for the task" }], auto: { id: 'back', seconds: 30 } });
 await sleep(1400); await page.screenshot({ path: path.join(OUT, '11-drift-bubble.png') }); console.log('shot 11-drift-bubble');
 await sw.evaluate((tabId) => chrome.tabs.sendMessage(tabId, { type: 'hide' }), tabId); await sleep(300);
-await show({ kind: 'lock', layout: 'lock', moment: 'lock', text: 'Instagram is locked until the block ends. 24 minutes to go.', buttons: [{ id: 'back', label: 'Ok ok, back to work', primary: true }, { id: 'unlockStart', label: 'Let me in' }] });
+await show({ kind: 'lock', layout: 'lock', moment: 'lock', text: 'Instagram is locked until the block ends. 24 minutes to go.', buttons: [{ id: 'back', label: 'Ok ok, back to work', primary: true }, { id: 'askin', label: 'I need it for something' }] });
 await sleep(1400); await page.screenshot({ path: path.join(OUT, '12-lock-screen.png') }); console.log('shot 12-lock-screen');
 await sw.evaluate((tabId) => chrome.tabs.sendMessage(tabId, { type: 'hide' }), tabId); await sleep(300);
 await sw.evaluate(async (tabId) => { await chrome.scripting.executeScript({ target: { tabId }, files: ['content/chat.js'] }); await chrome.tabs.sendMessage(tabId, { type: 'chat-toggle' }); }, tabId);

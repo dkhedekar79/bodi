@@ -53,7 +53,10 @@ export function pickReturnTab(tabs, { task, engaged = {}, blocklist = [], verdic
   return best ? best.tab : null;
 }
 
-// Real blocking at the network level (declarativeNetRequest). One rule per blocklist entry.
+// Real blocking at the network level (declarativeNetRequest). One rule per blocklist entry. `redirectFor` gives the block page's
+// full address; the page you were after goes behind its #, so it can be opened later.
+const rx = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+export const redirectTo = (page) => ({ type: 'redirect', redirect: { regexSubstitution: `${page}#\\0` } });
 export function blocklistToRules(list, firstId, redirectFor) {
   const out = [];
   let id = firstId;
@@ -61,9 +64,9 @@ export function blocklistToRules(list, firstId, redirectFor) {
     const e = parseEntry(raw);
     if (!e) continue;
     const condition = e.path
-      ? { urlFilter: `||${e.host}${e.path}`, resourceTypes: ['main_frame'] }
-      : { requestDomains: [e.host], resourceTypes: ['main_frame'] };
-    out.push({ id: id++, priority: 2, action: { type: 'redirect', redirect: { extensionPath: redirectFor(e.host, id - 1) } }, condition });
+      ? { regexFilter: `^https?://([^/]*\\.)?${rx(e.host)}(:[0-9]+)?${rx(e.path)}([/?].*)?$`, resourceTypes: ['main_frame'] }
+      : { regexFilter: '^https?://.*', requestDomains: [e.host], resourceTypes: ['main_frame'] };
+    out.push({ id: id++, priority: 2, action: redirectTo(redirectFor(e.host, id - 1)), condition });
   }
   return out;
 }

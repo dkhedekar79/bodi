@@ -6,6 +6,7 @@
 
   const HOST_ID = 'bodi-root-7f3a';
   let host = null, shadow = null, timers = [];
+  let pill = null, showing = ''; // the small timer while Bodi has let you in; a bubble covers it and it comes back after
 
   // Shared sprite helper. Content scripts are classic scripts, so it comes in with a dynamic import.
   const bodiP = import(chrome.runtime.getURL('bodi/bodi.js')).then(async (m) => { await m.ready; return m; }).catch(() => null);
@@ -37,7 +38,7 @@
     .txt{flex:1;min-width:0}
     p{font-size:14px;line-height:1.45;font-weight:500;letter-spacing:-.005em;color:#F2F5F9}
     .row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
-    button{font:600 13px/1 "Bodi Sans","Geist",-apple-system,"Segoe UI",system-ui,sans-serif;border:0;border-radius:10px;height:34px;padding:0 13px;cursor:pointer;
+    button{font:600 13px/1 "Bodi Sans","Geist",-apple-system,"Segoe UI",system-ui,sans-serif;border:0;border-radius:99px;height:36px;padding:0 15px;cursor:pointer;
       background:#172436;color:#F2F5F9;box-shadow:inset 0 0 0 1px rgba(210,230,255,.22);transition:background .12s,box-shadow .12s}
     button:hover{background:rgba(210,230,255,.06);box-shadow:inset 0 0 0 1px rgba(210,230,255,.45)}button:active{transform:translateY(1px)}
     button.pri{background:#8BE3F0;color:#0C1924;box-shadow:none}button.pri:hover{background:#A9EEF8}
@@ -45,6 +46,9 @@
     .bar{height:3px;border-radius:2px;background:rgba(210,230,255,.1);margin-top:12px;overflow:hidden}
     .bar i{display:block;height:100%;width:100%;background:#F2A33A;transform-origin:left;animation:shrink linear forwards}
     @keyframes shrink{to{transform:scaleX(0)}}
+    .pill{left:20px;bottom:20px;display:flex;align-items:center;gap:10px;max-width:min(380px,calc(100vw - 40px));height:48px;padding:0 6px 0 18px;border-radius:99px;background:#101B2D;box-shadow:inset 0 0 0 1px rgba(210,230,255,.16),0 18px 40px -12px rgba(2,8,20,.55);animation:in .28s cubic-bezier(.2,.9,.3,1.2)}
+    .pill b{font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;color:#FFD79A}.pill span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;font-weight:500}
+    .pill button{height:36px;border-radius:99px}
     .scrim{inset:0;display:flex;align-items:center;justify-content:center;background:#0B111B;animation:fade .25s}
     @keyframes fade{from{opacity:0}}
     .card{width:min(420px,calc(100vw - 32px));text-align:center;background:#172436;border-radius:24px;padding:28px 26px 24px;box-shadow:inset 0 0 0 1px rgba(210,230,255,.1),0 40px 90px -20px rgba(2,8,20,.5);animation:in .3s cubic-bezier(.2,.9,.3,1.2)}
@@ -72,8 +76,25 @@
   function hide() {
     clearTimers();
     if (host) host.remove();
-    host = shadow = null;
+    host = shadow = null; showing = '';
     document.querySelectorAll('[data-bodi-paused]').forEach((m) => delete m.dataset.bodiPaused);
+  }
+
+  /** After a bubble goes, the timer is still there. */
+  function done() { hide(); if (pill && pill.until > Date.now()) showPill(pill); }
+  function showPill(p) {
+    if (showing === 'pill' && pill && pill.until === p.until) return;
+    pill = p;
+    if (showing === 'bubble') return;
+    clearTimers();
+    mount();
+    showing = 'pill';
+    shadow.innerHTML = `<style>${CSS}</style><div class="wrap pill" role="group" aria-label="Bodi let you in for a while"><b id="clock"></b><span>${esc(p.text)}</span><button>Done</button></div>`;
+    const clock = shadow.getElementById('clock');
+    const paint = () => { const s = Math.max(0, Math.ceil((p.until - Date.now()) / 1000)); clock.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; if (!s) { pill = null; hide(); } };
+    paint();
+    timers.push(setInterval(paint, 1000));
+    shadow.querySelector('button').addEventListener('click', () => { pill = null; send('pass-done', p); hide(); });
   }
 
   function send(id, payload, auto) {
@@ -81,9 +102,11 @@
   }
 
   async function show(p) {
+    if (p.layout === 'pill') return showPill(p);
     const bodi = await bodiP;
     clearTimers();
     mount();
+    showing = 'bubble';
     const fs = p.layout === 'lock';
     const face = bodi ? bodi.bodiHTML(p.moment || 'idle', { size: fs ? 150 : 64 }) : '';
     const btns = (p.buttons || []).map((b) => `<button data-id="${b.id}" class="${b.primary ? 'pri' : ''}">${esc(b.label)}</button>`).join('');
@@ -98,30 +121,14 @@
     shadow.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
       const id = b.dataset.id;
       clearTimers();
-      if (id === 'unlockStart') return startCooldown(p, b);
       send(id, p);
-      hide();
+      done();
     }));
 
     if (p.auto) {
-      timers.push(setTimeout(() => { send(p.auto.id, p, true); hide(); }, p.auto.seconds * 1000));
+      timers.push(setTimeout(() => { send(p.auto.id, p, true); done(); }, p.auto.seconds * 1000));
     }
-    if (p.ttl) timers.push(setTimeout(hide, p.ttl * 1000));
-  }
-
-  function startCooldown(p, btn) {
-    send('unlockStart', p);
-    let left = p.cooldown || 60;
-    const sub = shadow.getElementById('sub');
-    btn.disabled = true;
-    btn.style.opacity = '.6';
-    const paint = () => { btn.textContent = `Unlocking in ${left}s`; if (sub) sub.textContent = 'Last chance to change your mind.'; };
-    paint();
-    const iv = setInterval(() => {
-      left -= 1;
-      if (left <= 0) { clearInterval(iv); send('unlockNow', p); hide(); } else paint();
-    }, 1000);
-    timers.push(iv);
+    if (p.ttl) timers.push(setTimeout(done, p.ttl * 1000));
   }
 
   function pauseMedia() {
@@ -132,7 +139,7 @@
 
   chrome.runtime.onMessage.addListener((msg, _s, reply) => {
     if (msg && msg.type === 'show') { show(msg.payload).then(() => reply({ ok: true })); return true; }
-    else if (msg && msg.type === 'hide') { hide(); reply({ ok: true }); }
+    else if (msg && msg.type === 'hide') { done(); reply({ ok: true }); }
     else if (msg && msg.type === 'ping') reply({ ok: !!host });
   });
 })();

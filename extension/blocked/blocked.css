@@ -1,0 +1,28 @@
+/* What you see instead of a site Bodi keeps shut. The same valley as Home, one thing to read and one box. */
+html{background:#0B1424}
+body{min-height:100vh;display:grid;place-items:center;padding:28px 20px;background:linear-gradient(rgba(6,12,26,.5),rgba(6,12,26,.34) 45%,rgba(6,12,26,.7)),url(../scenes/dusk.webp) center/cover fixed}
+main{width:min(620px,100%);display:grid;justify-items:center;text-align:center}
+#face{width:176px;height:176px;filter:drop-shadow(0 18px 30px rgba(2,8,20,.5))}#face :is(bodi-sprite,img){display:block;width:100%!important;height:100%!important;object-fit:contain}
+h1{margin-top:10px;font-size:clamp(30px,5vw,44px);line-height:1.12;text-wrap:balance;overflow-wrap:anywhere;text-shadow:0 2px 22px rgba(3,10,24,.8);outline:0}
+#sub{margin-top:12px;font-size:17px;line-height:26px;color:#E3EBF5;text-wrap:balance;overflow-wrap:anywhere;text-shadow:0 1px 12px rgba(3,10,24,.95)}#sub b{font-weight:600;color:#fff}#sub .num{font-weight:600;color:var(--amber)}
+.acts{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:28px}
+.btn.soft{background:rgba(12,21,37,.8);color:#EDF3FA;box-shadow:inset 0 0 0 1px rgba(220,235,255,.2)}.btn.soft:hover{background:rgba(32,50,76,.94)}
+form{width:100%;display:grid;justify-items:center;margin-top:24px}
+.box{width:100%;padding:20px 14px 14px 24px;border-radius:32px;text-align:left;background:rgba(12,21,37,.88);box-shadow:inset 0 0 0 1px rgba(220,235,255,.16),0 22px 54px rgba(2,8,20,.42)}
+.box:focus-within{box-shadow:inset 0 0 0 1.5px rgba(139,227,240,.6),0 22px 54px rgba(2,8,20,.42)}
+.box>label{display:block;font:500 14px/20px var(--sans);color:#C9D5E3}
+h1:focus-visible,textarea:focus-visible{outline:0}
+textarea{display:block;width:100%;min-height:58px;margin-top:6px;padding:0 10px 0 0;border:0;outline:0;resize:none;background:none;font:400 18px/27px var(--sans);color:#fff}textarea::placeholder{color:#A3B3C8}
+.line{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}.line .btn{height:46px;padding:0 24px;margin-left:auto}
+fieldset{display:flex;gap:2px;margin:0 0 0 -12px;padding:0;border:0}fieldset label{position:relative;cursor:pointer}
+fieldset input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}fieldset span{white-space:nowrap;display:grid;place-items:center;height:44px;padding:0 13px;border-radius:99px;font:500 15px/1 var(--sans);color:#C9D5E3}
+fieldset label:hover span{background:rgba(220,235,255,.08)}fieldset input:checked+span{background:rgba(255,215,154,.16);color:#FFE3B3}fieldset input:focus-visible+span{outline:2px solid var(--blue)}
+.how{max-width:520px;margin:16px 0 0;font-size:14px;line-height:21px;color:#D5E0EE;text-wrap:balance;text-shadow:0 1px 10px rgba(3,10,24,.95)}
+form .soft{margin-top:14px;height:44px}
+.asking #face{animation:nod 1.6s ease-in-out infinite}
+@keyframes nod{50%{transform:translateY(-5px) rotate(-1.500deg)}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media (max-width:520px){#face{width:132px;height:132px}.box{padding:18px 12px 12px 18px;border-radius:28px}fieldset{margin-left:-8px;width:100%;justify-content:space-between}fieldset span{padding:0 10px}.line .btn{width:100%}.acts .btn{flex:1 1 100%}.acts{width:100%}}
+@media (max-width:360px){fieldset span{padding:0 7px;font-size:14px}}
+@media (max-height:680px){#face{width:120px;height:120px}h1{font-size:32px}.acts{margin-top:20px}form{margin-top:16px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}

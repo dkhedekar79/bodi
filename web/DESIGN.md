@@ -46,6 +46,8 @@ These pages are places, not panels. They show the painted valley at full strengt
 
 **The planner** is the third page in the valley, also one screen on a computer (`app/planner`). Days along the top, the same box with a time and a deadline, then two panels: the day as lanterns on a string with the free gaps between them, and everything with no time yet beside it. Suggestions appear in place on the string before anything is saved. A gap can be pressed or dropped on; anything you can drag can also be done by pressing the task. The walkthrough (`tour.tsx`) opens by itself once per person per browser and must be kept true: when a planner feature changes, change its step.
 
+**The block page** (`extension/blocked`) is what shows instead of a site Bodi keeps shut: the dusk valley, Bodi, one line, two buttons. Asking to get in opens one box with one sentence on how it works; Bodi speaks as "I" there. Don't add more fields.
+
 **The extension** wears the same clothes: the popup is Home made small (`extension/popup`), its other pages sit on the same painting, and its colours live in `extension/shared/ui.css`. Before it is connected the popup shows a code and nothing else.
 
 **Focus** is the length of the block made visible. Before you start, drag the lantern along the arc to set the length (it is a real slider underneath). Once running, it crosses the sky by itself while night fades into morning. Pink dots mark where you drifted. A break is dusk; finishing is full sunrise.

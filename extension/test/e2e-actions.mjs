@@ -112,7 +112,7 @@ const victim = await ctx.newPage();
 await victim.goto(at('127.0.0.9', '/page', 'Distraction')).catch(() => {});
 await sleep(800);
 assert.match(victim.url(), /chrome-extension:\/\/.*\/blocked\/blocked\.html/, 'redirected to the blocked page: ' + victim.url());
-assert.match(await victim.textContent('#t'), /127\.0\.0\.9 is blocked/);
+assert.match(await victim.textContent('#sub'), /You asked me to keep it shut for another (29|30) minutes/);
 ok('block_sites blocks through declarativeNetRequest and shows Bodi\'s blocked page');
 const lg = await get('log'); const be = lg.find((e) => e.tool === 'block_sites');
 await send({ type: 'undo', id: be.id }); await sleep(800);
