@@ -24,10 +24,13 @@
       if(i===2)later(()=>{const b=demo.querySelector('.s2 b');cur.style.opacity=1;point(b);},2900);
       later(()=>show((i+1)%4,true),LONG[i]);
     }
-    const run=()=>{demo.classList.toggle('paused',paused);pause.setAttribute('aria-label',paused?'Play the example':'Pause the example');if(onScreen&&!paused)show(step,true);else clear();};
+    const run=()=>{demo.classList.toggle('paused',paused);pause.setAttribute('aria-label',paused?'Play the animations':'Pause the animations');if(onScreen&&!paused)show(step,true);else clear();};
     if(still)show(1,false);
     btns.forEach(b=>b.onclick=()=>{show(+b.dataset.go,!paused);track('cta_click',{location:'hero',label:'demo: '+b.textContent});});
     pause.onclick=()=>{paused=!paused;run();};
+    // the headline's last line changes every few seconds. The same pause button holds it, and reduced motion keeps the first one
+    const words=$$('#turn>span');let word=0;
+    setInterval(()=>{if(paused||document.hidden||scrollY>innerHeight)return;const old=words[word];word=(word+1)%words.length;words.forEach(w=>w.classList.toggle('off',w===old));old.classList.remove('on');words[word].classList.add('on');},2800);
     seen(demo,v=>{if(v!==onScreen){onScreen=v;run();}},.15);
   })();
 

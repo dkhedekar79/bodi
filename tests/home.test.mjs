@@ -17,7 +17,8 @@ for (const [name, viewport] of [['desktop', { width: 1440, height: 810 }], ['pho
   assert.equal(await p.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
   // the hero story moves by itself, and stops when asked
   await at(p, '#demo'); await p.waitForFunction(() => document.querySelector('#demo').dataset.step === '1', null, { timeout: 9000 });
-  await p.click('[data-go="2"]'); await p.click('#d-pause'); await p.waitForTimeout(6000); assert.equal(await p.getAttribute('#demo', 'data-step'), '2');
+  await p.evaluate(() => scrollTo(0, 0)); const word = () => p.textContent('#turn .on'), first = await word(); await p.waitForTimeout(3000); assert.notEqual(await word(), first, 'the headline changes');
+  await p.click('[data-go="2"]'); await p.click('#d-pause'); const held = await word(); await p.waitForTimeout(6000); assert.equal(await word(), held, 'pause holds the headline too'); assert.equal(await p.getAttribute('#demo', 'data-step'), '2');
   // each job shows its own picture, by mouse and by keyboard
   await p.click('#jt1'); assert.equal(await p.locator('.j1').isVisible(), true); await p.keyboard.press('ArrowDown'); assert.equal(await p.locator('.j2').isVisible(), true); assert.equal(await p.evaluate(() => document.activeElement.id), 'jt2');
   // the planner puts every task inside the day without touching a meeting, before and after stand-up runs over

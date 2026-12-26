@@ -15,7 +15,8 @@
   <section class="hero" id="s-hero" aria-labelledby="h-hero">
     <picture class="scene" aria-hidden="true"><source media="(max-aspect-ratio:4/5)" srcset="scenes/night-s.webp"><img src="scenes/night.webp" width="2400" height="1350" alt="" fetchpriority="high"></picture>
     <div class="hero-in">
-      <h1 id="h-hero">Bodi <span class="tile"><img src="bodi/pose/pose-front-256.webp" width="256" height="256" alt=""></span> sets up your work and keeps you on it.</h1>
+      <h1 id="h-hero"><span class="sr">Bodi helps you start hard things, stay on them and finish the job.</span>
+        <span aria-hidden="true">Bodi <span class="tile"><img src="bodi/pose/pose-front-256.webp" width="256" height="256" alt=""></span> helps you <span class="turn" id="turn"><span class="on">start hard things.</span><span>stay off YouTube.</span><span>plan your day.</span><span>get back on task.</span><span>finish the job.</span></span></span></h1>
       <p>Tell him the task. He opens what you need, starts the clock, and brings you back when you drift.</p>
       <div class="ctas"><button class="btn js-cta" data-join="free">Join the waitlist</button><a class="btn btn-glass" href="#features">See how he works</a></div>
       <small>For Chrome. Free to join, no card needed.</small>
@@ -48,22 +49,12 @@
       </div>
       <div class="steps" role="group" aria-label="Parts of the example">
         <button type="button" data-go="0" aria-pressed="true">You name the task</button><button type="button" data-go="1" aria-pressed="false">He sets it up</button><button type="button" data-go="2" aria-pressed="false">You drift</button><button type="button" data-go="3" aria-pressed="false">He brings you back</button>
-        <button type="button" class="pause" id="d-pause" aria-label="Pause the example"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="i-pause" d="M5 3.5v9M11 3.5v9"/><path class="i-play" d="M5 3l8 5-8 5z"/></svg></button>
+        <button type="button" class="pause" id="d-pause" aria-label="Pause the animations"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="i-pause" d="M5 3.5v9M11 3.5v9"/><path class="i-play" d="M5 3l8 5-8 5z"/></svg></button>
       </div>
     </div>
   </section>
 
-  <!-- 2. Who he's for -->
-  <section class="who wrap" aria-labelledby="h-who">
-    <h2 id="h-who">For people nobody is checking on.</h2>
-    <dl>
-      <div><dt>Founders</dt><dd>Ten jobs, no manager. Bodi gets the next one ready and holds you to it.</dd></div>
-      <div><dt>Vibecoders</dt><dd>The AI is thinking and you’re on X. He notices before the afternoon’s gone.</dd></div>
-      <div><dt>Anyone with a full calendar</dt><dd>You have 50 minutes between calls. He makes sure they count.</dd></div>
-    </dl>
-  </section>
-
-  <!-- 3. Work setup: the main feature -->
+  <!-- 2. Work setup: the main feature -->
   <section class="setup wrap" id="features" aria-labelledby="h-set">
     <div class="setup-l">
       <h2 id="h-set">Type one line. Your work is ready.</h2>
@@ -91,7 +82,7 @@
     <p class="aside">You watch him do it. He has his own cursor and types letter by letter. Click on the page and he stops.</p>
   </section>
 
-  <!-- 4. Drift -->
+  <!-- 3. Drift -->
   <section class="drift" id="how" aria-labelledby="h-drift">
     <div class="wrap">
       <div class="split"><h2 id="h-drift">Drift, and he gets firmer.</h2><p class="lead">He reads the page, not just the address. A tutorial on YouTube is fine. The video after it isn’t.</p></div>
@@ -105,7 +96,7 @@
     </div>
   </section>
 
-  <!-- 5. The focus screen, full width -->
+  <!-- 4. The focus screen, full width -->
   <section class="quiet" aria-labelledby="h-quiet">
     <div class="q-scene" aria-hidden="true"><i class="q-far"></i><i class="q-near"></i></div>
     <div class="q-clock" aria-hidden="true"><small>Focusing on</small><b>Write the launch post</b><time id="q-time">24:59</time><i><u id="q-bar"></u></i></div>
@@ -113,7 +104,7 @@
     <div class="q-words wrap"><h2 id="h-quiet">Then it all goes quiet.</h2><p>25, 45 or 60 minutes, or any length you like. All you see is the task and the time. Take a break and he starts you again after it.</p></div>
   </section>
 
-  <!-- 6. Planning: press the button and the day fills in -->
+  <!-- 5. Planning: press the button and the day fills in -->
   <section class="plan-s wrap" id="planning" aria-labelledby="h-plan">
     <div class="split"><h2 id="h-plan">Your day, planned around your meetings.</h2><p class="lead">Bodi reads Google Calendar and Notion, fits your tasks into the gaps, and moves them when a call runs over.</p></div>
     <div class="day" id="day" data-s="0">
@@ -130,7 +121,7 @@
     <ul class="facts"><li><b>Starts by itself.</b> A short warning, then focus turns on when a work event begins.</li><li><b>Splits big jobs.</b> “Launch on Friday” becomes a few blocks across the week.</li><li><b>Reviews the week.</b> What got done, what slipped, and a draft of the next one.</li></ul>
   </section>
 
-  <!-- 7. Groups -->
+  <!-- 6. Groups -->
   <section class="groups wrap" id="groups" aria-labelledby="h-group">
     <div class="g-board" role="img" aria-label="An example group. Priya leads with 91 out of 100, you have 87, Tom has 74 and Sam has 58.">
       <p class="g-top"><b>Launch week</b><span><i></i>2 focusing now</span></p>
@@ -146,7 +137,7 @@
       <p>Open a room to start a block together. The board starts fresh every Monday, so anyone can win the week.</p></div>
   </section>
 
-  <!-- 8. The week, as a ridge line -->
+  <!-- 7. The week, as a ridge line -->
   <section class="week" aria-labelledby="h-week">
     <div class="wrap split"><h2 id="h-week">See where the week went.</h2><p class="lead">Your focus time, your best hours, and the site that keeps taking you away.</p></div>
     <div class="ridge" role="img" aria-label="An example week of focus time. Monday 2 hours, Tuesday 3 and a half, Wednesday 1 and a half, Thursday 4, Friday 2 and a half, Saturday half an hour, Sunday 1 hour.">
@@ -158,14 +149,14 @@
     <p class="wrap fine">An example week.</p>
   </section>
 
-  <!-- 9. Control -->
+  <!-- 8. Control -->
   <section class="ask-s wrap" aria-labelledby="h-ask">
     <img src="bodi/pose/pose-three-quarter.webp" width="512" height="512" alt="" loading="lazy">
     <div><h2 id="h-ask">He asks before he acts.</h2>
       <ul><li>He checks before closing tabs during a set-up, and you can bring them back.</li><li>He never types into password or payment fields.</li><li>He keeps short notes, never recordings. Read, change or delete them any time.</li></ul></div>
   </section>
 
-  <!-- 10. Pricing -->
+  <!-- 9. Pricing -->
   <section class="wrap price-s" id="pricing" aria-labelledby="price-h">
     <div class="split"><h2 id="price-h">Free is useful. Pro knows you.</h2><div><p class="lead">Everyone gets 7 days of Pro. After that, Free is yours for good. Nothing to pay until launch.</p>
       <div class="money" role="group" aria-label="Currency"><button type="button" data-cur="GBP" aria-pressed="true">£ GBP</button><button type="button" data-cur="USD" aria-pressed="false">$ USD</button></div></div></div>
@@ -182,7 +173,7 @@
     <p class="fine">No card until launch. Prices in <span data-curname>GBP</span>.</p>
   </section>
 
-  <!-- 11. Questions -->
+  <!-- 10. Questions -->
   <section class="wrap faq-s" id="faq" aria-labelledby="faq-h">
     <h2 id="faq-h">Things people ask.</h2>
     <div class="qa">
@@ -196,7 +187,7 @@
     </div>
   </section>
 
-  <!-- 12. Last call. What people type here goes into the sign-up with their answers. -->
+  <!-- 11. Last call. What people type here goes into the sign-up with their answers. -->
   <section class="end" id="s-cta" aria-labelledby="h-end">
     <picture class="scene" aria-hidden="true"><source media="(max-aspect-ratio:4/5)" srcset="scenes/dawn-s.webp"><img src="scenes/dawn.webp" width="2400" height="1350" alt="" loading="lazy"></picture>
     <div class="end-in"><h2 id="h-end">What’s the one thing you need to finish?</h2>
