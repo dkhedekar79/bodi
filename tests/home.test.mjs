@@ -15,21 +15,26 @@ const at = (p, sel) => p.locator(sel).evaluate((e) => e.scrollIntoView({ behavio
 for (const [name, viewport] of [['desktop', { width: 1440, height: 810 }], ['phone', { width: 390, height: 844 }]]) test(name, async () => {
   const { p, errs, posts } = await open({ viewport });
   assert.equal(await p.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
-  // the hero story moves by itself, and stops when asked
-  await at(p, '#demo'); await p.waitForFunction(() => document.querySelector('#demo').dataset.step === '1', null, { timeout: 9000 });
+  // the story moves by itself, and one button stops everything
+  await at(p, '#demo'); await p.waitForFunction(() => document.querySelector('#demo').dataset.step === '1', null, { timeout: 9000 }); assert.equal(await p.locator('#demo').getAttribute('data-ask'), '0', 'the yes on the plan sets off the work');
+  await p.waitForSelector('.win2.in', { timeout: 9000 }); assert.equal(await p.locator('#demo').getAttribute('data-junk'), '0', 'the old tabs are closed');
   await p.evaluate(() => scrollTo(0, 0)); const word = () => p.textContent('#turn .on'), first = await word(); await p.waitForTimeout(3000); assert.notEqual(await word(), first, 'the headline changes');
-  await p.click('[data-go="2"]'); await p.click('#d-pause'); const held = await word(); await p.waitForTimeout(6000); assert.equal(await word(), held, 'pause holds the headline too'); assert.equal(await p.getAttribute('#demo', 'data-step'), '2');
-  // each job shows its own picture, by mouse and by keyboard
-  await p.click('#jt1'); assert.equal(await p.locator('.j1').isVisible(), true); await p.keyboard.press('ArrowDown'); assert.equal(await p.locator('.j2').isVisible(), true); assert.equal(await p.evaluate(() => document.activeElement.id), 'jt2');
-  // the plan pops up and the visitor's yes is what sets off the work
-  await p.click('#d-pause'); await p.click('[data-go="0"]'); await p.waitForFunction(() => document.querySelector('#demo').dataset.pop, null, { timeout: 5000 }); assert.equal(await p.locator('.demo [data-tab="doc"].open').count(), 0, 'nothing opens before the yes');
-  await p.waitForSelector('.demo [data-tab="notes"].open', { timeout: 9000 }); assert.equal(await p.locator('.demo [data-tab="j1"].open').count(), 0, 'the old tabs are closed'); await p.click('#d-pause');
+  await p.click('#d-pause'); assert.equal(await p.getAttribute('#d-pause', 'aria-label'), 'Play the animations'); const held = await word(), clock = await p.textContent('#q-time'); await p.waitForTimeout(3300); assert.equal(await word(), held); assert.equal(await p.textContent('#q-time'), clock);
+  // each step and each job can be picked
+  await p.click('.steps [data-go="2"]'); assert.equal(await p.getAttribute('#demo', 'data-pop'), 'nudge'); await p.click('.jobs [data-job="2"]'); assert.match(await p.textContent('#wins'), /signup\.ts/);
+  // your own words go into the example, safely, and wait in the last box
+  await p.evaluate(() => scrollTo(0, 0)); await p.fill('#try-t', 'My <b>essay</b>'); await p.click('#try button'); assert.equal(await p.textContent('.win0 h4'), 'My <b>essay</b>'); assert.equal(await p.inputValue('#ask-t'), 'My <b>essay</b>'); await p.waitForTimeout(900);
+  // the game: a nudge, then he closes it, then it locks and you can ask
+  await at(p, '#play'); await p.click('[data-app="yt"]'); assert.match(await p.textContent('#p-t'), /That’s YouTube/); await p.click('[data-app="x"]'); await p.waitForFunction(() => /Closed X/.test(document.querySelector('#p-t').textContent), null, { timeout: 6000 });
+  await p.click('[data-app="nf"]'); assert.match(await p.textContent('.p-lock h3'), /Netflix can wait/); await p.click('#p-ask button:nth-child(2)'); await p.click('#p-ask button:nth-child(2)'); assert.match(await p.textContent('#p-ask'), /Honest, but no/); await p.click('#p-ask button'); assert.equal(await p.getAttribute('#play', 'data-lv'), '0');
   // the same page is open for one task and shut for the other
-  const open_ = () => p.locator('#q-list li').evaluateAll((l) => l.map((e) => !e.classList.contains('no'))); const was = await open_(); await p.click('[data-q]:not([aria-pressed="true"])'); const now = await open_(); assert.notDeepEqual(now, was); assert.ok(was.includes(true) && was.includes(false) && now.includes(true) && now.includes(false));
-  // the calendar shows each moment when asked, and nothing overlaps at any of them
-  for (const i of [0, 1, 2, 3]) { await p.click(`[data-cal="${i}"]`); assert.equal(await p.getAttribute('#cal', 'data-d'), String(i)); assert.equal(await p.locator('[data-cal][aria-pressed="true"]').count(), 1); await p.waitForTimeout(1500);
-    assert.deepEqual(await p.evaluate(() => { const box = (e) => e.getBoundingClientRect(), day = box(document.querySelector('.book')), all = [...document.querySelectorAll('.bk')].sort((a, c) => box(a).top - box(c).top); return all.filter((e, i) => box(e).bottom > day.bottom || (all[i + 1] && box(e).bottom > box(all[i + 1]).top + 1)).map((e) => e.textContent); }), []); }
-  assert.equal(await p.textContent('#cal-now'), '4:50');
+  const open_ = () => p.locator('#q-list li').evaluateAll((l) => l.map((e) => !e.classList.contains('no'))); const was = await open_(); await p.click('[data-q]:not([aria-pressed="true"])'); const now = await open_(); assert.ok(was.some((v, i) => v !== now[i]) && was.includes(false));
+  await p.click('#d-pause');
+  // the day: each moment by its button, by scrolling to it, and nothing runs over the words
+  for (const [i, t] of [[0, '9:0'], [1, '10:'], [2, '10:'], [3, '3:5']]) { await p.click(`[data-cal="${i}"]`); await p.waitForFunction((i) => document.querySelector('#cal').dataset.d === String(i), i, { timeout: 6000 }); await p.waitForTimeout(900); assert.ok((await p.textContent('#cal-now')).startsWith(t)); assert.equal(await p.locator('[data-cal][aria-pressed="true"]').count(), 1);
+    assert.deepEqual(await p.evaluate(() => { const b = (e) => e.getBoundingClientRect(), h = b(document.querySelector('#h-plan')), c = [...document.querySelectorAll('.cd')].map(b)[+document.querySelector('#cal').dataset.d], k = b(document.querySelector('.day-b')); return [h.bottom <= c.top + 1, c.bottom <= k.top + 1]; }), [true, true], 'heading, card and buttons at ' + i); }
+  // the room
+  await p.click('#room-b'); assert.match(await p.textContent('#room-t'), /^4[45]:/); await p.click('#room-b'); assert.equal(await p.textContent('#room-t'), 'Tom opened a room');
   // currency, then the founding plan
   await p.click('[data-cur="GBP"]'); assert.match(await p.textContent('.plan-hi .price'), /£3\.99/); await p.click('.plan-hi [data-join]'); await p.waitForSelector('#f-email'); await p.click('#f-close');
   // the last box carries the task into the sign-up
@@ -41,6 +46,7 @@ for (const [name, viewport] of [['desktop', { width: 1440, height: 810 }], ['pho
   assert.deepEqual(errs, []);
 });
 test('reduced motion holds still', async () => {
-  const { p, errs } = await open({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' }); await at(p, '#demo'); assert.equal(await p.getAttribute('#demo', 'data-step'), '1'); await p.waitForTimeout(6500); assert.equal(await p.getAttribute('#demo', 'data-step'), '1');
-  await p.evaluate(() => scrollTo(0, 0)); await p.click('.hero-in [data-join]'); assert.equal(await p.locator('#f-email').isVisible(), true); assert.deepEqual(errs, []);
+  const { p, errs } = await open({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' }); await at(p, '#demo'); assert.equal(await p.getAttribute('#demo', 'data-step'), '1'); assert.equal(await p.locator('.win.in').count(), 3); await p.waitForTimeout(5000); assert.equal(await p.getAttribute('#demo', 'data-step'), '1');
+  assert.equal(await p.locator('#q-list.flat .yes').count() + await p.locator('#q-list.flat .no').count(), 6); assert.equal(await p.getAttribute('#play', 'data-lv'), '0');
+  await p.evaluate(() => scrollTo(0, 0)); await p.click('.hero [data-join]'); assert.equal(await p.locator('#f-email').isVisible(), true); assert.deepEqual(errs, []);
 });

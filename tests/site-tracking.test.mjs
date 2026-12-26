@@ -61,7 +61,7 @@ const named = (evs, name) => evs.filter((e) => e.event === name);
 
   await page.evaluate(() => document.addEventListener('click', (e) => { if (e.target.closest('header.nav a')) e.preventDefault(); })); // stay on the page
   await page.click('.nav .js-cta'); await page.waitForTimeout(300); await page.keyboard.press('Escape'); await page.waitForTimeout(300);
-  await page.locator('.hero-in .js-cta').click(); await page.waitForTimeout(300); await page.keyboard.press('Escape'); await page.waitForTimeout(300);
+  await page.locator('.hero .js-cta').click(); await page.waitForTimeout(300); await page.keyboard.press('Escape'); await page.waitForTimeout(300);
   await page.locator('#pricing [data-join=lifetime]').click(); await page.waitForTimeout(300);
   evs = await events();
   const cta = named(evs, 'cta_click').map((e) => e.properties.location);

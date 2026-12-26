@@ -220,8 +220,8 @@ site_home = site[:site.index('<meta name="theme-color"')] + f"""{GOOGLE_VERIFY}
 <meta name="theme-color" content="#0B111B">
 {FAV}
 {BODI_HEAD.split(chr(10))[0]}
-<link rel="preload" href="scenes/night.webp" as="image" type="image/webp" media="(min-aspect-ratio: 4/5)" fetchpriority="high">
-<link rel="preload" href="scenes/night-s.webp" as="image" type="image/webp" media="(max-aspect-ratio: 4/5)" fetchpriority="high">
+<link rel="preload" href="scenes/aurora.webp" as="image" type="image/webp" media="not all and (max-aspect-ratio: 4/5)" fetchpriority="high">
+<link rel="preload" href="scenes/aurora-s.webp" as="image" type="image/webp" media="(max-aspect-ratio: 4/5)" fetchpriority="high">
 <link rel="preload" href="fonts/YoungSerif-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
 {ANALYTICS}
