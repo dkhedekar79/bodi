@@ -93,15 +93,15 @@ a{color:inherit}button{font:inherit;color:inherit;background:none;border:0;paddi
 .world>i{position:absolute;inset:-4% 0;background:50% 72%/cover no-repeat;opacity:0;transition:opacity 1.1s linear;transform:translate3d(0,var(--py,0),0) scale(var(--ps,1.02));transform-origin:50% 70%}.world>i.on{opacity:1}.world.scrub>i{transition-duration:.25s}
 .world>b{position:absolute;inset:0;background:#050D1E;opacity:var(--dim,0);transition:opacity .7s}.world canvas{position:absolute;inset:0;width:100%;height:100%}
 main>section{position:relative}
-/* ---- the overview film: black and white, so its buttons carry their own dark glass ---- */
+/* ---- the overview film: black and white, so its buttons sit below it and never cover the words ---- */
 .film-s{scroll-margin-top:52px;padding:clamp(24px,5vh,64px) clamp(24px,5vw,72px) clamp(20px,4vh,48px)}
-.film{position:relative;width:min(1400px,100%,(100svh - 190px)*16/9);min-width:min(100%,560px);margin-inline:auto;border-radius:clamp(22px,3vw,44px);overflow:hidden;background:#0A0A0A;box-shadow:0 0 0 1px rgba(210,230,255,.16),0 40px 120px rgba(2,8,20,.6)}
-.film video{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
-.film-b{position:absolute;right:clamp(10px,1.6vw,22px);bottom:clamp(10px,1.6vw,22px);display:flex;gap:8px}
-.film-b button{display:flex;align-items:center;justify-content:center;gap:8px;min-width:44px;height:44px;border-radius:99px;background:rgba(9,17,31,.86);color:#fff;font:600 15px/1 Geist,sans-serif;box-shadow:inset 0 0 0 1px rgba(210,230,255,.28)}.film-b button:hover{background:#20324C}.film-b svg{width:18px;height:18px}#film-s{padding:0 18px 0 14px}
+.film{width:min(1400px,100%,(100svh - 230px)*16/9);min-width:min(100%,560px);margin-inline:auto}
+.film video{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:clamp(22px,3vw,44px);background:#0A0A0A;box-shadow:0 0 0 1px rgba(210,230,255,.16),0 40px 120px rgba(2,8,20,.6)}
+.film-b{display:flex;justify-content:center;gap:8px;margin-top:14px}
+.film-b button{display:flex;align-items:center;justify-content:center;gap:8px;min-width:44px;height:44px;border-radius:99px;background:rgba(9,17,31,.72);color:#fff;font:600 15px/1 Geist,sans-serif;box-shadow:inset 0 0 0 1px rgba(210,230,255,.28)}.film-b button:hover{background:#20324C}.film-b svg{width:18px;height:18px}#film-s{padding:0 18px 0 14px}
 .film .i-pause,.film .i-on,.film.playing .i-play,.film.loud .i-off{display:none}.film.playing .i-pause,.film.loud .i-on{display:inline}
 @supports (animation-timeline:view()){@media (prefers-reduced-motion:no-preference){.film{animation:film-in linear both;animation-timeline:view();animation-range:entry 0% entry 90%}@keyframes film-in{from{transform:perspective(1400px) translateY(40px) rotateX(14deg) scale(.86)}}}}
-@media (max-width:560px){.film-s{padding-inline:16px}#film-s span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#film-s{padding:0}}
+@media (max-width:560px){.film-s{padding-inline:16px}}
 .home-h,.hero h1,.sky-w h2,.day h2,.time-s h2,.price-s h2,.faq-s h2,.end h2,.game h2,.grp h2{text-shadow:0 2px 40px rgba(3,10,26,.55)}
 main h2{font-size:clamp(40px,5.700vw,86px);line-height:1.02;letter-spacing:-.028em}main .lead{color:#DCE5F0;font-size:clamp(17px,1.450vw,21px);text-shadow:0 1px 18px rgba(3,10,26,.7)}main .fine{color:#C6D2E1}
 .glass,.pop,.cd,.room{background:linear-gradient(165deg,rgba(46,70,104,.66),rgba(10,19,36,.8) 60%);-webkit-backdrop-filter:blur(26px) saturate(1.350);backdrop-filter:blur(26px) saturate(1.350);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 0 0 1px rgba(210,230,255,.1),0 30px 80px rgba(2,8,20,.5)}

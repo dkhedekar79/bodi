@@ -166,7 +166,7 @@ LD_HOME = '<script type="application/ld+json">' + _json.dumps({
     {"@type": "WebSite", "@id": SITE_URL + "#site", "name": "Bodi", "alternateName": ["Bodi AI", "Bodi focus buddy", "usebodi.com"], "url": SITE_URL, "publisher": {"@id": SITE_URL + "#org"}},
     APP_LD,
     {"@type": "VideoObject", "name": "Bodi in 45 seconds: the AI focus app for Chrome", "description": _strip(re.search(r'id="film-d">(.*?)</p>', home_body, re.S)[1]),
-     "thumbnailUrl": SITE_URL + "film/overview.webp", "contentUrl": SITE_URL + "film/overview.mp4", "uploadDate": "2026-12-26T19:28:00+00:00", "duration": "PT45S", "publisher": {"@id": SITE_URL + "#org"}},
+     "thumbnailUrl": SITE_URL + "film/overview-2.webp", "contentUrl": SITE_URL + "film/overview-2.mp4", "uploadDate": "2026-12-26T20:20:00+00:00", "duration": "PT45S", "publisher": {"@id": SITE_URL + "#org"}},
     {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": _strip(q), "acceptedAnswer": {"@type": "Answer", "text": _strip(a)}} for q, a in _faq]}
   ]}, ensure_ascii=False).replace('</', '<\\/') + '</script>'
 
