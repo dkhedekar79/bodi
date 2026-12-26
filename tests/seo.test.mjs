@@ -27,6 +27,12 @@ test('structured data parses and FAQ answers are on the page', () => {
     for (const n of JSON.parse(j)['@graph']) if (n['@type'] === 'FAQPage') { assert.ok(n.mainEntity.length); for (const q of n.mainEntity) assert.ok(plain.includes(q.acceptedAnswer.text), `${f}: ${q.name}`); }
   }
 });
+test('the home page tells Google the site is called Bodi, and the film it names exists', () => {
+  const graph = JSON.parse(one(pages.find((p) => p.f === 'index.html').h, /<script type="application\/ld\+json">(.*?)<\/script>/gs))['@graph'];
+  const of = (t) => graph.find((n) => n['@type'] === t);
+  assert.equal(of('WebSite').name, 'Bodi'); assert.equal(of('WebSite').url, BASE); assert.ok(of('WebSite').alternateName.includes('usebodi.com'));
+  for (const u of [of('VideoObject').contentUrl, of('VideoObject').thumbnailUrl]) assert.ok(existsSync(root + u.replace(BASE, '')), u);
+});
 test('every internal link and image exists, and nothing links to the app', () => {
   for (const { f, h } of pages) for (const [, u] of h.replace(/<script.*?<\/script>/gs, '').matchAll(/(?:href|src)="([^"]+)"/g)) {
     assert.doesNotMatch(u, /onboarding|bodi-gamma|daiwikkhedekar\.me/, f);

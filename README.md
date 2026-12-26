@@ -1,6 +1,8 @@
 # Bodi
 
-Bodi, the AI that gets you locked in.
+**[Bodi](https://www.usebodi.com/) is an AI focus app for Chrome.** Tell him the task. He sets up your work, runs the timer and brings you back when you drift.
+
+[Website](https://www.usebodi.com/) · [What is Bodi?](https://www.usebodi.com/what-is-bodi.html) · [Join the waitlist](https://www.usebodi.com/waitlist.html)
 
 - `extension/`: Bodi himself, the Chrome extension
 - `worker/`: the Cloudflare Worker behind smart drift, chat and set-ups (deploys on every push that touches it)

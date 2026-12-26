@@ -149,7 +149,7 @@ def head_for(h, file, title, desc):
 _faq = re.findall(r'<details[^>]*><summary>(.*?)</summary><p>(.*?)</p></details>', home_body, re.S)
 _strip = lambda t: _html.unescape(re.sub(r'<[^>]+>', '', t)).strip()
 ORG_LD = {"@type": "Organization", "@id": SITE_URL + "#org", "name": "Bodi", "alternateName": ["Bodi AI", "Bodi focus buddy"], "url": SITE_URL,
-  "logo": SITE_URL + "apple-touch-icon.png", "slogan": "Got your back.", "description": "Bodi makes an AI focus buddy for Chrome.",
+  "logo": SITE_URL + "apple-touch-icon.png", "slogan": "Got your back.", "description": "Bodi makes an AI focus buddy for Chrome.", "sameAs": ["https://github.com/dkhedekar79/bodi"],
   "disambiguatingDescription": "The AI focus app for Chrome. Not connected to BODi, the fitness service formerly called Beachbody."}
 APP_LD = {"@type": "SoftwareApplication", "@id": SITE_URL + "#app", "name": "Bodi", "alternateName": "Bodi AI focus buddy", "applicationCategory": "ProductivityApplication",
   "applicationSubCategory": "AI focus app", "operatingSystem": "Windows, macOS, Linux, ChromeOS", "browserRequirements": "Requires Google Chrome",
@@ -162,8 +162,11 @@ LD_HOME = '<script type="application/ld+json">' + _json.dumps({
   "@context": "https://schema.org",
   "@graph": [
     ORG_LD,
-    {"@type": "WebSite", "@id": SITE_URL + "#site", "name": "Bodi", "url": SITE_URL, "publisher": {"@id": SITE_URL + "#org"}},
+    # Google picks the site name it shows from this. The alternates are in order of preference, with the domain last, as its site name guide asks.
+    {"@type": "WebSite", "@id": SITE_URL + "#site", "name": "Bodi", "alternateName": ["Bodi AI", "Bodi focus buddy", "usebodi.com"], "url": SITE_URL, "publisher": {"@id": SITE_URL + "#org"}},
     APP_LD,
+    {"@type": "VideoObject", "name": "Bodi in 45 seconds: the AI focus app for Chrome", "description": _strip(re.search(r'id="film-d">(.*?)</p>', home_body, re.S)[1]),
+     "thumbnailUrl": SITE_URL + "film/overview.webp", "contentUrl": SITE_URL + "film/overview.mp4", "uploadDate": "2026-12-26T19:28:00+00:00", "duration": "PT45S", "publisher": {"@id": SITE_URL + "#org"}},
     {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": _strip(q), "acceptedAnswer": {"@type": "Answer", "text": _strip(a)}} for q, a in _faq]}
   ]}, ensure_ascii=False).replace('</', '<\\/') + '</script>'
 
