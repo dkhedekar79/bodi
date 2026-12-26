@@ -17,7 +17,7 @@ for (const [name, viewport] of [['desktop', { width: 1440, height: 810 }], ['pho
   assert.equal(await p.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
   // the story moves by itself, and one button stops everything
   await at(p, '#film-box'); await p.waitForFunction(() => { const v = document.querySelector('#film-v'); return !v.paused && v.currentTime > .3; }, null, { timeout: 9000 }); assert.equal(await p.evaluate(() => document.querySelector('#film-v').muted), true, 'the film starts without sound');
-  assert.match(await p.evaluate(() => document.querySelector('#film-v').currentSrc), name === 'phone' ? /overview-2-s\.mp4$/ : /overview-2\.mp4$/);
+  assert.match(await p.evaluate(() => document.querySelector('#film-v').currentSrc), name === 'phone' ? /overview-3-s\.mp4$/ : /overview-3\.mp4$/);
   await p.click('#film-s'); assert.equal(await p.evaluate(() => document.querySelector('#film-v').muted), false); await p.click('#film-s'); await p.click('#film-p'); await p.waitForSelector('#film-p[aria-label="Play the film"]', { timeout: 3000 }); await p.click('#film-p');
   await p.evaluate(() => scrollTo(0, 0)); const word = () => p.textContent('#turn .on'), first = await word(); await p.waitForTimeout(3000); assert.notEqual(await word(), first, 'the headline changes');
   await p.click('#d-pause'); assert.equal(await p.getAttribute('#d-pause', 'aria-label'), 'Play the animations'); const held = await word(), clock = await p.textContent('#q-time'); await p.waitForTimeout(3300); assert.equal(await word(), held); assert.equal(await p.textContent('#q-time'), clock);
