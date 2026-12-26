@@ -209,9 +209,13 @@ site = site.replace('<!--@LDJSON@-->\n', '')
 # Home keeps the shared titles and share previews, then goes its own way: own css, no Google fonts.
 # Proves to Google Search Console that the site is ours. Keep it on the home page: removing it un-verifies the site.
 # Search Console tags: the first is for daiwikkhedekar.me/bodi/, the second for usebodi.vercel.app. Google re-checks them, so keep both.
+# The next two verify www.usebodi.com with Google Search Console and Bing Webmaster Tools. Keep them too.
 GOOGLE_VERIFY = '\n'.join(f'<meta name="google-site-verification" content="{t}">' for t in (
     'hdMzvTaiYtzyAptfRScsQdtL2Jdc1qqmf1xi43bmigk', 'LyiJaoZD-z6D1MtEKGRLA7IDfeWZBODe8-n38yxAHn0'))
+USEBODI_VERIFY = '''<meta name="google-site-verification" content="zW9UIKtWfQG5sxg9INAejMbG7X2Ky-CrHS83FHJAaPQ" />
+<meta name="msvalidate.01" content="E74530ADDA2444EE4E3409F5FBEA0A17" />'''
 site_home = site[:site.index('<meta name="theme-color"')] + f"""{GOOGLE_VERIFY}
+{USEBODI_VERIFY}
 {LD_HOME}
 <meta name="theme-color" content="#0B111B">
 {FAV}
