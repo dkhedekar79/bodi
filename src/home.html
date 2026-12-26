@@ -31,6 +31,14 @@
     <p class="hero-j"><button type="button" class="js-cta" data-join="free">Join the waitlist</button><span>For Chrome. Free to join, no card needed.</span></p>
   </section>
 
+  <!-- 1b. The overview film. home.js loads it when it comes on screen, plays it without sound while it is on screen, and holds the two buttons -->
+  <section class="film-s" id="film" data-scene="aurora" data-dim=".3" aria-label="Bodi in 45 seconds">
+    <div class="film" id="film-box"><video id="film-v" poster="film/overview.webp" width="1920" height="1080" muted loop playsinline preload="none" aria-describedby="film-d" tabindex="-1"></video>
+      <p class="sr" id="film-d">A short black and white animation. One task turns into 47 tabs. Bodi arrives, you tell him the task and he sets it up. When you drift he nudges, closes, then locks, and you can ask him for a few minutes. Only the noise goes. He plans your day, moves it and starts it. You focus with friends, and he learns your best hours.</p>
+      <div class="film-b"><button type="button" id="film-p" aria-label="Play the film"><svg class="bodi-glyph" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path class="i-pause" d="M8 5V19M16 5V19"/><path class="i-play" d="M6 5Q6 2 9 4L20 11Q21 12 20 13L9 20Q6 22 6 19Z"/></svg></button>
+        <button type="button" id="film-s"><svg class="bodi-glyph" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10V14H7L12 18V6L7 10Z"/><path class="i-on" d="M15.5 9Q17.5 12 15.5 15M18 6.5Q22 12 18 17.5"/><path class="i-off" d="M16 10L20 14M20 10L16 14"/></svg><span>Sound on</span></button></div></div>
+  </section>
+
   <!-- 2. The product, playing one short story in the open. home.js holds the script and the four jobs; home.css draws each state -->
   <section class="desk-s" id="features" data-scene="aurora" data-dim=".42" aria-labelledby="h-set">
     <h2 id="h-set">Type one line. Your work is ready.</h2>

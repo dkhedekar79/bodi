@@ -14,6 +14,24 @@
   let paused=still;const onPause=[],setPaused=v=>{paused=v;root.classList.toggle('paused',v);$('#d-pause').setAttribute('aria-label',v?'Play the animations':'Pause the animations');onPause.forEach(f=>f());};
   $('#d-pause').onclick=()=>setPaused(!paused);
 
+  // ---------- the overview film: loads when it comes on screen, plays silently while on screen ----------
+  (function(){
+    const box=$('#film-box'),v=$('#film-v'),pb=$('#film-p'),sb=$('#film-s'),lite=still||!!(navigator.connection&&navigator.connection.saveData);
+    let inView=false,want=!lite;
+    const src=()=>{if(!v.src)v.src=matchMedia('(max-width:760px)').matches?'film/overview-s.mp4':'film/overview.mp4';};
+    const sync=()=>{if(want&&inView&&!document.hidden){src();v.play().catch(()=>{});}else v.pause();};
+    const draw=()=>{const on=!v.paused;box.classList.toggle('playing',on);pb.setAttribute('aria-label',on?'Pause the film':'Play the film');};
+    const sound=on=>{v.muted=!on;v.loop=!on;box.classList.toggle('loud',on);$('span',sb).textContent=on?'Sound off':'Sound on';};
+    ['play','pause'].forEach(e=>v.addEventListener(e,draw));
+    pb.onclick=()=>{want=v.paused;inView=inView||want;sync();};
+    // sound starts the story again from the top, plays it once, then goes back to a silent loop
+    sb.onclick=()=>{const on=v.muted;sound(on);if(on){src();v.currentTime=0;want=inView=true;sync();}};
+    v.addEventListener('ended',()=>{sound(false);want=!lite&&!paused;v.currentTime=0;sync();});
+    onPause.push(()=>{want=!paused&&!lite;sync();});document.addEventListener('visibilitychange',sync);
+    if(!lite)new IntersectionObserver((es,o)=>{if(es.some(e=>e.isIntersecting)){src();v.preload='auto';o.disconnect();}},{rootMargin:'0px'}).observe(box);
+    seen(box,x=>{inView=x;sync();},.3);
+  })();
+
   // ---------- the valley: the section in the middle of the screen picks the painting ----------
   (function(){
     const world=$('#world'),pics=Object.fromEntries($$('#world>i').map(e=>[e.dataset.w,e])),secs=$$('[data-scene]'),small=matchMedia('(max-aspect-ratio:4/5)'),order=secs.map(s=>s.dataset.scene),boat=$('#boat'),foot=$('.foot');

@@ -19,6 +19,7 @@ const nextConfig: NextConfig = {
       ...[`/:page(${app})`, `/:page(${app})/:rest*`].map((source) => ({ source, headers: [{ key: "X-Robots-Tag", value: "noindex" }] })),
       // The painted scenes keep their names, so a browser checks them again after a day. Fonts never change.
       { source: "/scenes/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }] },
+      { source: "/film/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }] },
       { source: "/fonts/:path*", headers: keep },
       // The landscape layers: give a changed picture a new file name.
       { source: "/alpine/:path*", headers: keep },
