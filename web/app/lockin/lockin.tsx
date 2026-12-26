@@ -139,8 +139,8 @@ function StartPanel({ owner, live, reload }: { owner: string; live: Live; reload
   const pending = queued && now - queued < 45000;
   const review = !pending && (justDone || plan);
   const minute = Math.floor(now / 60_000) * 60_000;
-  const next = useMemo(() => (minute && ready ? ideas(plans, history?.blocks ?? [], minute) : []).find((x) => !review || x.task !== session.task), [plans, history, minute, ready, review, session.task]);
-  const s = useStart({ suggested: next, conns: connections, onStarted: reload });
+  const next = useMemo(() => (minute && ready ? ideas(plans, history?.blocks ?? [], minute) : []).filter((x) => !review || x.task !== session.task).slice(0, review ? 2 : 3), [plans, history, minute, ready, review, session.task]);
+  const s = useStart({ conns: connections, onStarted: reload });
   return (
     <section className="lock-start" data-review={!!review || undefined}>
       <Scenery hour={review ? "dawn" : "night"} />
@@ -156,7 +156,7 @@ function StartPanel({ owner, live, reload }: { owner: string; live: Live; reload
             {justDone && !sharing && <Button size="lg" onClick={() => setSharing(true)}>Share it</Button>}
             <ButtonLink size="lg" variant="ghost" href="/progress">See progress</ButtonLink>
           </div>
-          {plan?.done && <p className="say-note" role="status">Task complete. That’s one less thing to think about.</p>}
+          {plan?.done && <p className="prompt-note" role="status">Task complete. That’s one less thing to think about.</p>}
           {sharing && <ShareDone task={session.task} minutes={session.duration} onClose={() => setSharing(false)} />}
           {failed && <p className="form-error" role="alert">That didn’t save to your planner. Check your browser’s storage settings.</p>}
         </div>
@@ -165,8 +165,8 @@ function StartPanel({ owner, live, reload }: { owner: string; live: Live; reload
         <Arc minutes={s.minutes} onMinutes={s.setMinutes} />
         <p className="flight-time" aria-hidden="true">{s.minutes}<small>min</small></p></>
       )}
-      <StartForm s={s} conns={connections} id="lock" times={!!review} kicker={review ? (s.task === session.task ? "Same again" : "Ready for another?") : undefined} />
-      {review && s.task !== session.task && <button type="button" className="link again" onClick={() => s.pick({ task: session.task, minutes: session.duration })}>Carry on with {session.task}</button>}
+      <StartForm s={s} conns={connections} id="lock" time={!!review} placeholder={review ? "Ready for another?" : undefined}
+        chips={[...next, ...(review && !plan?.done ? [{ task: session.task, minutes: session.duration }] : [])]} />
     </section>
   );
 }

@@ -7,17 +7,17 @@ main{width:min(1080px,100% - 40px);margin:0 auto}
 .head .lead{margin-top:20px;max-width:36em;color:#D5DEE9;text-wrap:balance}
 .count{display:flex;align-items:center;gap:10px;margin-top:18px;color:#D5DEE9;font-size:15.5px}.count i{width:8px;height:8px;border-radius:50%;background:#86D5B2}
 /* one window with two halves, not two cards */
-.duo{display:grid;grid-template-columns:1.1fr 1fr;margin-top:48px;scroll-margin-top:100px;border-radius:20px;background:#131E2D;box-shadow:0 0 0 1px var(--line-2),0 40px 110px rgba(0,0,0,.5);overflow:hidden}.duo>*{min-width:0}
+.duo{display:grid;grid-template-columns:1.1fr 1fr;margin-top:48px;scroll-margin-top:100px;border-radius:36px;background:#131E2D;box-shadow:0 0 0 1px var(--line-2),0 40px 110px rgba(0,0,0,.5);overflow:hidden}.duo>*{min-width:0}
 .card{padding:40px}.card.dark{background:rgba(210,230,255,.045)}
 .card h2{font-size:32px}.sub{margin-top:8px;color:var(--mid)}
-.go{width:100%;padding:0 24px;border-radius:12px;font-size:16px;margin-top:16px}.go svg{width:16px;height:16px}.go.is-busy{pointer-events:none;opacity:.8}
+.go{width:100%;padding:0 24px;border-radius:99px;font-size:16px;margin-top:16px}.go svg{width:16px;height:16px}.go.is-busy{pointer-events:none;opacity:.8}
 .wl3-fine{display:flex;gap:9px;margin-top:16px;font-size:14px;line-height:1.5;color:var(--mid)}.wl3-fine svg{width:16px;height:16px;flex:none;margin-top:3px}.ob-fld label span{font-size:.86em}
 .howto{display:grid;gap:22px;margin-top:28px}.howto li{display:flex;gap:18px}.howto span{flex:none;width:1em;font:400 32px/1.05 var(--serif);color:var(--cyan)}.howto b{display:block;font-weight:550;font-size:18px}.howto small{display:block;font-size:15.5px;line-height:1.45;color:var(--mid)}
 .k,.dark .meta,.dark small{color:var(--mid)}.rank{display:flex;align-items:baseline;gap:12px;margin:4px 0 12px}.rank b{font-size:104px;font-weight:550;letter-spacing:-.06em;line-height:1}
 .bar{height:4px;margin-top:22px;border-radius:2px;background:rgba(210,230,255,.18);overflow:hidden}.bar i{display:block;width:0;height:100%;background:var(--cyan);transition:width 1s var(--ease)}.meta{display:flex;justify-content:space-between;margin-top:8px;font-size:14px}
 .stats{display:flex;gap:44px;margin-top:24px}.stats b{display:block;font-size:40px;font-weight:500;letter-spacing:-.05em;line-height:1.05}.stats small{font-size:14.5px}
-.link{display:flex;gap:6px;margin-top:22px;padding:6px;border-radius:14px;background:var(--deep);box-shadow:inset 0 0 0 1px var(--ctl)}.link input{flex:1;min-width:0;border:0;background:none;padding:0 12px;border-radius:9px;font:inherit;color:var(--ink)}.link button{min-height:46px;padding:0 18px;border-radius:10px;background:var(--cyan);color:var(--on-cyan);font-weight:550}
-.share{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.share>*{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border-radius:11px;background:rgba(210,230,255,.08);font-size:15px;text-decoration:none}.share>*:hover{background:rgba(210,230,255,.15)}.share svg{width:16px;height:16px}
+.link{display:flex;gap:6px;margin-top:22px;padding:6px;border-radius:99px;background:var(--deep);box-shadow:inset 0 0 0 1px var(--ctl)}.link input{flex:1;min-width:0;border:0;background:none;padding:0 12px;border-radius:99px;font:inherit;color:var(--ink)}.link button{min-height:46px;padding:0 18px;border-radius:99px;background:var(--cyan);color:var(--on-cyan);font-weight:550}
+.share{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.share>*{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border-radius:99px;background:rgba(210,230,255,.08);font-size:15px;text-decoration:none}.share>*:hover{background:rgba(210,230,255,.15)}.share svg{width:16px;height:16px}
 .note{margin-top:16px;color:var(--warm);font-size:15px}
 .board{margin-top:clamp(80px,10vw,136px)}.board-h{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px 20px}.board-h span{color:var(--mid);font-size:15px}
 /* the top three stand on one summit, first in the middle */

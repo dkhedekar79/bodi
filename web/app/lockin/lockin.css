@@ -30,19 +30,18 @@
 .flight-task { max-width:24ch; margin:0 auto var(--s2); font:400 clamp(24px,2.600vw,38px)/1.22 var(--font-serif); color:#FFE3B3; text-wrap:balance; overflow-wrap:anywhere; text-shadow:0 2px 20px rgba(3,10,24,.8); }
 .flight .ends-at { margin-top:var(--s3); font-size:18px; line-height:28px; color:#EDF3FA; font-variant-numeric:tabular-nums; text-shadow:0 1px 12px rgba(3,10,24,.9); }
 .flight-foot { align-self:end; display:grid; justify-items:center; gap:var(--s3); margin-top:var(--s8); }
-.flight-dock { display:flex; flex-wrap:wrap; justify-content:center; gap:6px; padding:7px; border-radius:24px; } .flight-dock > .btn-ghost,.flight-dock .btn-quiet,.flight-dock .btn-main { border-radius:18px; } .flight-dock .btn-quiet { background:rgba(220,235,255,.14); border-color:transparent; } .flight-dock .btn-ghost { color:#DCE6F2; }
+.flight-dock { display:flex; flex-wrap:wrap; justify-content:center; gap:6px; padding:7px; border-radius:99px; } .flight-dock .btn-quiet { background:rgba(220,235,255,.14); border-color:transparent; } .flight-dock .btn-ghost { color:#DCE6F2; }
 .flight .note { font-size:14px; line-height:21px; color:#E3EBF5; text-shadow:0 1px 10px rgba(3,10,24,.9); } .flight .note .link { color:#A9EEF8; }
 
 /* choosing */
-.lock .say { justify-items:center; max-width:920px; margin-top:clamp(20px,5vh,56px); } .lock .say-task { font-size:clamp(30px,3.600vw,52px); } .lock .say-task[data-size=l] { font-size:clamp(24px,2.400vw,34px); } .lock .say-task > * { text-align:center; }
-.lock .say-go { justify-content:center; margin-top:var(--s4); } .lock .say-times { margin-top:var(--s4); }
+.lock .prompt-wrap { margin-top:clamp(28px,7vh,76px); }
 
 /* done: the sun is up */
 .lock-start[data-review] .scenery-shade { background:linear-gradient(rgba(6,16,38,.5),rgba(6,16,38,.42) 45%,rgba(6,12,24,.8)); }
 .recap { width:100%; display:grid; justify-items:center; } .recap > img { margin-bottom:var(--s2); filter:drop-shadow(0 18px 30px rgba(3,10,24,.45)); }
-.recap h1 { font:400 clamp(42px,6.200vw,88px)/1.06 var(--font-serif); letter-spacing:-.02em; text-shadow:0 2px 30px rgba(3,10,24,.55); } .recap-task { margin-top:var(--s3); font-size:19px; line-height:28px; color:#FFE9C6; overflow-wrap:anywhere; text-shadow:0 1px 12px rgba(3,10,24,.8); }
+.recap h1 { font:400 clamp(42px,6.200vw,88px)/1.06 var(--font-serif); letter-spacing:-.02em; text-shadow:0 2px 30px rgba(3,10,24,.55); } .recap-task { margin-top:var(--s3); font-size:19px; line-height:28px; color:#FFF6E6; text-shadow:0 1px 12px rgba(3,10,24,.95),0 0 3px rgba(3,10,24,.7); overflow-wrap:anywhere; text-shadow:0 1px 12px rgba(3,10,24,.8); }
 .recap-actions { display:flex; justify-content:center; flex-wrap:wrap; gap:var(--s3); margin-top:var(--s5); } .recap-actions .btn-quiet { background:rgba(8,16,30,.66); } .recap-actions .btn-ghost { color:#fff; background:rgba(8,16,30,.4); }
-[data-review] .say { max-width:760px; margin-top:clamp(40px,8vh,88px); } [data-review] .say-task { font-size:clamp(26px,3vw,40px)!important; } .again { min-height:44px; margin-top:var(--s2); color:#A9EEF8; overflow-wrap:anywhere; }
+[data-review] .prompt-wrap { margin-top:clamp(28px,6vh,64px); }
 
 /* Deep focus: everything but the task, the time and the sky steps back until someone moves. Keyboard focus counts as moving. */
 .lock :is(.tools,.flight-foot,.ends-at) { transition:opacity .5s var(--ease); }

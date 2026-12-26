@@ -24,7 +24,6 @@ export function Lake({ plans, save, items, agenda, reading, best, now, picked, o
   plans: Plan[]; save: (next: Plan[]) => boolean; items: DayItem[]; agenda: Agenda | null; reading: boolean; best: number | null; now: number;
   /** The task in the sentence above. */ picked?: string; /** Missing while a session runs. */ onPick?: (p: Plan) => void; onFinished: (id: string) => void;
 }) {
-  const [text, setText] = useState("");
   const [rising, setRising] = useState<Rising[]>([]);
   const [hours] = useHours();
   const today = now ? dayKey(now) : "";
@@ -49,51 +48,39 @@ export function Lake({ plans, save, items, agenda, reading, best, now, picked, o
     if (save(plans.map((p) => (at.has(p.id) ? { ...p, at: at.get(p.id) } : p))))
       toast(`${placed.length === 1 ? "One task has" : `${placed.length} tasks have`} a time now.`, { label: "Undo", run: () => save(latest().map((p) => (at.has(p.id) && p.at === at.get(p.id) ? { ...p, at: before.get(p.id) } : p))) });
   };
-  const add = (e: React.FormEvent) => {
-    e.preventDefault();
-    const task = text.replace(/\s+/g, " ").trim();
-    if (task && save([...plans, { id: crypto.randomUUID(), task, minutes: 25, done: false }])) setText("");
-  };
 
   return (
     <section className="lake" aria-labelledby="lake-title">
-      <h2 id="lake-title" className="sr-only">Today</h2>
+      <div className="lake-head"><h2 id="lake-title">Today</h2>
+        {loose.length > 0 && <Button size="sm" variant="ghost" disabled={reading} onClick={planIt}>Plan my day</Button>}
+        <Link className="btn-ghost" data-size="sm" href="/planner">{waiting.length > SHOWN ? `${waiting.length - SHOWN} more` : "Planner"}</Link></div>
       {waiting.length > 0 ? <ol className="lake-line">
         {waiting.slice(0, SHOWN).map((x, i) => {
           const task = x.kind === "event" ? null : x.task;
           const on = x.kind !== "loose" && x.start <= now && x.end > now;
-          const when = x.kind === "loose" ? (x.task.due ? deadline(x.task.due, today) : "Any time") : on ? `Now, until ${label(x.end)}` : label(x.start);
+          const when = x.kind === "loose" ? (x.task.due ? deadline(x.task.due, today) : "Any time") : on ? "Now" : label(x.start);
           const long = x.kind === "event" ? minutesLabel((x.end - x.start) / 60_000) : minutesLabel(x.task.minutes);
           const body = <><Lantern look={x.kind === "event" ? "cool" : x.kind === "loose" && picked !== x.id ? "dim" : "lit"} />
             <b>{x.kind === "event" ? x.title : x.task.task}</b></>;
           return <li key={x.id} data-kind={x.kind} data-picked={(!!task && picked === x.id) || undefined} style={{ "--i": i } as React.CSSProperties}>
             {task && onPick ? <button type="button" className="float" aria-pressed={picked === x.id} onClick={() => onPick(task)}>{body}</button> : <span className="float">{body}</span>}
             <span className="float-when">{task && <Checkbox round checked={false} aria-label={`Complete ${task.task}`} onChange={(e) => finish(task, e.currentTarget.closest("li"))} />}
-              <span>{when}<small>{long}{x.kind === "event" && ", calendar"}</small></span></span>
+              <span>{when}, {long}</span></span>
           </li>;
         })}
-      </ol> : <p className="lake-empty">Nothing on the water yet. Add something and it’ll float here.</p>}
-      <div className="lake-dock glass">
-        <form onSubmit={add}>
-          <input aria-label="Add a task" placeholder="Add a task" autoComplete="off" maxLength={200} value={text} onChange={(e) => setText(e.target.value)} />
-          <Button type="submit" size="sm" variant={text.trim() ? "primary" : "ghost"} disabled={!text.trim()}>Add</Button>
-        </form>
-        {loose.length > 0 && <Button size="sm" disabled={reading} onClick={planIt}>Plan my day</Button>}
-        <Link className="lake-more" href="/planner">{waiting.length > SHOWN ? `${waiting.length - SHOWN} more in the planner` : "Open planner"}</Link>
-      </div>
+      </ol> : <p className="lake-empty">Nothing planned yet. Anything you save for later floats here.</p>}
       {rising.map((r) => <span key={r.id} className="rising" style={{ left: r.x, top: r.y }} aria-hidden="true" onAnimationEnd={(e) => { if (e.target === e.currentTarget) setRising((all) => all.filter((x) => x !== r)); }}><Lantern /></span>)}
     </section>
   );
 }
 
 // Where finished tasks hang in the sky, as shares of the scene.
-const SKY = [[74, 13], [86, 21], [66, 24], [93, 9], [80, 31], [60, 10], [96, 29], [70, 36]];
+const SKY = [[86, 24], [17, 21], [93, 36], [79, 17], [12, 35], [95, 19], [23, 31], [84, 39]];
 /** Everything finished today, up among the clouds. */
 export function DoneSky({ count }: { count: number }) {
   if (!count) return null;
   return <div className="done-sky">
     {SKY.slice(0, count).map(([x, y], i) => <span key={i} style={{ left: `${x}%`, top: `${y}%`, "--s": 1 - (i % 3) * .2, "--d": `${-i * 1.700}s` } as React.CSSProperties}><Lantern /></span>)}
-    <p>{count} done today</p>
   </div>;
 }
 

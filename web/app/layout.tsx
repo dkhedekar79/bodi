@@ -21,7 +21,7 @@ const appearance = {
     colorBackground: "#131E2D", colorForeground: "#F2F5F9", colorMutedForeground: "#B2BFD0", colorMuted: "#192637",
     colorPrimary: "#8BE3F0", colorPrimaryForeground: "#0C1924", colorNeutral: "#F2F5F9", colorInput: "#0E1724",
     colorInputForeground: "#F2F5F9", colorDanger: "#F29B9B", colorSuccess: "#86D5B2", colorWarning: "#EDC581",
-    borderRadius: "12px", fontFamily: "inherit",
+    borderRadius: "18px", fontFamily: "inherit",
   },
   elements: { profileSection__danger: { display: "none" } },
 };

@@ -42,7 +42,7 @@ Run `npm run dev` and open `/ui-kit` to see every part. That page returns "not f
 
 These two pages are places, not panels. They show the painted valley at full strength (`app/scenery.tsx`) and share one idea: **a task is a paper lantern**. No cards, no grid of widgets.
 
-**Home** is one scene. The painting follows the clock: dawn until 4 PM, dusk until 8 PM, then night. The headline is the field: it arrives filled in with the next task (`lib/home.ts` picks it) and typing replaces it. Under it, today floats on the lake: lit lanterns have a time, pale ones don't yet, blue ones are the calendar's. Press one to put it in the headline; tick one and it rises into the sky with the others finished today. Below the lake: the week as seven lanterns at their heights, then your group.
+**Home** is one screen that never needs scrolling on a computer. In the middle is a prompt box (`app/start-form.tsx`): say what you're working on, drag how long, press the main button. It starts empty, with an idea in the placeholder. The corner has your week and your group in one line each, and today floats on the lake at the bottom: lit lanterns have a time, pale ones don't yet, blue ones are the calendar's. Press one to put it in the box; tick one and it rises into the sky. New things don't get a new section here: they fit into this screen or go on their own page. The painting follows the clock: dawn until 4 PM, dusk until 8 PM, then night.
 
 **Focus** is the length of the block made visible. Before you start, drag the lantern along the arc to set the length (it is a real slider underneath). Once running, it crosses the sky by itself while night fades into morning. Pink dots mark where you drifted. A break is dusk; finishing is full sunrise.
 
@@ -50,6 +50,10 @@ These two pages are places, not panels. They show the painted valley at full str
 - Young Serif (`--font-serif`) is for the task and section headings on these two pages. Everything else stays Geist.
 - Warm (`#FFE3B3`) means lantern light: the chosen length, finished things, today. Cyan is still the one main button.
 - Lanterns bob a little. That stops with reduced motion and with "Keep the background still".
+
+## Corners
+
+Everything is round. Buttons, one-line fields, selects and segmented controls are full pills (`--radius-full`), icon buttons are circles, panels use `--radius-lg` or larger. The smallest corner on anything you press is a pill, never a squared-off box. The landing page follows the same rule in `src/home.css`.
 
 ## Bodi
 

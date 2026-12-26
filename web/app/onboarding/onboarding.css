@@ -18,7 +18,7 @@
 .onb code { padding:2px 6px; border-radius:var(--radius-xs); background:var(--surface-elevated); color:var(--text-primary); }
 #chrome-install:not([hidden]) { display:grid; gap:var(--s5); }
 .fold-body { display:grid; gap:var(--s3); padding-bottom:var(--s4); font-size:14px; line-height:21px; color:var(--text-secondary); }
-.code-box { display:flex; align-items:center; justify-content:space-between; gap:var(--s3); padding:8px 8px 8px 16px; border-radius:var(--radius-md); background:var(--well); border:1px solid var(--border-default); } .code-box code { padding:0; background:none; font-size:18px; letter-spacing:.06em; }
+.code-box { display:flex; align-items:center; justify-content:space-between; gap:var(--s3); padding:8px 8px 8px 20px; border-radius:var(--radius-full); background:var(--well); border:1px solid var(--border-default); } .code-box code { padding:0; background:none; font-size:18px; letter-spacing:.06em; }
 .setup-list { border-block:1px solid var(--border-default); } .setup-list li { display:flex; align-items:center; gap:var(--s4); min-height:64px; padding:8px 0; } .setup-list li > svg { color:var(--text-tertiary); flex:none; } .setup-list li[data-on=true] > svg { color:var(--success); } .setup-list li > div { flex:1; } .setup-list strong { display:block; font-weight:500; } .setup-list span { font-size:14px; line-height:21px; color:var(--text-tertiary); }
 .onb-ready img { width:220px; height:auto; margin:0 0 var(--s5) -8px; }
 .onb[data-saving=true] :is(.onb-wrap,.onb-top) { opacity:.4; transition:opacity var(--t-page); }
