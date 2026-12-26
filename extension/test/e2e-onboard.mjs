@@ -40,11 +40,14 @@ await ob.click('#next');
 ok('answers saved as you go: work note, traps, Lock mode, gentle check-ins');
 
 // 3. first block
+await sw.evaluate(() => chrome.storage.local.set({ webUrl: 'http://localhost:9' }));
+const left = ob.waitForRequest(/localhost:9/);
 await ob.fill('#task', 'first paragraph'); await ob.click('#next');
-await ob.waitForURL(/app\.html#focus/); await sleep(1200);
+assert.equal((await left).url(), 'http://localhost:9/onboarding?step=chrome', 'goes on to connect this browser on the website');
+await sleep(500); await ob.goto(`chrome-extension://${new URL(sw.url()).host}/app/app.html#focus`); await sleep(1200);
 assert.equal(await ob.textContent('.focus-task'), 'first paragraph');
 assert.equal((await get('block')).task, 'first paragraph'); assert.equal(await get('onboarded'), true);
-await shot(ob, 'ob-03-focus'); ok('first block starts and the app opens on Focus');
+await shot(ob, 'ob-03-focus'); ok('first block starts and the website opens to connect');
 
 // 4. a scheduled block starts by itself
 await ob.evaluate(() => chrome.runtime.sendMessage({ type: 'end' }));

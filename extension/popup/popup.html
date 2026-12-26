@@ -5,50 +5,49 @@
 </head><body>
 <main id="app">
   <header class="top">
-    <div id="face" class="face"><bodi-sprite id="sprite" moment="idle" size="58" loading="eager"></bodi-sprite></div>
-    <div class="top-t"><span class="eyebrow" id="state">Bodi</span><p id="say" class="serif"></p></div>
-    <button class="ibtn" id="openapp" title="Open Bodi" aria-label="Open Bodi"><i data-icon="arrow"></i></button>
+    <span class="eyebrow" id="state">Bodi</span>
+    <button class="open" id="openapp">Open Bodi<i data-icon="arrow" data-size="15"></i></button>
   </header>
+  <div class="hello"><h1 id="say" class="serif"></h1><bodi-sprite id="sprite" moment="idle" size="84" loading="eager"></bodi-sprite></div>
 
-  <section id="idle" hidden>
-    <div class="card pad">
-      <input id="task" class="field big" maxlength="60" placeholder="What are you getting done?" autocomplete="off">
-      <div class="seg wide-seg" id="lens" role="radiogroup" aria-label="Block length">
-        <button class="chip" data-len="25" role="radio">25 min</button>
-        <button class="chip" data-len="45" role="radio">45 min</button>
-        <button class="chip" data-len="90" role="radio">90 min</button>
-      </div>
-      <button id="go" class="btn pri lg wide"><i data-icon="play"></i>Lock in</button>
-      <p class="hint center">Bodi watches this whole window.</p>
+  <!-- Not connected yet: the code, and nothing else to work out. -->
+  <section id="connect" hidden>
+    <div class="glass box">
+      <p>Copy this code and paste it into the box on Bodi’s setup page.</p>
+      <code id="paircode">Getting a code…</code>
+      <button id="copycode" class="btn pri lg wide">Copy and open setup</button>
     </div>
-    <button id="to-setup" class="btn wide" style="margin-top:8px"><i data-icon="sparkle"></i>Set me up for something</button>
+    <button id="solo" class="quiet">Just use the timer for now</button>
   </section>
 
-  <section id="active" hidden>
-    <div class="card pad clock">
-      <div class="ring"><svg viewBox="0 0 120 120"><circle class="track" cx="60" cy="60" r="54"/><circle class="prog" id="prog" cx="60" cy="60" r="54"/></svg><div class="ring-c"><b id="left" class="num">0:00</b><small id="of"></small></div></div>
-      <div id="what" class="what"></div>
-      <div class="row"><button id="pause" class="btn sm"></button><button id="end" class="btn sm ghost">End block</button></div>
-    </div>
-  </section>
+  <div id="rest" hidden>
+    <section id="idle" class="glass box" hidden>
+      <input id="task" maxlength="60" placeholder="What are we working on?" aria-label="What are we working on?" autocomplete="off">
+      <label class="time"><span><b id="mins" class="num">25</b> min</span><input id="len" type="range" min="5" max="90" step="5" value="25" aria-label="Minutes"></label>
+      <div class="acts"><button id="to-setup" class="btn ghost">Set me up</button><button id="go" class="btn pri lg">Lock in</button></div>
+    </section>
 
-  <section class="stats" aria-label="Today">
-    <div><b id="s-locked" class="num">0</b><span>min locked in</span></div>
-    <div><b id="s-off" class="num">0</b><span>min off task</span></div>
-    <div><b id="s-streak" class="num">0</b><span id="s-streak-l">day streak</span></div>
-  </section>
+    <section id="active" hidden>
+      <b id="left" class="num">0:00</b>
+      <div class="bar" aria-hidden="true"><i id="prog"></i></div>
+      <p id="what"></p>
+      <div class="acts mid"><button id="pause" class="btn"></button><button id="end" class="btn ghost">End block</button></div>
+    </section>
 
-  <section id="now" class="card nowcard" hidden>
-    <div class="nowline"><span class="dot on" id="now-dot" aria-hidden="true"></span><span id="now-text"></span></div>
-    <ul id="top-sites" aria-label="Where today's time went"></ul>
-  </section>
+    <section class="glass day" aria-label="Today and the last five weeks">
+      <div class="where"><h2>Where today went</h2>
+        <ul id="top-sites"></ul><p id="no-sites" hidden>Nothing yet today.</p></div>
+      <div class="weeks"><h2>Last 5 weeks</h2><div id="month" class="month" role="img"></div><p id="month-t" class="num"></p></div>
+    </section>
+    <p class="today"><span><b id="s-locked" class="num">0</b> min focused</span><span><b id="s-off" class="num">0</b> off task</span><span><b id="s-streak" class="num">0</b> <span id="s-streak-l">day streak</span></span></p>
 
-  <section id="logsec" hidden>
-    <div class="logh"><span class="label">What I closed</span><button id="undo-all" class="btn sm ghost" hidden>Undo it all</button></div>
-    <ul id="log"></ul>
-  </section>
+    <section id="logsec" class="glass log" hidden>
+      <div class="logh"><h2>What I closed</h2><button id="undo-all" class="btn sm ghost" hidden>Undo it all</button></div>
+      <ul id="log"></ul>
+    </section>
+  </div>
 
-  <footer><a href="#" id="chat"><i data-icon="chat" data-size="14"></i>Talk to Bodi <kbd id="chatkey"></kbd></a><a href="#" id="settings"><i data-icon="settings" data-size="14"></i>Settings</a></footer>
+  <footer><a href="#" id="chat">Chat <kbd id="chatkey"></kbd></a><a href="#" id="code" hidden>Use a code</a><a href="#" id="settings">Settings</a></footer>
 </main>
 <script type="module" src="popup.js"></script>
 </body></html>

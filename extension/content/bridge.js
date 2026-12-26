@@ -8,8 +8,9 @@
 
   // ---------- Bodi's site ----------
   // The background checks the sender's address again, so a page that fakes these messages gets nowhere.
+  const SITES = ['https://www.usebodi.com', 'https://usebodi.vercel.app', 'https://bodi-gamma.vercel.app']; // the same as lib/config.js
   chrome.storage.local.get(['webUrl', 'pairing']).then(({ webUrl, pairing }) => {
-    if (!webUrl || location.origin !== webUrl) return;
+    if (location.origin !== webUrl && !SITES.includes(location.origin)) return;
     const root = document.documentElement;
     const mark = (p) => { root.dataset.bodiPaired = p ? '1' : '0'; };
     mark(pairing);
@@ -23,6 +24,7 @@
         : d.type === 'get_settings' ? { type: 'cloud:settings' }
         : d.type === 'set_settings' ? { type: 'cloud:settings', settings: d.settings || {} }
         : d.type === 'planner' ? { type: 'cloud:planner', request: d.request || {} }
+        : d.type === 'today' ? { type: 'cloud:today' }
         : d.type === 'recent_actions' ? { type: 'cloud:recent' } : null;
       if (!m) return;
       const r = await send(m);
@@ -53,12 +55,12 @@
     root.innerHTML = `<style>
       :host{all:initial}*{box-sizing:border-box;margin:0}
       section{position:fixed;z-index:2147483647;top:18px;left:50%;transform:translateX(-50%);width:min(390px,calc(100vw - 24px));padding:18px;border-radius:18px;
-        font:400 14px/1.5 "Bodi Sans","Mona Sans",-apple-system,"Segoe UI",system-ui,sans-serif;color:#0E1B2E;background:#fff;
-        border:1px solid #C3D0DF;box-shadow:0 14px 40px #0E1B2E33}
-      b{font-size:16px;font-weight:600}p{margin:6px 0 14px;color:#3B4B62;overflow-wrap:anywhere}
-      div{display:flex;gap:8px;align-items:center}small{margin-left:auto;color:#56667D;font-size:12px}
-      button{font:600 13px/1 inherit;font-family:inherit;border:0;border-radius:11px;height:38px;padding:0 14px;cursor:pointer;background:#fff;color:#0E1B2E;box-shadow:inset 0 0 0 1px #C3D0DF}
-      .y{background:#1668F0;color:#fff;box-shadow:none}button:focus-visible{outline:2px solid #1668F0;outline-offset:2px}
+        font:400 14px/1.5 "Bodi Sans","Geist",-apple-system,"Segoe UI",system-ui,sans-serif;color:#F2F5F9;background:#172436;
+        border:1px solid #3A4C64;box-shadow:0 14px 40px #02081488}
+      b{font-size:16px;font-weight:600}p{margin:6px 0 14px;color:#C3D0E0;overflow-wrap:anywhere}
+      div{display:flex;gap:8px;align-items:center}small{margin-left:auto;color:#A9B8CB;font-size:12px}
+      button{font:600 13px/1 inherit;font-family:inherit;border:0;border-radius:20px;height:38px;padding:0 14px;cursor:pointer;background:#172436;color:#F2F5F9;box-shadow:inset 0 0 0 1px #3A4C64}
+      .y{background:#8BE3F0;color:#0C1924;box-shadow:none}button:focus-visible{outline:2px solid #8BE3F0;outline-offset:2px}
     </style><section role="alertdialog" aria-label="Bodi wants to close tabs"><b>Okay to close these?</b><p></p>
       <div><button class="y">Yes, close them</button><button class="n">No, keep them</button><small></small></div></section>`;
     root.querySelector('p').textContent = a.text;

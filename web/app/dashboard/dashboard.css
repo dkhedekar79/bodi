@@ -1,7 +1,7 @@
 /* Home. One screen, no scrolling: the box in the middle, today on the water below it, your week and group in the corner. */
 .app[data-view=dashboard] .app-main { padding:0; margin-left:0; }
 .app[data-view=dashboard] .page-skeleton { min-height:100svh; align-content:center; justify-items:center; padding-left:var(--side); gap:var(--s5); }
-.home { --edge:calc(var(--side) + 20px); position:relative; isolation:isolate; min-width:0; min-height:max(100svh,600px); display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:auto minmax(0,1fr) auto; padding:24px clamp(20px,2.400vw,36px) 26px var(--edge); }
+.home { --edge:calc(var(--side) + 20px); position:relative; isolation:isolate; min-width:0; min-height:max(100svh,600px); display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:auto minmax(0,1.800fr) auto auto minmax(12px,1fr) auto; padding:24px clamp(20px,2.400vw,36px) 26px var(--edge); }
 .home .scenery-shade { background:radial-gradient(ellipse 60% 48% at 53% 44%,rgba(5,12,26,.6),rgba(5,12,26,.3) 60%,transparent),linear-gradient(rgba(5,12,26,.5),transparent 24%),linear-gradient(0deg,rgba(6,12,24,.9),rgba(6,12,24,.68) 24%,transparent 46%); }
 .home-top { display:flex; align-items:center; justify-content:space-between; gap:16px; min-height:52px; }
 .home-top > p { font-size:15px; line-height:22px; color:#E3EBF5; text-shadow:0 1px 10px rgba(3,10,24,.95); }
@@ -12,11 +12,22 @@
 .glance-faces { display:flex; } .glance-faces i { display:grid; place-items:center; width:30px; height:30px; margin-left:-5px; border-radius:50%; background:#2A4059; box-shadow:0 0 0 2px #101B2D; font-style:normal; font-size:13px; font-weight:600; } .glance-faces i:first-child { margin-left:-6px; } .glance-faces [data-on] { background:#FFD79A; color:#2B1A08; }
 .home > .offline-note { position:absolute; z-index:3; top:84px; left:50%; translate:-50% 0; }
 
-.home-now { align-self:center; display:grid; grid-template-columns:minmax(0,1fr); justify-items:center; padding:16px 0; text-align:center; }
+.home > .home-top { grid-row:1; } .home > .home-now { grid-row:3; } .home > .pulse { grid-row:4; } .home > .lake { grid-row:6; }
+.home-now { display:grid; grid-template-columns:minmax(0,1fr); justify-items:center; padding:16px 0 0; text-align:center; }
 .home-now h1 { margin-bottom:22px; font:400 clamp(32px,3.400vw,46px)/1.15 var(--font-serif); letter-spacing:-.015em; text-shadow:0 2px 24px rgba(3,10,24,.7); }
 .home .replan { width:100%; max-width:780px; margin-top:14px; } .home .replan li { border-radius:24px; background:rgba(40,28,14,.86); border:1px solid rgba(255,227,179,.24); color:#F3E6D0; text-align:left; }
 .live-kicker { font-size:16px; color:#FFE3B3!important; } .live-task { font:400 clamp(26px,3vw,40px)/1.18 var(--font-serif); color:#fff!important; max-width:24ch; text-wrap:balance; text-shadow:0 2px 24px rgba(3,10,24,.7); }
 .home .live-session { justify-items:center; padding:0; border:0; background:none; } .home .live-session strong { font-size:clamp(72px,9vw,120px); line-height:1.1; font-weight:500; margin:0; text-shadow:0 2px 28px rgba(3,10,24,.6); } .home .live-session .bar { width:min(320px,80vw); margin-bottom:18px; }
+
+/* Where today went, and a month of focus: one quiet strip with air above and below */
+.pulse { justify-self:center; width:100%; max-width:780px; display:grid; grid-template-columns:minmax(0,1.150fr) minmax(0,1fr); gap:14px; margin-top:clamp(18px,3.600vh,38px); }
+.pulse > section { min-width:0; padding:15px 22px 18px; border-radius:30px; background:rgba(12,21,37,.62); }
+.pulse-head { display:flex; align-items:baseline; justify-content:space-between; gap:12px; margin-bottom:10px; } .pulse-head h2 { font-size:14px; line-height:20px; font-weight:550; letter-spacing:0; color:#E3EBF5; } .pulse-head .link { font-size:13px; }
+.pulse-sites ul { display:grid; gap:9px; } .pulse-sites li { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:3px 12px; font-size:14px; line-height:18px; } .pulse-sites li span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .pulse-sites li b { font-weight:500; color:#D5E0EE; font-variant-numeric:tabular-nums; }
+.pulse-sites li i { grid-column:1/-1; height:4px; border-radius:4px; background:rgba(220,235,255,.14); } .pulse-sites li u { display:block; height:100%; border-radius:4px; background:linear-gradient(90deg,#F7B65B,#FFE3B3); }
+.pulse-empty { max-width:30ch; font-size:14px; line-height:21px; color:#C9D5E3; }
+.pulse-grid { display:flex; align-items:center; gap:22px; } .pulse-grid dl { display:grid; gap:10px; } .pulse-grid dt { font-size:13px; line-height:17px; color:#C3D0E0; } .pulse-grid dd { margin:0; font-size:16px; line-height:22px; font-weight:550; white-space:nowrap; font-variant-numeric:tabular-nums; }
+.pulse .grid-chart { --cell:15px; }
 
 /* Today, on the water */
 .lake { position:relative; min-width:0; }
@@ -51,13 +62,19 @@ button.float:hover .lantern { transform:translateY(-4px); } [data-picked] .float
 @media (max-width:1399px) { .app[data-view=dashboard] .pet[data-seat=true][data-docked=true] .pet-small { display:block; } .app[data-view=dashboard] .pet[data-seat=true][data-docked=true] .pet-large { display:none; } }
 @media (min-width:900px) and (max-width:1100px) { .lake-line { padding-right:60px; } }
 @media (max-width:1199px) { .done-sky { display:none; } }
-@media (max-height:760px) and (min-width:900px) { .home { padding-block:16px 18px; } .home-now h1 { margin-bottom:16px; } .float .lantern { width:36px; } .float { gap:11px; } }
+@media (max-height:820px) and (min-width:900px) { .pulse-sites li:nth-child(4) { display:none; } .pulse > section { padding-block:12px 14px; } .pulse .grid-chart { --cell:11px; } .pulse-head { margin-bottom:8px; } .pulse-grid dl { gap:6px; } .home .prompt-text > * { min-height:32px; } }
+@media (max-height:900px) and (min-width:900px) { .home:has(.replan li) .pulse,.home:has(.live-session) .pulse-sites li:nth-child(n+4) { display:none; } }
+/* No room for the note: the empty widget already says to connect Chrome. */
+@media (max-height:760px) and (min-width:900px) { .home:has(.pulse) .prompt-note:not([role]) { display:none; } .home { padding-block:16px 18px; } .home-now h1 { margin-bottom:16px; } .float .lantern { width:36px; } .float { gap:11px; } }
 @media (max-width:899px) {
   .topbar { position:relative; z-index:2; }
+  .home { grid-template-rows:auto minmax(0,1fr) auto auto!important; } .home > .home-now { grid-row:2; align-self:center; } .home > .lake { grid-row:3; } .home > .pulse { grid-row:4; margin-top:34px; }
+  .home .scenery-shade { background:linear-gradient(rgba(5,12,26,.5),rgba(5,12,26,.62) 40%,rgba(6,12,24,.82)); }
   .home { --edge:20px; margin-top:-50px; min-height:max(100svh,600px); padding:62px 20px calc(84px + env(safe-area-inset-bottom)); }
   .app[data-view=dashboard] .app-main { min-height:0; }
   .home-top { flex-direction:column; align-items:stretch; gap:10px; min-height:0; } .home-pills { margin:0; } .home-top > p { order:1; text-wrap:balance; font-size:14px; text-align:center; }
   .lake-line { grid-auto-columns:minmax(118px,142px); justify-content:start; overflow-x:auto; margin-inline:-20px; padding-inline:20px; scrollbar-width:none; }
 }
+@media (max-width:640px) { .pulse { grid-template-columns:minmax(0,1fr); } }
 @media (max-width:560px) { .home-pills .glance { flex:1 1 0; min-width:0; gap:9px; padding:6px 12px; } .glance > span:last-child { min-width:0; } .glance :is(b,small) { overflow:hidden; text-overflow:ellipsis; } .glance-bars i { width:4px; } .glance-faces i { width:26px; height:26px; } .home-now h1 { font-size:30px; margin-bottom:16px; } }
 @media (max-width:360px) { .glance-faces,.glance-bars { display:none; } .home-top > p { display:none; } }

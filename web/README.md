@@ -16,7 +16,7 @@ Copy `.env.example` to `.env.local` for keys. Without any AI key, Bodi falls bac
 ## How it fits together
 
 - With Clerk set up, people sign up at `/signup` or log in at `/login`. `POST /api/account` then checks their Clerk session once and sets Bodi's own HTTP-only `bodi_auth` cookie (30 days from last use), which everything else relies on. A workspace already in the browser is kept and becomes the account's. Without Clerk, `POST /api/start` creates a workspace that belongs to the browser (about 13 months). Only the token's hash is stored. `proxy.ts` sends browsers without the cookie to `/onboarding`.
-- Each workspace has one long-lived session. The extension pairs to it with a single-use code that lasts five minutes. Tokens (`bw_` web, `be_` extension) are 256-bit and stored as SHA-256 hashes.
+- Each workspace has one long-lived session. The extension pairs to it with a single-use code that lasts five minutes. Either side can make it: the site (`/api/pair/code`, used when the setup page can see the extension) or the extension, whose popup shows a code to paste on the setup page (`/api/pair/claim`). Tokens (`bw_` web, `be_` extension) are 256-bit and stored as SHA-256 hashes.
 - `POST /api/agent` runs one turn of the browser agent. The extension sends the goal and the results of earlier actions. The server returns up to six validated actions or a final reply, with at most 30 actions per request. ElevenLabs goes first, then Groq, then Nebius, then rules.
 - `Find/Open/Read from Drive: ...` and `Find/Open from Classroom, Meet or Slack: ...` are looked up by the server with the person's own connection and never go to the AI.
 - `lib/ai-budget.ts` caps AI calls for the whole site per UTC day (`BODI_AI_DAILY_CALLS`, default 3000).

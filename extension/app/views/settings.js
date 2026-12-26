@@ -8,6 +8,7 @@ import { getToken, isConnected } from '../../lib/google.js';
 import { track } from '../../lib/track.js';
 import { icon } from '../../shared/icons.js';
 import { WEB_URL } from '../../lib/config.js';
+import { openSite } from '../../lib/site.js';
 
 const saved = () => toast('Saved.');
 const toggle = (id, title, sub, on) => `<label class="toggle"><span><b>${title}</b><small>${sub}</small></span><input type="checkbox" id="${id}" ${on ? 'checked' : ''}></label>`;
@@ -33,9 +34,10 @@ export async function render(root) {
   </div></section>
   <section class="set-sec" id="web-sec"><div><h2>Bodi's website</h2><p>Connect it and I can use the whole browser for you, and keep your history and groups in one place.</p></div><div class="card">
     <div id="w-off">
+      <p>Copy this code, then paste it into the box on the website.</p>
+      <div class="paircode"><code id="w-code">Getting a code…</code><button id="w-copy" class="btn pri sm">Copy</button></div>
+      <div class="row" style="margin-top:12px"><a href="#" id="w-open" class="btn sm">Open the website</a></div>
       <div class="fl"><span>Website address</span><input id="w-url" class="field" type="url" inputmode="url" placeholder="https://" autocomplete="off" spellcheck="false"></div>
-      <div class="fl"><span>Pairing code</span><input id="w-code" class="field" type="text" maxlength="40" placeholder="From Devices on the website" autocomplete="off" spellcheck="false"></div>
-      <div class="row"><button id="w-connect" class="btn pri sm">Connect</button><a href="#" id="w-open" class="hint">Get a code</a></div>
     </div>
     <div id="w-on" class="row" hidden><div style="flex:1"><b>Connected</b><br><small class="hint" id="w-site"></small></div><button id="w-disconnect" class="btn sm">Disconnect</button></div>
     <p class="hint" id="w-msg" role="status"></p>
@@ -73,9 +75,13 @@ export async function render(root) {
     const w = await ask('cloud:state').catch(() => ({ paired: false, site: '' }));
     if (!$('w-on')) return;
     $('w-off').hidden = w.paired; $('w-on').hidden = !w.paired; $('w-site').textContent = w.site;
+    if (!w.paired) ask('cloud:code').then((c) => { if ($('w-code')) $('w-code').textContent = c.code; }, () => {});
     if (!$('w-url').value) $('w-url').value = w.site;
   };
   paintW();
+  // The site can claim the code while this page is open.
+  const onPair = (c, area) => { if (!$('w-on')) chrome.storage.onChanged.removeListener(onPair); else if (area === 'local' && c.pairing) paintW(); };
+  chrome.storage.onChanged.addListener(onPair);
   $('tell').addEventListener('click', async () => { const w = await ask('cloud:state').catch(() => null); chrome.tabs.create({ url: `${(w && w.site) || WEB_URL}/feedback` }); });
   const paintSpend = async () => {
     const u = await ask('cloud:usage').catch(() => null);
@@ -91,8 +97,9 @@ export async function render(root) {
   paintSpend();
   const w = (fn) => async (e) => { e.preventDefault(); $('w-msg').textContent = ''; try { await fn(); } catch (err) { $('w-msg').textContent = err.message; } paintW(); paintSpend(); };
   const setSite = async () => { const url = $('w-url').value.trim(); if (!url) throw new Error('Type the website address first.'); return ask('cloud:set-site', { url }); };
-  $('w-connect').addEventListener('click', w(async () => { if (!$('w-code').value.trim()) throw new Error('Type the pairing code from the website.'); await setSite(); await ask('cloud:pair', { code: $('w-code').value.trim() }); $('w-code').value = ''; toast('Connected.'); }));
-  $('w-open').addEventListener('click', w(async () => { chrome.tabs.create({ url: `${await setSite()}/onboarding?step=chrome` }); }));
+  $('w-url').addEventListener('change', w(async () => { await setSite(); toast('Saved.'); }));
+  $('w-copy').addEventListener('click', w(async () => { await navigator.clipboard.writeText($('w-code').textContent); toast('Copied. Paste it on the website.'); }));
+  $('w-open').addEventListener('click', w(async () => { await setSite(); await openSite('connect'); }));
   $('w-disconnect').addEventListener('click', w(async () => { await ask('cloud:unpair'); toast('Disconnected.'); }));
   const paintUsage = async () => { const { aiQuota } = await store.get('aiQuota'); const q = aiQuota && aiQuota.day === dayKey(Date.now()) ? aiQuota : { used: 0, limit: 30 }; if (!$('ai-usage')) return; $('ai-usage').textContent = `AI checks used today: ${q.used} of ${q.limit}`; $('ai-bar').style.width = `${Math.min(100, (q.used / (q.limit || 1)) * 100)}%`; };
   // Today's allowances, from the Worker's last /usage answer.

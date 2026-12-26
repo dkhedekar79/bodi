@@ -78,20 +78,32 @@ try {
   const terms = /TERMS_VERSION\s*=\s*"([^"]+)"/.exec(fs.readdirSync(path.join(WEB, 'lib')).map((f) => fs.readFileSync(path.join(WEB, 'lib', f), 'utf8')).join('\n'))?.[1];
   const started = await siteApi('/start', { name: 'Sam', acceptTerms: true, termsVersion: terms });
   assert.ok(started.http < 300, JSON.stringify(started));
-  const { pairingCode } = await siteApi('/pair/code', {});
-  assert.ok(pairingCode);
+  // The setup page was open before Bodi pointed at it, so it can't see him yet. A code from his popup is all it takes.
+  await sw.evaluate((webUrl) => chrome.storage.local.set({ webUrl }), SITE);
+  const popup = await ctx.newPage();
+  popup.on('pageerror', (e) => errors.push('popup: ' + e.message));
+  await popup.goto(`chrome-extension://${id}/popup/popup.html`);
+  await popup.waitForSelector('#connect:not([hidden])');
+  const code = await until(async () => { const t = await popup.textContent('#paircode'); return /^([A-Z2-7]{5}-){5}[A-Z2-7]$/.test(t) && t; }, 'a code in the popup');
+  await shot(popup, '0-code');
+  assert.equal((await siteApi('/pair/claim', { pairingCode: 'WRONG-CODE' })).http, 400);
+  assert.equal((await siteApi('/pair', { pairingCode: code, wait: true })).waiting, true, 'nobody gets a token for a code that is not claimed');
+  await sleep(3000); assert.equal(await get('pairing'), undefined);
+  ok('a wrong code is refused, and nothing connects until the code is claimed');
+  await site.goto(`${SITE}/onboarding?step=chrome`);
+  await site.fill('#paste-code', code); await site.click('.paste-code button');
+  await until(() => get('pairing'), 'the browser to connect', 15000);
+  await popup.waitForSelector('#connect', { state: 'hidden' });
+  ok("the popup's code, pasted into the setup page, connects this browser");
+  assert.equal((await siteApi('/pair', { pairingCode: code })).http, 401);
+  ok('the code works once');
+  await popup.close();
   const settings = await ctx.newPage();
   settings.on('pageerror', (e) => errors.push('settings: ' + e.message));
   await settings.goto(`chrome-extension://${id}/app/app.html#settings`);
-  await settings.fill('#w-url', SITE); await settings.fill('#w-code', 'WRONG-CODE'); await settings.click('#w-connect');
-  await until(() => settings.textContent('#w-msg'), 'an error for a bad code');
-  assert.equal(await get('pairing'), undefined);
-  ok('a wrong pairing code is refused, and says so');
-  await settings.fill('#w-code', pairingCode); await settings.click('#w-connect');
   await settings.waitForSelector('#w-on:not([hidden])');
   await settings.evaluate(() => document.getElementById('web-sec').scrollIntoView());
   await shot(settings, '1-connected');
-  ok('Settings pairs the extension with a one-time code');
   await site.reload();
   await until(() => site.evaluate(() => document.documentElement.dataset.bodiPaired === '1'), 'the site to see the extension');
   ok('the site sees the paired extension');
@@ -105,6 +117,9 @@ try {
   assert.deepEqual(lists.data.alwaysBlock, ['example.org', 'localhost.test/video']);
   assert.deepEqual((await get('settings')).allowlist, ['khanacademy.org']);
   ok("the site's block and allow lists reach the extension");
+
+  assert.ok(Array.isArray((await bridge('today')).data.sites));
+  ok("the site can show where today's time went");
 
   // 3. A block started on the site runs in the extension, and its events come back
   assert.equal((await siteApi('/commands', { type: 'start_focus', payload: { task: 'biology notes', duration: 25 } })).http, 201);

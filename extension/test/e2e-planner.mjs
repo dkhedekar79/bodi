@@ -65,13 +65,13 @@ try {
   // 2. The dashboard's main button
   await site.goto(`${SITE}/dashboard`);
   await site.fill('#start-task', 'chem revision');
-  const main = site.locator('.composer .btn-main');
+  const main = site.locator('.prompt .btn-main');
   assert.match(await main.textContent(), /See what Bodi can do for you/);
   await shot(site, '1-dashboard');
   await site.press('#start-task', 'Enter');
   await site.locator('.plan-msg').waitFor();
   assert.equal(await get('block') ?? null, null);
-  assert.equal(await site.locator('.just-start').textContent(), 'Just start the timer');
+  assert.ok(await site.getByRole('button', { name: 'Just start' }).first().isVisible());
   ok('"See what Bodi can do for you" is the main button, and Enter presses it');
 
   // 3. Connecting a calendar

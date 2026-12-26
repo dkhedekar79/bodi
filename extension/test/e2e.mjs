@@ -56,9 +56,11 @@ popup.on('console', (m) => { if (m.type() === 'error') errors.push('popup: ' + m
 await popup.setViewportSize({ width: 340, height: 560 });
 await popup.goto(`chrome-extension://${id}/popup/popup.html`);
 await shot(popup, '01-popup-idle');
+if (await popup.isVisible('#solo')) await popup.click('#solo'); // this browser isn't connected to the website
+await popup.waitForSelector('#task', { state: 'visible' });
 await popup.fill('#task', 'the intro');
 const workId = await popup.evaluate(async (u) => (await chrome.tabs.query({})).find((t) => t.url.startsWith(u)).id, base + '/essay');
-await popup.click('.chip[data-len="25"]');
+await popup.fill('#len', '25');
 await popup.click('#go');
 await popup.waitForSelector('#active:not([hidden])');
 await shot(popup, '02-popup-active');

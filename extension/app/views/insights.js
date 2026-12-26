@@ -8,7 +8,7 @@ import { fmtHMS } from '../../lib/focus.js';
 import { track } from '../../lib/track.js';
 
 let range = 7;
-const CAT = { video: '#F2A33A', social: '#D98A1F', games: '#C7781A', shopping: '#EBC27F', news: '#C8B08A', music: '#A9B8CB', ai: '#3E5A80', search: '#7F96B3', mail: '#5E7898', dev: '#1D3354', learning: '#476A94', work: '#0E1B2E', finance: '#94A3B5', other: '#D3DEEA' };
+const CAT = { video: '#F2A33A', social: '#D98A1F', games: '#C7781A', shopping: '#EBC27F', news: '#C8B08A', music: '#A9B8CB', ai: '#6F93C4', search: '#7F96B3', mail: '#5E7898', dev: '#5B9BC4', learning: '#7FB4D6', work: '#8BE3F0', finance: '#94A3B5', other: '#D3DEEA' };
 const recat = (h, c) => (c && c !== 'other' ? c : S.siteCats[h] || siteCategory('https://' + h));
 
 function totals(days) {
@@ -90,18 +90,18 @@ function paint() {
 // A 4:5 card for stories and feeds: streak, this week's locked-in time, Bodi. Drawn locally, no upload.
 async function drawCard() {
   const c = $('i-card'); if (!c) return; const g = c.getContext('2d'); const W = 1080, H = 1350;
-  await document.fonts.load('400 100px "Young Serif"'); await document.fonts.load('500 30px "Mona Sans"');
+  await document.fonts.load('400 100px "Young Serif"'); await document.fonts.load('500 30px "Geist"');
   g.fillStyle = '#EAF2FB'; g.fillRect(0, 0, W, H); g.fillStyle = '#FFFFFF'; g.fillRect(0, 0, W, 900);
   const streak = (S.snap && S.snap.streak) || 0, w = weekly({ activity: S.activity, stats: S.stats, recaps: S.recaps });
-  g.fillStyle = '#56667D'; g.font = '500 36px "Mona Sans"'; g.fillText('My focus streak', 90, 150);
+  g.fillStyle = '#56667D'; g.font = '500 36px "Geist"'; g.fillText('My focus streak', 90, 150);
   g.fillStyle = '#0E1B2E'; g.font = '400 360px "Young Serif"'; 
   // Young Serif's figures hang below the line (3, 4, 5, 7 and 9 do), so sit the number on its real bottom edge.
   g.fillText(String(streak), 80, 530 - g.measureText(String(streak)).actualBoundingBoxDescent);
   g.font = '400 84px "Young Serif"'; g.fillText(streak === 1 ? 'day locked in.' : 'days locked in.', 90, 640);
-  g.fillStyle = '#3B4B62'; g.font = '500 40px "Mona Sans"';
+  g.fillStyle = '#3B4B62'; g.font = '500 40px "Geist"';
   g.fillText(`${fmtMin(w.locked)} focused this week`, 90, 1040); g.fillText(`${w.finished} ${w.finished === 1 ? 'block' : 'blocks'} finished`, 90, 1100);
   g.fillStyle = '#0E1B2E'; g.font = '400 64px "Young Serif"'; g.fillText('Bodi', 90, 1250);
-  g.fillStyle = '#3B4B62'; g.font = '500 30px "Mona Sans"'; g.fillText('Got your back.', 260, 1246);
+  g.fillStyle = '#3B4B62'; g.font = '500 30px "Geist"'; g.fillText('Got your back.', 260, 1246);
   try { const m = await import(chrome.runtime.getURL('bodi/bodi.js')); await m.ready; const url = m.bodiAsset('streak', { size: 360 }); if (url) { const im = new Image(); im.src = url; await im.decode(); const r = Math.min(380 / im.naturalWidth, 380 / im.naturalHeight); g.drawImage(im, W - 90 - im.naturalWidth * r, 830 - im.naturalHeight * r / 2, im.naturalWidth * r, im.naturalHeight * r); } } catch (e) {}
 }
 

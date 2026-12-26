@@ -193,7 +193,6 @@ function ChromeStep({ conns, done, onNext, onSkip }: { conns: Conns | null; done
   const [code, setCode] = useState<{ pairingCode: string; pairingExpiresAt: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [copied, setCopied] = useState(false);
   const now = useNow();
   const newCode = useCallback(async () => {
     const r = await api<{ pairingCode: string; pairingExpiresAt: string }>("/api/pair/code", { method: "POST" });
@@ -249,23 +248,41 @@ function ChromeStep({ conns, done, onNext, onSkip }: { conns: Conns | null; done
             <li><span>Come back to this tab. It notices the extension and the button to connect appears here.</span></li>
           </ol>
           <div className="onb-status"><span className="spin" aria-hidden="true" />Looking for the extension in this browser…</div>
-          <details className="fold">
-            <summary>Installed it, but this page doesn’t see it? Pair with a code</summary>
-            <div className="fold-body">
-              <p>In Bodi’s Settings, find <strong>Bodi’s website</strong>, then enter this site’s address and the code below. The code works once and lasts five minutes.</p>
-              <div className="code-box">
-                {code && !expired ? <code>{code.pairingCode}</code> : <span>No code yet</span>}
-                {code && !expired
-                  ? <Button size="sm" onClick={async () => { await navigator.clipboard.writeText(code.pairingCode).catch(() => undefined); setCopied(true); setTimeout(() => setCopied(false), 1600); }}>{copied ? "Copied" : "Copy"}</Button>
-                  : <Button size="sm" onClick={() => void newCode()}>Get a code</Button>}
-              </div>
-            </div>
-          </details>
         </div>
       )}
       {error && <p className="form-error" role="alert">{error}</p>}
+      {!(version && isExtensionOutdated(version)) && <PasteCode seen={!!version} />}
       <div className="onb-actions"><Button variant="ghost" onClick={onSkip}>Continue without Chrome</Button></div>
     </>
+  );
+}
+
+/** For when this page can't see the extension: Bodi shows a code in his toolbar popup, and it goes in here. */
+function PasteCode({ seen }: { seen: boolean }) {
+  const [code, setCode] = useState("");
+  const [claimedAt, setClaimedAt] = useState<number | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const now = useNow();
+  const late = claimedAt !== null && now - claimedAt > 25_000;
+  const claim = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (busy) return;
+    if (code.replace(/[^a-z0-9]/gi, "").length !== 26) { setError("That doesn’t look like the whole code. Copy it from Bodi again."); return; }
+    setBusy(true); setError(null);
+    try { await api("/api/pair/claim", { method: "POST", body: { pairingCode: code } }); setClaimedAt(Date.now()); }
+    catch (err) { setError(err instanceof ApiError && err.status === 429 ? "Too many tries. Wait a few minutes." : "That didn’t reach Bodi. Let’s try again."); }
+    setBusy(false);
+  };
+  return (
+    <form className="paste-code" onSubmit={claim}>
+      <Field id="paste-code" label={seen ? "Or paste a code from Bodi" : "Already added Bodi to Chrome? Paste his code"} hint="Click Bodi in Chrome’s toolbar and copy the code he shows you." error={error ?? undefined}>
+        <input id="paste-code" value={code} onChange={(e) => { setCode(e.target.value); setClaimedAt(null); setError(null); }} maxLength={64} autoComplete="off" autoCapitalize="characters" spellCheck={false} placeholder="ABCDE-FGHIJ-KLMNO-PQRST-UVWXY-Z" />
+      </Field>
+      <Button type="submit" variant={seen ? "secondary" : "primary"} busy={busy}>Connect</Button>
+      {claimedAt !== null && <div className="onb-status" role="status" data-tone={late ? "warn" : undefined}>{late ? "Chrome hasn’t picked it up. Open Bodi from the toolbar, copy the code again and paste it here." : <><span className="spin" aria-hidden="true" />Connecting to Chrome…</>}</div>}
+      {!seen && <p className="start-hint">No code there? You have an older Bodi. <a className="link" href={EXTENSION_ZIP}>Download the new one</a>, replace the old folder with it and press reload on Bodi in <code>chrome://extensions</code>.</p>}
+    </form>
   );
 }
 

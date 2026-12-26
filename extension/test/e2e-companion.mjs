@@ -111,10 +111,13 @@ const followUp = await inShadow(page, (r) => r.getElementById('say') && r.getEle
 assert.match(followUp, /2 on the list/); assert.match(followUp, /Set me up/);
 ok('daily question "what do you need to get done by the end of today?", answer saved as a list, offers to set up the first'); await shot(page, 'comp-03-after-ask');
 const before = ctx.pages().length;
+const webUrl = await get('webUrl'); await sw.evaluate((u) => chrome.storage.local.set({ webUrl: u }), 'http://localhost:9');
+const opened = ctx.waitForEvent('request', (r) => r.url().includes('/dashboard'));
 await inShadow(page, (r) => r.querySelector('[data-i="0"]').click()); await sleep(1200);
-const appPage = ctx.pages().find((p) => p.url().includes('/app/app.html'));
-assert.ok(appPage && /#setup\?task=econ/.test(appPage.url()), 'opens the Setup view for that task: ' + (appPage && appPage.url()));
-ok('"Set me up" opens setup for that task'); await appPage.close();
+assert.match((await opened).url(), /^http:\/\/localhost:9\/dashboard\?task=econ/, 'opens the task on the website');
+ok('"Set me up" opens the website with that task filled in');
+for (const p of ctx.pages().slice(before)) await p.close();
+await sw.evaluate((u) => chrome.storage.local.set({ webUrl: u }), webUrl); await page.bringToFront();
 
 // 5. Casual nudge with a list, and an off-task nudge
 await patch('nudgeState', { lastAt: 0 });

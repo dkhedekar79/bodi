@@ -16,6 +16,7 @@ import { useStart } from "../use-start";
 import { useStats } from "../use-stats";
 import { GroupPill, WeekPill } from "./glance";
 import { DoneSky, Lake } from "./lake";
+import { Pulse } from "./pulse";
 import { useGroups } from "./use-groups";
 import "./dashboard.css";
 
@@ -70,9 +71,10 @@ export default function Dashboard() {
           </>}
           {ready && <Replan plans={plans} save={save} live={live} agenda={agenda} waiting={status === "ready" && !agenda} />}
         </div>
+        {history && <Pulse stats={history.stats} />}
         {says && !running && <p className="bodi-says">{says}</p>}
-        {ready && <Lake plans={plans} save={save} items={items} agenda={agenda} reading={status === "ready" && !agenda} best={best} now={now} picked={running ? undefined : chosen?.id}
-          onPick={running ? undefined : (p) => { s.pick(p.id === chosen?.id ? { task: "", minutes: s.minutes } : { task: p.task, minutes: p.minutes }); }} onFinished={(id) => { if (id === chosen?.id) s.pick({ task: "", minutes: 25 }); }} />}
+        {ready && <Lake plans={plans} save={save} items={items} agenda={agenda} reading={status === "ready" && !agenda} best={best} now={now} picked={running ? undefined : s.task}
+          onPick={running ? undefined : (d) => { s.pick(d); document.getElementById("start-task")?.focus(); }} onFinished={(id) => { if (id === chosen?.id) s.pick({ task: "", minutes: 25 }); }} />}
       </div>
     </AppShell>
   );

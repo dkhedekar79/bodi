@@ -1,18 +1,18 @@
 /* Side panel: the essay outline, in Bodi's look. */
-body{min-height:100vh}
+html{background:var(--bg)}body{min-height:100vh;background:none}.valley{background:linear-gradient(rgba(6,12,24,.3),rgba(6,12,24,.8) 45%),url(../scenes/dusk-s.webp) center top/cover}
 main{padding:18px 16px;display:flex;flex-direction:column;gap:12px;max-width:560px;margin:0 auto}
 header{display:flex;align-items:center;gap:12px}
-#face{width:56px;height:56px;border-radius:14px;display:grid;place-items:center;background:#E3EEFA;box-shadow:inset 0 0 0 1px rgba(14,27,46,.08);overflow:hidden;flex:none}
+#face{width:56px;height:56px;border-radius:22px;display:grid;place-items:center;background:#24384F;box-shadow:inset 0 0 0 1px rgba(210,230,255,.08);overflow:hidden;flex:none}
 #face bodi-sprite{margin-top:8px}
 header h1{font-size:26px;line-height:1.1}header p{color:var(--mut);font-size:12.5px;margin-top:3px}
 .card{padding:16px}
 .big{font-size:20px;margin-bottom:6px}
 .thesis{font-size:20px;line-height:1.3}
 ol{list-style:none;padding:0;display:flex;flex-direction:column;gap:8px;counter-reset:s}
-ol > li{border-radius:14px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);padding:13px 15px;counter-increment:s}
+ol > li{border-radius:22px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);padding:13px 15px;counter-increment:s}
 ol > li h3{font:600 14.5px/1.35 var(--sans);display:flex;gap:10px}
 ol > li h3::before{content:counter(s);flex:none;width:22px;height:22px;border-radius:50%;background:var(--soft);color:var(--ink);font:500 12px/22px var(--sans);text-align:center}
 ol > li ul{margin:8px 0 0 32px;padding:0;color:var(--ink2);display:flex;flex-direction:column;gap:4px;list-style:disc}
 ol > li ul li{background:none;box-shadow:none;border-radius:0;padding:0;counter-increment:none;font-size:13.5px}
-.step{background:var(--soft);box-shadow:inset 0 0 0 1px rgba(14,27,46,.3)}.step .label{color:var(--ink)}
+.step{background:var(--soft);box-shadow:inset 0 0 0 1px rgba(210,230,255,.3)}.step .label{color:var(--ink)}
 #copied{color:var(--good);font-weight:600;min-height:1.2em;text-align:center}

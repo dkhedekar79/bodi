@@ -7,6 +7,7 @@ import { Button, ButtonLink, EmptyState, PageHeader, ProgressBar, Skeleton } fro
 import { minutesLabel, noWorkspace, useLive, type FocusBlock, type Stats } from "../app-client";
 import { api, ApiError } from "../lib-client";
 import { FocusBar, FocusPanel } from "../focus-breakdown";
+import { GridPanel } from "../focus-grid";
 import { WeekChart } from "../week-chart";
 
 
@@ -38,6 +39,10 @@ export default function Progress() {
           {history.stats.weekBlocks > 0 && <section className="block-section" aria-labelledby="week-title">
             <div className="panel-head"><h2 id="week-title">Last 7 days</h2><p>{minutesLabel(history.stats.weekMinutes)}</p></div>
             <WeekChart days={history.stats.days} />
+          </section>}
+          {history.stats.totalBlocks > 0 && <section className="block-section grid-panel" aria-labelledby="grid-title">
+            <div className="panel-head"><h2 id="grid-title">Last 12 weeks</h2><p>{minutesLabel(history.stats.daily.reduce((n, d) => n + d.minutes, 0))}</p></div>
+            <GridPanel daily={history.stats.daily} />
           </section>}
           {history.stats.weekBlocks > 0 && <FocusPanel stats={history.stats} />}
           {history.stats.topTasks.length > 0 && <section className="block-section" aria-labelledby="top-title">

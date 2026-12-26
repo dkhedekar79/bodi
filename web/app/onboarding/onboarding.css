@@ -23,3 +23,5 @@
 .onb-ready img { width:220px; height:auto; margin:0 0 var(--s5) -8px; }
 .onb[data-saving=true] :is(.onb-wrap,.onb-top) { opacity:.4; transition:opacity var(--t-page); }
 .launching { position:fixed; right:var(--s6); bottom:var(--s8); display:flex; align-items:center; gap:var(--s3); font-size:14px; color:var(--text-secondary); }
+.paste-code { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:start; gap:var(--s3); padding-top:var(--s5); border-top:1px solid var(--border-default); } .paste-code .field { min-width:0; } .paste-code input { font-family:var(--font-code); font-size:15px; } .paste-code > .btn-main,.paste-code > .btn-quiet { margin-top:26px; min-height:46px; } .paste-code > :is(.onb-status,.start-hint) { grid-column:1/-1; }
+@media (max-width:480px) { .paste-code { grid-template-columns:minmax(0,1fr); } .paste-code > button { margin-top:0!important; } }

@@ -9,6 +9,7 @@ import type { Agenda } from "../planner/calendar";
 import type { Plan } from "../planner/plans";
 import { busyFrom, hourLabel, timeLabel, useHours } from "../planner/use-day";
 import { Lantern } from "../scenery";
+import type { Draft } from "../use-start";
 import { Button, Checkbox, toast } from "../ui";
 
 const SHOWN = 6;
@@ -22,7 +23,7 @@ type Rising = { id: string; x: number; y: number };
 
 export function Lake({ plans, save, items, agenda, reading, best, now, picked, onPick, onFinished }: {
   plans: Plan[]; save: (next: Plan[]) => boolean; items: DayItem[]; agenda: Agenda | null; reading: boolean; best: number | null; now: number;
-  /** The task in the sentence above. */ picked?: string; /** Missing while a session runs. */ onPick?: (p: Plan) => void; onFinished: (id: string) => void;
+  /** What the box above says. */ picked?: string; /** Fills the box and sets the time. Missing while a session runs. */ onPick?: (d: Draft) => void; onFinished: (id: string) => void;
 }) {
   const [rising, setRising] = useState<Rising[]>([]);
   const [hours] = useHours();
@@ -60,10 +61,12 @@ export function Lake({ plans, save, items, agenda, reading, best, now, picked, o
           const on = x.kind !== "loose" && x.start <= now && x.end > now;
           const when = x.kind === "loose" ? (x.task.due ? deadline(x.task.due, today) : "Any time") : on ? "Now" : label(x.start);
           const long = x.kind === "event" ? minutesLabel((x.end - x.start) / 60_000) : minutesLabel(x.task.minutes);
-          const body = <><Lantern look={x.kind === "event" ? "cool" : x.kind === "loose" && picked !== x.id ? "dim" : "lit"} />
+          const pick: Draft = x.kind === "event" ? { task: x.title, minutes: Math.round((x.end - Math.max(x.start, now)) / 60_000) } : { task: x.task.task, minutes: x.task.minutes };
+          const lit = !!picked && picked === pick.task;
+          const body = <><Lantern look={x.kind === "event" ? "cool" : x.kind === "loose" && !lit ? "dim" : "lit"} />
             <b>{x.kind === "event" ? x.title : x.task.task}</b></>;
-          return <li key={x.id} data-kind={x.kind} data-picked={(!!task && picked === x.id) || undefined} style={{ "--i": i } as React.CSSProperties}>
-            {task && onPick ? <button type="button" className="float" aria-pressed={picked === x.id} onClick={() => onPick(task)}>{body}</button> : <span className="float">{body}</span>}
+          return <li key={x.id} data-kind={x.kind} data-picked={lit || undefined} style={{ "--i": i } as React.CSSProperties}>
+            {onPick ? <button type="button" className="float" aria-pressed={lit} onClick={() => onPick(pick)}>{body}</button> : <span className="float">{body}</span>}
             <span className="float-when">{task && <Checkbox round checked={false} aria-label={`Complete ${task.task}`} onChange={(e) => finish(task, e.currentTarget.closest("li"))} />}
               <span>{when}, {long}</span></span>
           </li>;

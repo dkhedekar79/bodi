@@ -3,6 +3,7 @@
 import { DEFAULT_SETTINGS, cleanList } from '../lib/core.js';
 import { track } from '../lib/track.js';
 import { icon } from '../shared/icons.js';
+import { siteLink } from '../lib/site.js';
 
 const $ = (id) => document.getElementById(id);
 const store = chrome.storage.local;
@@ -99,8 +100,10 @@ async function finish(start) {
   if (start) {
     let windowId; try { windowId = (await chrome.windows.getCurrent()).id; } catch (e) {}
     await send({ type: 'start', task: A.task.trim(), length: A.len, windowId });
-    location.href = chrome.runtime.getURL('app/app.html#focus');
-  } else location.href = chrome.runtime.getURL('app/app.html#home');
+  }
+  // On to the website: connect this browser first, or straight to work.
+  const { pairing } = await store.get('pairing');
+  location.href = await siteLink(!pairing ? 'connect' : start ? 'focus' : 'home');
 }
 
 $('skip').addEventListener('click', () => finish(false));

@@ -150,4 +150,19 @@ describe("measured activity", () => {
     expect(stats.today.focusPercent).toBe(90);
     expect(stats.today.workingMinutes).toBe(9);
   });
+
+  it("gives the grid twelve weeks of days, oldest first, each on its own date", () => {
+    const DAY = 24 * 60 * MIN;
+    const blocks = buildBlocks([
+      ev(-3 * 24 * 60, "session_started", { task: "Maths", duration: 30 }), ev(-3 * 24 * 60 + 30, "session_completed"),
+      ev(0, "session_started", { task: "Essay", duration: 20 }), ev(20, "session_completed"),
+    ], T0 + 60 * MIN);
+    const { daily } = buildStats(blocks, T0 + 60 * MIN);
+    const on = (t: number) => daily.find((d) => d.date === new Date(t).toISOString().slice(0, 10))?.minutes;
+    expect(daily).toHaveLength(84);
+    expect(new Set(daily.map((d) => d.date)).size).toBe(84);
+    expect(daily.at(-1)).toEqual({ date: new Date(T0).toISOString().slice(0, 10), minutes: 20 });
+    expect(on(T0 - 3 * DAY)).toBe(30);
+    expect(on(T0 - 4 * DAY)).toBe(0);
+  });
 });

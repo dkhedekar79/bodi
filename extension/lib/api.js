@@ -36,7 +36,7 @@ async function call(path, { method = 'GET', token, body } = {}) {
 }
 
 export const api = {
-  pair: (pairingCode) => call('/pair', { method: 'POST', body: { pairingCode } }),
+  pair: (pairingCode, wait = false) => call('/pair', { method: 'POST', body: { pairingCode, ...(wait && { wait }) } }),
   session: (token) => call('/session', { token }),
   event: (token, ev) => call('/events', { method: 'POST', token, body: ev }),
   commands: (token) => call('/commands', { token }),

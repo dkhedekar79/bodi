@@ -1,6 +1,7 @@
 // The link to Bodi's backend: pairing, the event queue, the command queue, the browser agent and the yes/no before closing tabs.
 // The block and its timer live in background.js. This file only reports them, and asks background.js (through `host`) to change them.
 import { api, ApiError, webUrl, cleanUrl } from './api.js';
+import { isBodiSite } from './site.js';
 import { runAgent } from './agent.js';
 import { makeTools, fireReminder } from './browser-tools.js';
 
@@ -21,8 +22,9 @@ export function createCloud(host) {
   const pairing = () => get('pairing').then((p) => p || null);
 
   // ---------- pairing ----------
-  async function pair(code) {
-    const r = await api.pair(clip(code, 64));
+  async function pair(code) { return connected(await api.pair(clip(code, 64))); }
+  async function connected(r) {
+    await chrome.storage.session.remove('pairCode');
     await store.set({ pairing: { token: r.token, sessionId: r.sessionId, site: await webUrl(), pairedAt: Date.now() } });
     await store.remove(['eventQueue', 'commandReceipts']);
     await heartbeat();
@@ -30,6 +32,32 @@ export function createCloud(host) {
     if (f.session) await event('session_started', { task: f.session.task, duration: Math.max(1, f.session.minutesLeft) });
     watch();
     return true;
+  }
+  // The other way round, for when the site can't see the extension: Bodi shows a code, you paste it on the site, and this browser
+  // asks until the site has claimed it. The code is 128 random bits, lives ten minutes here and is only ever sent to Bodi's server.
+  const CODE_MS = 10 * 60000;
+  const pending = async () => { const { pairCode } = await chrome.storage.session.get('pairCode'); return pairCode && pairCode.until > Date.now() ? pairCode : null; };
+  async function newCode() {
+    let c = await pending();
+    if (!c || c.until - Date.now() < CODE_MS / 2) {
+      const B32 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+      const code = [...crypto.getRandomValues(new Uint8Array(26))].map((b) => B32[b & 31]).join('').match(/.{1,5}/g).join('-');
+      c = { code, until: Date.now() + CODE_MS };
+      await chrome.storage.session.set({ pairCode: c });
+    }
+    waitForSite();
+    return c;
+  }
+  let waiting = false;
+  async function waitForSite() {
+    if (waiting) return;
+    waiting = true;
+    try {
+      for (let c; (c = await pending()); await new Promise((r) => setTimeout(r, 2500))) {
+        const r = await api.pair(c.code, true).catch(() => null);
+        if (r && r.token) { await connected(r); host.notify('Bodi', 'This browser is connected.'); return; }
+      }
+    } finally { waiting = false; }
   }
   async function unpair({ remote = true } = {}) {
     const p = await pairing();
@@ -80,6 +108,7 @@ export function createCloud(host) {
   }
   /** Every 30 seconds, from the alarm. */
   async function tick() {
+    if (await pending()) waitForSite(); // Chrome may have stopped the worker in between
     if (!(await pairing())) return;
     await heartbeat();
     const run = sending.then(flush);
@@ -174,9 +203,8 @@ export function createCloud(host) {
   // Only Bodi's own site and extension pages see tab titles. Other pages see just the site names.
   const view = (full) => approval && { id: approval.id, text: full ? approval.text : approval.publicText, expiresAt: approval.expiresAt };
   async function broadcast() {
-    const site = await webUrl();
     for (const t of await chrome.tabs.query({ url: ['http://*/*', 'https://*/*'] }).catch(() => [])) {
-      chrome.tabs.sendMessage(t.id, { type: 'cloud:approval', approval: view(!!site && cleanUrl(t.url) === site) }, { frameId: 0 }).catch(() => {});
+      chrome.tabs.sendMessage(t.id, { type: 'cloud:approval', approval: view(await isBodiSite(cleanUrl(t.url))) }, { frameId: 0 }).catch(() => {});
     }
   }
   function answer(id, yes) {
@@ -214,7 +242,7 @@ export function createCloud(host) {
 
   // ---------- messages from Bodi's site, other pages and the extension's own pages ----------
   const own = (s) => !!s.url && s.url.startsWith(chrome.runtime.getURL(''));
-  async function fromSite(s) { const site = await webUrl(); return !!site && s.frameId === 0 && cleanUrl(s.url) === site; }
+  async function fromSite(s) { return s.frameId === 0 && isBodiSite(cleanUrl(s.url)); }
   const trusted = async (s) => { if (!own(s) && !(await fromSite(s))) throw new Error("Only Bodi's own site can do that."); };
   const listText = (v) => v.split(/[\n,]/).map((x) => x.trim().toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/+$/, '')).filter((x) => /^[a-z0-9-]+(\.[a-z0-9-]+)+(\/\S*)?$/.test(x)).slice(0, 300);
   async function siteSettings() {
@@ -224,6 +252,9 @@ export function createCloud(host) {
 
   const handlers = {
     'cloud:pair': async (m, s) => { await trusted(s); return pair(m.code); },
+    'cloud:code': async (m, s) => { if (!own(s)) throw new Error('Open Bodi from the toolbar to see the code.'); return newCode(); },
+    // Today's sites and minutes, for the widget on Home. Shown on the page, never sent to the server.
+    'cloud:today': async (m, s) => { await trusted(s); return host.today(); },
     'cloud:unpair': async (m, s) => { await trusted(s); return unpair(); },
     'cloud:poll': async (m, s) => { await trusted(s); watch(); return poll(); },
     'cloud:state': async (m, s) => { await trusted(s); return { paired: !!(await pairing()), site: await webUrl() }; },

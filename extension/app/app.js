@@ -2,6 +2,7 @@
 // loaded when you open it. A view exports { render(root, params), tick?(root), leave?() }.
 import { $, S, esc, clock, loadAll, tickSnap, sprite } from './state.js';
 import { hydrateIcons } from '../shared/icons.js';
+import { openSite } from '../lib/site.js';
 
 const VIEWS = ['home', 'focus', 'recap', 'setup', 'insights', 'memory', 'rules', 'settings'];
 const NAV_OF = { recap: 'focus' };
@@ -14,7 +15,7 @@ async function viewModule(name) {
 
 async function route() {
   const [raw, qs] = location.hash.replace(/^#/, '').split('?');
-  let name = VIEWS.includes(raw) ? raw : 'home';
+  let name = VIEWS.includes(raw) ? raw : 'settings';
   if (current && current.leave) current.leave();
   currentName = name;
   document.querySelectorAll('#nav a').forEach((a) => (a.dataset.v === (NAV_OF[name] || name) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
@@ -37,10 +38,12 @@ function sideNow() {
   $('nav-timer').hidden = !b; if (b) $('nav-timer').textContent = clock(left);
   const html = b
     ? `<div class="sn-k"><i class="dot ${b.paused ? '' : 'on'}"></i>${b.paused ? 'Paused' : 'Locked in'}</div><b class="sn-t">${esc(b.task)}</b><div class="bar"><i style="width:${Math.min(100, 100 - (left / (b.length * 60000)) * 100)}%"></i></div>`
-    : `<div class="sn-k"><i class="dot ${s.off ? 'off' : ''}"></i>${s.off ? 'Off task' : 'Not locked in'}</div><b class="sn-t">${s.streak} day streak</b><a class="btn sm pri wide" href="#home" data-lock>Lock in</a>`;
+    : `<div class="sn-k"><i class="dot ${s.off ? 'off' : ''}"></i>${s.off ? 'Off task' : 'Not locked in'}</div><b class="sn-t">${s.streak} day streak</b><a class="btn sm pri wide" href="#settings" data-site="home">Lock in</a>`;
   if ($('side-now').dataset.k !== html) { $('side-now').innerHTML = html; $('side-now').dataset.k = html; }
 }
 
+// Home, Focus and Progress are on the website now.
+addEventListener('click', (e) => { const a = e.target.closest('a[data-site]'); if (a) { e.preventDefault(); openSite(a.dataset.site); } });
 addEventListener('hashchange', route);
 hydrateIcons(document);
 (async () => {

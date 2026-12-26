@@ -45,15 +45,14 @@ const raw = JSON.stringify(await get('activity'));
 assert.ok(!raw.includes('secret-path') && !raw.includes('Private') && !raw.includes('/essay') && !raw.includes('secret page text'), 'only site names are stored');
 ok('time per site is counted, and only site names are stored (no paths, titles or page text)');
 
-// 2. The popup shows what you're doing now and where the time went
-await sw.evaluate(async () => { const { activity } = await chrome.storage.local.get('activity'); const d = Object.keys(activity)[0]; activity[d].sites['docs.google.com'] = { ms: 42 * 60000, cat: 'other' }; activity[d].sites['youtube.com'] = { ms: 12 * 60000, cat: 'video' }; await chrome.storage.local.set({ activity }); });
+// 2. The popup shows where the time went
+await sw.evaluate(async () => { const { activity } = await chrome.storage.local.get('activity'); const d = Object.keys(activity)[0]; activity[d].sites['docs.google.com'] = { ms: 42 * 60000, cat: 'other' }; activity[d].sites['youtube.com'] = { ms: 12 * 60000, cat: 'video' }; await chrome.storage.local.set({ activity, solo: true }); });
 const pop = await ctx.newPage(); await pop.setViewportSize({ width: 340, height: 700 }); await pop.goto(`chrome-extension://${id}/popup/popup.html`); await sleep(600);
 await b.bringToFront(); await sleep(1800); // the popup stays open in the background while another tab is in front
-assert.match(await pop.textContent('#now-text'), /^On localhost for \d+ min$/);
 const rows = await pop.locator('#top-sites li span').allTextContents();
-assert.deepEqual(rows.slice(0, 4), ['docs.google.com', '42 min', 'youtube.com', '12 min']);
+assert.deepEqual(rows.slice(0, 4), ['docs.google.com', '42m', 'youtube.com', '12m']);
 await pop.screenshot({ path: process.argv.includes('--shot') ? process.argv[process.argv.indexOf('--shot') + 1] : '/tmp/act.png' });
-ok('popup shows the site you are on now and the top sites today');
+ok('popup shows the top sites today');
 
 // 3. Chat knows (site names and minutes only)
 await b.bringToFront(); await send({ type: 'open-chat' }); await b.locator('#bodi-chat-5c1d').waitFor({ state: 'attached' });
