@@ -9,7 +9,7 @@ const SECTIONS: [string, string][] = [
   ["accept", "1. Agreeing to these terms"], ["account", "2. Your account"], ["service", "3. What Bodi does"],
   ["agent", "4. Bodi acting in your browser"], ["use", "5. Acceptable use"], ["content", "6. Your content"],
   ["health", "7. Not medical or academic advice"], ["availability", "8. Availability and changes"],
-  ["liability", "9. Disclaimers and liability"], ["ending", "10. Deleting your data"], ["contact", "11. Changes and contact"],
+  ["liability", "9. Disclaimers and liability"], ["ending", "10. Deleting your data"], ["contact", "11. Changes and contact"], ["paid", "12. Paid plans"],
 ];
 
 export default function Terms() {
@@ -17,7 +17,7 @@ export default function Terms() {
     <>
       <SiteHeader />
       <main className="site-width policy">
-        <PolicyHeading title="Terms of Service" updated="25 December 2026">Version 2026-12-25. Please read these; they&apos;re short.</PolicyHeading>
+        <PolicyHeading title="Terms of Service" updated="27 December 2026">Version 2026-12-27. Please read these; they&apos;re short.</PolicyHeading>
         <div className="policy-body">
           <nav aria-label="Contents" className="policy-toc">
             <p>Contents</p>
@@ -46,7 +46,7 @@ export default function Terms() {
             <p>Focus scores, streaks and nudges are encouragement, not a diagnosis or assessment. Bodi isn&apos;t a medical, mental-health or educational service. If focus or wellbeing is a real struggle, talk to someone you trust or a professional. Take breaks.</p>
           </S>
           <S id="availability" title="8. Availability and changes">
-            <p>Bodi is a new product. We may change, pause or discontinue features, and the service may sometimes be unavailable or lose data. Keep your own copies of anything important. The service is free today; if that changes, we&apos;ll tell you before you&apos;re charged anything.</p>
+            <p>Bodi is a new product. We may change, pause or discontinue features, and the service may sometimes be unavailable or lose data. Keep your own copies of anything important. You&apos;re never charged for anything you didn&apos;t choose to buy; see section 12.</p>
           </S>
           <S id="liability" title="9. Disclaimers and liability">
             <p>The service is provided &quot;as is&quot; and &quot;as available&quot;, without warranties of any kind, to the extent the law allows. To the extent the law allows, Bodi isn&apos;t liable for indirect or consequential losses, lost data, missed deadlines or grades, or anything done by the agent at your request, and our total liability is limited to the greater of what you paid us in the last 12 months or £50. Nothing in these terms limits rights you have under consumer law that can&apos;t be limited.</p>
@@ -56,6 +56,11 @@ export default function Terms() {
           </S>
           <S id="contact" title="11. Changes and contact">
             <p>If we change these terms in a meaningful way, we&apos;ll update the version above and ask you to agree again before you continue. Questions: open an issue on the project&apos;s GitHub page.</p>
+          </S>
+          <S id="paid" title="12. Paid plans">
+            <p>Bodi has a free plan and a paid one, Pro. Trying Pro needs no card and never turns into a payment by itself. You see the price, including tax, before you buy. Payments are taken by Stripe, whose own terms for buyers apply to the payment.</p>
+            <p>Monthly and yearly plans renew by themselves at the end of each month or year until you cancel. You can cancel at any time in <Link className="link" href="/account#plan">Settings</Link>, and you keep Pro until the end of what you&apos;ve paid for. If a payment fails, we may move you to the free plan until it goes through. A one-off purchase of Bodi for life lasts for as long as we run Bodi.</p>
+            <p>A founding price stays the same for as long as you keep that plan. For other plans, we&apos;ll tell you before a new price applies to you, in time to cancel. You can ask for a refund using the link in your receipt. None of this limits your legal rights to cancel or to a refund.</p>
           </S>
         </div>
       </main>

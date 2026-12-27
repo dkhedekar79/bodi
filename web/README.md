@@ -36,6 +36,19 @@ Copy `.env.example` to `.env.local` for keys. Without any AI key, Bodi falls bac
 
 Development keys (`pk_test_`) work on a `vercel.app` address, for up to 100 users. Production keys need a domain you own. `clerkMiddleware()` is left out on purpose: with development keys it would redirect visitors to the landing page.
 
+### Enable Bodi Pro (Stripe)
+
+1. Run the schema file again, or `supabase/2026-12-27-pro-and-agents.sql` alone on a database from before 27 December 2026.
+2. In Stripe, turn on Managed Payments. Add a webhook to `/api/billing/webhook` for `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted` and `charge.refunded`.
+3. Set `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET` on the host. Settings > Plan then shows the prices, which live in `lib/plan.ts`. Try it with Stripe's test keys first.
+4. For launch, set `BODI_LAUNCH` to the date. Set the same `PLAN_SECRET` on the host and the AI Worker, and `LAUNCHED=true` on the Worker.
+
+Until `BODI_LAUNCH` everyone has all of Pro. Afterwards they get a week of it, then Free.
+
+### Other people's agents
+
+`/api/mcp` is a remote MCP server with four tools: `when_busy`, `read_plan`, `suggest_tasks` and `leave_note`. Clients sign in with OAuth 2.1 (PKCE, client ID metadata documents or dynamic registration) and the person says yes at `/connect`. Suggestions wait in the planner. Nothing here can reach the browser.
+
 ### Enable ElevenLabs
 
 1. Put an Agents-enabled `ELEVENLABS_API_KEY` in `web/.env.local` and run `node --env-file=.env.local scripts/setup-elevenlabs.mjs`. It creates or verifies the private, text-only "Bodi Chrome Agent" and prints its `ELEVENLABS_AGENT_ID`.

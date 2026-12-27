@@ -3,6 +3,7 @@
 import { api, ApiError, webUrl, cleanUrl } from './api.js';
 import { isBodiSite } from './site.js';
 import { runAgent } from './agent.js';
+import { planFromSite, savePlan } from './plan.js';
 import { makeTools, fireReminder } from './browser-tools.js';
 
 const store = chrome.storage.local;
@@ -34,6 +35,7 @@ export function createCloud(host) {
     await chrome.storage.session.remove('pairCode');
     await store.set({ pairing: { token: r.token, sessionId: r.sessionId, site: await webUrl(), pairedAt: Date.now() } });
     await store.remove(['eventQueue', 'commandReceipts']);
+    planAt = 0;
     await heartbeat();
     const f = await host.focusStatus();
     if (f.session) await event('session_started', { task: f.session.task, duration: Math.max(1, f.session.minutesLeft) });
@@ -69,7 +71,7 @@ export function createCloud(host) {
   async function unpair({ remote = true } = {}) {
     const p = await pairing();
     if (p && remote) await api.disconnect(p.token).catch(() => {});
-    await store.remove(['pairing', 'eventQueue', 'commandReceipts']);
+    await store.remove(['pairing', 'eventQueue', 'commandReceipts', 'plan', 'planNote']); // the plan belongs to the account
     return true;
   }
   // The site can revoke this browser at any time. A 401 means it did.
@@ -141,11 +143,20 @@ export function createCloud(host) {
     if (!polling) polling = drain().finally(() => { polling = null; });
     return polling;
   }
+  // Now and then the site also says which plan this account is on. `note` is its proof for the AI Worker.
+  const PLAN_EVERY_MS = 10 * 60000;
+  let planAt = 0;
   async function drain() {
     const p = await pairing();
     if (!p) return false;
     let commands;
-    try { commands = (await api.commands(p.token)).commands || []; }
+    const askPlan = Date.now() - planAt > PLAN_EVERY_MS;
+    try {
+      const r = await api.commands(p.token, askPlan);
+      commands = r.commands || [];
+      const plan = askPlan && planFromSite(r.plan);
+      if (plan && (await pairing())?.token === p.token) { await savePlan(plan); await store.set({ planNote: r.planNote || '' }); planAt = Date.now(); }
+    }
     catch (e) { await dropIfRevoked(e, p.token); return false; }
     // Remember finished work until the server confirms it, so a restart never runs a command twice.
     const receipts = (await get('commandReceipts')) || {};
@@ -269,7 +280,7 @@ export function createCloud(host) {
     // Today's sites and minutes, for the widget on Home. Shown on the page, never sent to the server.
     'cloud:today': async (m, s) => { await trusted(s); return host.today(); },
     'cloud:unpair': async (m, s) => { await trusted(s); return unpair(); },
-    'cloud:poll': async (m, s) => { await trusted(s); watch(); return poll(); },
+    'cloud:poll': async (m, s) => { await trusted(s); if (m.plan) planAt = 0; watch(); return poll(); },
     'cloud:state': async (m, s) => { await trusted(s); return { paired: !!(await pairing()), site: await webUrl() }; },
     'cloud:usage': async (m, s) => {
       if (!own(s)) throw new Error('Open Bodi settings to see this.');

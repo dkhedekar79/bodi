@@ -1,4 +1,5 @@
 import { clerkOn, deleteClerkUser } from "@/lib/clerk";
+import { planFor, stopPaying } from "@/lib/billing";
 import { db } from "@/lib/db";
 import { json, readJson, route, rateLimit, HttpError } from "@/lib/http";
 import { cleanName, cleanPersonality, endLogin, publicUser, renewLogin, requireUser, workspace } from "@/lib/accounts";
@@ -8,10 +9,10 @@ import { finishUnattendedTimer } from "@/lib/session-events";
 export const GET = route(async (req) => {
   const user = await requireUser(req);
   const s = await finishUnattendedTimer(await workspace(user));
-  const [conns, events] = await Promise.all([db().listConnections(s.id), db().listEvents(s.id, 200)]);
+  const [conns, events, plan] = await Promise.all([db().listConnections(s.id), db().listEvents(s.id, 200), planFor(user)]);
   // Also the live feed /api/session returns, so the app needs one request per poll, not two in a row.
   const feed = events.slice(0, 50).filter((e) => e.type !== "heartbeat").map(publicEvent);
-  return renewLogin(req, json({ user: publicUser(user), session: publicSession(s), events: feed, connections: connectionState(conns) }), user);
+  return renewLogin(req, json({ user: { ...publicUser(user), plan }, session: publicSession(s), events: feed, connections: connectionState(conns) }), user);
 });
 
 export const PATCH = route(async (req) => {
@@ -37,6 +38,8 @@ export const DELETE = route(async (req) => {
   const user = await requireUser(req);
   const body = await readJson(req);
   if (body.confirm !== "delete") throw new HttpError(400, "confirm_required", "Confirm to delete your data.");
+  // First, so nobody is charged for an account that's gone. If Stripe can't be reached this stops here and nothing is deleted.
+  await stopPaying(user.id);
   await db().deleteUser(user.id);
   // Bodi's data goes first. If Clerk can't be reached, what is left is a log-in with nothing behind it.
   if (user.clerk_user_id && clerkOn()) await deleteClerkUser(user.clerk_user_id).catch((e) => console.error("clerk_delete_failed", user.clerk_user_id, e?.message));

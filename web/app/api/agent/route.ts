@@ -5,7 +5,17 @@ import { agentTurn, parseConversation, type AgentContext } from "@/lib/agent";
 import { blindSteps, lockInActions, parseImages, parseSteps, type AgentTurn } from "@/lib/agent-tools";
 import { interactiveProviders, isInteractiveEngine } from "@/lib/interactive-providers";
 import { db } from "@/lib/db";
+import { planForSession } from "@/lib/billing";
+import { FREE } from "@/lib/plan";
 import { connectorTurn } from "@/lib/connector-request";
+
+const FREE_REQUESTS = FREE.setups + FREE.chats;
+/** True once someone on Free has had today's requests (UTC days, like the AI Worker's). */
+async function freeUsedUp(session: { id: string; user_id?: string | null }): Promise<boolean> {
+  if ((await planForSession(session.user_id)).pro) return false;
+  const today = `${new Date().toISOString().slice(0, 10)}T00:00:00.000Z`;
+  return (await db().eventsForSessions([session.id], ["agent_reply"], today, FREE_REQUESTS)).length >= FREE_REQUESTS;
+}
 
 export const OPTIONS = options;
 export const maxDuration = 40;
@@ -45,6 +55,8 @@ export const POST = route(async (req) => {
     const text = typeof command?.payload.text === "string" ? command.payload.text.replace(/\s+/g, " ").trim().slice(0, 1000) : null;
     useInteractive = command?.type === "agent_task" && text === goal;
   }
+  // Free includes so many requests a day. A request that has started always finishes.
+  if (!steps.length && (await freeUsedUp(a.session))) return json({ done: true, reply: `That’s your ${FREE_REQUESTS} for today on Free. They’re back tomorrow, or Pro has no daily limit. Your timer and blocking carry on as normal.`, engine: "rules", simulated: false, telemetry: null });
   // "Open from Drive: Biology Notes" is looked up with the person's own connection. Titles never go to the AI.
   const connector = await connectorTurn(goal, steps, a.session.user_id);
   if (connector) return json({ ...connector, engine: "rules", simulated: false, telemetry: null });

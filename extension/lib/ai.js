@@ -24,12 +24,13 @@ export async function installId() {
 async function call(path, body, timeoutMs = 9000) {
   const c = await cfg();
   if (!c.url) return { ok: false, code: 'unconfigured' };
+  const { planNote } = await store.get('planNote'); // proof of the account's plan, when there is one
   const ctl = new AbortController();
   const t = setTimeout(() => ctl.abort(), timeoutMs);
   try {
     const res = await fetch(c.url.replace(/\/+$/, '') + path, {
       method: body ? 'POST' : 'GET',
-      headers: { 'content-type': 'application/json', 'x-bodi-install': await installId(), 'x-bodi-secret': c.secret },
+      headers: { 'content-type': 'application/json', 'x-bodi-install': await installId(), 'x-bodi-secret': c.secret, ...(planNote && { 'x-bodi-plan': planNote }) },
       body: body ? JSON.stringify(body) : undefined,
       signal: ctl.signal,
     });

@@ -21,7 +21,7 @@ const EVENT_COLS = new Set(["id", "session_id", "event_id", "type", "data", "occ
 const COMMAND_COLS = new Set(["id", "session_id", "type", "payload", "status", "source", "created_at", "expires_at",
   "acked_at", "error"]);
 const USER_COLS = new Set(["id", "name", "terms_version", "terms_accepted_at", "onboarded_at", "current_session_id", "created_at", "personality", "clerk_user_id"]);
-const JSON_COLS = new Set(["data", "payload", "actions"]);
+const JSON_COLS = new Set(["data", "payload", "actions", "redirect_uris", "spans"]);
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const isUuid = (v: string) => UUID.test(v);
 
@@ -257,7 +257,7 @@ export class PgStore implements Store {
       on conflict do nothing returning *`, entries.map(([k, v]) => (JSON_COLS.has(k) && v !== null ? JSON.stringify(v) : v)));
   }
   async change<T>(table: Table, match: Match, patch: Record<string, unknown>) {
-    const params: unknown[] = Object.values(patch);
+    const params: unknown[] = Object.entries(patch).map(([k, v]) => (JSON_COLS.has(k) && v !== null ? JSON.stringify(v) : v));
     const set = Object.keys(patch).map((k, i) => `${column(k)} = $${i + 1}`).join(", ");
     return this.all<T>(`update ${table} set ${set} where ${this.where(match, params)} returning *`, params);
   }

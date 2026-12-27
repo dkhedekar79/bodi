@@ -2,7 +2,7 @@ import { createHash, randomBytes, timingSafeEqual } from "crypto";
 
 const B32 = "ABCDEFGHJKMNPQRSTVWXYZ0123456789"; // 32 symbols, no I/L/O/U
 
-export function newToken(prefix: "bw" | "be"): string {
+export function newToken(prefix: "bw" | "be" | "ba" | "br" | "bc"): string {
   return `${prefix}_${randomBytes(32).toString("base64url")}`; // 256-bit
 }
 

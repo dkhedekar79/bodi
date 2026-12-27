@@ -8,6 +8,7 @@ import { normalizeChallengeCode } from "../../lib/challenges";
 import { ACCOUNTS, withChallenge } from "../accounts";
 import type { Me } from "../app-client";
 import { AuthFrame } from "../auth-page";
+import { takeComeBack } from "../come-back";
 import { api, ApiError } from "../lib-client";
 import { Ask } from "../onboarding/ask";
 import { Button, Checkbox, Field } from "../ui";
@@ -34,7 +35,7 @@ function Enter({ code }: { code: string | null }) {
     try {
       const token = await getToken();
       const { user: me } = await api<{ user: Me }>("/api/account", { method: "POST", token: token ?? undefined, body });
-      router.replace(!me.onboarded ? withChallenge("/onboarding", code) : code ? `/challenges?invite=${code}` : "/dashboard");
+      router.replace(takeComeBack() ?? (!me.onboarded ? withChallenge("/onboarding", code) : code ? `/challenges?invite=${code}` : "/dashboard"));
     } catch (e) {
       setBusy(false);
       if (e instanceof ApiError && e.code === "terms_required") return setState("terms");

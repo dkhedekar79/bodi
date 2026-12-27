@@ -31,7 +31,7 @@ const STEPS: { title: string; lead: string; points: ReactNode[]; demo: ReactNode
   },
   {
     title: "Tell Bodi what needs doing", lead: "Type it, drag how long it takes, press Add. A time and a deadline are optional.",
-    points: [<>Press a <b>free gap</b> to add something there, or <b>drag</b> a task into it.</>, <>Press a task to change it. Tick it when it’s done, with Undo if you slip.</>, <>Too big to start? <b>Split into blocks</b> is in its menu.</>, <>The play button takes a task to Home, ready to start.</>],
+    points: [<>Press a <b>free gap</b> to add something there, or <b>drag</b> a task into it.</>, <>Press a task to change it. Tick it when it’s done, with Undo if you slip.</>, <>Too big to start? <b>Split into blocks</b> is in its menu.</>, <>The play button takes a task to Home, ready to start.</>, <>If you use an AI assistant, it can suggest steps too. They wait here for your yes. Connect it in <b>Settings</b>.</>],
     demo: <><div className="demo-box"><p>Outline the investor update</p><div><span className="demo-slide"><b>45</b> min<i /></span><span><Clock3 {...ICON} />Any time</span><span><Flag {...ICON} />Due tomorrow</span><em><Plus {...ICON} /></em></div></div>
       <div className="demo-split" style={{ "--i": 2 } as React.CSSProperties}><small><Split {...ICON} />Split into blocks</small><p>Collect the numbers <small>25 min</small></p><p>Draft the three wins <small>45 min</small></p><p>Tidy and send <small>15 min</small></p></div></>,
   },
@@ -52,7 +52,7 @@ const STEPS: { title: string; lead: string; points: ReactNode[]; demo: ReactNode
   },
   {
     title: "When the day slips", lead: "Missed a block? Bodi moves it to the next gap today and tells you.",
-    points: [<><b>Undo</b> puts it straight back.</>, <>If today is full he <b>asks</b> before touching tomorrow.</>, <>If you did work on it, he asks if it’s finished.</>],
+    points: [<><b>Undo</b> puts it straight back.</>, <>If today is full he <b>asks</b> before touching tomorrow.</>, <>If you did work on it, he asks if it’s finished.</>, <>Slipped three times? He offers to make it smaller, split it or let it go.</>],
     demo: <><Row at="10:00" look="dim" name="Write the launch post" note="Didn’t get done" /><Row at="15:30" look="lit" name="Write the launch post" note="Moved here" i={2} /><div className="demo-note" style={{ "--i": 3 } as React.CSSProperties}><span>Moved it to <b>15:30</b>.</span><em>Undo</em></div></>,
   },
   {

@@ -1,0 +1,4 @@
+/* An agent asking to be let in */
+.connect-what { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:26px 36px; width:min(100%,680px); padding:26px 30px; border-radius:36px; text-align:left; } .connect-what h2 { font-size:16px; line-height:24px; font-weight:600; } .connect-what ul { display:grid; gap:9px; margin-top:10px; } .connect-what li { display:grid; grid-template-columns:20px minmax(0,1fr); gap:10px; font-size:15px; line-height:22px; color:#D5E0EE; } .connect-what svg { margin-top:2px; color:#FFD79A; } .connect-what section + section svg { color:#B9C7D8; }
+.connect-small { font-size:14px; color:#D5E0EE; text-shadow:0 1px 10px rgba(3,10,24,.9); }
+@media (max-width:640px) { .connect-what { grid-template-columns:minmax(0,1fr); padding:22px; border-radius:30px; } }

@@ -104,3 +104,9 @@
   .plan-item:not(.plan-event) .plan-name { flex-basis:40px; }
 }
 @media (max-width:360px) { .tour-dots { display:none; } }
+
+/* What your agents sent, waiting for a yes */
+.from-agents { width:100%; max-width:780px; margin-top:12px; padding:10px 12px 10px 20px; border-radius:30px; text-align:left; } .from-head { display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:36px; } .from-head h2 { font-size:15px; line-height:22px; font-weight:600; }
+.from-agents ul { max-height:min(196px,24vh); overflow:auto; } .from-agents li { display:flex; align-items:center; flex-wrap:wrap; gap:4px 6px; padding:8px 0; border-top:1px solid rgba(220,235,255,.1); } .from-agents li > span { flex:1 1 220px; min-width:0; overflow-wrap:anywhere; } .from-agents b { display:block; font-size:15px; line-height:21px; font-weight:550; } .from-agents small { font-size:13px; line-height:18px; color:#B9C7D8; }
+@media (max-width:767px) { .from-agents { border-radius:26px; padding-left:16px; } .from-agents ul { max-height:none; } }
+@media (pointer:coarse) { .from-agents button { min-height:44px; } }

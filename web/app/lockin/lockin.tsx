@@ -10,6 +10,7 @@ import { chromeOnline, clock, controls, minutesLabel, useLaunchTime, useLive, us
 import { api, ApiError, type PubEvent } from "../lib-client";
 import { ShareCard, type Shared } from "../share-card";
 import { Scenery } from "../scenery";
+import { isFocusTask } from "@/lib/worth-focus";
 import { ideas } from "@/lib/home";
 import { useStart } from "../use-start";
 import { useStats } from "../use-stats";
@@ -139,7 +140,7 @@ function StartPanel({ owner, live, reload }: { owner: string; live: Live; reload
   const pending = queued && now - queued < 45000;
   const review = !pending && (justDone || plan);
   const minute = Math.floor(now / 60_000) * 60_000;
-  const next = useMemo(() => (minute && ready ? ideas(plans, history?.blocks ?? [], minute) : []).filter((x) => !review || x.task !== session.task).slice(0, review ? 2 : 3), [plans, history, minute, ready, review, session.task]);
+  const next = useMemo(() => (minute && ready ? ideas(plans.filter((p) => isFocusTask(p.task)), history?.blocks ?? [], minute) : []).filter((x) => !review || x.task !== session.task).slice(0, review ? 2 : 3), [plans, history, minute, ready, review, session.task]);
   const s = useStart({ conns: connections, onStarted: reload });
   return (
     <section className="lock-start" data-review={!!review || undefined}>

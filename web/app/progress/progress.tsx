@@ -8,6 +8,7 @@ import { minutesLabel, noWorkspace, useLive, type FocusBlock, type Stats } from 
 import { api, ApiError } from "../lib-client";
 import { FocusBar, FocusPanel } from "../focus-breakdown";
 import { GridPanel } from "../focus-grid";
+import { ProNote } from "../account/plan-panel";
 import { Risers } from "../risers";
 
 
@@ -30,6 +31,7 @@ export default function Progress() {
   }, [status]);
 
   if (!me || !live) return <AppShell me={me} active="progress"><div className="page"><PageSkeleton kind="list" label="Loading progress" /></div></AppShell>;
+  const pro = me.plan?.pro !== false;
   return (
     <AppShell me={me} active="progress">
       <div className="page">
@@ -38,10 +40,10 @@ export default function Progress() {
         {!history ? !failed && <div className="page-skeleton is-list" role="status"><span className="sr-only">Loading your history…</span><Skeleton shape="block" height={220} /><Skeleton shape="block" height={52} /><Skeleton shape="block" height={52} /></div> : <>
           {history.stats.weekBlocks > 0 && <Week days={history.stats.days} />}
           {history.stats.totalBlocks > 0 && <div className="sheet">
-            <section className="grid-panel" aria-labelledby="grid-title">
+            {!pro ? <ProNote>Pro keeps your whole history here, with 12 weeks of focus.</ProNote> : <section className="grid-panel" aria-labelledby="grid-title">
               <div className="panel-head"><h2 id="grid-title">Last 12 weeks</h2><p>{minutesLabel(history.stats.daily.reduce((n, d) => n + d.minutes, 0))}</p></div>
               <GridPanel daily={history.stats.daily} />
-            </section>
+            </section>}
             {history.stats.weekBlocks > 0 && <div className="sheet-cols progress-week"><FocusPanel stats={history.stats} />
           {history.stats.topTasks.length > 0 && <section className="block-section" aria-labelledby="top-title">
             <div className="panel-head"><h2 id="top-title">What you worked on</h2><p>Last 7 days</p></div>
@@ -51,7 +53,7 @@ export default function Progress() {
             ))}</ul>
           </section>}</div>}
           </div>}
-          <section className="sheet" aria-labelledby="hist-title"><History blocks={history.blocks} /></section>
+          <section className="sheet" aria-labelledby="hist-title"><History blocks={history.blocks} pro={pro} /></section>
         </>}
       </div>
     </AppShell>
@@ -86,7 +88,7 @@ function dayLabel(iso: string) {
 }
 const time = (iso: string) => new Date(iso).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
 
-function History({ blocks }: { blocks: FocusBlock[] }) {
+function History({ blocks, pro }: { blocks: FocusBlock[]; pro: boolean }) {
   const [q, setQ] = useState("");
   const [shown, setShown] = useState(20);
   const filtered = useMemo(() => blocks.filter((b) => b.task.toLowerCase().includes(q.trim().toLowerCase())), [blocks, q]);
@@ -100,7 +102,7 @@ function History({ blocks }: { blocks: FocusBlock[] }) {
   }, [filtered, shown]);
   return (
     <>
-      <div className="panel-head"><h2 id="hist-title">Your sessions</h2>{blocks.length > 0 && <p>{blocks.length} in total</p>}</div>
+      <div className="panel-head"><h2 id="hist-title">Your sessions</h2>{blocks.length > 0 && <p>{pro ? `${blocks.length} in total` : "Last 7 days"}</p>}</div>
       {blocks.length > 5 && (
         <div className="history-tools"><label className="sr-only" htmlFor="hist-q">Search sessions</label>
           <input id="hist-q" className="inset" type="search" placeholder="Search by task" value={q} onChange={(e) => setQ(e.target.value)} /></div>

@@ -39,7 +39,7 @@ export const api = {
   pair: (pairingCode, wait = false) => call('/pair', { method: 'POST', body: { pairingCode, ...(wait && { wait }) } }),
   session: (token) => call('/session', { token }),
   event: (token, ev) => call('/events', { method: 'POST', token, body: ev }),
-  commands: (token) => call('/commands', { token }),
+  commands: (token, plan = false) => call(plan ? '/commands?plan=1' : '/commands', { token }),
   ack: (token, id, status, error) => call('/commands/ack', { method: 'POST', token, body: { id, status, error } }),
   agentStep: (token, body) => call('/agent', { method: 'POST', token, body }),
   agentReply: (token, body) => call('/agent/reply', { method: 'POST', token, body }),

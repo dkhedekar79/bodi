@@ -40,9 +40,14 @@ it("moves missed blocks within today, and asks before using another day", () => 
   expect(old.moved).toEqual([]);
   expect(old.ask).toHaveLength(1);
 });
+it("stops moving a task that keeps slipping, and offers a smaller one", () => {
+  const r = replan({ tasks: [task(60, { at: iso(9), moves: 3 })], busy: [], hours, now: time(11) });
+  expect(r.moved).toEqual([]);
+  expect(r.stuck).toEqual([{ id: "t1", from: iso(9), smaller: 15, at: iso(11, 5) }]);
+});
 it("leaves alone what was undone, is being worked on, or isn't over", () => {
   const t = task(30, { at: iso(9) });
-  const none = { moved: [], ask: [] };
+  const none = { moved: [], ask: [], stuck: [] };
   expect(replan({ tasks: [t], busy: [], hours, now: time(11), keep: new Set([`t1@${iso(9)}`]) })).toEqual(none);
   expect(replan({ tasks: [t], busy: [], hours, now: time(11), working: "Task 1" })).toEqual(none);
   expect(replan({ tasks: [t], busy: [], hours, now: time(9, 10) })).toEqual(none);

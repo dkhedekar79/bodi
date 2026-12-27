@@ -90,7 +90,11 @@ export interface Replan {
   moved: { id: string; from: string; at: string }[];
   /** No room left today, so Bodi asks. `at` is the time it would get tomorrow. */
   ask: { id: string; from: string; at: string | null }[];
+  /** Slipped again and again. Moving it once more won't help, so Bodi offers to shrink it, split it or let it go. */
+  stuck: { id: string; from: string; smaller: number; at: string | null }[];
 }
+/** This many moves, and the next miss is a sign the task is the problem. */
+const STUCK_AFTER = 3;
 /**
  * What to do about blocks whose time ran out unfinished. They move within today by themselves; another day needs a yes.
  * `keep` holds the ones the person undid or answered, as "id@time"; `working` is the task being worked on now.
@@ -99,9 +103,15 @@ export function replan({ tasks, busy, hours, now, keep = new Set(), working = nu
   const open = tasks.filter((t) => !t.done && t.at);
   const missed = open.filter((t) => taskSpan(t).end <= now && !keep.has(`${t.id}@${t.at}`) && t.task !== working).sort(byUrgency);
   const taken = [...busy, ...open.filter((t) => taskSpan(t).end > now).map(taskSpan)];
-  const out: Replan = { moved: [], ask: [] };
+  const out: Replan = { moved: [], ask: [], stuck: [] };
   const today = dayKey(now), tomorrow = addDays(now, 1);
   for (const t of missed) {
+    if ((t.moves ?? 0) >= STUCK_AFTER) {
+      const smaller = Math.max(5, Math.min(15, Math.floor(t.minutes / 2)));
+      const start = firstSlot(smaller, taken, now + 5 * MIN, at(now, hours.end)) ?? firstSlot(smaller, taken, Math.max(now, at(tomorrow, hours.start)), at(tomorrow, hours.end));
+      out.stuck.push({ id: t.id, from: t.at!, smaller, at: start === null ? null : new Date(start).toISOString() });
+      continue;
+    }
     // Only today's blocks move by themselves. Older ones have already changed day, so they always ask.
     const later = dayKey(Date.parse(t.at!)) === today ? firstSlot(t.minutes, taken, now + 5 * MIN, at(now, hours.end)) : null;
     const next = later ?? firstSlot(t.minutes, taken, Math.max(now, at(tomorrow, hours.start)), at(tomorrow, hours.end));

@@ -65,6 +65,24 @@ function storeContract(name: string, make: () => Promise<Store>) {
       expect(await store.find("bodi_tasks", { user_id: b.id })).toHaveLength(1);
     });
 
+    it("keeps plans, agents and busy times, and drops them with the person", async () => {
+      const make = () => store.createUser({ name: null, terms_version: "t", terms_accepted_at: at(0) });
+      const [a, b] = [await make(), await make()], agent = randomUUID(), item = randomUUID(), ref = `sub_${uniq()}`;
+      for (const u of [a, b]) await store.add("bodi_plans", { id: u.id, plan: "pro", status: "active", billing: "month", customer: "cus", reference: `${ref}${u.id}`, renews_at: at(MIN), ending: false, updated_at: at(0) });
+      expect(await store.change("bodi_plans", { id: a.id, ending: false }, { ending: true })).toHaveLength(1);
+      expect(await store.change("bodi_plans", { id: a.id, ending: false }, { ending: true })).toHaveLength(0);
+      const client = await store.add<{ redirect_uris: string[] }>("bodi_agent_clients", { id: randomUUID(), name: "Claude", redirect_uris: ["https://a.example/x"], created_at: at(0) });
+      expect(client!.redirect_uris).toEqual(["https://a.example/x"]);
+      await store.add("bodi_busy", { id: a.id, spans: [[1, 2]], timezone: "Europe/London", updated_at: at(0) });
+      await store.change("bodi_busy", { id: a.id }, { spans: [[3, 4], [5, 6]] });
+      expect((await store.find<{ spans: unknown }>("bodi_busy", { id: a.id }))[0].spans).toEqual([[3, 4], [5, 6]]);
+      await store.add("bodi_agents", { id: agent, user_id: a.id, client_id: "c", name: "Claude", host: "a.example", auto: false, created_at: at(0) });
+      await store.add("bodi_agent_items", { id: item, user_id: a.id, agent_id: agent, kind: "task", text: "Write", minutes: 25, at: null, due: null, state: "waiting", seen: false, created_at: at(0) });
+      await store.deleteUser(a.id);
+      for (const [table, match] of [["bodi_plans", { id: a.id }], ["bodi_busy", { id: a.id }], ["bodi_agents", { user_id: a.id }], ["bodi_agent_items", { user_id: a.id }]] as const) expect(await store.find(table, match)).toEqual([]);
+      expect(await store.find("bodi_plans", { id: b.id })).toHaveLength(1);
+    });
+
     it("uses a pairing code once, and only before it expires", async () => {
       const s = await newSession(store);
       const now = at(0);

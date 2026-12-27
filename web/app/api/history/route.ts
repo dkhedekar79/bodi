@@ -2,6 +2,8 @@ import { db } from "@/lib/db";
 import { json, route, rateLimit, options } from "@/lib/http";
 import { userFromRequest, workspace } from "@/lib/accounts";
 import { authenticate } from "@/lib/core";
+import { planForSession } from "@/lib/billing";
+import { FREE } from "@/lib/plan";
 import { buildBlocks, buildStats, HISTORY_TYPES } from "@/lib/history";
 
 export const OPTIONS = options;
@@ -23,5 +25,8 @@ export const GET = route(async (req) => {
   ]);
   const tz = Number(new URL(req.url).searchParams.get("tz"));
   const blocks = buildBlocks([...events, ...activity], Date.now(), { status: live.status, task: live.task });
-  return json({ blocks: blocks.slice(0, 200), stats: buildStats(blocks, Date.now(), Number.isFinite(tz) && Math.abs(tz) <= 840 ? tz : 0) });
+  // Free shows the last week. The numbers over it, like the streak, still count everything.
+  const plan = await planForSession(user?.id ?? live.user_id);
+  const from = plan.pro ? 0 : Date.now() - FREE.insightDays * 86400_000;
+  return json({ blocks: blocks.filter((b) => Date.parse(b.startedAt) >= from).slice(0, 200), stats: buildStats(blocks, Date.now(), Number.isFinite(tz) && Math.abs(tz) <= 840 ? tz : 0) });
 });

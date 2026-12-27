@@ -6,7 +6,7 @@ import { classify, chat, outline, plan, AiFail } from './ai.js';
 const CORS = {
   'access-control-allow-origin': '*',
   'access-control-allow-methods': 'GET,POST,PUT,OPTIONS',
-  'access-control-allow-headers': 'content-type,x-bodi-install,x-bodi-secret,authorization',
+  'access-control-allow-headers': 'content-type,x-bodi-install,x-bodi-secret,x-bodi-plan,authorization',
 };
 const json = (obj, status = 200) => new Response(JSON.stringify(obj), { status, headers: { 'content-type': 'application/json', ...CORS } });
 const fail = (status, code, line) => json({ ok: false, code, line }, status);
@@ -17,6 +17,16 @@ function same(a, b) {
   let d = a.length ^ b.length;
   for (let i = 0; i < Math.max(a.length, b.length); i++) d |= (a.charCodeAt(i) || 0) ^ (b.charCodeAt(i) || 0);
   return d === 0;
+}
+
+// "plan.expires.signature", signed by the website with the PLAN_SECRET both sides hold. Returns the plan, or null.
+async function planFromNote(secret, note, now) {
+  const [plan, exp, sig, extra] = String(note || '').split('.');
+  if (!secret || !sig || extra !== undefined || !PLANS[plan] || !(Number(exp) * 1000 > now)) return null;
+  const enc = new TextEncoder();
+  const key = await crypto.subtle.importKey('raw', enc.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const mac = [...new Uint8Array(await crypto.subtle.sign('HMAC', key, enc.encode(`${plan}.${exp}`)))].map((b) => b.toString(16).padStart(2, '0')).join('');
+  return same(mac, sig) ? plan : null;
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -41,7 +51,10 @@ export async function handle(req, env, deps = {}) {
     return fail(401, 'auth', LINES.auth);
   }
   const kv = env.BODI_KV;
-  const { plan, trialEndsAt } = await getPlan(kv, id, now, env.LAUNCHED === 'true' || undefined);
+  let { plan, trialEndsAt } = await getPlan(kv, id, now, env.LAUNCHED === 'true' || undefined);
+  // Connected to an account, the website's word counts instead: it knows who paid. A plan set by hand here is never lowered.
+  const noted = await planFromNote(env.PLAN_SECRET, req.headers.get('x-bodi-plan'), now);
+  if (noted && (PRO_PLANS.includes(noted) || !(await kv.get(`plan:${id}`)))) { plan = noted; trialEndsAt = undefined; }
   // Every answer says which plan this install is on, so the extension can unlock or lock Pro features.
   const planInfo = { plan, pro: PRO_PLANS.includes(plan), ...(trialEndsAt ? { trialEndsAt } : {}) };
 

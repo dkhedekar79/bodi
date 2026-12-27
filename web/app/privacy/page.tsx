@@ -10,7 +10,7 @@ export default function Privacy() {
     <>
       <SiteHeader />
       <main className="site-width policy">
-        <PolicyHeading title="Privacy policy" updated="25 December 2026">
+        <PolicyHeading title="Privacy policy" updated="27 December 2026">
           This covers the Bodi website and the Bodi Chrome extension.
         </PolicyHeading>
         <div className="policy-body">
@@ -47,6 +47,13 @@ export default function Privacy() {
             <p>For each planner task we store its name, length, start time, deadline, when you finished it and how many times it moved, so your plan is the same in every browser. Finished tasks stop showing after two months. Older tasks saved in this browser move to your account the first time you open Bodi. Plan my day, re-planning and the weekly review run in your browser. If you press &quot;Split&quot; on a task, its name and length go to our AI provider to suggest smaller steps.</p>
             <p>Calendars are optional. If you connect one on the Planner page, its private link or Notion token, and the events read with it, are kept in the Chrome extension on your computer and are not sent to Bodi&apos;s servers. Bodi only reads them. If &quot;Let Bodi&apos;s AI sort titles it can&apos;t place&quot; is on, the title, start time and length of events the built-in rules can&apos;t recognise are sent to our servers and the AI provider to tell work from breaks, and Bodi doesn&apos;t store them there. If you press &quot;Set it up&quot;, the event&apos;s title is sent as part of that request. When focus mode starts for a planned event, its title becomes the task name in your session history. Remove a calendar on the Planner page at any time.</p>
           </S>
+          <S title="AI agents you connect">
+            <p>You can let another AI assistant, such as Claude, into your plan. It&apos;s off until you say yes on a page that names it. A connected agent can see your task list with its times and deadlines, and when you&apos;re busy. It can suggest steps and leave short notes. It never sees your events&apos; titles, the sites you visit, your sessions or your score, and it can&apos;t control your browser.</p>
+            <p>To say when you&apos;re busy, the start and end times of your calendar events for the next two weeks, and your time zone, are sent to our server while an agent is connected, never what the events are. We store those times, the agent&apos;s name, when it last used Bodi, and what it suggested. Its access keys are stored only as hashes. Whatever an agent reads is then handled under its own provider&apos;s privacy policy. Disconnect it at any time in Settings.</p>
+          </S>
+          <S title="Paying for Pro">
+            <p>If you buy Pro, you pay on Stripe&apos;s page. Stripe takes your name, email, billing address and card details and we never receive your card number. We store which plan you&apos;re on, when it renews or ends, and Stripe&apos;s reference numbers for you and your subscription. The extension carries a note of your plan, with nothing about who you are, so Bodi&apos;s AI knows your limits. Stripe keeps payment records for as long as the law requires, also after you delete Bodi.</p>
+          </S>
           <S title="Classroom, Meet and Slack">
             <p>These optional connections use encrypted credentials stored with your workspace. On request, Bodi looks up published assignments and deadlines in your Classroom classes, Meet links in your primary Google Calendar, and public Slack channels you joined and recent messages when you give a channel and keyword. Slack message text is used only to match a keyword and is never sent to Bodi’s AI providers.</p>
             <p>These lookups don’t post messages, submit assignments or enter meetings. When you ask Bodi to open a link, it goes straight to your paired Chrome. Disconnect in Settings or revoke access with the provider. Deleting the workspace removes its saved credentials.</p>
@@ -55,7 +62,7 @@ export default function Privacy() {
             <p>If you send feedback, we store your message with your account. Bodi&apos;s last few actions in Chrome, which can include names of pages and sites he worked on, are attached only if you tick that box, and you can read them before sending.</p>
           </S>
           <S title="Who else processes data">
-            <p>Bodi runs on Vercel (hosting), Supabase (database) and Clerk (accounts and log-in). Requests to the agent go to the AI provider configured at the time: ElevenLabs, Groq or Nebius Token Factory. They process data only to provide the service to us.</p>
+            <p>Bodi runs on Vercel (hosting), Supabase (database) and Clerk (accounts and log-in). Stripe handles payments if you buy Pro. Requests to the agent go to the AI provider configured at the time: ElevenLabs, Groq or Nebius Token Factory. They process data only to provide the service to us.</p>
             <p>Vercel Web Analytics counts visits to this site: the page, the site you came from, your country, and the kind of browser and device. It uses no cookies. Bodi removes everything after the page&apos;s address first, so task names and invite codes aren&apos;t included. The extension isn&apos;t counted.</p>
           </S>
           <S title="Stored in your browser">
@@ -66,7 +73,7 @@ export default function Privacy() {
             <p>Bodi&apos;s use of information from Chrome follows the Chrome Web Store User Data Policy, including the Limited Use requirements. We use it only to set up your work and keep you on it, share it only with the services listed above to do that, never sell it, and never use it for ads or to judge whether to lend to you.</p>
           </S>
           <S title="Your choices">
-            <p>You can see your history on the dashboard, change or remove your name, disconnect Chrome, and delete your data at any time. Deleting permanently removes your account, workspace, sessions, events and device connections straight away. Questions or requests: open an issue on the project&apos;s GitHub page.</p>
+            <p>You can see your history on the dashboard, change or remove your name, disconnect Chrome, download everything this site keeps about you, and delete your data at any time. Deleting cancels a Pro subscription and permanently removes your account, workspace, sessions, events and device connections straight away. Questions or requests: open an issue on the project&apos;s GitHub page.</p>
           </S>
           <S title="Not collected">
             <p>Bodi does not receive microphone recordings, browsing history beyond what is described above, keystrokes, contacts, passwords or payment details. No ads, no selling of data, no tracking across other sites.</p>

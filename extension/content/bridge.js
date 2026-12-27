@@ -20,7 +20,7 @@
       const d = e.data;
       if (!alive() || e.source !== window || e.origin !== location.origin || !d || d.source !== 'bodi-site') return;
       const m = d.type === 'pair' ? { type: 'cloud:pair', code: String(d.code || '').slice(0, 64) }
-        : d.type === 'poll' || d.type === 'sync_session' ? { type: 'cloud:poll' }
+        : d.type === 'poll' || d.type === 'sync_session' ? { type: 'cloud:poll', plan: d.plan === true }
         : d.type === 'get_settings' ? { type: 'cloud:settings' }
         : d.type === 'set_settings' ? { type: 'cloud:settings', settings: d.settings || {} }
         : d.type === 'planner' ? { type: 'cloud:planner', request: d.request || {} }

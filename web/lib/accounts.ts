@@ -7,7 +7,7 @@ import { newToken, sha256 } from "./auth";
 import { db, type SessionRow, type UserRow } from "./db";
 import { HttpError } from "./http";
 
-export const TERMS_VERSION = "2026-12-25";
+export const TERMS_VERSION = "2026-12-27";
 export const AUTH_COOKIE = "bodi_auth";
 /** Not a secret: lets pages show "Dashboard" instead of "Get started" without a request. */
 export const SIGNED_IN_COOKIE = "bodi_signed_in";

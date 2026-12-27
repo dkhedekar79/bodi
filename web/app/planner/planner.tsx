@@ -17,6 +17,7 @@ import { useLatest } from "../use-latest";
 import { usePlans, type Plan } from "./plans";
 import { useAgenda, type AgendaItem, type Kind } from "./calendar";
 import { CalendarSettings, ConnectCalendar, KINDS, type Ask } from "./agenda";
+import { FromAgents } from "./from-agents";
 import { Replan } from "./replan";
 import { dayEntries, midnight } from "./timeline";
 import { Tour, useTour } from "./tour";
@@ -165,7 +166,8 @@ export default function Planner() {
             </div>
             {(failed || problem) && <p className="form-error" role="alert">{problem ?? "That didn’t save. Check your browser’s storage settings."}</p>}
           </form>
-          <Replan plans={plans} save={update} live={live} agenda={agenda} waiting={reading} />
+          <FromAgents />
+          <Replan plans={plans} save={update} live={live} agenda={agenda} waiting={reading} onSplit={(p) => void breakUp(p)} />
         </div>
 
         <div className="planner-board" data-held={held ? "" : undefined}>

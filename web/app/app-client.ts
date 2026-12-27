@@ -1,9 +1,10 @@
 "use client";
 // Signed-in app helpers: who you are, your live session, the extension bridge and session controls.
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import type { Plan } from "@/lib/plan";
 import { api, ApiError, event, type Conns, type PubEvent, type PubSession } from "./lib-client";
 
-export interface Me { id: string; name: string; firstName: string; onboarded: boolean; memberSince: string; personality?: string; /** Saved to a Clerk account rather than only this browser. */ account: boolean; }
+export interface Me { id: string; name: string; firstName: string; onboarded: boolean; memberSince: string; personality?: string; plan?: Plan; /** Saved to a Clerk account rather than only this browser. */ account: boolean; }
 export interface Live { session: PubSession; events: PubEvent[]; connections: Conns; }
 export interface FocusBlock {
   id: string; task: string; plannedMinutes: number; startedAt: string; endedAt: string | null;

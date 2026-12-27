@@ -1,12 +1,12 @@
-// Free or Pro. The Worker decides (it knows trials and who paid) and every AI answer carries the plan;
-// this file keeps the last answer in chrome.storage.local and says what the plan unlocks.
+// Free or Pro. Connected to an account, the website decides. Otherwise the Worker does: it knows this
+// browser's trial, and every AI answer carries the plan. This file keeps the last answer in chrome.storage.local and says what the plan unlocks.
 //
 // Free is useful every day: unlimited Lock-ins, blocking, rules, stats, drift checks, 1 AI setup and
 // 10 chat messages a day, the last 7 days of insights. Pro is where Bodi gets to know you: redirect and
 // lock, scheduled blocks, recipes, everything he has learned about you, 30-day insights, unlimited AI.
 
 export const PRO_PLANS = ['trial', 'pro', 'founding', 'lifetime', 'pilot'];
-export const UPGRADE_URL = 'https://www.usebodi.com/#pricing';
+export const UPGRADE_URL = 'https://www.usebodi.com/account#plan';
 export const FREE_LEARNED_SHOWN = 1; // Memory shows one learned note on Free, the rest locked
 export const FREE_INSIGHT_DAYS = 7;
 
@@ -40,6 +40,13 @@ export function fromAnswer(j) {
   return { plan: j.plan, pro: !!j.pro, ...(j.trialEndsAt ? { trialEndsAt: j.trialEndsAt } : {}) };
 }
 
+/** The website's answer, for a browser connected to an account. It wins over what the Worker says. */
+export function planFromSite(p) {
+  if (!p || typeof p.plan !== 'string') return null;
+  const ends = Date.parse(p.trialEndsAt || '');
+  return { plan: p.plan, pro: !!p.pro, from: 'site', ...(ends ? { trialEndsAt: ends } : {}) };
+}
+
 export async function getPlan(store = chrome.storage.local) {
   const { plan } = await store.get('plan');
   return plan && plan.plan ? plan : DEFAULT;
@@ -48,6 +55,7 @@ export async function getPlan(store = chrome.storage.local) {
 export async function savePlan(p, store = chrome.storage.local) {
   if (!p) return;
   const { plan: old } = await store.get('plan');
+  if (old && old.from === 'site' && p.from !== 'site') return old;
   await store.set({ plan: { ...p, at: Date.now() } });
   return old;
 }

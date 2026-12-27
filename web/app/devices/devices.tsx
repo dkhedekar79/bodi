@@ -23,6 +23,7 @@ export default function Devices({ c, reload }: { c: Conns; reload: () => Promise
         {c.extensionPaired ? <Button variant="danger" size="sm" busy={busy} onClick={disconnect}>{busy ? "Disconnecting" : "Disconnect"}</Button>
           : <ButtonLink size="sm" href="/onboarding?step=chrome">Connect</ButtonLink>}
       </div>
+      <div className="setting-row"><span><b>On your phone</b><small>Open usebodi.com in your phone’s browser, log in, then choose “Add to Home Screen” from the share or browser menu. The timer, your plan and your groups are all there.</small></span></div>
       {error && <p className="form-error" role="alert">That didn’t disconnect. Let’s try again.</p>}
     </section>
   );

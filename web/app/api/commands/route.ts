@@ -1,6 +1,7 @@
 import { db } from "@/lib/db";
 import { json, readJson, route, options, rateLimit, HttpError } from "@/lib/http";
 import { authenticate, activeExtension, feed, publicCommand } from "@/lib/core";
+import { planForSession, planNote } from "@/lib/billing";
 import { validateCommand } from "@/lib/planner";
 
 export const OPTIONS = options;
@@ -16,7 +17,9 @@ export const GET = route(async (req) => {
     (!ext.last_seen_at || Date.now() - Date.parse(ext.last_seen_at) >= 20_000)
       ? db().updateConnection(ext.id, { last_seen_at: now }) : null,
   ]);
-  return json({ commands: commands.map(c => publicCommand(c.type === "setup_workspace" ? { ...c, payload: { ...c.payload, urls: [] } } : c)) });
+  // Every ten minutes or so the extension also asks which plan its account is on.
+  const plan = new URL(req.url).searchParams.get("plan") === "1" ? await planForSession(a.session.user_id) : null;
+  return json({ ...(plan && { plan, planNote: planNote(plan) }), commands: commands.map(c => publicCommand(c.type === "setup_workspace" ? { ...c, payload: { ...c.payload, urls: [] } } : c)) });
 });
 
 export const POST = route(async (req) => {

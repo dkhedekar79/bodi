@@ -110,3 +110,6 @@ export function usePlanSync(owner: string | undefined) {
     return () => { stop = true; };
   }, [owner, ready, plans, version]);
 }
+
+/** The server changed the list by itself (an agent's step was accepted): read it again. */
+export async function reloadPlans() { if (state.owner) { await queue; revision++; await load(state.owner); } }

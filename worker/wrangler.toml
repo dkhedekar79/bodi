@@ -15,4 +15,5 @@ id = "REPLACE_WITH_KV_NAMESPACE_ID" # the deploy workflow fills this in
 # Secrets (never put these in this file). Set with `npx wrangler secret put NAME`:
 #   GROQ_API_KEY        your Groq API key
 #   SHARED_SECRET       a long random string; the extension sends it in X-Bodi-Secret
+#   PLAN_SECRET         the same long random string as PLAN_SECRET on the website; lets it say who has Pro
 #   ADMIN_TOKEN         a long random string; protects GET /costs and PUT /admin/plan

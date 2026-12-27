@@ -89,6 +89,20 @@ test('after launch: 7-day Pro trial from first call, then Free; admin plan wins'
   assert.equal(u3.plan, 'founding'); assert.equal(u3.pro, true);
 });
 
+test("the website's signed note decides the plan; a forged or old one doesn't", async () => {
+  const { createHmac } = await import('node:crypto');
+  const e = { ...env(), LAUNCHED: 'true', PLAN_SECRET: 'shared' };
+  const note = (plan, exp, secret = 'shared') => { const b = `${plan}.${exp}`; return { 'x-bodi-plan': `${b}.${createHmac('sha256', secret).update(b).digest('hex')}` }; };
+  const plan = async (headers, on = e) => (await (await run(req('/usage', null, headers, 'GET'), on, fakeClient({}))).json()).plan;
+  const soon = NOW / 1000 + 60;
+  assert.equal(await plan(note('pro', soon)), 'pro');
+  assert.equal(await plan(note('free', soon)), 'free');
+  assert.equal(await plan(note('pro', soon, 'wrong')), 'trial');
+  assert.equal(await plan(note('pro', NOW / 1000 - 1)), 'trial');
+  assert.equal(await plan({ 'x-bodi-plan': 'pro' }), 'trial');
+  assert.equal(await plan(note('free', soon), { ...e, BODI_KV: env('lifetime').BODI_KV }), 'lifetime');
+});
+
 test('before launch: installs without a plan are pilot testers', async () => {
   const u = await (await run(req('/usage', null, {}, 'GET'), env(), fakeClient({}))).json();
   assert.equal(u.plan, 'pilot'); assert.equal(u.pro, true);

@@ -19,6 +19,10 @@ test('your own choice beats the rules, and the AI only fills gaps', () => {
   assert.deepEqual(got.map((x) => x.kind), ['work', 'activity', 'work']);
   assert.equal(withKinds(items, { football: { kind: 'work', by: 'ai' } })[0].kind, 'activity');
 });
+test('an errand from the planner is never something to lock in for', () => {
+  const kinds = withKinds(['Buy milk', 'Do the laundry', 'Fix the shopping page', 'Email Sam'].map((t) => ev(t, 0, 30, { from: 'planner' }))).map((x) => x.kind);
+  assert.deepEqual(kinds, ['activity', 'activity', 'work', 'work']);
+});
 test('focus mode skips breaks and activities inside a study block', () => {
   const items = withKinds([ev('Study', 0, 180), ev('Lunch', 60, 30), ev('Gym', 170, 60)]);
   assert.deepEqual(workWindows(items).map((w) => [(w.start - T) / MIN, (w.end - T) / MIN]), [[0, 60], [90, 170]]);

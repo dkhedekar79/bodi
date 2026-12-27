@@ -8,6 +8,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { askExtension, useExtensionInstalled } from "../app-client";
 import { Button, Field, SwitchRow } from "../ui";
+import { ProNote } from "./plan-panel";
 import { setPetHidden, usePetHidden } from "../bodi-pet";
 
 interface ExtSettings { alwaysAllow: string[]; alwaysBlock: string[]; smartAI: boolean; petEnabled?: boolean; /** From Bodi 0.9 on. */ limit?: Limit; nudgeLevel?: "off" | "gentle" | "normal" | "pushy" }
@@ -30,7 +31,7 @@ export function BodiPetPanel() {
   );
 }
 
-export function ExtensionSettings() {
+export function ExtensionSettings({ pro }: { pro: boolean }) {
   const installed = useExtensionInstalled();
   const [s, setS] = useState<ExtSettings | null>(null);
   const [allow, setAllow] = useState("");
@@ -65,7 +66,8 @@ export function ExtensionSettings() {
       {!installed ? (
         <p className="start-hint">Bodi keeps you off things in Chrome, so his rules live there. Open this page in the browser he’s in to change them. <Link className="link" href="/onboarding?step=chrome">Set up Chrome</Link></p>
       ) : loadError ? <p className="form-error" role="alert">{loadError}</p> : !s ? <p className="start-hint">Loading your extension settings…</p> : <>
-        {s.limit && <div className="how-far" role="radiogroup" aria-label="How far Bodi can go">{LIMITS.map((l) => <button key={l.id} type="button" role="radio" aria-checked={s.limit === l.id} onClick={() => void save({ limit: l.id })}><Image src={l.art} width={l.w} height={l.h} alt="" /><b>{l.title}</b><small>{l.note}</small></button>)}</div>}
+        {s.limit && <div className="how-far" role="radiogroup" aria-label="How far Bodi can go">{LIMITS.map((l) => <button key={l.id} type="button" role="radio" aria-checked={(pro ? s.limit : "nudge") === l.id} disabled={!pro && l.id !== "nudge"} onClick={() => void save({ limit: l.id })}><Image src={l.art} width={l.w} height={l.h} alt="" /><b>{l.title}</b><small>{l.note}</small></button>)}</div>}
+        {s.limit && !pro && <ProNote>Closing and locking come with Pro.</ProNote>}
         {s.nudgeLevel && <div className="setting-row"><span><b>Check in on me</b><small>When nothing’s running, he asks what you’re up to now and then.</small></span>
           <select className="select" aria-label="How often Bodi checks in" value={s.nudgeLevel} onChange={(e) => void save({ nudgeLevel: e.target.value as ExtSettings["nudgeLevel"] })}><option value="off">Never</option><option value="gentle">Gently</option><option value="normal">Normally</option><option value="pushy">A lot</option></select></div>}
         <p className="start-hint">During a focus block Bodi reads what each page is about and how you’re using it, then blocks pages that pull you off task. YouTube Shorts is blocked by default; YouTube videos that fit your task stay open.</p>

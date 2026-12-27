@@ -61,6 +61,10 @@ These pages are places, not panels. They show the painted valley at full strengt
 - Warm (`#FFE3B3`) means lantern light: the chosen length, finished things, today. Cyan is still the one main button.
 - Lanterns bob a little. That stops with reduced motion and with "Keep the background still".
 
+**Things from other agents** wait in one glass tray above the planner's day, never on Home, with one answer each: Add, or No thanks. A warm dot on Planner in the menu says something is waiting. They never open a dialog or a notification.
+
+**Pro** is sold in Settings > Plan and nowhere else. Where something needs Pro, one warm line says so in place of it (`ProNote`). No banners, locks or countdowns.
+
 ## Corners
 
 Everything is round. Buttons, one-line fields, selects and segmented controls are full pills (`--radius-full`), icon buttons are circles, panels use `--radius-lg` or larger. The smallest corner on anything you press is a pill, never a squared-off box. The landing page follows the same rule in `src/home.css`.

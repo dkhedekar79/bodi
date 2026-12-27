@@ -48,7 +48,8 @@ export interface GoogleDriveConnection {
 export type ConnectorConnection = GoogleDriveConnection & { provider: Connector };
 
 /** Tables read and written with the plain find/add/change/remove calls below. */
-export type Table = "bodi_tasks" | "group_challenges" | "group_challenge_members" | "group_removed" | "group_reports" | "focus_rooms" | "focus_room_members" | "bodi_feedback";
+export type Table = "bodi_tasks" | "group_challenges" | "group_challenge_members" | "group_removed" | "group_reports" | "focus_rooms" | "focus_room_members" | "bodi_feedback"
+  | "bodi_plans" | "bodi_agent_clients" | "bodi_agents" | "bodi_agent_codes" | "bodi_agent_items" | "bodi_busy";
 export type Match = Record<string, string | boolean | string[]>;
 /** True when the database hasn't had the latest schema file yet: a missing table or column. */
 export const schemaBehind = (e: unknown) => /^(42P01|42703|PGRST20[45])$/.test(String((e as { code?: string } | null)?.code ?? ""));
@@ -90,7 +91,7 @@ export interface Store {
   userByClerkId(clerkId: string): Promise<UserRow | null>;
   /** Give an unowned workspace to a Clerk account. False if it already has an owner or the account has a workspace. */
   claimUser(id: string, clerkId: string): Promise<boolean>;
-  updateUser(id: string, patch: Partial<Pick<UserRow, "name" | "onboarded_at" | "current_session_id" | "personality">>): Promise<void>;
+  updateUser(id: string, patch: Partial<Pick<UserRow, "name" | "onboarded_at" | "current_session_id" | "personality" | "terms_version" | "terms_accepted_at">>): Promise<void>;
   /** The chosen personality of the user who owns a session, in one query; null if none (or not set up). */
   personalityForSession(sessionId: string): Promise<string | null>;
   deleteUser(id: string): Promise<void>;
@@ -407,7 +408,7 @@ export class MemStore implements Store {
     this.services.delete(id);
     this.users.delete(id);
     for (const table of Object.keys(this.tables) as Table[]) {
-      this.tables[table] = this.tables[table]!.filter((r) => ![r.user_id, r.reporter_id, r.member_id].includes(id));
+      this.tables[table] = this.tables[table]!.filter((r) => ![r.user_id, r.reporter_id, r.member_id, ...(table === "bodi_plans" || table === "bodi_busy" ? [r.id] : [])].includes(id));
     }
   }
   private driveConnections = (this.m.googleDrive ??= new Map());

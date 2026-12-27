@@ -4,6 +4,7 @@ import { Brand } from "./brand";
 import Image from "next/image";
 import Link from "next/link";
 import { type ReactNode, useState } from "react";
+import { pendingOf, useAgents, useAgentSync } from "./agents";
 import { ACCOUNTS, AccountPhoto, AccountWatch, LogOutButton } from "./accounts";
 import { type Me } from "./app-client";
 import BodiPet from "./bodi-pet";
@@ -27,6 +28,10 @@ const ICON = { size: 19, strokeWidth: 1.7, "aria-hidden": true } as const;
 export function AppShell({ me, active, children, bare = false }: { me: Me | null; active?: View; children: ReactNode; bare?: boolean }) {
   usePlanSync(me?.id);
   useSendAnswers();
+  useAgentSync(me?.onboarded ? me.id : undefined);
+  const { waiting, fresh } = pendingOf(useAgents());
+  const news = waiting.length + fresh.length;
+  const mark = (id: string) => (id === "planner" && news > 0 ? <em className="nav-mark"><span className="sr-only">, {news} from your agents</span></em> : null);
   const [more, setMore] = useState(false);
   const initials = me?.name ? me.name.split(" ").map((w) => w[0]).slice(0, 2).join("").toUpperCase() : "";
   const face = initials || <Image src="/bodi/mood/mood-watch-256.webp" width={32} height={32} alt="" />;
@@ -48,7 +53,7 @@ export function AppShell({ me, active, children, bare = false }: { me: Me | null
       <aside className="sidebar" inert={bare}>
         <Link className="app-brand" href="/dashboard" aria-label="Bodi home"><Brand /></Link>
         <nav className="side-nav" aria-label="App">
-          {pages.map(([id, title, Icon]) => <Link key={id} href={`/${id}`} aria-current={active === id ? "page" : undefined}><Icon {...ICON} /><span>{title}</span></Link>)}
+          {pages.map(([id, title, Icon]) => <Link key={id} href={`/${id}`} aria-current={active === id ? "page" : undefined}><Icon {...ICON} /><span>{title}</span>{mark(id)}</Link>)}
         </nav>
         <div className="side-nav side-foot">
           <Link href="/account" aria-current={active === "account" ? "page" : undefined}><Settings {...ICON} /><span>Settings</span></Link>
@@ -61,7 +66,7 @@ export function AppShell({ me, active, children, bare = false }: { me: Me | null
       <header className="topbar" inert={bare}><Link className="app-brand" href="/dashboard" aria-label="Bodi home"><Brand /></Link></header>
       <main className="app-main" id="main" tabIndex={-1}>{children}</main>
       <nav className="tabbar" aria-label="App" inert={bare}>
-        {pages.slice(0, 4).map(([id, title, Icon]) => <Link key={id} href={`/${id}`} aria-current={active === id ? "page" : undefined}><Icon {...ICON} size={21} /><span>{title}</span></Link>)}
+        {pages.slice(0, 4).map(([id, title, Icon]) => <Link key={id} href={`/${id}`} aria-current={active === id ? "page" : undefined}><Icon {...ICON} size={21} /><span>{title}</span>{mark(id)}</Link>)}
         <button type="button" aria-haspopup="dialog" data-current={active === "challenges" || active === "account" || undefined} onClick={() => setMore(true)}><Ellipsis {...ICON} size={21} /><span>More</span></button>
       </nav>
       {more && <Dialog title={me?.name || "More"} onClose={() => setMore(false)}><div className="menu-list more-list">

@@ -12,6 +12,7 @@ export const metadata: Metadata = {
   title: "Bodi · The focus tool that sets up your work",
   description: "Bodi opens what you need, starts the timer and keeps you on the job.",
   icons: { icon: "/favicon.ico", apple: "/apple-touch-icon.png" },
+  appleWebApp: { capable: true, title: "Bodi", statusBarStyle: "black-translucent" },
 };
 export const viewport: Viewport = { themeColor: "#0D1420", viewportFit: "cover", width: "device-width", initialScale: 1 };
 
