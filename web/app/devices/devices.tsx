@@ -19,7 +19,7 @@ export default function Devices({ c, reload }: { c: Conns; reload: () => Promise
     <section className="settings-group" id="devices" aria-labelledby="devices-title">
       <h2 id="devices-title">Devices</h2>
       <div className="setting-row">
-        <span><b>Chrome extension</b><small>{c.extensionPaired ? (c.extensionConnected ? "Connected and checking in." : "Paired, but Chrome looks closed.") : "Not connected."} <Link className="link" href="/onboarding">Setup checklist</Link></small></span>
+        <span><b>Chrome extension</b><small>{c.extensionPaired ? (c.extensionConnected ? "Connected and checking in." : "Paired, but Chrome looks closed.") : "Not connected."} <Link className="link" href="/onboarding?step=chrome">Set up Chrome</Link></small></span>
         {c.extensionPaired ? <Button variant="danger" size="sm" busy={busy} onClick={disconnect}>{busy ? "Disconnecting" : "Disconnect"}</Button>
           : <ButtonLink size="sm" href="/onboarding?step=chrome">Connect</ButtonLink>}
       </div>

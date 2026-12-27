@@ -24,7 +24,7 @@ export function PublicGroups({ onJoined }: { onJoined: (id: string) => Promise<v
   }, []);
   if (!groups?.length && !error) return null;
   return (
-    <section className="challenge-forms public-groups" aria-labelledby="public-title">
+    <section className="challenge-forms public-groups sheet" aria-labelledby="public-title">
       <h2 id="public-title">Open groups</h2>
       {error && <p className="form-error" role="alert">{error}</p>}
       <ul>{groups?.map((g) => <li key={g.id}>

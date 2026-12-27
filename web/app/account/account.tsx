@@ -1,9 +1,8 @@
 "use client";
 import Link from "next/link";
-import { Monitor, LinkIcon, Users, Shield, User, Cloud, MessageSquareWarning, ChartColumn, FileText } from "../icons";
-import { useState } from "react";
-import { AppShell, PageSkeleton } from "../app-shell";
+import { useEffect, useState } from "react";
 import { setStill, useStill } from "../alpine/environment";
+import { AppShell, PageSkeleton } from "../app-shell";
 import { Button, Dialog, PageHeader, SwitchRow } from "../ui";
 import { askExtension, extensionVersion, useLive } from "../app-client";
 import { api, ApiError } from "../lib-client";
@@ -13,7 +12,38 @@ import ServiceConnections from "./service-connections";
 import GoogleDrivePanel from "./google-drive";
 import AiUsagePanel from "./ai-usage";
 import PersonalityPanel from "./personality";
+import { You } from "./you";
 import { BodiPetPanel, ExtensionSettings } from "./extension-settings";
+
+const TABS = [
+  { id: "you", label: "You", holds: [] }, { id: "bodi", label: "Bodi", holds: ["persona-title", "on-screen"] }, { id: "focus", label: "Focus", holds: ["blocking"] },
+  { id: "connections", label: "Connections", holds: ["devices", "google-drive", "work-connections", "agents"] }, { id: "data", label: "Your data", holds: ["usage", "delete"] },
+] as const;
+type Tab = typeof TABS[number]["id"];
+/** Links into Settings name a tab or something in one. Coming back from connecting a service lands on Connections. */
+function tabFromUrl(): Tab {
+  const id = location.hash.slice(1);
+  const q = new URLSearchParams(location.search);
+  return TABS.find((t) => t.id === id || (t.holds as readonly string[]).includes(id))?.id ?? (q.has("drive") || q.has("connection") ? "connections" : "you");
+}
+function useTab() {
+  const [tab, setTab] = useState<Tab>("you");
+  useEffect(() => {
+    const read = () => setTab(tabFromUrl());
+    read();
+    addEventListener("hashchange", read);
+    return () => removeEventListener("hashchange", read);
+  }, []);
+  return [tab, (t: Tab) => { history.replaceState(history.state, "", `#${t}`); setTab(t); }] as const;
+}
+function Tabs({ shown, onPick }: { shown: Tab; onPick: (t: Tab) => void }) {
+  return <div className="tabs glass" role="tablist" aria-label="Settings" onKeyDown={(e) => {
+    const step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+    if (!step) return;
+    const next = TABS[(TABS.findIndex((t) => t.id === shown) + step + TABS.length) % TABS.length].id;
+    onPick(next); document.getElementById(`tab-${next}`)?.focus();
+  }}>{TABS.map((t) => <button key={t.id} id={`tab-${t.id}`} type="button" role="tab" aria-selected={t.id === shown} tabIndex={t.id === shown ? 0 : -1} onClick={() => onPick(t.id)}>{t.label}</button>)}</div>;
+}
 
 export default function Account() {
   const { me, live, reload } = useLive(5000);
@@ -21,6 +51,7 @@ export default function Account() {
   const [delErr, setDelErr] = useState<string | null>(null);
   const [confirmDel, setConfirmDel] = useState(false);
   const still = useStill();
+  const [shown, pick] = useTab();
   if (!me || !live) return <AppShell me={me} active="account"><div className="page is-settings"><PageSkeleton kind="settings" label="Loading settings" /></div></AppShell>;
   const owner = me.id;
   const what = me.account ? "Delete my account" : "Delete my data";
@@ -38,48 +69,36 @@ export default function Account() {
       setBusy(null);
     }
   };
-  const since = new Date(me.memberSince).toLocaleDateString(undefined, { month: "long", year: "numeric" });
   return (
     <AppShell me={me} active="account">
       <div className="page is-settings">
-        <PageHeader title="Settings">Using Bodi since {since}.</PageHeader>
-        <div className="preferences">
-        <nav className="settings-nav" aria-label="Settings sections">
-          <a href="#devices"><Monitor />Devices</a>
-          <a href="#google-drive"><LinkIcon />Google Drive</a>
-          <a href="#work-connections"><Users />Work connections</a>
-          <a href="#blocking"><Shield />Blocking</a>
-          <a href="#bodi"><User />Bodi</a>
-          <a href="#screen"><Cloud />Background</a>
-          <a href="#persona-title"><MessageSquareWarning />Personality</a>
-          <a href="#usage"><ChartColumn />AI usage</a>
-          <a href="#data"><FileText />Your data</a>
-        </nav>
-        <div className="preference-panels">
-        <Devices c={live.connections} reload={reload} />
-        <GoogleDrivePanel />
-        <ServiceConnections />
-        <ExtensionSettings />
-        <BodiPetPanel />
-        <section className="settings-group" id="screen" aria-labelledby="screen-title">
-          <h2 id="screen-title">Background</h2>
-          <SwitchRow title="Keep the background still" note="Stops the slow drift of the clouds. Your device’s reduced motion setting does this too." checked={still} onChange={(e) => setStill(e.target.checked)} />
-        </section>
-        <PersonalityPanel saved={me.personality ?? ""} onSaved={reload} />
-
-        <AiUsagePanel />
-
-        <section className="settings-group" id="data" aria-labelledby="data-title">
-          <h2 id="data-title">Your data</h2>
-          <p className="start-hint">{me.account ? "Your sessions are saved to your account, so you can log in from any browser." : "Your sessions are linked to this browser by a private cookie, so clearing this site’s cookies starts you fresh."} You agreed to the <Link className="link" href="/terms">Terms of Service</Link> and <Link className="link" href="/privacy">Privacy Policy</Link> when you started. Your name, photo and log-in are on <Link className="link" href="/profile">your profile</Link>.</p>
-        </section>
-
-        <section className="settings-group" id="delete" aria-labelledby="delete-title">
-          <h2 id="delete-title">{what}</h2>
-          <div className="setting-row"><span><small>{warning}</small></span>
-            <Button variant="danger" onClick={() => setConfirmDel(true)}>{what}…</Button></div>
-        </section>
-        </div>
+        <PageHeader title="Settings" />
+        <Tabs shown={shown} onPick={pick} />
+        <div className="sheet" role="tabpanel" aria-label={TABS.find((t) => t.id === shown)!.label}>
+          {shown === "you" && <You me={me} reload={reload} />}
+          {shown === "bodi" && <>
+            <PersonalityPanel saved={me.personality ?? ""} onSaved={reload} />
+            <BodiPetPanel />
+            <SwitchRow title="Keep the background still" note="Stops the lanterns drifting. Your device’s reduced motion setting does this too." checked={still} onChange={(e) => setStill(e.target.checked)} />
+          </>}
+          {shown === "focus" && <ExtensionSettings />}
+          {shown === "connections" && <>
+            <Devices c={live.connections} reload={reload} />
+            <GoogleDrivePanel />
+            <ServiceConnections />
+          </>}
+          {shown === "data" && <>
+            <section className="settings-group" id="data" aria-labelledby="data-title">
+              <h2 id="data-title">Your data</h2>
+              <p className="start-hint">{me.account ? "Your sessions are saved to your account, so you can log in from any browser." : "Your sessions are linked to this browser by a private cookie, so clearing this site’s cookies starts you fresh."} You agreed to the <Link className="link" href="/terms">Terms of Service</Link> and <Link className="link" href="/privacy">Privacy Policy</Link> when you started.</p>
+            </section>
+            <AiUsagePanel />
+            <section className="settings-group" id="delete" aria-labelledby="delete-title">
+              <h2 id="delete-title">{what}</h2>
+              <p className="start-hint">{warning}</p>
+              <div><Button variant="danger" onClick={() => setConfirmDel(true)}>{what}…</Button></div>
+            </section>
+          </>}
         </div>
         {confirmDel && <Dialog title={`${what}?`} onClose={() => { if (!busy) { setConfirmDel(false); setDelErr(null); } }}>
           <p className="start-hint">{warning}</p>

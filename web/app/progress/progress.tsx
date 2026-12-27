@@ -8,7 +8,7 @@ import { minutesLabel, noWorkspace, useLive, type FocusBlock, type Stats } from 
 import { api, ApiError } from "../lib-client";
 import { FocusBar, FocusPanel } from "../focus-breakdown";
 import { GridPanel } from "../focus-grid";
-import { WeekChart } from "../week-chart";
+import { Risers } from "../risers";
 
 
 export default function Progress() {
@@ -33,36 +33,44 @@ export default function Progress() {
   return (
     <AppShell me={me} active="progress">
       <div className="page">
-        <PageHeader title="Progress">{history ? <Summary stats={history.stats} /> : " "}</PageHeader>
+        <PageHeader title={history ? headline(history.stats) : "Progress"}>{history ? <Summary stats={history.stats} /> : " "}</PageHeader>
         {(offline || failed) && <p className="offline-note" role="status">Your latest sessions didn’t load. Trying again by itself.</p>}
         {!history ? !failed && <div className="page-skeleton is-list" role="status"><span className="sr-only">Loading your history…</span><Skeleton shape="block" height={220} /><Skeleton shape="block" height={52} /><Skeleton shape="block" height={52} /></div> : <>
-          {history.stats.weekBlocks > 0 && <section className="block-section" aria-labelledby="week-title">
-            <div className="panel-head"><h2 id="week-title">Last 7 days</h2><p>{minutesLabel(history.stats.weekMinutes)}</p></div>
-            <WeekChart days={history.stats.days} />
-          </section>}
-          {history.stats.totalBlocks > 0 && <section className="block-section grid-panel" aria-labelledby="grid-title">
-            <div className="panel-head"><h2 id="grid-title">Last 12 weeks</h2><p>{minutesLabel(history.stats.daily.reduce((n, d) => n + d.minutes, 0))}</p></div>
-            <GridPanel daily={history.stats.daily} />
-          </section>}
-          {history.stats.weekBlocks > 0 && <FocusPanel stats={history.stats} />}
+          {history.stats.weekBlocks > 0 && <Week days={history.stats.days} />}
+          {history.stats.totalBlocks > 0 && <div className="sheet">
+            <section className="grid-panel" aria-labelledby="grid-title">
+              <div className="panel-head"><h2 id="grid-title">Last 12 weeks</h2><p>{minutesLabel(history.stats.daily.reduce((n, d) => n + d.minutes, 0))}</p></div>
+              <GridPanel daily={history.stats.daily} />
+            </section>
+            {history.stats.weekBlocks > 0 && <div className="sheet-cols progress-week"><FocusPanel stats={history.stats} />
           {history.stats.topTasks.length > 0 && <section className="block-section" aria-labelledby="top-title">
             <div className="panel-head"><h2 id="top-title">What you worked on</h2><p>Last 7 days</p></div>
             <ul className="top-tasks">{history.stats.topTasks.map((t) => (
               <li key={t.task}><span>{t.task}</span><span>{minutesLabel(t.minutes)}</span>
                 <ProgressBar value={Math.max(.04, t.minutes / Math.max(1, history.stats.topTasks[0].minutes))} label={`${t.task}, compared with your longest`} /></li>
             ))}</ul>
-          </section>}
-          <section className="block-section" aria-labelledby="hist-title"><History blocks={history.blocks} /></section>
+          </section>}</div>}
+          </div>}
+          <section className="sheet" aria-labelledby="hist-title"><History blocks={history.blocks} /></section>
         </>}
       </div>
     </AppShell>
   );
 }
 
+const headline = (s: Stats) => (s.weekBlocks ? `${minutesLabel(s.weekMinutes)} this week` : s.totalBlocks ? "A quiet week so far" : "Your progress");
+
+/** Seven lanterns, one a day, floating as high as you focused. */
+function Week({ days }: { days: Stats["days"] }) {
+  const top = Math.max(60, ...days.map((d) => d.minutes));
+  return <Risers label="Focus time for the last 7 days" items={days.map((d, i) => ({ id: d.date, label: i === days.length - 1 ? "Today" : d.label, value: d.minutes ? minutesLabel(d.minutes) : "", up: d.minutes / top, lit: d.minutes > 0, now: i === days.length - 1,
+    said: `${d.label}: ${minutesLabel(d.minutes)} in ${d.blocks} session${d.blocks === 1 ? "" : "s"}${d.focusPercent == null ? "" : `, ${d.focusPercent}% on task`}` }))} />;
+}
+
 /** The week in a sentence or two. */
 function Summary({ stats }: { stats: Stats }) {
-  if (!stats.weekBlocks) return <>{stats.totalBlocks ? "Quiet week so far. Ten minutes counts." : "Your finished sessions will gather here."}</>;
-  return <>You focused for {minutesLabel(stats.weekMinutes)} over {stats.weekBlocks} session{stats.weekBlocks === 1 ? "" : "s"} in the last 7 days.
+  if (!stats.weekBlocks) return <>{stats.totalBlocks ? "Ten minutes counts." : "Your finished sessions will gather here."}</>;
+  return <>{stats.weekBlocks} session{stats.weekBlocks === 1 ? "" : "s"} in the last 7 days.
     {stats.week.focusPercent != null ? ` You were on task for ${stats.week.focusPercent}% of it.` : stats.focusScore ? ` ${stats.focusScore}% of them had no drifting.` : ""}
     {stats.streakDays > 1 && ` That’s ${stats.streakDays} days in a row.`}</>;
 }

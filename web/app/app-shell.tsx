@@ -8,27 +8,33 @@ import { ACCOUNTS, AccountPhoto, AccountWatch, LogOutButton } from "./accounts";
 import { type Me } from "./app-client";
 import BodiPet from "./bodi-pet";
 import { usePlanSync } from "./planner/plans";
+import { Backdrop } from "./scenery";
+import { useSendAnswers } from "./setup-answers";
 import { Dialog, Menu, Skeleton, Toasts } from "./ui";
 import "./app.css";
+import "./pages.css";
 import "./auth.css";
 
 const pages = [
   ["dashboard", "Home", House], ["planner", "Planner", CalendarDays], ["lockin", "Focus", Timer], ["progress", "Progress", ChartColumn], ["challenges", "Groups", Users],
 ] as const;
-type View = typeof pages[number][0] | "account" | "profile";
+type View = typeof pages[number][0] | "account";
+/** These paint the valley themselves, with something in it. Everywhere else it is the view behind the page. */
+const OWN_SCENE = new Set<View | undefined>(["dashboard", "lockin"]);
 const ICON = { size: 19, strokeWidth: 1.7, "aria-hidden": true } as const;
 
 /** The frame around every app page. `bare` takes everything but the page away, for deep focus. */
 export function AppShell({ me, active, children, bare = false }: { me: Me | null; active?: View; children: ReactNode; bare?: boolean }) {
   usePlanSync(me?.id);
+  useSendAnswers();
   const [more, setMore] = useState(false);
   const initials = me?.name ? me.name.split(" ").map((w) => w[0]).slice(0, 2).join("").toUpperCase() : "";
   const face = initials || <Image src="/bodi/mood/mood-watch-256.webp" width={32} height={32} alt="" />;
   const avatar = <span className="avatar">{ACCOUNTS && me?.account ? <AccountPhoto>{face}</AccountPhoto> : face}</span>;
   const links = (role: "menuitem" | undefined, close: () => void) => <>
-    <Link role={role} href="/profile" onClick={close}><User {...ICON} />Profile</Link>
-    <Link role={role} href="/account" onClick={close}><Settings {...ICON} />Settings</Link>
-    <Link role={role} href="/onboarding" onClick={close}><ListChecks {...ICON} />Setup checklist</Link>
+    <Link role={role} href="/account#you" onClick={close}><User {...ICON} />Your account</Link>
+    <Link role={role} href="/account#bodi" onClick={close}><Settings {...ICON} />Settings</Link>
+    <Link role={role} href="/onboarding" onClick={close}><ListChecks {...ICON} />Run the welcome again</Link>
     <Link role={role} href="/feedback" onClick={close}><MessageSquareWarning {...ICON} />Tell Bodi what went wrong</Link>
     <hr />
     <Link role={role} href="/terms" onClick={close}><FileText {...ICON} />Terms</Link>
@@ -37,6 +43,7 @@ export function AppShell({ me, active, children, bare = false }: { me: Me | null
   </>;
   return (
     <div className="app" data-view={active} data-bare={bare || undefined}>
+      {!OWN_SCENE.has(active) && <Backdrop />}
       <a className="skip-link" href="#main">Skip to the page</a>
       <aside className="sidebar" inert={bare}>
         <Link className="app-brand" href="/dashboard" aria-label="Bodi home"><Brand /></Link>
@@ -45,7 +52,7 @@ export function AppShell({ me, active, children, bare = false }: { me: Me | null
         </nav>
         <div className="side-nav side-foot">
           <Link href="/account" aria-current={active === "account" ? "page" : undefined}><Settings {...ICON} /><span>Settings</span></Link>
-          <Menu side="top" trigger={(p) => <button type="button" className="side-me" aria-current={active === "profile" ? "page" : undefined} aria-label="Your menu" {...p}>
+          <Menu side="top" trigger={(p) => <button type="button" className="side-me" aria-label="Your menu" {...p}>
             {avatar}<span>You</span></button>}>
             {(close) => links("menuitem", close)}
           </Menu>
@@ -55,7 +62,7 @@ export function AppShell({ me, active, children, bare = false }: { me: Me | null
       <main className="app-main" id="main" tabIndex={-1}>{children}</main>
       <nav className="tabbar" aria-label="App" inert={bare}>
         {pages.slice(0, 4).map(([id, title, Icon]) => <Link key={id} href={`/${id}`} aria-current={active === id ? "page" : undefined}><Icon {...ICON} size={21} /><span>{title}</span></Link>)}
-        <button type="button" aria-haspopup="dialog" data-current={active === "challenges" || active === "account" || active === "profile" || undefined} onClick={() => setMore(true)}><Ellipsis {...ICON} size={21} /><span>More</span></button>
+        <button type="button" aria-haspopup="dialog" data-current={active === "challenges" || active === "account" || undefined} onClick={() => setMore(true)}><Ellipsis {...ICON} size={21} /><span>More</span></button>
       </nav>
       {more && <Dialog title={me?.name || "More"} onClose={() => setMore(false)}><div className="menu-list more-list">
         <Link href="/challenges" onClick={() => setMore(false)}><Users {...ICON} />Groups</Link>{links(undefined, () => setMore(false))}</div></Dialog>}

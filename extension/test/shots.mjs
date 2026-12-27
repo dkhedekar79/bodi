@@ -82,10 +82,6 @@ await shot('06-memory', app('memory'));
 await shot('07-rules', app('rules?tab=drift'));
 await shot('07b-rules-schedule', app('rules?tab=schedule'));
 await shot('08-settings', app('settings'));
-await sw.evaluate(() => chrome.storage.local.set({ onboardStep: 0 }));
-await shot('09-onboard', `chrome-extension://${id}/onboard/onboard.html`, 1500);
-await sw.evaluate(() => chrome.storage.local.set({ onboardStep: 3 }));
-await shot('09b-onboard-mode', `chrome-extension://${id}/onboard/onboard.html`, 1500);
 // a block running
 await sw.evaluate(async () => { const now = Date.now(); await chrome.storage.local.set({ block: { task: 'Fix the login bug', windowId: null, length: 45, startedAt: now - 17 * 60000, endsAt: now + 28 * 60000 - 12000, halfAt: now + 5 * 60000, halfShown: false, paused: false, snoozeUsed: false, snoozeUntil: 0, breakUntil: 0, unlocked: [], verdicts: {}, drifts: 2, offMs: 70000 } }); });
 await shot('02-focus', app('focus'), 1800);

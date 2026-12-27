@@ -37,7 +37,7 @@ const errors = []; sw.on('console', (m) => { if (m.type() === 'error') errors.pu
 const id = new URL(sw.url()).host;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // On a fresh install Bodi opens his welcome page. Close it so it can't get in the way of the test.
-const closeWelcome = async () => { let seen = 0; for (let i = 0; i < 20 && seen < 2; i++) { for (const w of ctx.pages().filter((p) => /welcome\.html|onboard\.html/.test(p.url()))) { await w.close(); seen++; } await sleep(250); } };
+const closeWelcome = async () => { let seen = 0; for (let i = 0; i < 20 && seen < 1; i++) { for (const w of ctx.pages().filter((p) => /onboarding|chrome-error/.test(p.url()))) { await w.close(); seen++; } await sleep(250); } };
 await closeWelcome();
 const bubble = (p) => p.locator('#bodi-root-7f3a');
 let n = 0; const ok = (m) => console.log(`ok ${++n} ${m}`);

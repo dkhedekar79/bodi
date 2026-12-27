@@ -137,7 +137,7 @@ On first install Bodi opens `welcome.html` on the Bodi site with the install ID 
 | `content/bubble.js` | The bubble and the Lock overlay, in a shadow root so page CSS can't touch them. Injected on demand. |
 | `bodi/` | Generated copy of `assets/bodi/` (sprites, `manifest.json`, `bodi.js`). Refresh with `npm run bodi:sync`. Pages use `<bodi-sprite moment="nudge">`; content scripts use `bodiHTML()`. Icons come from `npm run icons`. |
 | `app/` | The app: `app.js` (shell and routing), `state.js` (shared data), `views/` (one module per place). |
-| `onboard/` | Onboarding, opened on install. |
+| Onboarding | On install the website’s `/onboarding` opens. Its answers come back through `content/bridge.js` (`set_settings`) and become the rules here. |
 | `lib/insights.js` | Notes on you, the weekly three-liner, recap lines, schedule timing. Unit tested. |
 | `lib/cloud.js`, `lib/api.js` | The website connection: pairing, event queue, commands from the site, the Yes/No card. |
 | `lib/agent.js`, `lib/browser-tools.js`, `lib/cdp.js`, `lib/research.js` | The browser agent: its loop, its tools, real input, and web research. |
@@ -161,7 +161,7 @@ npm run e2e     # drives a real Chromium with the extension loaded; add: -- --sh
 npm run e2e-browse # the page tools, the cursor and left-to-right typing, on test pages
 npm run e2e-cloud  # pairs with a real copy of web/ and a stand-in model, then runs the agent end to end
 npm run e2e-app # the app: Home, Focus, Recap, Insights, Set up, Recipes, Memory, Rules, schedules, Settings
-npm run e2e-onboard # onboarding on a fresh install, then a scheduled block starting by itself
+npm run e2e-onboard # what opens on install, answers becoming rules, a scheduled block starting by itself
 npm run shots   # a month of demo data and a screenshot of every screen into ./shots
 ```
 

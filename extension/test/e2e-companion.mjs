@@ -24,7 +24,7 @@ let [sw] = ctx.serviceWorkers(); if (!sw) sw = await ctx.waitForEvent('servicewo
 const errors = []; sw.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
 const id = new URL(sw.url()).host;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-{ let seen = 0; for (let i = 0; i < 20 && seen < 2; i++) { for (const w of ctx.pages().filter((p) => /welcome\.html|onboard\.html/.test(p.url()))) { await w.close(); seen++; } await sleep(250); } }
+{ let seen = 0; for (let i = 0; i < 20 && seen < 1; i++) { for (const w of ctx.pages().filter((p) => /onboarding|chrome-error/.test(p.url()))) { await w.close(); seen++; } await sleep(250); } }
 const get = (k) => sw.evaluate((k) => chrome.storage.local.get(k).then((d) => d[k]), k);
 const patch = async (key, value, merge = false) => { // edit storage behind the worker's back, retrying until it sticks
   for (let i = 0; i < 3; i++) { await sleep(400); await sw.evaluate(async ([key, value, merge]) => { const old = (await chrome.storage.local.get(key))[key] || {}; await chrome.storage.local.set({ [key]: merge ? { ...old, ...value } : value }); }, [key, value, merge]); await sleep(250); }

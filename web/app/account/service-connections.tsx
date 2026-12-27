@@ -98,14 +98,16 @@ export default function ServiceConnections() {
     }).catch(() => setError("Couldn’t load the connections. Reload Settings to try again."));
   }, []);
 
+  const offered = status ? CONNECTORS.filter((p) => status.enabled.includes(p) || status.connected.includes(p)) : [];
+  if (status && !offered.length) return null;
   return (
     <section className="settings-group" id="work-connections" aria-labelledby="work-connections-title">
       <h2 id="work-connections-title">Work connections</h2>
-      <p className="start-hint">Connect only the services you want Bodi to use. Opening links from the chat needs paired Chrome and <a className="link" href="/downloads/bodi-extension.zip">Bodi for Chrome 0.14.2</a> or later.</p>
+      <p className="start-hint">Connect only what you want Bodi to use. He opens the links in Chrome.</p>
       {notice && <p role="status">{notice}</p>}
       {error && <p role="alert" className="form-error">{error}</p>}
       {!status && !error && <p role="status">Checking connections…</p>}
-      {status && CONNECTORS.map(provider => <Connection key={provider} provider={provider}
+      {status && offered.map(provider => <Connection key={provider} provider={provider}
         enabled={status.enabled.includes(provider)} connected={status.connected.includes(provider)}
         onDisconnect={id => setStatus(current => current && { ...current, connected: current.connected.filter(value => value !== id) })} />)}
     </section>

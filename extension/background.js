@@ -15,7 +15,7 @@ import { localVerdict, pickReturnTab, blocklistToRules, redirectTo, fmtHMS, casu
 import { GRACE_MS, localAnswer, localFits, MAX_NOES, nextLook, PASS_MAX, passFor, passRule, passUrl, sameSite } from './lib/pass.js';
 import { OLD_WEB_URLS, SITE_URL, WEB_URL } from './lib/config.js';
 import { createCloud } from './lib/cloud.js';
-import { isBodiSite, openSite } from './lib/site.js';
+import { isBodiSite, openSite, siteLink } from './lib/site.js';
 import { cleanUrl } from './lib/api.js';
 import { createPlanner } from './lib/planner.js';
 import { dueNudge, dueWork, nudgeFor, pruneFired } from './lib/agenda.js';
@@ -113,6 +113,10 @@ const cloud = createCloud({
   }),
   settings: async () => (await load()).settings,
   setSettings: (patch) => serial(async () => store.set({ settings: { ...((await store.get('settings')).settings || {}), ...patch } })),
+  setWork: async (text) => {
+    const { memoryNotes = [] } = await store.get('memoryNotes');
+    await store.set({ memoryNotes: [{ id: 'ob-work', text, at: Date.now() }, ...memoryNotes.filter((n) => n.id !== 'ob-work')] });
+  },
   lists: async () => { const { settings: s } = await load(); return { block: s.blocklist, allow: s.allowlist || DEFAULT_ALLOWLIST }; },
   setLists: ({ block, allow }) => serial(async () => store.set({ settings: { ...((await store.get('settings')).settings || {}), blocklist: block, allowlist: allow } })),
 });
@@ -887,18 +891,20 @@ async function wakeOpenSites() {
     if (await isBodiSite(cleanUrl(t.url))) chrome.scripting.executeScript({ target: { tabId: t.id }, files: ['content/bridge.js'] }).catch(() => {});
   }
 }
+async function openOnboarding() {
+  const url = await siteLink('welcome');
+  const open = (await chrome.tabs.query({ url: ['http://*/*', 'https://*/*'] }).catch(() => [])).find((t) => (t.url || '').startsWith(url));
+  if (!open) return chrome.tabs.create({ url });
+  await chrome.tabs.update(open.id, { active: true });
+  return chrome.windows.update(open.windowId, { focused: true }).catch(() => {});
+}
 chrome.runtime.onInstalled.addListener(async (d) => {
   wakeOpenSites();
   if (d.reason === 'install') {
     track('install');
-    // The "you're in" page links this install to the visitor who came from the site, with no personal data.
+    // Meeting Bodi happens on his website. Someone who came from there already has the page open: go back to it.
     const { dev } = await store.get('dev');
-    if (!(dev && dev.noWelcome)) {
-      const site = await chrome.tabs.create({ url: `${SITE_URL}welcome.html?x=${await installId()}`, active: false }).catch(() => null);
-      await store.set({ welcomeTab: site ? site.id : null });
-    }
-    // Onboarding lives in the extension: six short steps, then the first block.
-    if (!(dev && dev.noOnboard)) chrome.tabs.create({ url: chrome.runtime.getURL('onboard/onboard.html') });
+    if (!(dev && dev.noOnboard)) await openOnboarding();
   }
   boot();
 });

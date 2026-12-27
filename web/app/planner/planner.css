@@ -1,7 +1,7 @@
 /* The planner. One screen on a computer: days along the top, the box, then the day itself beside what has no time yet. Shares the valley, the lanterns and the box with Home (scenery.css). */
 .app:has(.planner) .app-main { padding:0; margin-left:0; }
 .planner { position:relative; isolation:isolate; overflow-x:clip; min-width:0; height:100svh; min-height:640px; display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:auto auto minmax(0,1fr); padding:24px clamp(20px,2.400vw,36px) 26px calc(var(--side) + 20px); }
-.planner .scenery-shade { background:linear-gradient(rgba(5,12,26,.55),rgba(5,12,26,.4) 40%,rgba(6,12,24,.72)); }
+.app[data-view=planner] .scenery-shade { background:linear-gradient(rgba(5,12,26,.55),rgba(5,12,26,.4) 40%,rgba(6,12,24,.72)); }
 
 .planner-top { display:flex; align-items:center; justify-content:space-between; gap:16px; }
 .week { display:flex; gap:2px; padding:4px; border-radius:99px; }

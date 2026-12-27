@@ -35,7 +35,7 @@ const ctx = await chromium.launchPersistentContext(fs.mkdtempSync(path.join(os.t
 let [sw] = ctx.serviceWorkers(); if (!sw) sw = await ctx.waitForEvent('serviceworker');
 sw.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-for (let i = 0, seen = 0; i < 16 && seen < 2; i++) { for (const w of ctx.pages().filter((p) => /welcome\.html|onboard\.html/.test(p.url()))) { await w.close(); seen++; } await sleep(250); }
+for (let i = 0, seen = 0; i < 16 && seen < 1; i++) { for (const w of ctx.pages().filter((p) => /onboarding|chrome-error/.test(p.url()))) { await w.close(); seen++; } await sleep(250); }
 const get = (k) => sw.evaluate((k) => chrome.storage.local.get(k).then((d) => d[k]), k);
 const until = async (fn, what, ms = 12000) => { const end = Date.now() + ms; for (;;) { const v = await fn(); if (v) return v; if (Date.now() > end) throw new Error('timed out: ' + what); await sleep(150); } };
 const shot = async (p, name) => { if (shotsDir) { await sleep(500); await p.screenshot({ path: `${shotsDir}/${name}.png` }); } };

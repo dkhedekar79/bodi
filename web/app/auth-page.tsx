@@ -7,19 +7,21 @@ import { normalizeChallengeCode } from "../lib/challenges";
 import { ACCOUNTS, withChallenge } from "./accounts";
 import { useSignedIn } from "./auth-links";
 import { Brand } from "./brand";
+import { Scenery } from "./scenery";
 import { ButtonLink } from "./ui";
 import "./app.css";
 import "./auth.css";
 import "./onboarding/onboarding.css";
 
-/** The plain page around logging in: brand on top, one thing in the middle. */
+/** The page around logging in: brand on top, one thing in the middle of the valley. */
 export function AuthFrame({ children }: { children: ReactNode }) {
   return (
     <div className="onb auth">
+      <Scenery hour="night" />
       <div className="onb-top">
         <Link className="app-brand" href="/" aria-label="Bodi home"><Brand /></Link>
       </div>
-      <main className="auth-main">{children}</main>
+      <main className="onb-stage auth-main">{children}</main>
     </div>
   );
 }

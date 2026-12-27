@@ -19,39 +19,36 @@ const errors = [];
 let n = 0; const ok = (m) => console.log(`ok ${++n} ${m}`);
 const shot = async (p, name) => { await sleep(400); if (shotsDir) await p.screenshot({ path: `${shotsDir}/${name}.png` }); };
 
-// 1. install opens onboarding
+// 1. install opens the website's onboarding, and only that. The page itself is a stand-in: the real one is tested in e2e-cloud.
 let ob = null;
-for (let i = 0; i < 30 && !ob; i++) { ob = ctx.pages().find((p) => p.url().includes('onboard/onboard.html')); if (!ob) await sleep(250); }
-assert.ok(ob, 'onboarding opened on install');
+for (let i = 0; i < 30 && !ob; i++) { ob = ctx.pages().find((p) => p.url() !== 'about:blank'); if (!ob) await sleep(250); }
+assert.ok(ob, 'a page opened on install');
+const opened = await sw.evaluate(async () => (await chrome.tabs.query({})).map((t) => t.pendingUrl || t.url).filter((u) => u !== 'about:blank'));
+assert.equal(opened.length, 1); assert.match(opened[0], /^(https:\/\/www\.usebodi\.com\/onboarding|chrome-error)/);
+ok("a fresh install opens the website's onboarding, and nothing else");
+
+// 2. what you answer there reaches Bodi
+await ctx.route('https://www.usebodi.com/**', (r) => r.fulfill({ contentType: 'text/html', body: '<!doctype html><title>Set up Bodi</title><h1>Set up</h1>' }));
+await ob.goto('https://www.usebodi.com/onboarding');
+await ob.waitForFunction(() => document.documentElement.dataset.bodiExtension);
 ob.on('pageerror', (e) => errors.push('onboard: ' + e.message));
-await ob.waitForSelector('#next'); await sleep(500);
-assert.match(await ob.textContent('h1'), /I'm Bodi/);
-await shot(ob, 'ob-01-hello'); ok('fresh install opens onboarding');
-
-// 2. step through
-await ob.click('#next'); await ob.click('[data-work=school]'); await ob.click('#next');
+const answer = (settings) => ob.evaluate((settings) => new Promise((res) => { addEventListener('message', (e) => { if (e.data?.source === 'bodi-extension') res(e.data); }); postMessage({ source: 'bodi-site', type: 'set_settings', id: '1', settings }, location.origin); }), settings);
+const r = await answer({ work: 'school', limit: 'nudge', traps: { on: ['chess.com', 'https://www.Amazon.com/'], off: ['netflix.com'] } });
+assert.equal(r.ok, true); assert.equal(r.data.limit, 'nudge');
 assert.match((await get('memoryNotes'))[0].text, /student/);
-await ob.click('[data-p=Shopping]'); await ob.fill('#extra', 'chess.com'); await ob.click('#next');
-const bl = (await get('settings')).blocklist;
-assert.ok(bl.includes('amazon.com') && bl.includes('chess.com') && bl.includes('instagram.com') && bl.includes('netflix.com'));
-await ob.click('[data-limit=lock]'); await shot(ob, 'ob-02-mode'); await ob.click('#next'); assert.equal((await get('settings')).limit, 'lock');
-await ob.click('[data-nudge=gentle]'); await ob.click('#next'); assert.equal((await get('settings')).nudgeLevel, 'gentle');
-await ob.click('#next');
-ok('answers saved as you go: work note, traps, Lock mode, gentle check-ins');
+const s1 = await get('settings');
+assert.equal(s1.limit, 'nudge');
+assert.ok(['chess.com', 'amazon.com', 'instagram.com'].every((h) => s1.blocklist.includes(h)) && !s1.blocklist.includes('netflix.com'), 'only the sites it asked about change');
+await answer({ work: 'job', limit: 'everything', traps: { on: 'x', off: [] } });
+assert.equal((await get('settings')).limit, 'nudge'); assert.equal((await get('memoryNotes')).filter((m) => m.id === 'ob-work').length, 1);
+ok('your answers become his rules, and a nonsense one changes nothing');
 
-// 3. first block
-await sw.evaluate(() => chrome.storage.local.set({ webUrl: 'http://localhost:9' }));
-const left = ob.waitForRequest(/localhost:9/);
-await ob.fill('#task', 'first paragraph'); await ob.click('#next');
-assert.equal((await left).url(), 'http://localhost:9/onboarding?step=chrome', 'goes on to connect this browser on the website');
-await sleep(500); await ob.goto(`chrome-extension://${new URL(sw.url()).host}/app/app.html#focus`); await sleep(1200);
-assert.equal(await ob.textContent('.focus-task'), 'first paragraph');
-assert.equal((await get('block')).task, 'first paragraph'); assert.equal(await get('onboarded'), true);
-await shot(ob, 'ob-03-focus'); ok('first block starts and the website opens to connect');
+// 3. asking for the welcome again goes to the page that is already open
+const app = await ctx.newPage(); await app.goto(`chrome-extension://${new URL(sw.url()).host}/app/app.html#settings`);
+await app.waitForSelector('[data-site=welcome]');
+ok('the extension opens on its own page, with a way back to the welcome');
 
 // 4. a scheduled block starts by itself
-await ob.evaluate(() => chrome.runtime.sendMessage({ type: 'end' }));
-await sleep(500); assert.ok(!(await get('block')));
 await sw.evaluate(async () => {
   const d = new Date(); const t = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
   const { settings } = await chrome.storage.local.get('settings');

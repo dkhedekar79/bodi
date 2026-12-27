@@ -11,7 +11,7 @@ import { Button, ButtonLink, Checkbox, Dialog, IconButton, Menu, toast } from ".
 import { minutesLabel, useLive, useNow } from "../app-client";
 import { api, ApiError } from "../lib-client";
 import { isFocusEvent, isFocusTask } from "@/lib/worth-focus";
-import { hourOf, Lantern, Scenery } from "../scenery";
+import { Lantern } from "../scenery";
 import { Minutes } from "../start-form";
 import { useLatest } from "../use-latest";
 import { usePlans, type Plan } from "./plans";
@@ -125,7 +125,6 @@ export default function Planner() {
   return (
     <AppShell active="planner" me={me}>
       <div className="planner">
-        <Scenery hour={hourOf(now)} />
         <header className="planner-top">
           <div className="week glass" role="group" aria-label="Pick a day">{Array.from({ length: 7 }, (_, i) => addDays(today, i)).map((d) => {
             const count = plans.filter((p) => !p.done && p.at && dayKey(Date.parse(p.at)) === dayKey(d)).length + items.filter((x) => x.from !== "planner" && (x.allDay ? x.start < addDays(d, 1) && x.end > d : dayKey(x.start) === dayKey(d))).length;

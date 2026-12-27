@@ -1,52 +1,14 @@
 "use client";
+// Settings, You: your name, photo and log-in, and what this browser or account holds.
 import { useClerk, useUser } from "@clerk/nextjs";
 import Image from "next/image";
-import Link from "next/link";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { ACCOUNTS, AccountPhoto, LogOutButton } from "../accounts";
-import { AppShell, PageSkeleton } from "../app-shell";
-import { minutesLabel, useLive, type Me, type Stats } from "../app-client";
+import type { Me } from "../app-client";
 import { api } from "../lib-client";
 import { Button, ButtonLink, Field } from "../ui";
-import "../auth.css";
 
 const PHOTO_TYPES = ["image/jpeg", "image/png", "image/gif", "image/webp"];
-
-export default function Profile() {
-  const { me, reload } = useLive(10_000);
-  const [stats, setStats] = useState<Stats | null>(null);
-  const id = me?.id;
-  useEffect(() => {
-    if (!id) return;
-    let stop = false;
-    api<{ stats: Stats }>(`/api/history?tz=${new Date().getTimezoneOffset()}`).then((h) => { if (!stop) setStats(h.stats); }, () => undefined);
-    return () => { stop = true; };
-  }, [id]);
-  if (!me) return <AppShell me={me} active="profile"><div className="page is-settings"><PageSkeleton kind="settings" label="Loading profile" /></div></AppShell>;
-  const since = new Date(me.memberSince).toLocaleDateString(undefined, { month: "long", year: "numeric" });
-  return (
-    <AppShell me={me} active="profile">
-      <div className="page is-settings profile">
-        <header className="profile-head">
-          {ACCOUNTS && me.account ? <PhotoEditor name={me.name} /> : <Photo name={me.name} account={false} />}
-          <div>
-            <h1>{me.name || "Your profile"}</h1>
-            <p className="start-hint">Using Bodi since {since}</p>
-          </div>
-        </header>
-        <p className="profile-sum">{!stats ? " " : stats.totalBlocks ? <><b>{minutesLabel(stats.totalMinutes)}</b> of focus over <b>{stats.totalBlocks}</b> session{stats.totalBlocks === 1 ? "" : "s"} in the past year, and <b>{minutesLabel(stats.weekMinutes)}</b> in the last 7 days.{stats.streakDays > 1 && <> You’ve shown up <b>{stats.streakDays} days</b> in a row.</>}</> : "Your focus time will add up here once you’ve finished a session."}</p>
-        <NameForm me={me} reload={reload} />
-        {ACCOUNTS && (me.account ? <AccountPanel /> : (
-          <section className="settings-group" aria-labelledby="save-title">
-            <h2 id="save-title">Save your progress</h2>
-            <p className="start-hint">Your sessions only live in this browser. Create an account to keep them and open them anywhere.</p>
-            <div className="profile-actions"><ButtonLink variant="primary" href="/signup">Create account</ButtonLink><ButtonLink href="/login">Log in</ButtonLink></div>
-          </section>
-        ))}
-      </div>
-    </AppShell>
-  );
-}
 
 function Photo({ name, account }: { name: string; account: boolean }) {
   const initials = name.split(" ").map((w) => w[0]).slice(0, 2).join("").toUpperCase();
@@ -112,7 +74,24 @@ function AccountPanel() {
         <Button disabled={!user} onClick={() => openUserProfile()}>Email, password and log-ins</Button>
         <LogOutButton className="btn-quiet" />
       </div>
-      <p className="start-hint">To delete your account and everything in it, go to <Link className="link" href="/account#delete">Settings</Link>.</p>
     </section>
   );
+}
+
+export function You({ me, reload }: { me: Me; reload: () => Promise<void> }) {
+  const since = new Date(me.memberSince).toLocaleDateString(undefined, { month: "long", year: "numeric" });
+  return <>
+    <div className="profile-head">
+      {ACCOUNTS && me.account ? <PhotoEditor name={me.name} /> : <Photo name={me.name} account={false} />}
+      <div><h2>{me.name || "You"}</h2><p className="start-hint">Using Bodi since {since}</p></div>
+    </div>
+    <NameForm me={me} reload={reload} />
+    {ACCOUNTS && (me.account ? <AccountPanel /> : (
+      <section className="settings-group" aria-labelledby="save-title">
+        <h2 id="save-title">Save your progress</h2>
+        <p className="start-hint">Your sessions only live in this browser. Create an account to keep them and open them anywhere.</p>
+        <div className="profile-actions"><ButtonLink variant="primary" href="/signup">Create account</ButtonLink><ButtonLink href="/login">Log in</ButtonLink></div>
+      </section>
+    ))}
+  </>;
 }

@@ -6,7 +6,7 @@ import { Button, ButtonLink, ErrorState, Field, PageHeader, Segmented } from "..
 import type { Me } from "../app-client";
 import { api, ApiError } from "../lib-client";
 import { normalizeChallengeCode, type RankedChallenge } from "@/lib/challenges";
-import { GroupBoard } from "./board";
+import { GroupBoard, GroupLine } from "./board";
 import { PublicGroups } from "./manage";
 import "./challenges.css";
 
@@ -103,19 +103,19 @@ export default function Challenges() {
   return (
     <AppShell me={data?.user ?? null} active="challenges">
       <div className="page">
-        <PageHeader title="Groups" actions={group && invite === null && (
+        <PageHeader title={group && invite === null ? group.name : validInvite ? "You’re invited" : "Groups"} actions={group && invite === null && (
             <Button aria-expanded={showForms} aria-controls="challenge-forms"
               onClick={() => { setManage(!manage); setNotice(""); }}>
               {manage ? "Close" : "Create or join"}
             </Button>
-          )}>{!group && "Focus alongside other people. What you’re each working on stays private."}</PageHeader>
+          )}>{group && invite === null ? <GroupLine group={group} /> : "Focus alongside other people. What you’re each working on stays private."}</PageHeader>
 
         {state.kind === "loading" && <PageSkeleton kind="list" label="Loading groups" />}
         {state.kind === "failed" && (
           <ErrorState title="Your groups didn’t load." onRetry={() => void load()}>Check your connection and let’s try again.</ErrorState>
         )}
         {state.kind === "signedOut" && (
-          <section className="challenge-access">
+          <section className="challenge-access sheet">
             <h2>{validInvite ? "You’re invited to a group" : "Start a Bodi workspace"}</h2>
             <p>{validInvite ? "Set up Bodi in this browser to join your friends." : "Set up Bodi in this browser to create or join a group."}</p>
             <ButtonLink variant="primary" href={onboarding}>{validInvite ? "Set up Bodi to join" : "Set up Bodi"}</ButtonLink>
@@ -126,7 +126,7 @@ export default function Challenges() {
           <>
             {offline && <p className="challenge-message" role="status">You look offline. The leaderboard will catch up by itself.</p>}
             <p className="challenge-message" role="status">{notice}</p>
-            <div id="challenge-forms" hidden={!showForms} className={invite === null ? "challenge-forms" : "challenge-forms is-invite"}>
+            <div id="challenge-forms" hidden={!showForms} className={invite === null ? "challenge-forms sheet" : "challenge-forms is-invite sheet"}>
               {invite === null && <form onSubmit={submit("create")}>
                 <h2>Create a group</h2>
                 <Field id="challenge-name" label="Group name">

@@ -1,4 +1,7 @@
 "use client";
+import Image from "next/image";
+import { LIMITS } from "../onboarding/limits";
+import type { Limit } from "../setup-answers";
 // Settings that live in the Chrome extension (blocking rules, AI page checks), edited here
 // through the extension bridge. They stay in that browser; nothing here is sent to the Bodi server.
 import Link from "next/link";
@@ -7,7 +10,7 @@ import { askExtension, useExtensionInstalled } from "../app-client";
 import { Button, Field, SwitchRow } from "../ui";
 import { setPetHidden, usePetHidden } from "../bodi-pet";
 
-interface ExtSettings { alwaysAllow: string[]; alwaysBlock: string[]; smartAI: boolean; petEnabled?: boolean; }
+interface ExtSettings { alwaysAllow: string[]; alwaysBlock: string[]; smartAI: boolean; petEnabled?: boolean; /** From Bodi 0.9 on. */ limit?: Limit; nudgeLevel?: "off" | "gentle" | "normal" | "pushy" }
 
 export function BodiPetPanel() {
   const siteHidden = usePetHidden();
@@ -19,7 +22,7 @@ export function BodiPetPanel() {
   }, [installed]);
   const hidden = siteHidden || extOff;
   return (
-    <section className="settings-group" id="bodi">
+    <section className="settings-group" id="on-screen">
       <h2>Bodi on screen</h2>
       <SwitchRow title="Show Bodi on screen" note={<>{installed ? "On this site and on every tab in Chrome." : "On this site. Add the Chrome extension to have Bodi on every tab."} Drag him anywhere, click to chat, or hover to see today’s focus time.</>}
         checked={!hidden} onChange={(e) => { setPetHidden(!e.target.checked); setExtOff(!e.target.checked); }} />
@@ -58,10 +61,13 @@ export function ExtensionSettings() {
 
   return (
     <section className="settings-group" id="blocking">
-      <h2>Blocking</h2>
+      <h2>When you drift</h2>
       {!installed ? (
-        <p className="start-hint">Blocking rules are kept by the Bodi Chrome extension. Open this page in Chrome with the extension installed to change them. <Link className="link" href="/onboarding?step=chrome">Set up Chrome</Link></p>
+        <p className="start-hint">Bodi keeps you off things in Chrome, so his rules live there. Open this page in the browser he’s in to change them. <Link className="link" href="/onboarding?step=chrome">Set up Chrome</Link></p>
       ) : loadError ? <p className="form-error" role="alert">{loadError}</p> : !s ? <p className="start-hint">Loading your extension settings…</p> : <>
+        {s.limit && <div className="how-far" role="radiogroup" aria-label="How far Bodi can go">{LIMITS.map((l) => <button key={l.id} type="button" role="radio" aria-checked={s.limit === l.id} onClick={() => void save({ limit: l.id })}><Image src={l.art} width={l.w} height={l.h} alt="" /><b>{l.title}</b><small>{l.note}</small></button>)}</div>}
+        {s.nudgeLevel && <div className="setting-row"><span><b>Check in on me</b><small>When nothing’s running, he asks what you’re up to now and then.</small></span>
+          <select className="select" aria-label="How often Bodi checks in" value={s.nudgeLevel} onChange={(e) => void save({ nudgeLevel: e.target.value as ExtSettings["nudgeLevel"] })}><option value="off">Never</option><option value="gentle">Gently</option><option value="normal">Normally</option><option value="pushy">A lot</option></select></div>}
         <p className="start-hint">During a focus block Bodi reads what each page is about and how you’re using it, then blocks pages that pull you off task. YouTube Shorts is blocked by default; YouTube videos that fit your task stay open.</p>
         <SwitchRow title="Ask Bodi’s AI about unclear pages" note="Sends only the page title, search and channel for pages the local rules can’t decide." checked={s.smartAI} onChange={(e) => void save({ smartAI: e.target.checked })} />
         <div className="lists">

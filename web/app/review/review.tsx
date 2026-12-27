@@ -38,13 +38,13 @@ export default function Review() {
       <div className="page review">
         <PageHeader title="Your week" actions={<ButtonLink variant="ghost" href="/planner">Back to planner</ButtonLink>}>{r.blocks ? `${minutesLabel(r.minutes)} of focus in ${r.blocks} ${r.blocks === 1 ? "block" : "blocks"} since Monday${r.bestDay && r.blocks > 1 ? `. ${r.bestDay.label} was your best day, with ${minutesLabel(r.bestDay.minutes)}` : ""}.` : "No focus blocks since Monday. There’s still time, and next week counts too."}</PageHeader>
         {problem && <p className="form-error" role="alert">{problem}</p>}
-        <div className="review-cols">
+        <div className="sheet review-cols">
           <section aria-labelledby="done-title"><h2 id="done-title">Done</h2>
             {r.done.length ? <ul>{r.done.map((t) => <li key={t.id}>{t.task}</li>)}</ul> : <p className="start-hint">Nothing ticked off this week.</p>}</section>
           <section aria-labelledby="slip-title"><h2 id="slip-title">Still to do</h2>
             {r.slipped.length ? <ul>{r.slipped.map((t) => <li key={t.id}>{t.task}<small>{t.moves ? `moved ${t.moves === 1 ? "once" : `${t.moves} times`}` : t.due && t.due < dayKey(now) ? "past its deadline" : "missed its time"}</small></li>)}</ul> : <p className="start-hint">Nothing left over.</p>}</section>
         </div>
-        <section className="block-section" aria-labelledby="next-title">
+        <section className="sheet" aria-labelledby="next-title">
           <div className="panel-head"><h2 id="next-title">Next week, drafted</h2>{days.length > 0 && !used && <span>{minutesLabel(draft.placed.reduce((n, p) => n + task(p.id).minutes, 0))}</span>}</div>
           {used ? <p role="status">Next week is in your planner. <Link className="link" href="/planner">Open it</Link></p>
             : !days.length ? <p className="start-hint">Add tasks in the planner and I’ll draft next week around your calendar.</p> : <>

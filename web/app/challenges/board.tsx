@@ -1,10 +1,11 @@
 "use client";
 import { ChevronDown } from "../icons";
 import { ManageGroup, MemberActions } from "./manage";
+import { Risers } from "../risers";
 import { FocusRoom } from "./room";
 import { useEffect, useMemo, useState } from "react";
 import { FocusBar } from "../focus-breakdown";
-import { Button, ButtonLink, Field, ProgressBar, Segmented } from "../ui";
+import { Button, Field, ProgressBar, Segmented } from "../ui";
 import type { RankedChallenge, RankedMember } from "@/lib/challenges";
 import {
   DAILY_TARGET_MINUTES, SCORE_WEIGHTS, UNMEASURED_CREDIT,
@@ -58,8 +59,6 @@ export function GroupBoard({ group, viewerId, refresh }: { group: RankedChalleng
     }));
   }, [group.members, period]);
 
-  const active = group.members.filter(m => m.focusing).length;
-  const you = group.members.find(m => m.id === viewerId);
   const code = group.inviteCode.match(/.{4}/g)!.join("-");
   const copy = async (kind: "link" | "code") => {
     const link = new URL("/challenges", window.location.origin);
@@ -78,23 +77,14 @@ export function GroupBoard({ group, viewerId, refresh }: { group: RankedChalleng
   });
 
   return (
-    <section className="challenge-board" aria-labelledby="challenge-title">
-      <header className="challenge-board-header">
-        <div>
-          <h2 id="challenge-title">{group.name}</h2>
-          <GroupSummary ranked={ranked} active={active} />
-        </div>
-        <div className="challenge-board-actions">
-          <Segmented label="Score period" options={PERIODS} value={period} onChange={choose} />
-          <ButtonLink href="/lockin">{you?.focusing ? "Return to focus" : "Start focusing"}</ButtonLink>
-        </div>
-      </header>
-
-      <FocusRoom group={group} viewerId={viewerId} refresh={refresh} />
+    <section className="challenge-board" aria-label={group.name}>
+      <div className="group-head"><Segmented label="Score period" options={PERIODS} value={period} onChange={choose} /></div>
+      <Risers label="Focus Scores" items={ranked.slice(0, 7).map(({ member, s }) => ({ id: member.id, label: member.id === viewerId ? "You" : displayName(member, viewerId), value: `${s.score}`, up: s.score / Math.max(40, ranked[0].s.score), lit: member.focusing || s.score > 0, now: member.id === viewerId, said: `${displayName(member, viewerId)}: ${s.score} out of 100` }))} />
+      <div className="sheet"><FocusRoom group={group} viewerId={viewerId} refresh={refresh} /></div>
       <p className="season">{group.lastWinner ? <><b>{group.lastWinner.id === viewerId ? "You" : group.lastWinner.name || "A Bodi member"}</b> won last week with {group.lastWinner.score}. </> : null}The board starts fresh every Monday.</p>
 
       <div className="challenge-board-grid">
-        <section className="challenge-ranking" aria-labelledby="challenge-ranking-title">
+        <section className="challenge-ranking sheet" aria-labelledby="challenge-ranking-title">
           <h3 id="challenge-ranking-title">Leaderboard</h3>
           <ol>
             {ranked.map(({ member, rank, s }) => {
@@ -128,7 +118,7 @@ export function GroupBoard({ group, viewerId, refresh }: { group: RankedChalleng
             })}
           </ol>
         </section>
-        <aside className="challenge-side">
+        <aside className="challenge-side sheet">
           <section className="challenge-invite" aria-labelledby="challenge-invite-title">
             <h3 id="challenge-invite-title">Invite friends</h3>
             <Field id="challenge-share-code" label="Invite code">
@@ -148,16 +138,11 @@ export function GroupBoard({ group, viewerId, refresh }: { group: RankedChalleng
   );
 }
 
-type Ranked = { member: RankedMember; rank: number; s: MemberStats };
-
-function GroupSummary({ ranked, active }: { ranked: Ranked[]; active: number }) {
-  const total = ranked.reduce((sum, r) => sum + r.s.creditedMinutes, 0);
-  const sessions = ranked.reduce((sum, r) => sum + r.s.sessions, 0);
-  const measured = ranked.reduce((a, r) => ({ working: a.working + r.s.activity.working, all: a.all + r.s.activity.working + r.s.activity.distracted + r.s.activity.idle + r.s.activity.away }), { working: 0, all: 0 });
-  const groupPercent = measured.all >= 60 ? Math.round((measured.working / measured.all) * 100) : null;
-
-  return <p>{plural(ranked.length, "member")}, {active ? <span className="challenge-presence">{active} focusing now</span> : "nobody focusing right now"}.
-    {sessions > 0 && ` ${minutes(total)} together over ${plural(sessions, "session")}${groupPercent === null ? "" : `, ${groupPercent}% of it on task`}.`}</p>;
+/** The group in a line: who's here, who's focusing, and the week so far. */
+export function GroupLine({ group }: { group: RankedChallenge }) {
+  const active = group.members.filter((m) => m.focusing).length;
+  const total = group.members.reduce((sum, m) => sum + m.stats.week.creditedMinutes, 0);
+  return <>{plural(group.members.length, "member")}, {active ? <span className="challenge-presence">{active} focusing now</span> : "nobody focusing right now"}.{total > 0 && ` ${minutes(total)} together this week.`}</>;
 }
 
 const LABELS: Record<ScoreKey, string> = {

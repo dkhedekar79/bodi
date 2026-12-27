@@ -30,7 +30,7 @@ await sw.evaluate(async (port) => chrome.storage.local.set({
   dev: { workerUrl: `http://127.0.0.1:${port}`, secret: 's', noWelcome: true, noOnboard: true }, onboarded: true,
   settings: { limit: 'lock', schedules: [{ id: 'a', on: true, days: [1, 2, 3, 4, 5], time: '09:30', length: 45, task: 'Thesis' }] },
 }), port);
-for (const p of ctx.pages().filter((p) => /welcome\.html|onboard\.html/.test(p.url()))) await p.close();
+for (const p of ctx.pages().filter((p) => /onboarding|chrome-error/.test(p.url()))) await p.close();
 
 const app = await ctx.newPage(); const errors = []; app.on('pageerror', (e) => errors.push(e.message));
 await app.goto(`chrome-extension://${id}/app/app.html#settings`); await sleep(1500);

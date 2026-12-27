@@ -2,7 +2,7 @@
 import { webUrl } from './api.js';
 import { OLD_WEB_URLS, WEB_URL } from './config.js';
 
-const PAGE = { today: '/dashboard', home: '/dashboard', focus: '/lockin', recap: '/progress', insights: '/progress', settings: '/account', rules: '/account', memory: '/account', setup: '/dashboard', connect: '/onboarding?step=chrome' };
+const PAGE = { today: '/dashboard', home: '/dashboard', focus: '/lockin', recap: '/progress', insights: '/progress', settings: '/account', rules: '/account', memory: '/account', setup: '/dashboard', welcome: '/onboarding', connect: '/onboarding?step=chrome' };
 
 /** The address of a page on the site. `task` and `minutes` fill in the box on Home. */
 export async function siteLink(page = 'home', { task = '', minutes } = {}) {

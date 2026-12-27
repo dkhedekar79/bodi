@@ -9,6 +9,7 @@ import { ACCOUNTS, withChallenge } from "../accounts";
 import type { Me } from "../app-client";
 import { AuthFrame } from "../auth-page";
 import { api, ApiError } from "../lib-client";
+import { Ask } from "../onboarding/ask";
 import { Button, Checkbox, Field } from "../ui";
 
 export default function Welcome() {
@@ -60,7 +61,7 @@ function Enter({ code }: { code: string | null }) {
 
   if (state === "terms") return (
     <>
-      <h1>One last thing.</h1>
+      <Ask art={{ src: "/bodi/mood/mood-encourage.webp", w: 512, h: 512 }} title="Good, you’re here.">Two quick things before we start.</Ask>
       <form className="onb-start" onSubmit={begin}>
         <Field id="welcome-name" label="What should Bodi call you?" optional>
           <input id="welcome-name" value={name} onChange={(e) => setName(e.target.value)} maxLength={80} autoComplete="given-name" placeholder="Your first name" />
@@ -70,7 +71,7 @@ function Enter({ code }: { code: string | null }) {
           <span>I agree to Bodi’s <Link href="/terms" target="_blank">Terms of Service</Link> and <Link href="/privacy" target="_blank">Privacy Policy</Link>, and I’m 13 or older (or have a parent or guardian’s permission).</span>
         </label>
         {error && <p className="form-error" role="alert">{error}</p>}
-        <div className="onb-actions"><Button type="submit" variant="primary" size="lg" disabled={!agree} busy={busy}>{busy ? "Starting" : "Agree and get started"}</Button></div>
+        <Button type="submit" variant="primary" size="lg" disabled={!agree} busy={busy}>{busy ? "Starting" : "Agree and continue"}</Button>
       </form>
     </>
   );

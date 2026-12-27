@@ -59,7 +59,7 @@ export async function render(root) {
     <div class="row"><button class="btn sm" id="tell">Tell Bodi what went wrong</button><small class="hint">Opens on Bodi's website. You choose whether my last few actions go with it.</small></div>
   </div></section>
   <section class="set-sec"><div><h2>Start over</h2><p>Run the welcome again, or wipe everything.</p></div><div class="card">
-    <div class="row"><a class="btn sm" href="../onboard/onboard.html">${icon('sparkle', 14)}Run the welcome again</a><button class="btn sm danger" id="wipe-all">${icon('trash', 14)}Delete everything Bodi knows</button></div>
+    <div class="row"><a class="btn sm" href="#settings" data-site="welcome">${icon('sparkle', 14)}Run the welcome again</a><button class="btn sm danger" id="wipe-all">${icon('trash', 14)}Delete everything Bodi knows</button></div>
   </div></section>`;
   $('c-nudge').value = s.nudgeLevel || 'normal';
   const bindT = (id, k) => $(id).addEventListener('change', async () => { await saveSettings({ [k]: $(id).checked }); saved(); });

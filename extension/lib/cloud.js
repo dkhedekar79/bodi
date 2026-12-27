@@ -11,12 +11,19 @@ const APPROVAL_SECONDS = 45;
 const CHAT_WINDOW_MS = 180000; // poll quickly for this long after the site asks
 const EVENT_MAX_AGE_MS = 23 * 3600000; // the server refuses events older than a day
 
+const LIMITS = ['nudge', 'redirect', 'lock'], NUDGES = ['off', 'gentle', 'normal', 'pushy'];
+// What you said you mostly work on, as a note Bodi keeps.
+const WORK_NOTE = {
+  school: "I'm a student. Most of my work is essays, problem sets and revision.", job: 'I work a desk job: docs, email and deep work.',
+  own: "I'm building my own company or product, so nobody sets my deadlines but me.", mix: 'My work is a mix of study, a job and my own projects.',
+};
+
 const retryable = (e) => e.status === 0 || e.status >= 500 || e.status === 429;
 const clip = (s, n) => String(s || '').replace(/\s+/g, ' ').trim().slice(0, n);
 
 /**
  * host: { notify(title, message), focusStatus(), startFocus(task, minutes), startBreak(minutes), stopFocus(),
- *         planner, closeTabs(tabs), addSteps(items), lists(), setLists({ block, allow }), settings(), setSettings(patch), badge() }
+ *         planner, closeTabs(tabs), addSteps(items), lists(), setLists({ block, allow }), settings(), setSettings(patch), setWork(note), badge() }
  */
 export function createCloud(host) {
   const pairing = () => get('pairing').then((p) => p || null);
@@ -253,7 +260,7 @@ export function createCloud(host) {
   const listText = (v) => v.split(/[\n,]/).map((x) => x.trim().toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/+$/, '')).filter((x) => /^[a-z0-9-]+(\.[a-z0-9-]+)+(\/\S*)?$/.test(x)).slice(0, 300);
   async function siteSettings() {
     const [s, l] = await Promise.all([host.settings(), host.lists()]);
-    return { smartAI: s.aiEnabled, petEnabled: s.companion !== false, alwaysAllow: l.allow, alwaysBlock: l.block };
+    return { smartAI: s.aiEnabled, petEnabled: s.companion !== false, limit: s.limit, nudgeLevel: s.nudgeLevel || 'normal', alwaysAllow: l.allow, alwaysBlock: l.block };
   }
 
   const handlers = {
@@ -280,8 +287,16 @@ export function createCloud(host) {
       await trusted(s);
       const v = m.settings;
       if (v) {
-        await host.setSettings({ ...(typeof v.smartAI === 'boolean' && { aiEnabled: v.smartAI }), ...(typeof v.petEnabled === 'boolean' && { companion: v.petEnabled }) });
+        await host.setSettings({ ...(typeof v.smartAI === 'boolean' && { aiEnabled: v.smartAI }), ...(typeof v.petEnabled === 'boolean' && { companion: v.petEnabled }),
+          ...(LIMITS.includes(v.limit) && { limit: v.limit }), ...(NUDGES.includes(v.nudgeLevel) && { nudgeLevel: v.nudgeLevel }) });
+        if (Object.hasOwn(WORK_NOTE, v.work)) await host.setWork(WORK_NOTE[v.work]);
         const l = await host.lists();
+        if (v.traps && Array.isArray(v.traps.on) && Array.isArray(v.traps.off)) { // from setting up: only the sites it asked about change
+          const on = listText(v.traps.on.join('\n')), off = listText(v.traps.off.join('\n'));
+          l.block = [...new Set([...l.block.filter((x) => !off.includes(x)), ...on])];
+          l.allow = l.allow.filter((x) => !on.includes(x));
+          await host.setLists(l);
+        }
         const allow = typeof v.allowText === 'string' ? listText(v.allowText) : l.allow;
         const block = typeof v.blockText === 'string' ? listText(v.blockText) : l.block;
         if (typeof v.allowText === 'string' || typeof v.blockText === 'string') await host.setLists({ allow, block: block.filter((x) => !allow.includes(x)) });

@@ -1,5 +1,6 @@
 "use client";
 // The painted valley, at full strength, for Home and Focus. Night and dawn are the same view, so one can fade into the other.
+import { useNow } from "./app-client";
 import "./scenery.css";
 
 export type Hour = "night" | "dawn" | "dusk";
@@ -19,6 +20,12 @@ export function Scenery({ hour, sun = 0 }: { hour: Hour; sun?: number }) {
       <i className="scenery-shade" />
     </div>
   );
+}
+
+/** The valley behind a page of reading: it stays put while the page scrolls. */
+export function Backdrop() {
+  const now = useNow();
+  return <div className="backdrop">{now > 0 && <Scenery hour={hourOf(now)} />}</div>;
 }
 
 /** A paper lantern. Lit for something with a time, dim for something waiting, cool for the calendar's own. */

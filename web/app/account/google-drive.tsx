@@ -121,6 +121,7 @@ export default function GoogleDrivePanel() {
     }
   }
 
+  if (state && !state.enabled) return null;
   return (
     <section className="settings-group" id="google-drive" aria-labelledby="google-drive-title">
       <h2 id="google-drive-title">Google Drive and Slides</h2>
@@ -128,7 +129,6 @@ export default function GoogleDrivePanel() {
       {error && <p className="form-error" role="alert">{error}</p>}
       {notice && <p role="status" className="start-hint">{notice} {notice.includes("remaining access") && <a className="link" href="https://myaccount.google.com/permissions">Manage access</a>}</p>}
       {state === null && !error && <p className="start-hint" role="status">Checking connection…</p>}
-      {state && !state.enabled && <p className="start-hint">Not available on this site yet.</p>}
       {state?.enabled && !state.connected && (
         <div><Button busy={busy} onClick={() => void connect()}>{busy ? "Opening Google" : "Connect Google Drive"}</Button></div>
       )}
@@ -140,7 +140,7 @@ export default function GoogleDrivePanel() {
             if (!gapi) { fail(); return; }
             gapi.load("picker", { callback: () => setReady(true), onerror: fail, ontimeout: fail, timeout: 8000 });
           }} onError={() => setError("Google’s file picker couldn’t load. Reload Settings to try again.")} />
-          <p className="start-hint">Connected. Ask Bodi <strong>Find in Drive: Biology Notes</strong> or <strong>Open from Drive: Biology Notes</strong> to try it. Opening files requires <a className="link" href="/downloads/bodi-extension.zip">Bodi for Chrome 0.14.1 or later</a>.</p>
+          <p className="start-hint">Connected. Ask Bodi <strong>Find in Drive: Biology Notes</strong> or <strong>Open from Drive: Biology Notes</strong> to try it.</p>
           <div className="setting-actions">
             <Button onClick={() => void chooseFiles()} disabled={busy || !ready}>Choose files</Button>
             <Button variant="ghost" onClick={() => void disconnect()} disabled={busy}>Disconnect</Button>

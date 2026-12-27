@@ -46,6 +46,10 @@ These pages are places, not panels. They show the painted valley at full strengt
 
 **The planner** is the third page in the valley, also one screen on a computer (`app/planner`). Days along the top, the same box with a time and a deadline, then two panels: the day as lanterns on a string with the free gaps between them, and everything with no time yet beside it. Suggestions appear in place on the string before anything is saved. A gap can be pressed or dropped on; anything you can drag can also be done by pressing the task. The walkthrough (`tour.tsx`) opens by itself once per person per browser and must be kept true: when a planner feature changes, change its step.
 
+**The reading pages** (Progress, Groups, Weekly review, Settings, feedback; `app/pages.css`) have the same valley standing still behind them (`Backdrop`), darkened enough to read on. The heading sits straight on the painting and says the thing itself, like "5 h 40 min this week". Numbers that compare are lanterns rising by value (`app/risers.tsx`): your week on Progress, scores in a group. Everything else goes on one or two `.sheet`s of dark glass, split into columns inside, never a grid of cards. Settings is one sheet with five tabs; a link can name a tab or something in it (`/account#agents`).
+
+**Onboarding** (`app/onboarding`) is one question per screen in the valley, and the night turns to dawn as you go through it. Nothing on it is decoration: what you answer sets up the extension (`app/setup-answers.ts`). The extension opens this page when it is installed and has no welcome of its own. Log in, sign up and the invite page share its frame.
+
 **The block page** (`extension/blocked`) is what shows instead of a site Bodi keeps shut: the dusk valley, Bodi, one line, two buttons. Asking to get in opens one box with one sentence on how it works; Bodi speaks as "I" there. Don't add more fields.
 
 **The extension** wears the same clothes: the popup is Home made small (`extension/popup`), its other pages sit on the same painting, and its colours live in `extension/shared/ui.css`. Before it is connected the popup shows a code and nothing else.
@@ -79,8 +83,9 @@ Official artwork only, never redrawn. There is one Bodi on a page. On Home and F
 | `Dialog` | Things that can't be undone. A sheet on phones. Never open one from another |
 | `toast()` | A short confirmation, with Undo where possible |
 | `PageHeader` | The top of a page |
+| `.tabs` in `pages.css` | Settings only |
 | `Skeleton`, `PageSkeleton` | Loading, in the shape of what's coming |
 | `EmptyState`, `ErrorState` | Nothing yet, or something failed |
 | `ProgressBar`, `ChatComposer` | As named |
 
-Not built, because nothing in Bodi uses them yet: tabs, radio group, date picker (the browser's own is used), popover, drawer, breadcrumbs, pagination.
+Not built, because nothing in Bodi uses them yet: radio group, date picker (the browser's own is used), popover, drawer, breadcrumbs, pagination.

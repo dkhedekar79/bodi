@@ -1,6 +1,5 @@
-import { Suspense } from "react";
-import type { Metadata } from "next";
-import Profile from "./profile";
+import { redirect } from "next/navigation";
 
-export const metadata: Metadata = { title: "Profile · Bodi" };
-export default function ProfilePage() { return <Suspense><Profile /></Suspense>; }
+export default function ProfilePage() {
+  redirect("/account#you");
+}

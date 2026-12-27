@@ -44,7 +44,7 @@ try {
   const EXT_URL = `chrome-extension://${new URL(sw.url()).host}`;
   sw.on('console', (m) => { if (m.type() === 'error') errors.push('sw: ' + m.text()); });
   await sleep(2500);
-  for (const p of ctx.pages().filter((p) => /welcome\.html|onboard\.html/.test(p.url()))) await p.close();
+  for (const p of ctx.pages().filter((p) => /onboarding|chrome-error/.test(p.url()))) await p.close();
   const get = (k) => sw.evaluate((k) => chrome.storage.local.get(k).then((d) => d[k]), k);
   const set = (o) => sw.evaluate((o) => chrome.storage.local.set(o), o);
   const tick = () => sw.evaluate(() => chrome.alarms.create('tick', { when: Date.now() + 50, periodInMinutes: 0.5 }));

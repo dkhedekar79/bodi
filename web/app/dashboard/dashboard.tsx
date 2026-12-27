@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { dayKey } from "@/lib/day-plan";
 import { biggestPull, ideas, restOfDay, rightNow, type DayItem } from "@/lib/home";
@@ -48,6 +48,15 @@ export default function Dashboard() {
     const from = plans.find((p) => !p.done && p.task === task);
     router.push(from ? `/lockin?plan=${from.id}` : "/lockin");
   } });
+  // Straight from setting up: Bodi offers to get the first task ready.
+  const offered = useRef(false);
+  const offer = params.get("setup") === "1" && !!live && !!me?.onboarded;
+  useEffect(() => {
+    if (!offer || offered.current) return;
+    offered.current = true;
+    s.plan();
+    router.replace("/dashboard", { scroll: false });
+  }, [offer, s, router]);
   const chosen = plans.find((p) => !p.done && p.task === s.task);
   const hour = hourOf(now);
   const hello = `${greeting()}${me?.firstName ? `, ${me.firstName}` : ""}.`;

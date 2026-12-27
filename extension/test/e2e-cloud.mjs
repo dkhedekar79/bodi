@@ -67,7 +67,7 @@ try {
   sw.on('console', (m) => { if (m.type() === 'error') errors.push('sw: ' + m.text()); });
   const id = new URL(sw.url()).host;
   await sleep(2500);
-  for (const p of ctx.pages().filter((p) => /welcome\.html|onboard\.html/.test(p.url()))) await p.close();
+  for (const p of ctx.pages().filter((p) => /onboarding|chrome-error/.test(p.url()))) await p.close();
   const get = (k) => sw.evaluate((k) => chrome.storage.local.get(k).then((d) => d[k]), k);
   const shot = async (p, name) => { if (shotsDir) { await sleep(500); await p.screenshot({ path: `${shotsDir}/${name}.png` }); } };
 
@@ -91,7 +91,7 @@ try {
   await sleep(3000); assert.equal(await get('pairing'), undefined);
   ok('a wrong code is refused, and nothing connects until the code is claimed');
   await site.goto(`${SITE}/onboarding?step=chrome`);
-  await site.fill('#paste-code', code); await site.click('.paste-code button');
+  await site.click('summary:has-text("Use a code")'); await site.fill('#paste-code', code); await site.click('.paste-code button');
   await until(() => get('pairing'), 'the browser to connect', 15000);
   await popup.waitForSelector('#connect', { state: 'hidden' });
   ok("the popup's code, pasted into the setup page, connects this browser");

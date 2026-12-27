@@ -41,9 +41,9 @@ export default function Feedback() {
     <AppShell me={me}>
       <div className="page is-form">{!me ? <PageSkeleton kind="list" label="Loading" /> : <>
         <PageHeader title="Tell Bodi what went wrong">It goes straight to the person who makes Bodi.</PageHeader>
-        {state === "sent" ? <div role="status"><p className="lede">Sent. Thank you.</p>
+        {state === "sent" ? <div className="sheet" role="status"><p className="lede">Sent. Thank you.</p>
           <div className="setting-actions"><ButtonLink href="/dashboard">Back to Home</ButtonLink></div></div>
-        : <form className="feedback" onSubmit={(e) => void send(e)}>
+        : <form className="feedback sheet" onSubmit={(e) => void send(e)}>
           <Field id="fb-message" label="What did you want, and what happened instead?">
             <textarea id="fb-message" rows={5} maxLength={2000} required value={message} onChange={(e) => setMessage(e.target.value)} placeholder="I asked for a doc for the launch post and it opened the wrong account." /></Field>
           {actions.length > 0 && <div className="fb-actions">
