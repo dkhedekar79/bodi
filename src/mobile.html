@@ -1,0 +1,93 @@
+<!-- The home page on phones: one flat, still page. Nothing moves, opens or loads later, and every button is a plain link. web/proxy.ts shows it at "/" to phones; everyone else gets home.html.
+     Names, times and scores in the pictures are examples. Look: mobile.css. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="lantern" viewBox="0 0 64 76"><path fill="var(--lit,#FFC36B)" d="M13 9h38c3 0 5 2 4.700 5l-4 47c-.3 3-2.400 5-5.400 5H17.700c-3 0-5.100-2-5.400-5l-4-47C8 11 10 9 13 9z"/><path fill="var(--glow,#FFF0CC)" d="M32 25c7 8 11 14 11 21a11 11 0 0 1-22 0c0-7 4-13 11-21z"/><path fill="var(--cap,#7A451F)" d="M12 4h40a2 2 0 0 1 2 2v4H10V6a2 2 0 0 1 2-2zM14 65h36v4a2 2 0 0 1-2 2H16a2 2 0 0 1-2-2z"/></symbol>
+  <!-- logos: simple-icons (CC0) -->
+  <symbol id="l-yt" viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></symbol>
+  <symbol id="l-doc" viewBox="0 0 24 24"><path d="M14.727 6.727H14V0H4.91c-.905 0-1.637.732-1.637 1.636v20.728c0 .904.732 1.636 1.636 1.636h14.182c.904 0 1.636-.732 1.636-1.636V6.727h-6zm-.545 10.455H7.09v-1.364h7.09v1.364zm2.727-3.273H7.091v-1.364h9.818v1.364zm0-3.273H7.091V9.273h9.818v1.363zM14.727 6h6l-6-6v6z"/></symbol>
+  <symbol id="l-gh" viewBox="0 0 24 24"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></symbol>
+  <symbol id="l-no" viewBox="0 0 24 24"><path d="M4.459 4.208c.746.606 1.026.56 2.428.466l13.215-.793c.28 0 .047-.28-.046-.326L17.86 1.968c-.42-.326-.981-.7-2.055-.607L3.01 2.295c-.466.046-.56.28-.374.466zm.793 3.08v13.904c0 .747.373 1.027 1.214.98l14.523-.84c.841-.046.935-.56.935-1.167V6.354c0-.606-.233-.933-.748-.887l-15.177.887c-.56.047-.747.327-.747.933zm14.337.745c.093.42 0 .84-.42.888l-.7.14v10.264c-.608.327-1.168.514-1.635.514-.748 0-.935-.234-1.495-.933l-4.577-7.186v6.952L12.21 19s0 .84-1.168.84l-3.222.186c-.093-.186 0-.653.327-.746l.84-.233V9.854L7.822 9.76c-.094-.42.14-1.026.793-1.073l3.456-.233 4.764 7.279v-6.44l-1.215-.139c-.093-.514.28-.887.747-.933zM1.936 1.035l13.31-.98c1.634-.14 2.055-.047 3.082.7l4.249 2.986c.7.513.934.653.934 1.213v16.378c0 1.026-.373 1.634-1.68 1.726l-15.458.934c-.98.047-1.448-.093-1.962-.747l-3.129-4.06c-.56-.747-.793-1.306-.793-1.96V2.667c0-.839.374-1.54 1.447-1.632z"/></symbol>
+</defs></svg>
+
+<main id="top">
+  <section class="hero" id="s-hero" aria-labelledby="h-hero">
+    <header class="nav"><a class="logo" href="./"><img src="bodi/brand/brand-mark-small-256.webp" width="36" height="36" alt="">Bodi</a><a class="top-l" href="waitlist.html">Leaderboard</a></header>
+    <h1 id="h-hero">Bodi helps you lock&nbsp;in.</h1>
+    <p class="lead">Tell him the task. He opens what you need, starts the clock, and brings you back when you drift.</p>
+    <a class="btn js-cta" href="waitlist.html#join">Join the waitlist</a>
+    <p class="fine">For Chrome on your computer. Free to join.</p>
+    <img class="boat" src="scenes/bodi-boat.webp" width="900" height="544" alt="Bodi, a penguin in headphones, rowing a small boat with a lantern">
+  </section>
+
+  <section class="band setup" id="features" aria-labelledby="h-set">
+    <h2 id="h-set">You say it. He sets it up.</h2>
+    <p class="lead">The right tabs open, the first draft is started, and the clock is running before you can put it off.</p>
+    <div class="desk" role="img" aria-label="An example: for the task Write the launch post, Bodi opens a Google Doc, GitHub and Notion and starts a 25 minute timer.">
+      <p>Write the launch post</p><b>25:00</b>
+      <span><svg viewBox="0 0 24 24"><use href="#l-doc"/></svg><svg viewBox="0 0 24 24"><use href="#l-gh"/></svg><svg viewBox="0 0 24 24"><use href="#l-no"/></svg></span>
+    </div>
+  </section>
+
+  <section class="drift" id="how" aria-labelledby="h-drift">
+    <h2 class="sr" id="h-drift">What Bodi does when you get distracted</h2>
+    <div class="band d1"><h3>Drift, and he nudges&nbsp;you.</h3><p class="lead">He reads the page, not just the address. The video you need stays open.</p><img src="scenes/bodi-lean.webp" width="879" height="715" alt="" loading="lazy"></div>
+    <div class="band d2"><h3>Keep going, and he shuts&nbsp;it.</h3><p class="lead">Changed your mind? One press brings the tab back.</p><div class="shove"><img src="scenes/bodi-push.webp" width="900" height="825" alt="" loading="lazy"><i><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#l-yt"/></svg></i></div></div>
+    <div class="band d3"><h3>Still going? Locked.</h3><p class="lead">Need it after all? Ask him, and say what for. You choose how firm he is.</p><img src="scenes/bodi-lock.webp" width="400" height="620" alt="" loading="lazy"></div>
+  </section>
+
+  <section class="band plan" id="planning" aria-labelledby="h-plan">
+    <h2 id="h-plan">He plans the day around your meetings.</h2>
+    <p class="lead">Google Calendar, Notion and your own list on one page. When something runs over, he finds the rest a new time.</p>
+    <ol class="day" aria-label="An example day">
+      <li><time>9:15</time><i></i><b>Stand-up</b></li>
+      <li class="job"><time>10:10</time><svg viewBox="0 0 64 76" aria-hidden="true"><use href="#lantern"/></svg><b>Launch post<small>Your best hour</small></b></li>
+      <li class="job"><time>11:35</time><svg viewBox="0 0 64 76" aria-hidden="true"><use href="#lantern"/></svg><b>Sign-up bug<small>Due today</small></b></li>
+      <li><time>12:45</time><i></i><b>Lunch</b></li>
+      <li><time>3:00</time><i></i><b>Investor call</b></li>
+      <li class="job"><time><s>4:00</s>5:00</time><svg viewBox="0 0 64 76" aria-hidden="true"><use href="#lantern"/></svg><b>Answer beta users<small>Moved, the call ran on</small></b></li>
+    </ol>
+  </section>
+
+  <section class="band grp" id="groups" aria-labelledby="h-group">
+    <h2 id="h-group">Focus with friends.</h2>
+    <p class="lead">Share a code and see who’s working right now. Everyone is scored on real focus, so longer hours don’t beat better ones.</p>
+    <ol class="rise" aria-label="An example group, scored out of 100">
+      <li style="--n:91"><strong>91</strong><svg viewBox="0 0 64 76" aria-hidden="true"><use href="#lantern"/></svg><b>Priya</b></li>
+      <li style="--n:87" class="me"><strong>87</strong><svg viewBox="0 0 64 76" aria-hidden="true"><use href="#lantern"/></svg><b>You</b></li>
+      <li style="--n:74"><strong>74</strong><svg viewBox="0 0 64 76" aria-hidden="true"><use href="#lantern"/></svg><b>Tom</b></li>
+      <li style="--n:58"><strong>58</strong><svg viewBox="0 0 64 76" aria-hidden="true"><use href="#lantern"/></svg><b>Sam</b></li>
+    </ol>
+  </section>
+
+  <section class="band price" id="pricing" aria-labelledby="price-h">
+    <h2 id="price-h">Free is useful. Pro knows you.</h2>
+    <p class="lead">Everyone gets 7 days of Pro. After that, Free is yours for good.</p>
+    <article><h3>Free</h3><p class="cost"><b data-gbp="0">£0</b> forever</p><p>Unlimited focus blocks and site blocking, nudges when you drift, one set-up and ten chats a day.</p></article>
+    <article><h3>Pro</h3><p class="cost"><b data-gbp="3.99">£3.99</b> a month, locked for life</p><p>Unlimited set-ups and chat. He closes and locks distractions, remembers how you work and starts blocks on a schedule.</p><p>Founding price for the first 500. After that, <span data-gbp="7.99">£7.99</span> a month.</p><a class="btn" data-join="founding" href="waitlist.html?plan=founding#join">Claim a founding spot</a></article>
+    <article><h3>Lifetime</h3><p class="cost"><b data-gbp="69.99">£69.99</b> once</p><p>Everything in Pro and every future update, for the first 200. Fair use applies.</p><a class="btn btn-line" data-join="lifetime" href="waitlist.html?plan=lifetime#join">Get lifetime access</a></article>
+    <p class="fine">Nothing to pay until launch. Prices in <span data-curname>GBP</span>.</p>
+  </section>
+
+  <section class="band faq" id="faq" aria-labelledby="faq-h">
+    <h2 id="faq-h">Things people ask.</h2>
+    <dl>
+      <div><dt>Does it work on my phone?</dt><dd>Not yet. Setting up work and blocking distractions happen in Chrome on a computer. You can join the waitlist from here.</dd></div>
+      <div><dt>What can he see?</dt><dd>The tabs and sites you allow. He keeps short notes about how you work, never recordings, and you can delete them.</dd></div>
+      <div><dt>Will he do things without asking?</dt><dd>He checks before closing tabs in a set-up, and never types into password or payment fields.</dd></div>
+      <div><dt>When can I use it?</dt><dd>We’re starting with a small pilot. Founding members get in first, then the waitlist from the top of the leaderboard. Every friend who joins with your link moves you up.</dd></div>
+      <div><dt>Is this BODi, the workout app?</dt><dd>No. Bodi helps you focus on work in Chrome. BODi is a separate fitness service, once called Beachbody. We just share a name.</dd></div>
+    </dl>
+  </section>
+
+  <section class="end" id="s-cta" aria-labelledby="h-end">
+    <h2 id="h-end">What’s the one thing you need to finish?</h2>
+    <a class="btn js-cta" href="waitlist.html#join">Join the waitlist</a>
+    <img class="boat" src="scenes/bodi-boat.webp" width="900" height="544" alt="" loading="lazy">
+  </section>
+</main>
+
+<footer class="foot">
+  <a class="logo" href="./"><img src="bodi/brand/brand-mark-small-256.webp" width="36" height="36" alt="" loading="lazy">Bodi</a>
+  <nav aria-label="More"><a href="what-is-bodi.html">What is Bodi?</a><a href="waitlist.html">Leaderboard</a><a href="guides.html">Guides</a><a href="best-ai-focus-apps.html">Focus apps compared</a><a href="privacy.html">Privacy</a></nav>
+  <p>© 2026 Bodi. Made for people who mean to start.</p>
+</footer>

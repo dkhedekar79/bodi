@@ -240,6 +240,36 @@ site_home = site[:site.index('<meta name="theme-color"')] + f"""{GOOGLE_VERIFY}
 """
 site_path.write_text(site_home, encoding='utf-8')
 
+# ---- the home page on phones: bodi-site/mobile.html. web/proxy.ts shows it at the same address, "/", so the title, canonical and share preview are the home page's ----
+# Its only script notes where a visitor came from (?ref=, utm_), counts sections and shows dollars to US visitors. Nothing on the page waits for it.
+mob_body = (SRC / 'mobile.html').read_text(encoding='utf-8')
+_mob_faq = re.findall(r'<dt>(.*?)</dt><dd>(.*?)</dd>', mob_body, re.S)
+LD_MOB = '<script type="application/ld+json">' + _json.dumps({"@context": "https://schema.org", "@graph": [g for g in _json.loads(LD_HOME[LD_HOME.index('{'):LD_HOME.rindex('}') + 1])['@graph'] if g['@type'] not in ('VideoObject', 'FAQPage')]
+  + [{"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": _strip(q), "acceptedAnswer": {"@type": "Answer", "text": _strip(a)}} for q, a in _mob_faq]}]}, ensure_ascii=False).replace('</', '<\\/') + '</script>'
+site_mob = site[:site.index('<meta name="theme-color"')] + f"""{GOOGLE_VERIFY}
+{USEBODI_VERIFY}
+{LD_MOB}
+<meta name="theme-color" content="#000E29">
+{FAV}
+<link rel="preload" href="scenes/village-s.webp" as="image" type="image/webp" fetchpriority="high">
+<link rel="preload" href="fonts/YoungSerif-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
+{ANALYTICS}
+<style>{(SRC / 'mobile.css').read_text(encoding='utf-8')}</style>
+</head>
+<body>
+{mob_body}
+<script>
+(function(){{
+  {SAVE_SITE}
+  initCurrency();
+}})();
+</script>
+</body>
+</html>
+"""
+(ROOT / 'bodi-site' / 'mobile.html').write_text(site_mob, encoding='utf-8')
+
 # ---- waitlist page: bodi-site/waitlist.html ----
 wl_body = (SRC / 'waitlist.html').read_text(encoding='utf-8')
 wl_js = (SRC / 'waitlist.js').read_text(encoding='utf-8')

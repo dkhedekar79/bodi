@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 const root = new URL('../bodi-site/', import.meta.url).pathname;
 const BASE = 'https://www.usebodi.com/';
-const pages = readdirSync(root).filter((f) => f.endsWith('.html') && f !== 'welcome.html').map((f) => ({ f, h: readFileSync(root + f, 'utf8') }));
+const pages = readdirSync(root).filter((f) => f.endsWith('.html') && !['welcome.html', 'mobile.html'].includes(f)).map((f) => ({ f, h: readFileSync(root + f, 'utf8') }));
 const one = (h, re) => { const m = [...h.matchAll(re)]; assert.equal(m.length, 1, `${re} found ${m.length} times`); return m[0][1]; };
 const un = (s) => s.replace(/&#x27;/g, "'").replace(/&amp;/g, '&').replace(/&quot;/g, '"');
 
@@ -20,6 +20,15 @@ test('each page has its own title, description, canonical and one h1', () => {
     assert.equal((h.match(/<h1[\s>]/g) || []).length, 1, `${f} h1`);
     assert.doesNotMatch(top, /noindex/);
   }
+});
+test('the phone home page is the same page to a search engine, and nothing on it moves', () => {
+  const m = readFileSync(root + 'mobile.html', 'utf8'), d = readFileSync(root + 'index.html', 'utf8');
+  for (const re of [/<title>(.*?)<\/title>/g, /<meta name="description" content="(.*?)">/g, /<link rel="canonical" href="(.*?)">/g]) assert.equal(one(m, re), one(d, re));
+  assert.equal((m.match(/<h1[\s>]/g) || []).length, 1); assert.ok(m.includes('google-site-verification'));
+  assert.doesNotMatch(m, /@keyframes|transition:|animation:|scroll-behavior|<video|<button|<dialog|<details/);
+  for (const [, u] of m.replace(/<script.*?<\/script>/gs, '').matchAll(/(?:href|src)="([^"#]+)"|url\(([^)]+)\)/g).map((x) => [0, x[1] || x[2]])) if (!/^https?:/.test(u)) assert.ok(existsSync(root + (u.split(/[#?]/)[0].replace('./', '') || 'index.html')), u);
+  const faq = JSON.parse(one(m, /<script type="application\/ld\+json">(.*?)<\/script>/gs))['@graph'].find((n) => n['@type'] === 'FAQPage'); assert.ok(faq.mainEntity.length >= 5);
+  assert.equal(readFileSync(new URL('../web/public/mobile.html', import.meta.url), 'utf8'), m);
 });
 test('structured data parses and FAQ answers are on the page', () => {
   for (const { f, h } of pages) for (const [, j] of h.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs)) {

@@ -494,6 +494,8 @@ main{width:min(1080px,100% - 40px);margin:0 auto}
   }
   const qc=(qp.get('code')||'').toLowerCase();
   if(qc)setCode(qc);
+  // the phone home page's plan buttons come here with ?plan=
+  const PLAN=['founding','lifetime'].includes(qp.get('plan'))?qp.get('plan'):'free';
   let me=null;
   const COLORS=['#F0612A','#6A4BD6','#2F6FDE','#2E9E5B','#D6457A','#C98A0E','#178F94','#8A5A3C'];
   const avatar=n=>{let h=0;for(const c of n)h=(h*31+c.charCodeAt(0))>>>0;return `<span class="av" style="background:${COLORS[h%COLORS.length]}">${esc((n[0]||'?').toUpperCase())}</span>`;};
@@ -557,14 +559,15 @@ main{width:min(1080px,100% - 40px);margin:0 auto}
     const e=$('#wl-email'),err=$('#wl-err'),v=e.value.trim(),go=$('#wl-go');
     if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)){err.textContent='Enter a valid email so we can send your invite.';err.hidden=false;e.focus();return;}
     const label=go.innerHTML;go.classList.add('is-busy');go.innerHTML='<i class="ob-spin"></i>Joining';
-    const r=await send({stage:'email',plan:'free',email:v,name:$('#wl-name').value.trim(),at:new Date().toISOString()});
+    const r=await send({stage:'email',plan:PLAN,email:v,name:$('#wl-name').value.trim(),at:new Date().toISOString()});
     if(r&&r.error==='rate'){go.classList.remove('is-busy');go.innerHTML=label;err.textContent='Too many attempts. Wait a few minutes and try again.';err.hidden=false;return;}
     if(r&&r.ok===false){go.classList.remove('is-busy');go.innerHTML=label;err.textContent='Something went wrong. Check your connection and try again.';err.hidden=false;return;}
-    markJoined('free',v);track('waitlist_join',{via:'waitlist_page',existing:!!(r&&r.existing)});
+    markJoined(PLAN,v);track('waitlist_join',{via:'waitlist_page',existing:!!(r&&r.existing)});
     history.replaceState(null,'','?'+(r&&r.existing?'back=1':'welcome=1'));
     location.reload();
   });
 
+  if(PLAN!=='free')$('#wl-form .sub').textContent=PLAN==='founding'?'This holds a founding spot: Pro at '+money(3.99)+' a month for life. Nothing to pay today.':'This puts you down for Lifetime at '+money(69.99)+'. Nothing to pay today.';
   if(JOINED||qc)showJoined();else board();
 })();
 
