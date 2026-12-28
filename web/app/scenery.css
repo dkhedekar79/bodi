@@ -1,6 +1,4 @@
 /* The painted valley and its lanterns: Home, Focus and Planner. */
-@font-face { font-family:"Young Serif"; src:url(/fonts/YoungSerif-Regular.woff2) format("woff2"); font-display:swap; }
-:root { --font-serif:"Young Serif",Georgia,serif; }
 
 .scenery { position:absolute; inset:0; z-index:-1; overflow:hidden; background:#07101E; pointer-events:none; animation:fade-in .7s var(--ease); }
 .scenery i { position:absolute; inset:0; background:50% 62%/cover no-repeat; transition:opacity 1.2s linear; }

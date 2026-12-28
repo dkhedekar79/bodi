@@ -14,9 +14,9 @@
 
 .home > .home-top { grid-row:1; } .home > .home-now { grid-row:3; } .home > .pulse { grid-row:4; } .home > .lake { grid-row:6; }
 .home-now { display:grid; grid-template-columns:minmax(0,1fr); justify-items:center; padding:16px 0 0; text-align:center; }
-.home-now h1 { margin-bottom:22px; font:400 clamp(32px,3.400vw,46px)/1.15 var(--font-serif); letter-spacing:-.015em; text-shadow:0 2px 24px rgba(3,10,24,.7); }
+.home-now h1 { margin-bottom:22px; font:600 clamp(32px,3.400vw,46px)/1.15 var(--font-head); letter-spacing:-.015em; text-shadow:0 2px 24px rgba(3,10,24,.7); }
 .home .replan { width:100%; max-width:780px; margin-top:14px; } .home .replan li { border-radius:24px; background:rgba(40,28,14,.86); border:1px solid rgba(255,227,179,.24); color:#F3E6D0; text-align:left; }
-.live-kicker { font-size:16px; color:#FFE3B3!important; } .live-task { font:400 clamp(26px,3vw,40px)/1.18 var(--font-serif); color:#fff!important; max-width:24ch; text-wrap:balance; text-shadow:0 2px 24px rgba(3,10,24,.7); }
+.live-kicker { font-size:16px; color:#FFE3B3!important; } .live-task { font:600 clamp(26px,3vw,40px)/1.18 var(--font-head); color:#fff!important; max-width:24ch; text-wrap:balance; text-shadow:0 2px 24px rgba(3,10,24,.7); }
 .home .live-session { justify-items:center; padding:0; border:0; background:none; } .home .live-session strong { font-size:clamp(72px,9vw,120px); line-height:1.1; font-weight:500; margin:0; text-shadow:0 2px 28px rgba(3,10,24,.6); } .home .live-session .bar { width:min(320px,80vw); margin-bottom:18px; }
 
 /* Where today went, and a month of focus: one quiet strip with air above and below */

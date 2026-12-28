@@ -24,10 +24,6 @@
 <script type="module" src="bodi/bodi.js"></script>
 <link rel="modulepreload" href="bodi/bodi.js">
 <link rel="preload" href="bodi/manifest.json" as="fetch" crossorigin>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..750&family=Figtree:wght@400..800&family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..700,0..100,0..1;1,9..144,300..700,0..100,0..1&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap">
-<link rel="preload" href="fonts/YoungSerif-Regular.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/MonaSans-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <!-- Cloudflare Web Analytics goes here once CF_ANALYTICS_TOKEN is set in src/build.py (see docs/analytics.md) -->
 <style>
 /* Layout: one centered column (1160 max). Light, quiet canvas; each feature gets a painted-sky panel holding a real-feeling product mock. Single light theme on purpose. */
@@ -35,8 +31,8 @@
   color-scheme:light;
   --bg:#FBFBFA; --card:#FFFFFF; --ink:#1D1D1F; --muted:#6E6E73; --faint:#AEAEB2; --line:#ECECEA; --chip:#F3F3F1;
   --accent:#F0682A; --accent-soft:#FFF1E8; --green:#2E8B57; --green-soft:#EEF7F1;
-  --f:"Inter", -apple-system, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
-  --serif:"Newsreader", "Times New Roman", Georgia, serif;
+  --f:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --serif:"Times New Roman", Georgia, serif;
   --shadow:0 0 0 .5px rgba(0,0,0,.08), 0 4px 18px rgba(0,0,0,.05);
   --winshadow:0 0 0 .5px rgba(0,0,0,.12), 0 24px 60px -18px rgba(20,20,40,.35);
   --noise:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
@@ -1409,7 +1405,7 @@ html,body{overflow-x:clip}
   --glass:rgba(255,255,255,.16);--glass-b:rgba(255,255,255,.38);
   /* deep blue sky, soft light near the horizon; clouds are added separately so they never tile */
   --skybg:url(sky.webp) center 70%/cover no-repeat,linear-gradient(180deg,#2B80E6 0%,#4AA3F2 60%,#9CCBF5 100%);
-  --serif2:"Newsreader","Times New Roman",Georgia,serif;
+  --serif2:var(--f);
 }
 
 /* ---------- framed sky hero (landing + leaderboard) ---------- */
@@ -1503,7 +1499,7 @@ html,body{overflow-x:clip}
 .rk3{border-radius:20px;padding:22px;display:grid;gap:14px}
 .rk3-k{font-size:11.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:rgba(255,255,255,.85)}
 .rk3-n{display:flex;align-items:baseline;gap:10px}
-.rk3-n b{font-family:var(--serif2);font-weight:400;font-size:84px;line-height:.85;letter-spacing:-.04em;font-variant-numeric:tabular-nums;text-shadow:0 2px 24px rgba(20,60,130,.3)}
+.rk3-n b{font-family:var(--serif2);font-weight:600;font-size:84px;line-height:.85;letter-spacing:-.04em;font-variant-numeric:tabular-nums;text-shadow:0 2px 24px rgba(20,60,130,.3)}
 .rk3-n small{font-size:15px;color:rgba(255,255,255,.85)}
 .rk3 h3{font-size:17px;font-weight:650;letter-spacing:-.02em}
 .rk3 p{font-size:13.5px;color:rgba(255,255,255,.88)}
@@ -1527,7 +1523,7 @@ html,body{overflow-x:clip}
 @media (max-width:860px){.board3{grid-template-columns:1fr}}
 .board3-card{background:#fff;border-radius:26px;padding:8px;box-shadow:0 0 0 1px var(--hair),0 30px 60px -40px rgba(20,60,130,.35)}
 .board3-h{display:flex;align-items:center;justify-content:space-between;padding:18px 18px 12px}
-.board3-h h2{font-family:var(--serif2);font-weight:400;font-size:30px;letter-spacing:-.03em}
+.board3-h h2{font-family:var(--serif2);font-weight:600;font-size:30px;letter-spacing:-.03em}
 .board3-h span{font-size:12.5px;color:var(--mut2)}
 .lb2 li.me{background:linear-gradient(180deg,#F1F7FE,#E3EFFC);color:var(--sky-ink);box-shadow:0 0 0 1.5px var(--sky-2) inset}
 .lb2 li.me .ct,.lb2 li.me .rk{color:#4A6A96}.lb2 li.me .ct b{color:var(--sky-ink)}
@@ -1558,7 +1554,7 @@ html,body{overflow-x:clip}
 
 .legal{padding-top:96px;padding-bottom:40px}
 .legal-card{max-width:720px;margin:0 auto;background:rgba(255,255,255,.92);border-radius:28px;padding:clamp(24px,5vw,52px);box-shadow:0 0 0 .5px rgba(20,64,122,.12),0 24px 60px -28px rgba(20,64,122,.35)}
-.legal-card h1{font-family:var(--serif2,"Newsreader",Georgia,serif);font-weight:400;font-size:clamp(32px,6vw,48px);line-height:1.05;letter-spacing:-.03em;margin:10px 0 14px}
+.legal-card h1{font-family:var(--f);font-weight:600;font-size:clamp(32px,6vw,48px);line-height:1.05;letter-spacing:-.03em;margin:10px 0 14px}
 .legal-card h2{font-size:17px;letter-spacing:-.01em;margin:30px 0 8px}
 .legal-card p,.legal-card li{font-size:15.5px;line-height:1.65;color:#2f3b4d}
 .legal-card ul{padding-left:20px;display:flex;flex-direction:column;gap:7px}
@@ -1580,16 +1576,9 @@ bodi-sprite{--s:96px}
 .sv-b bodi-sprite{margin-bottom:-4px}
 .end11 bodi-sprite{margin-bottom:-10px}
 .ob-saving bodi-sprite{margin-bottom:-6px}
-/* Self-hosted fonts (OFL): Young Serif for headings, Mona Sans for text, Compagnon for labels. See bodi-site/fonts/README.md */
-@font-face{font-family:'Young Serif';src:url(fonts/YoungSerif-Regular.woff2) format('woff2');font-weight:400;font-display:swap}
-@font-face{font-family:'Mona Sans';src:url(fonts/MonaSans-Regular.woff2) format('woff2');font-weight:400;font-display:swap}
-@font-face{font-family:'Mona Sans';src:url(fonts/MonaSans-Medium.woff2) format('woff2');font-weight:500;font-display:swap}
-@font-face{font-family:'Mona Sans';src:url(fonts/MonaSans-SemiBold.woff2) format('woff2');font-weight:600 700;font-display:swap}
-@font-face{font-family:'Compagnon';src:url(fonts/Compagnon-Roman.woff2) format('woff2');font-weight:400;font-display:swap}
-@font-face{font-family:'Compagnon';src:url(fonts/Compagnon-Medium.woff2) format('woff2');font-weight:500 700;font-display:swap}
 
 /* ===================== Night landing page (2026-12-05) =====================
-   Dark night palette, serif headings, glassy cards, painted scenery.
+   Dark night palette, glassy cards, painted scenery.
    Everything is scoped under .nt so the waitlist, privacy and welcome pages,
    and the signup modal, keep their own styles. */
 .nt{
@@ -1597,14 +1586,14 @@ bodi-sprite{--s:96px}
   --line:rgba(255,255,255,.09);--line2:rgba(255,255,255,.16);
   --ink:#F4F1EA;--ink2:#C9CDD6;--mut:#9BA2B1;
   --cyan:#8BE3F0;--mint:#8FE0B9;--lav:#A99BE6;
-  --serif:'Young Serif',Georgia,'Times New Roman',serif;--mono:'Compagnon',ui-monospace,monospace;
-  --sans:'Mona Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --serif:var(--sans);--mono:var(--sans); /* the names are from an older design: everything is the system font now */
+  --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
   background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.55;overflow-x:clip;font-size:16px;
 }
 body:has(> .nt){background:#12161F;padding-left:0;padding-right:0;color-scheme:dark}
 body:has(> .nt)::before{background:#12161F}
 .nt *{box-sizing:border-box}
-.nt h1,.nt h2,.nt h3{font-family:var(--serif);font-weight:500;letter-spacing:-.015em;color:var(--ink);line-height:1.04;margin:0}
+.nt h1,.nt h2,.nt h3{font-family:var(--serif);font-weight:600;letter-spacing:-.015em;color:var(--ink);line-height:1.04;margin:0}
 .nt h2{font-size:clamp(38px,5vw,60px)}
 .nt h3{font-size:clamp(23px,2vw,27px);line-height:1.15}
 .nt p{margin:0}
@@ -1628,7 +1617,7 @@ body:has(> .nt)::before{background:#12161F}
 .nt-nav{position:fixed;top:0;left:0;right:0;z-index:50;transition:background .3s,box-shadow .3s}
 .nt-nav.scrolled{background:rgba(18,22,31,.78);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 1px 0 var(--line)}
 .nt-nav-in{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:34px;padding:16px 24px}
-.nt-logo{display:inline-flex;align-items:center;gap:9px;font:500 27px/1 var(--serif);text-decoration:none;color:var(--ink);letter-spacing:-.01em}
+.nt-logo{display:inline-flex;align-items:center;gap:9px;font:600 27px/1 var(--serif);text-decoration:none;color:var(--ink);letter-spacing:-.01em}
 .nt-links{display:flex;gap:26px;font-size:14.5px;color:var(--ink2)}
 .nt-links a{text-decoration:none;transition:color .2s}.nt-links a:hover{color:#fff}
 .nt-nav-r{margin-left:auto;display:flex;align-items:center;gap:10px}
@@ -1768,7 +1757,7 @@ body:has(> .nt)::before{background:#12161F}
 .nt-app-side{display:grid;align-content:start;gap:.3em;padding:1.1em .8em;background:rgba(255,255,255,.4);border-right:1px solid rgba(30,34,48,.08)}
 .nt-app-side span{padding:.55em .7em;border-radius:.55em;color:#505669}
 .nt-app-side span.on{background:#fff;color:#1E2230;font-weight:600;box-shadow:0 0 0 1.5px #8BE3F0}
-.nt-app-brand{display:flex;align-items:center;gap:.4em;font:500 1.35em/1 var(--serif)!important;color:#1E2230!important;margin-bottom:.5em}
+.nt-app-brand{display:flex;align-items:center;gap:.4em;font:600 1.35em/1 var(--serif)!important;color:#1E2230!important;margin-bottom:.5em}
 .nt-app-main{position:relative}
 .nt-pv{position:absolute;inset:0;padding:1.4em 1.6em;display:grid;align-content:center;gap:.9em;opacity:0;transform:translateY(10px);transition:opacity .4s,transform .5s cubic-bezier(.2,.8,.2,1);pointer-events:none}
 .nt-pv.on{opacity:1;transform:none;pointer-events:auto}
@@ -1803,7 +1792,7 @@ body:has(> .nt)::before{background:#12161F}
 .nt-where small{color:#6A7080;text-align:right}
 .nt-app-tip{display:flex;align-items:center;gap:.5em;padding:.6em .8em;border-radius:.7em;background:#fff;font-size:.95em}
 .nt-streak{display:flex;align-items:center;justify-content:center;gap:1em}
-.nt-streak b{display:block;font:500 2.6em/1 var(--serif)}.nt-streak span{color:#6A7080}
+.nt-streak b{display:block;font:600 2.6em/1 var(--serif)}.nt-streak span{color:#6A7080}
 .nt-week{display:flex;gap:.45em;justify-content:center}
 .nt-week span{width:2.4em;height:2.4em;border-radius:50%;display:grid;place-items:center;background:rgba(30,34,48,.07);color:#6A7080;font-weight:600}
 .nt-week .d{background:#0F6E68;color:#fff}.nt-week .t{box-shadow:inset 0 0 0 2px #8BE3F0;color:#1E2230}
@@ -1812,7 +1801,7 @@ body:has(> .nt)::before{background:#12161F}
 .nt-steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
 .nt-steps li{position:relative;padding:28px 26px 30px;border-radius:30px;background:linear-gradient(180deg,rgba(40,47,66,.65),rgba(26,31,44,.8));box-shadow:inset 0 0 0 1px var(--line);display:grid;gap:10px;justify-items:start}
 .nt-steps p{color:var(--mut);font-size:15px;line-height:1.6}
-.nt-step-n{position:absolute;right:22px;top:20px;font:500 54px/1 var(--serif);color:rgba(255,255,255,.12)}
+.nt-step-n{position:absolute;right:22px;top:20px;font:600 54px/1 var(--serif);color:rgba(255,255,255,.12)}
 
 /* learns + stakes */
 .nt-duo{display:grid;grid-template-columns:1.25fr 1fr;gap:14px}
@@ -1822,7 +1811,7 @@ body:has(> .nt)::before{background:#12161F}
 .nt-pats{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:16px 20px 22px}
 .nt-pat{padding:16px;border-radius:21px;background:rgba(14,18,27,.55);box-shadow:inset 0 0 0 1px var(--line);display:grid;gap:6px;align-content:start}
 .nt-pat-k{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
-.nt-pat p{font:500 22px/1.15 var(--serif)}.nt-pat em{font-style:normal;color:var(--cyan)}
+.nt-pat p{font:600 22px/1.15 var(--serif)}.nt-pat em{font-style:normal;color:var(--cyan)}
 .nt-pat small{font-size:13px;color:var(--ink2)}
 .nt-pb{display:grid;grid-template-columns:4.6em 1fr;align-items:center;gap:8px;font-size:12px;color:var(--mut);margin-top:4px}
 .nt-pb i{height:8px;border-radius:4px;background:rgba(255,255,255,.25)}
@@ -1844,7 +1833,7 @@ body:has(> .nt)::before{background:#12161F}
 .nt-slip-top{display:flex;justify-content:space-between;align-items:center;padding:13px 16px;border-bottom:1.5px dashed rgba(30,34,48,.18)}
 .nt-slip small{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#6A7080}
 .nt-slip-top b{font-size:14.5px}.nt-slip-top em{font-style:normal;font-weight:600;font-size:13px;color:#6A7080}
-.nt-slip-bot{padding:12px 16px 14px}.nt-slip-bot p{font:500 20px/1.25 var(--serif);margin-top:3px}
+.nt-slip-bot{padding:12px 16px 14px}.nt-slip-bot p{font:600 20px/1.25 var(--serif);margin-top:3px}
 .nt-ticks{list-style:none;margin:28px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:10px 26px;justify-content:center;font-size:14px;color:var(--ink2)}
 .nt-ticks li::before{content:"✓";color:var(--cyan);margin-right:8px}
 
@@ -1853,7 +1842,7 @@ body:has(> .nt)::before{background:#12161F}
 .nt-quotes{display:grid;gap:22px;max-width:980px;margin:0 auto}
 .nt-q{margin:0;width:min(100%,740px);padding:34px 38px 30px;border-radius:33px;background:linear-gradient(180deg,rgba(40,47,66,.7),rgba(26,31,44,.82));box-shadow:inset 0 0 0 1px var(--line),0 30px 60px -30px rgba(0,0,0,.8);display:grid;gap:22px}
 .nt-q:nth-child(odd){justify-self:start}.nt-q:nth-child(even){justify-self:end}
-.nt-q blockquote{margin:0;font:400 clamp(24px,2.5vw,32px)/1.3 var(--serif);color:var(--ink);letter-spacing:-.005em}
+.nt-q blockquote{margin:0;font:600 clamp(24px,2.5vw,32px)/1.3 var(--serif);color:var(--ink);letter-spacing:-.005em}
 .nt-q figcaption{display:flex;align-items:center;gap:12px;padding-top:18px;border-top:1px solid var(--line)}
 .nt-q figcaption span{display:grid;font-size:14.5px;color:var(--mut)}.nt-q figcaption b{color:var(--ink);font-weight:600}
 .nt-anim .nt-q{opacity:0;transition:opacity .7s ease,transform .8s cubic-bezier(.2,.8,.2,1)}
@@ -1869,7 +1858,7 @@ body:has(> .nt)::before{background:#12161F}
 .nt-plan-hi{background:linear-gradient(180deg,rgba(66,58,40,.75),rgba(30,31,40,.9));box-shadow:inset 0 0 0 1.5px rgba(139,227,240,.55),0 30px 60px -30px rgba(139,227,240,.35)}
 .nt-plan h3{display:flex;align-items:center;gap:10px}
 .nt-plan-d{color:var(--mut);font-size:15px}
-.nt-price b{font:500 50px/1 var(--serif)}.nt-price small{margin-left:6px;color:var(--mut);font-size:14px}
+.nt-price b{font:600 50px/1 var(--serif)}.nt-price small{margin-left:6px;color:var(--mut);font-size:14px}
 .nt-plan ul{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:9px;font-size:14.5px;color:var(--ink2)}
 .nt-plan li::before{content:"✓";color:var(--cyan);margin-right:9px}
 .nt-flag{position:absolute;top:-12px;left:26px;font-size:12px;font-weight:600;color:#0E2430;background:var(--cyan);padding:5px 10px;border-radius:10px}
@@ -1954,7 +1943,7 @@ body:has(> .nt)::before{background:#12161F}
 /* ===================== Realistic MacBook hero (2026-12-05) =====================
    Everything inside is sized in em, and 1em = 1/56 of the laptop width (container query),
    so the whole machine scales as one picture. */
-.mbp{--w:56;position:relative;z-index:2;width:100%;max-width:640px;margin:0 auto;font-size:10px;font-size:calc(100cqw / var(--w));font-family:-apple-system,BlinkMacSystemFont,'Inter','Segoe UI',sans-serif;-webkit-font-smoothing:antialiased}
+.mbp{--w:56;position:relative;z-index:2;width:100%;max-width:640px;margin:0 auto;font-size:10px;font-size:calc(100cqw / var(--w));font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;-webkit-font-smoothing:antialiased}
 .mbp svg{display:block}
 /* lid: thin aluminium rim around a black glass bezel */
 .mbp-lid{position:relative;margin:0 2.2em;padding:.16em;border-radius:1.55em 1.55em .5em .5em;background:linear-gradient(180deg,#D9DCE0,#A7ACB3);box-shadow:0 2.4em 4em -1.8em rgba(14,42,43,.55),0 .3em 1em rgba(14,42,43,.12)}
@@ -2064,7 +2053,7 @@ body:has(> .nt)::before{background:#12161F}
 .gdx-title{text-align:center;margin:0}
 .gdx-p{margin:0;text-indent:2.5em}
 .gdx-caret{display:inline-block;width:1px;height:1.1em;background:#111;vertical-align:-.15em;animation:lp-blink 1s steps(1) infinite}
-.gdx-ol{margin-top:.6em;display:grid;gap:.1em;font:1em/1.55 'Inter',-apple-system,sans-serif;font-size:.86em;background:#F2FBF7;border:1px dashed #A9E5CB;border-radius:.6em;padding:.7em .9em;color:#264343}
+.gdx-ol{margin-top:.6em;display:grid;gap:.1em;font:1em/1.55 -apple-system,sans-serif;font-size:.86em;background:#F2FBF7;border:1px dashed #A9E5CB;border-radius:.6em;padding:.7em .9em;color:#264343}
 .gdx-ol b{font-size:.82em;letter-spacing:.06em;text-transform:uppercase;color:#0A4F4B}
 
 /* scene switching */
@@ -2072,7 +2061,7 @@ body:has(> .nt)::before{background:#12161F}
 /* Bodi: always on screen, chilling in the corner */
 .mbp-bodi{position:absolute;z-index:5;right:.6em;bottom:.2em;width:8.6em;height:8.6em}
 .mbp-bodi bodi-sprite{position:absolute;right:0;bottom:0;width:8.6em!important;height:8.6em!important;filter:drop-shadow(0 .4em .5em rgba(0,0,0,.35))}
-.mbp-say{position:absolute;right:7.6em;bottom:4.6em;width:max(168px,17em);background:#fff;color:#0E2A2B;border-radius:1.1em 1.1em .25em 1.1em;padding:.95em 1.05em;box-shadow:0 .9em 2em -0.4em rgba(0,0,0,.45),0 0 0 1px rgba(14,42,43,.06);font-family:'Figtree','Inter',sans-serif;font-size:max(11px,1.12em);line-height:1.35;opacity:0;transform:translateY(.6em) scale(.94);transform-origin:100% 100%;transition:opacity .3s,transform .4s cubic-bezier(.3,1.4,.5,1);pointer-events:none}
+.mbp-say{position:absolute;right:7.6em;bottom:4.6em;width:max(168px,17em);background:#fff;color:#0E2A2B;border-radius:1.1em 1.1em .25em 1.1em;padding:.95em 1.05em;box-shadow:0 .9em 2em -0.4em rgba(0,0,0,.45),0 0 0 1px rgba(14,42,43,.06);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:max(11px,1.12em);line-height:1.35;opacity:0;transform:translateY(.6em) scale(.94);transform-origin:100% 100%;transition:opacity .3s,transform .4s cubic-bezier(.3,1.4,.5,1);pointer-events:none}
 .mbp-say p{margin:0;font-weight:600}
 .mbp-say.s1 p{font-size:1.06em}
 .mbp-say-b{display:flex;gap:.45em;margin-top:.7em}
@@ -2083,7 +2072,7 @@ body:has(> .nt)::before{background:#12161F}
 .mbp-base{position:relative;z-index:1;height:1.25em;margin-top:-.05em;background:linear-gradient(180deg,#F1F2F4 0%,#D5D8DC 35%,#B9BDC3 75%,#8E939A 100%);border-radius:.2em .2em 2.4em 2.4em / .2em .2em 1.1em 1.1em;box-shadow:inset 0 .08em 0 rgba(255,255,255,.9)}
 .mbp-base i{position:absolute;left:50%;top:0;width:9em;height:.45em;margin-left:-4.5em;background:linear-gradient(180deg,#A6ABB2,#C9CDD2);border-radius:0 0 .7em .7em}
 .mbp-shadow{display:block;height:1.4em;margin:-.5em 3em 0;background:radial-gradient(ellipse at center,rgba(14,42,43,.32),rgba(14,42,43,0) 70%)}
-.mbp-steps{list-style:none;padding:0;margin:1.2em 0 0;display:flex;justify-content:center;flex-wrap:wrap;gap:.5em;font:600 max(11px,1.15em)/1 'Figtree',sans-serif}
+.mbp-steps{list-style:none;padding:0;margin:1.2em 0 0;display:flex;justify-content:center;flex-wrap:wrap;gap:.5em;font:600 max(11px,1.15em)/1 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
 .mbp-steps li{padding:.55em .95em;border-radius:999px;background:rgba(255,255,255,.85);color:var(--ink);transition:background .3s,color .3s}
 .mbp[data-scene="0"] .mbp-steps li:nth-child(1),.mbp[data-scene="1"] .mbp-steps li:nth-child(2),.mbp[data-scene="2"] .mbp-steps li:nth-child(3),.mbp[data-scene="3"] .mbp-steps li:nth-child(4){background:var(--teal);color:#fff}
 @media (max-width:640px){
@@ -2238,22 +2227,22 @@ body:has(> .nt)::before{background:#12161F}
 /* ===== Signup modal + shared form bits, night style (2026-12-05) =====
    :is(#funnel,.nt) lifts these above the older light rules in v12-v15. */
 #funnel.ov.ob{background:rgba(8,10,16,.62);backdrop-filter:blur(12px) saturate(1.1);-webkit-backdrop-filter:blur(12px) saturate(1.1)}
-#funnel .ob-modal{position:relative;background:linear-gradient(180deg,rgba(36,42,58,.97),rgba(20,24,34,.98));color:#F4F1EA;border-radius:33px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1),0 50px 120px -30px rgba(0,0,0,.85);font-family:'Mona Sans',system-ui,sans-serif;overflow:hidden}
+#funnel .ob-modal{position:relative;background:linear-gradient(180deg,rgba(36,42,58,.97),rgba(20,24,34,.98));color:#F4F1EA;border-radius:33px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1),0 50px 120px -30px rgba(0,0,0,.85);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;overflow:hidden}
 #funnel .ob-modal::before{content:"";position:absolute;inset:0 0 auto 0;height:170px;border-radius:0;background:url(hero-night.webp) center 38%/cover;opacity:.34;-webkit-mask:linear-gradient(#000,transparent);mask:linear-gradient(#000,transparent);pointer-events:none}
 #funnel .ob-top,#funnel .ob-prog,#funnel .ob-body,#funnel .ob-preview{position:relative}
-#funnel .ob-brand{font:500 21px/1 'Young Serif',Georgia,serif;color:#F4F1EA}
+#funnel .ob-brand{font:600 21px/1 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:#F4F1EA}
 #funnel .ob-step{color:#9BA2B1}
 #funnel .ob-x{background:rgba(255,255,255,.08);color:#C9CDD6}
 #funnel .ob-x:hover{background:rgba(255,255,255,.16);color:#fff}
 #funnel .ob-prog i{background:rgba(255,255,255,.1)}
 #funnel .ob-prog i::after,#funnel .ob-prog i.on::after{background:#8BE3F0}
-#funnel .ob-head h3,#funnel .ob-saving h3{font:500 clamp(28px,4.4vw,34px)/1.08 'Young Serif',Georgia,serif;letter-spacing:-.015em;color:#F4F1EA}
+#funnel .ob-head h3,#funnel .ob-saving h3{font:600 clamp(28px,4.4vw,34px)/1.08 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;letter-spacing:-.015em;color:#F4F1EA}
 #funnel .ob-head p,#funnel .ob-saving p{color:#9BA2B1!important}
 #funnel .ob-plan,#funnel .ob-plan-lifetime{background:linear-gradient(135deg,rgba(139,227,240,.16),rgba(255,255,255,.04));color:#F4F1EA;box-shadow:inset 0 0 0 1px rgba(139,227,240,.35)}
 #funnel .ob-plan::before,#funnel .ob-plan::after{display:none}
 #funnel .ob-plan .ob-plan-k,#funnel .ob-plan .ob-plan-p small{color:#9BA2B1}
 #funnel .ob-plan .ob-plan-tag{background:rgba(139,227,240,.16);color:#8BE3F0;box-shadow:none}
-:is(#funnel,.nt) .ob-fld input{background:rgba(10,13,20,.55);color:#F4F1EA;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);font-family:'Mona Sans',system-ui,sans-serif}
+:is(#funnel,.nt) .ob-fld input{background:rgba(10,13,20,.55);color:#F4F1EA;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
 :is(#funnel,.nt) .ob-fld input:hover{box-shadow:inset 0 0 0 1px rgba(255,255,255,.24)}
 :is(#funnel,.nt) .ob-fld input:focus{box-shadow:inset 0 0 0 1.5px #8BE3F0,0 0 0 4px rgba(139,227,240,.14)}
 :is(#funnel,.nt) .ob-fld label{color:#9BA2B1}
@@ -2267,7 +2256,7 @@ body:has(> .nt)::before{background:#12161F}
 #funnel .ob-back{color:#C9CDD6;border-radius:15px}
 #funnel .ob-back:hover{background:rgba(255,255,255,.08);color:#fff}
 #funnel .ob-trust{color:#9BA2B1}#funnel .ob-trust a{color:#C9CDD6}
-#funnel .ob-opt{background:rgba(255,255,255,.04);color:#F4F1EA;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);border-radius:18px;font-family:'Mona Sans',system-ui,sans-serif}
+#funnel .ob-opt{background:rgba(255,255,255,.04);color:#F4F1EA;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);border-radius:18px;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
 #funnel .ob-opt:hover{background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)}
 #funnel .ob-opt kbd{background:rgba(255,255,255,.08);color:#C9CDD6;box-shadow:none}
 #funnel .ob-tick{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.25)}
@@ -2299,18 +2288,18 @@ body:has(> .nt)::before{background:#12161F}
 .nt-wl-how bodi-sprite{justify-self:end;margin-top:-6px}
 .nt-wl-steps{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
 .nt-wl-steps li{display:flex;gap:14px;padding:16px 0;border-bottom:1px solid var(--line)}
-.nt-wl-steps li>span{flex:none;width:30px;height:30px;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px var(--line2);font:500 17px/1 var(--serif);color:var(--cyan)}
+.nt-wl-steps li>span{flex:none;width:30px;height:30px;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px var(--line2);font:600 17px/1 var(--serif);color:var(--cyan)}
 .nt-wl-steps b{display:block;font-size:16px;font-weight:500}.nt-wl-steps small{display:block;font-size:14px;color:var(--mut);margin-top:2px}
 .nt-rank{display:grid;gap:12px;padding:20px;border-radius:24px;background:linear-gradient(135deg,rgba(139,227,240,.14),rgba(255,255,255,.03));box-shadow:inset 0 0 0 1px rgba(139,227,240,.3)}
 .nt-rank-k{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--cyan)}
-.nt-rank-n b{font:500 64px/1 var(--serif)}.nt-rank-n small{margin-left:8px;color:var(--mut);font-size:15px}
+.nt-rank-n b{font:600 64px/1 var(--serif)}.nt-rank-n small{margin-left:8px;color:var(--mut);font-size:15px}
 .nt-rank h3{font-size:24px}.nt-rank p{color:var(--ink2);font-size:15px;margin-top:4px!important}
 .nt-rank-bar{height:8px;border-radius:14px;background:rgba(255,255,255,.1);overflow:hidden}
 .nt-rank-bar i{display:block;height:100%;width:0;border-radius:inherit;background:var(--cyan);transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
 .nt-rank-meta{display:flex;justify-content:space-between;font-size:12.5px;color:var(--mut)}
 .nt-wl-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .nt-wl-stats div{padding:14px 16px;border-radius:21px;background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px var(--line)}
-.nt-wl-stats b{display:block;font:500 34px/1 var(--serif)}.nt-wl-stats small{font-size:13px;color:var(--mut)}
+.nt-wl-stats b{display:block;font:600 34px/1 var(--serif)}.nt-wl-stats small{font-size:13px;color:var(--mut)}
 .nt-link{display:flex;gap:6px;padding:6px;border-radius:18px;background:rgba(10,13,20,.55);box-shadow:inset 0 0 0 1px var(--line2)}
 .nt-link input{flex:1;min-width:0;border:0;background:none;color:var(--ink);font:14px var(--sans);padding:0 10px}
 .nt-link input:focus{outline:0}
@@ -2328,7 +2317,7 @@ body:has(> .nt)::before{background:#12161F}
 .nt-lb-h h2{font-size:34px}.nt-lb-h span{font-size:13px;color:var(--mut)}
 .nt-lb{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
 .nt-lb li{display:flex;align-items:center;gap:12px;padding:12px 4px;border-bottom:1px solid var(--line);font-size:15px}
-.nt-lb .rk{width:26px;font:500 19px/1 var(--serif);color:var(--mut);text-align:center}
+.nt-lb .rk{width:26px;font:600 19px/1 var(--serif);color:var(--mut);text-align:center}
 .nt-lb .av{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:600;font-size:13px}
 .nt-lb .nm{flex:1}
 .nt-lb .ct{color:var(--mut);font-size:13.5px}.nt-lb .ct b{color:var(--ink);font-weight:600}
@@ -2358,14 +2347,14 @@ body:has(> .nt)::before{background:#12161F}
 .nt .nt-rank p{margin-top:4px}
 .nt-sf-ic{background:rgba(255,255,255,.09);color:#fff}
 
-/* ===== Type pass: Young Serif + Mona Sans + Compagnon (2026-12-05) ===== */
-.nt h1,.nt h2,.nt h3{font-weight:400;letter-spacing:-.01em}
+/* ===== Type pass: system font (2026-12-28) ===== */
+.nt h1,.nt h2,.nt h3{font-weight:600;letter-spacing:-.022em}
 .nt h1 em,.nt h2 em,.nt h3 em,.nt-rot2{font-style:normal;font-weight:700;color:var(--cyan)}
 .nt-rot{color:var(--cyan);font-weight:700}
 .nt-num,.nt-pat-k,.nt-rank-k,.nt-pill-k,.nt-tagline,.nt-chip,.nt-flag,.nt-eyebrow,.nt-slip small,.nt-lb-h span,.nt-rank-meta,.nt-wl-steps li>span,.nt-step-n,.nt-nudge-site em{font-family:var(--mono);letter-spacing:.02em;text-transform:none}
 .nt-num{font-size:13px}
 .nt-step-n{font-size:46px}
-.nt-price b,.nt-wl-stats b,.nt-rank-n b,.nt-streak b{font-family:var(--serif);font-weight:400}
+.nt-price b,.nt-wl-stats b,.nt-rank-n b,.nt-streak b{font-family:var(--serif);font-weight:600}
 .nt-q blockquote{font-size:clamp(22px,2.2vw,29px);line-height:1.35}
 .nt-logo{font-weight:700}
 #funnel .ob-brand{font-weight:700}
@@ -2484,8 +2473,6 @@ body:has(> .nt)::before{background:#12161F}
 .nt-ticks{gap:8px 28px}
 .nt-ticks li{padding:0;border-radius:0;background:none;box-shadow:none}
 .nt-ticks li::before{background:none;color:var(--cyan);width:auto;margin-right:7px}
-/* Young Serif has one weight: keep headings at it and never fake bold */
-.nt h1,.nt h2,.nt h3,.nt h1 *,.nt h2 *,.nt h3 *,#funnel .ob-head h3,#funnel .ob-brand{font-synthesis:none}
 
 /* penguin hero scene beside the features heading */
 .nt-head-art{max-width:none;display:grid;grid-template-columns:1fr minmax(0,560px);gap:28px 64px;align-items:center}

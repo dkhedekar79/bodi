@@ -78,7 +78,6 @@ def head(c, p, ld):
 <script type="application/ld+json">{data}</script>
 <meta name="theme-color" content="#12161F">
 {c['fav']}
-<link rel="preload" href="fonts/YoungSerif-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="guides.css">
 {c['analytics']}
 </head>

@@ -1,7 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import { ClerkProvider } from "@clerk/nextjs";
-import { GeistMono } from "geist/font/mono";
-import { GeistSans } from "geist/font/sans";
 import { Suspense } from "react";
 import { AlpineEnvironment } from "./alpine/environment";
 import { PageCounts } from "./page-counts";
@@ -31,7 +29,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   // Without a key, accounts are off and Clerk stays off the page (see lib/clerk.ts).
   const key = process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY;
   return (
-    <html lang="en" suppressHydrationWarning className={`${GeistSans.variable} ${GeistMono.variable}`}>
+    <html lang="en" suppressHydrationWarning>
       <body>
         <Suspense fallback={null}><AlpineEnvironment /></Suspense>
         {key ? <ClerkProvider publishableKey={key} signInUrl="/login" signUpUrl="/signup" afterSignOutUrl="/login" appearance={appearance}>{children}</ClerkProvider> : children}

@@ -101,11 +101,9 @@ SAVE_SITE = """// ===== CONFIG: paste your Google Apps Script web app URL (or a 
     catch(e){console.error('[Bodi] signup failed',e);return {ok:false,error:'network'};}
   }"""
 
-FONTS = '<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..750&family=Figtree:wght@400..800&family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..700,0..100,0..1;1,9..144,300..700,0..100,0..1&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap">'
 
 artifact = f"""<title>Bodi</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-{FONTS}
 <style>{css}</style>
 {body}
 <script>
@@ -193,9 +191,6 @@ site = f"""<!doctype html>
 <meta name="theme-color" content="#12161F">
 {FAV}
 {BODI_HEAD}
-{FONTS}
-<link rel="preload" href="fonts/YoungSerif-Regular.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/MonaSans-Regular.woff2" as="font" type="font/woff2" crossorigin>
 {ANALYTICS}
 <style>{css}
 body{{margin:0}} img{{max-width:100%}} :root{{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}}</style>
@@ -209,7 +204,7 @@ body{{margin:0}} img{{max-width:100%}} :root{{padding-top:env(safe-area-inset-to
 </html>
 """
 site = site.replace('<!--@LDJSON@-->\n', '')
-# Home keeps the shared titles and share previews, then goes its own way: own css, no Google fonts.
+# Home keeps the shared titles and share previews, then goes its own way: own css.
 # Proves to Google Search Console that the site is ours. Keep it on the home page: removing it un-verifies the site.
 # Search Console tags: the first is for daiwikkhedekar.me/bodi/, the second for usebodi.vercel.app. Google re-checks them, so keep both.
 # The next two verify www.usebodi.com with Google Search Console and Bing Webmaster Tools. Keep them too.
@@ -225,8 +220,6 @@ site_home = site[:site.index('<meta name="theme-color"')] + f"""{GOOGLE_VERIFY}
 {BODI_HEAD.split(chr(10))[0]}
 <link rel="preload" href="scenes/aurora.webp" as="image" type="image/webp" media="not all and (max-aspect-ratio: 4/5)" fetchpriority="high">
 <link rel="preload" href="scenes/aurora-s.webp" as="image" type="image/webp" media="(max-aspect-ratio: 4/5)" fetchpriority="high">
-<link rel="preload" href="fonts/YoungSerif-Regular.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
 {ANALYTICS}
 <style>{home_css}</style>
 </head>
@@ -252,8 +245,6 @@ site_mob = site[:site.index('<meta name="theme-color"')] + f"""{GOOGLE_VERIFY}
 <meta name="theme-color" content="#000E29">
 {FAV}
 <link rel="preload" href="scenes/village-s.webp" as="image" type="image/webp" fetchpriority="high">
-<link rel="preload" href="fonts/YoungSerif-Regular.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
 {ANALYTICS}
 <style>{(SRC / 'mobile.css').read_text(encoding='utf-8')}</style>
 </head>

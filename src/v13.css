@@ -6,7 +6,7 @@
   --glass:rgba(255,255,255,.16);--glass-b:rgba(255,255,255,.38);
   /* deep blue sky, soft light near the horizon; clouds are added separately so they never tile */
   --skybg:url(sky.webp) center 70%/cover no-repeat,linear-gradient(180deg,#2B80E6 0%,#4AA3F2 60%,#9CCBF5 100%);
-  --serif2:"Newsreader","Times New Roman",Georgia,serif;
+  --serif2:var(--f);
 }
 
 /* ---------- framed sky hero (landing + leaderboard) ---------- */
@@ -100,7 +100,7 @@
 .rk3{border-radius:20px;padding:22px;display:grid;gap:14px}
 .rk3-k{font-size:11.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:rgba(255,255,255,.85)}
 .rk3-n{display:flex;align-items:baseline;gap:10px}
-.rk3-n b{font-family:var(--serif2);font-weight:400;font-size:84px;line-height:.85;letter-spacing:-.04em;font-variant-numeric:tabular-nums;text-shadow:0 2px 24px rgba(20,60,130,.3)}
+.rk3-n b{font-family:var(--serif2);font-weight:600;font-size:84px;line-height:.85;letter-spacing:-.04em;font-variant-numeric:tabular-nums;text-shadow:0 2px 24px rgba(20,60,130,.3)}
 .rk3-n small{font-size:15px;color:rgba(255,255,255,.85)}
 .rk3 h3{font-size:17px;font-weight:650;letter-spacing:-.02em}
 .rk3 p{font-size:13.5px;color:rgba(255,255,255,.88)}
@@ -124,7 +124,7 @@
 @media (max-width:860px){.board3{grid-template-columns:1fr}}
 .board3-card{background:#fff;border-radius:26px;padding:8px;box-shadow:0 0 0 1px var(--hair),0 30px 60px -40px rgba(20,60,130,.35)}
 .board3-h{display:flex;align-items:center;justify-content:space-between;padding:18px 18px 12px}
-.board3-h h2{font-family:var(--serif2);font-weight:400;font-size:30px;letter-spacing:-.03em}
+.board3-h h2{font-family:var(--serif2);font-weight:600;font-size:30px;letter-spacing:-.03em}
 .board3-h span{font-size:12.5px;color:var(--mut2)}
 .lb2 li.me{background:linear-gradient(180deg,#F1F7FE,#E3EFFC);color:var(--sky-ink);box-shadow:0 0 0 1.5px var(--sky-2) inset}
 .lb2 li.me .ct,.lb2 li.me .rk{color:#4A6A96}.lb2 li.me .ct b{color:var(--sky-ink)}

@@ -4,8 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { Button, Checkbox } from "./ui";
 
 const W = 1080, H = 1350, INK = "#F2F5F9";
-// The app's own type, whatever name the build gave it.
-const face = () => getComputedStyle(document.documentElement).getPropertyValue("--font-geist-sans").trim() || "system-ui";
+// The app's own type (tokens.css).
+const face = () => getComputedStyle(document.documentElement).getPropertyValue("--font-ui").trim() || "system-ui";
 const load = (src: string) => new Promise<HTMLImageElement>((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
 function wrap(c: CanvasRenderingContext2D, text: string, width: number, max: number) {
   const lines: string[] = [];
@@ -23,7 +23,7 @@ export interface Shared { minutes: number; percent: number | null; task: string;
 
 async function draw(canvas: HTMLCanvasElement, s: Shared, showTask: boolean) {
   const type = face();
-  const [bodi, far, near] = await Promise.all([load("/bodi/mood/mood-proud.webp"), load("/alpine/range-far.webp"), load("/alpine/ridge-near.webp"), document.fonts.load(`600 90px ${type}`)]);
+  const [bodi, far, near] = await Promise.all([load("/bodi/mood/mood-proud.webp"), load("/alpine/range-far.webp"), load("/alpine/ridge-near.webp")]);
   const c = canvas.getContext("2d")!;
   const text = (t: string, x: number, y: number, font: string, color = INK) => { c.font = font; c.fillStyle = color; c.fillText(t, x, y); };
   const sky = c.createLinearGradient(0, 0, 0, H);

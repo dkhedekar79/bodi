@@ -23,7 +23,7 @@ Run `npm run dev` and open `/ui-kit` to see every part. That page returns "not f
 - **Colour.** Navy does nearly all the work. Cyan (`--brand-primary`) marks the main action, the current place and data. Warm is for Bodi's light and gentle notices. No cyan headings, no purple, no glow.
 - **One main button per area.** Everything else is secondary or ghost.
 - **Surfaces.** Put content on the page first. Use a surface only when things need holding together, and never put one inside another. Frosted glass is for the menu, the phone bar and controls on a painting.
-- **Type.** Geist. At most three prominent sizes in a group. Numbers that change use tabular figures. Fields are at least 16px on phones, or iOS zooms in.
+- **Type.** The Apple system font everywhere (`--font-ui`; other computers show their own system font). Headings (`--font-head`) are the same font at weight 600. No web fonts. At most three prominent sizes in a group. Numbers that change use tabular figures. Fields are at least 16px on phones, or iOS zooms in.
 - **Space.** Multiples of 4px, `--s1` to `--s24`.
 - **Edges you can use.** Fields and checkboxes use `--border-control`, which reaches 3:1. The fainter borders are decoration.
 - **Touch.** 44px on touch screens.
@@ -57,7 +57,6 @@ These pages are places, not panels. They show the painted valley at full strengt
 **Focus** is the length of the block made visible. Before you start, drag the lantern along the arc to set the length (it is a real slider underneath). Once running, it crosses the sky by itself while night fades into morning. Pink dots mark where you drifted. A break is dusk; finishing is full sunrise.
 
 - Words on a painting sit on a shade layer. Check contrast against the actual pixels, at all three times of day.
-- Young Serif (`--font-serif`) is for the task and section headings on these two pages. Everything else stays Geist.
 - Warm (`#FFE3B3`) means lantern light: the chosen length, finished things, today. Cyan is still the one main button.
 - Lanterns bob a little. That stops with reduced motion and with "Keep the background still".
 
