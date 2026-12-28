@@ -56,7 +56,7 @@ a{color:inherit}button{font:inherit;color:inherit;background:none;border:0;paddi
 .nav.solid .nav-in{background:rgba(9,17,31,.84);-webkit-backdrop-filter:blur(22px) saturate(1.3);backdrop-filter:blur(22px) saturate(1.3);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 0 0 1px rgba(210,230,255,.1),0 16px 44px rgba(2,8,20,.4)}
 .logo{min-height:44px;display:inline-flex;align-items:center;gap:9px;font:600 25px/1 var(--head);text-decoration:none}.logo img{width:34px;height:34px}
 .nav-l{display:flex;gap:4px}.nav-l a{padding:11px 13px;border-radius:99px;color:#D3DDEA;font-size:15px;text-decoration:none}.nav-l a:hover,.nav-l a[aria-current]{color:var(--ink)}
-.nav-r{display:flex;gap:10px;margin-left:auto}.nav-r .js-cta{gap:0}.nav-m,.menu,.pick.which{display:none}
+.nav-r{display:flex;gap:10px;margin-left:auto}.nav-r .js-cta{gap:0}.nav-m,.menu{display:none}
 @media (max-width:980px){.nav-l{display:none}}
 @media (max-width:560px){.nav-in{height:58px;padding-left:14px}.nav-r .btn-line{display:none}.wrap{width:calc(100% - 40px)}}
 .scene{position:absolute;inset:0;overflow:hidden}.scene img{width:100%;height:100%;object-fit:cover}
@@ -96,30 +96,15 @@ a{color:inherit}button{font:inherit;color:inherit;background:none;border:0;paddi
 /* ================= home page ================= */
 /* the valley: one fixed picture at a time, changed by home.js to suit the section in view. --dim steps it back behind words */
 .world{position:fixed;z-index:-1;inset:0;overflow:hidden;background:#050E22}
-.world>i{position:absolute;inset:-4% 0;background:50% 72%/cover no-repeat;opacity:0;transition:opacity 1.1s linear;transform:translate3d(0,var(--py,0),0) scale(var(--ps,1.02));transform-origin:50% 70%}.world>i.on{opacity:1}.world.scrub>i{transition-duration:.25s}
+.world>i{position:absolute;inset:-4% 0;background:50% 72%/cover no-repeat;opacity:0;transition:opacity 1.1s linear;transform:translate3d(0,var(--py,0),0) scale(var(--ps,1.057));transform-origin:50% 70%}.world>i.on{opacity:1}.world.scrub>i{transition-duration:.25s}
 .world>b{position:absolute;inset:0;background:#050D1E;opacity:var(--dim,0);transition:opacity .7s}.world canvas{position:absolute;inset:0;width:100%;height:100%}
 main>section{position:relative}
-/* ---- the overview film: black and white, so its buttons sit below it and never cover the words ---- */
-.film-s{scroll-margin-top:52px;padding:clamp(24px,5vh,64px) clamp(24px,5vw,72px) clamp(20px,4vh,48px)}
-.film{width:min(1400px,100%,(100svh - 230px)*16/9);min-width:min(100%,560px);margin-inline:auto}
-.film video{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:clamp(22px,3vw,44px);background:#0A0A0A;box-shadow:0 0 0 1px rgba(210,230,255,.16),0 40px 120px rgba(2,8,20,.6)}
-.film-b{display:flex;justify-content:center;gap:8px;margin-top:14px}
-.film-b button{display:flex;align-items:center;justify-content:center;gap:8px;min-width:44px;height:44px;border-radius:99px;background:rgba(9,17,31,.72);color:#fff;font:600 15px/1 var(--sans),sans-serif;box-shadow:inset 0 0 0 1px rgba(210,230,255,.28)}.film-b button:hover{background:#20324C}.film-b svg{width:18px;height:18px}#film-s{padding:0 18px 0 14px}
-.film .i-pause,.film .i-on,.film.playing .i-play,.film.loud .i-off{display:none}.film.playing .i-pause,.film.loud .i-on{display:inline}
-@supports (animation-timeline:view()){@media (prefers-reduced-motion:no-preference){.film{animation:film-in linear both;animation-timeline:view();animation-range:entry 0% entry 90%}@keyframes film-in{from{transform:perspective(1400px) translateY(40px) rotateX(14deg) scale(.86)}}}}
-@media (max-width:560px){.film-s{padding-inline:16px}}
-.home-h,.hero h1,.sky-w h2,.day h2,.time-s h2,.price-s h2,.faq-s h2,.end h2,.grp h2{text-shadow:0 2px 40px rgba(3,10,26,.55)}
+.hero h1,main h2{text-shadow:0 2px 40px rgba(3,10,26,.55)}
 main h2{font-size:clamp(40px,5.700vw,86px);line-height:1.02;letter-spacing:-.028em}main .lead{color:#DCE5F0;font-size:clamp(17px,1.450vw,21px);text-shadow:0 1px 18px rgba(3,10,26,.7)}main .fine{color:#C6D2E1}
-.glass,.pop,.cd,.room{background:linear-gradient(165deg,rgba(46,70,104,.66),rgba(10,19,36,.8) 60%);-webkit-backdrop-filter:blur(26px) saturate(1.350);backdrop-filter:blur(26px) saturate(1.350);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 0 0 1px rgba(210,230,255,.1),0 30px 80px rgba(2,8,20,.5)}
+.glass{background:linear-gradient(165deg,rgba(46,70,104,.66),rgba(10,19,36,.8) 60%);-webkit-backdrop-filter:blur(26px) saturate(1.350);backdrop-filter:blur(26px) saturate(1.350);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 0 0 1px rgba(210,230,255,.1),0 30px 80px rgba(2,8,20,.5)}
 .lan{width:64px;overflow:visible;filter:drop-shadow(0 0 18px rgba(255,176,82,.75)) drop-shadow(0 0 46px rgba(255,160,66,.45))}
-.pick{display:inline-flex;gap:4px;padding:5px;border-radius:99px;background:rgba(7,14,28,.6);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:inset 0 0 0 1px rgba(210,230,255,.14)}
-.pick button{min-height:44px;padding:0 20px;border-radius:99px;font-size:15.500px;font-weight:500;color:#D3DDEA;transition:background .2s,color .2s}.pick button:hover{color:#fff}.pick [aria-pressed=true]{background:#F4F1EA;color:#101B2C}
-.still{position:fixed;z-index:20;left:16px;bottom:16px;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:rgba(9,17,31,.7);color:#DCE5F0;box-shadow:inset 0 0 0 1px rgba(210,230,255,.18)}.still:hover{background:rgba(32,50,76,.9)}.still svg{width:16px;height:16px}.still .i-play{display:none}.paused .still .i-play{display:block}.paused .still .i-pause{display:none}
 
-/* little windows, used all over: a dark bar, then whatever is in them */
-.w{border-radius:26px;overflow:hidden;background:#F5F2EB;color:#17243A;box-shadow:0 0 0 1px rgba(255,255,255,.14),0 34px 90px rgba(1,6,18,.6)}
-.wb{display:flex;align-items:center;gap:7px;height:38px;padding:0 16px;background:#101B2D;color:#C6D2E1;font-size:13px;white-space:nowrap}.wb i{width:10px;height:10px;border-radius:50%;background:#3A4E69}.wb b.fi{margin-left:8px}
-.fi{display:grid;place-items:center;flex:none;width:16px;height:16px;border-radius:6px;background:#5B8DEF;color:#fff;font:600 9px/1 var(--sans)}.fi svg,.src svg{width:56%;fill:currentColor}.f-doc{background:#3B78E7}.f-gh{background:#24292F}.f-no{background:#F4F1EA;color:#111}.f-x{background:#0B0D11}.f-yt{background:#E1121F}.f-rd{background:#E03D00}
+.still{position:fixed;z-index:20;left:16px;bottom:16px;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:rgba(9,17,31,.7);color:#DCE5F0;box-shadow:inset 0 0 0 1px rgba(210,230,255,.18)}.still:hover{background:rgba(32,50,76,.9)}.still svg{width:16px;height:16px}.still .i-play{display:none}.paused .still .i-play{display:block}.paused .still .i-pause{display:none}
 
 /* ---------- 1. hero ---------- */
 .hero{min-height:100svh;padding:clamp(120px,17svh,210px) 24px 0;text-align:center;overflow:clip}
@@ -138,104 +123,86 @@ main h2{font-size:clamp(40px,5.700vw,86px);line-height:1.02;letter-spacing:-.028
 html:not(.paused) .boat img:first-child{animation:bob 6s ease-in-out infinite alternate}@keyframes bob{from{transform:translateY(-3px) rotate(-1.400deg)}to{transform:translateY(4px) rotate(1.600deg)}}
 @media (max-height:760px) and (min-width:700px){.hero h1{font-size:clamp(46px,min(9vw,15svh),110px)}.hero{padding-top:104px}.hero-p{margin-top:16px}.try{margin-top:22px}.boat{width:200px;margin-left:-100px;bottom:2svh}}
 
-/* ---------- 3. getting distracted: one app, the whole screen ---------- */
-.gm{--c:#E1121F;min-height:max(100svh,680px);display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;justify-items:center;padding:clamp(92px,13svh,140px) 24px clamp(22px,4svh,44px);text-align:center;overflow:clip;overflow-anchor:none}.gm[data-app=x]{--c:#08090B}.gm[data-app=rd]{--c:#E03D00}.gm[data-app=ig]{--c:linear-gradient(35deg,#E8792B,#D42E6B 42%,#8A35B8 78%,#5B45C9)}
-.gm-v,.gm-a,.gm-n{position:relative;z-index:4}/* a set height, so a longer line never moves the page */.gm-v{height:clamp(136px,19svh,250px)}.gm-v p:first-child{max-width:12em;font:600 clamp(42px,min(7.4vw,11.5svh),116px)/1 var(--head);letter-spacing:-.032em;text-wrap:balance;font-variant-numeric:tabular-nums;text-shadow:0 2px 40px rgba(3,10,26,.35);animation:gm-in .55s var(--ease) both}.gm-v .lead{margin:16px auto 0;color:#EDF2F8;animation:gm-in .55s .12s var(--ease) both}#g-say.clock{font:550 clamp(84px,min(15vw,20svh),190px)/.9 var(--sans);letter-spacing:-.055em}@keyframes gm-in{from{opacity:0;transform:translateY(22px)}}
-.gm{--off:clamp(80px,16svh,205px)}.gm-m{position:relative;display:grid;place-items:center;width:100%;min-height:clamp(250px,38svh,520px)}
-/* the icon you press: it dips under the finger and springs back */
-.gm-t{position:relative;left:var(--off);z-index:1;display:grid;place-items:center;width:clamp(150px,25svh,320px);aspect-ratio:1;border-radius:27%;background:var(--c);color:#fff;box-shadow:inset 0 2px 1px rgba(255,255,255,.4),inset 0 -10px 24px rgba(0,0,0,.2),0 34px 60px -8px rgba(1,6,18,.62);transition:transform .45s cubic-bezier(.2,1.7,.4,1),box-shadow .3s,filter .4s}.gm-t svg,.gm-l svg,.gm-f svg{fill:currentColor}.gm-t svg{width:54%}.gm-t:hover{transform:translateY(-8px) rotate(-2deg)}.gm-t:active{transform:translateY(5px) scale(.93);transition-duration:.08s;box-shadow:inset 0 2px 1px rgba(255,255,255,.3),inset 0 -4px 14px rgba(0,0,0,.25),0 10px 22px -4px rgba(1,6,18,.7)}.gm-t:focus-visible{border-radius:27%;outline-width:3px;outline-offset:6px}
-html:not(.paused) .gm.seen[data-on=""] .gm-t:not(:hover){animation:gm-tempt 4.2s 1.2s infinite}@keyframes gm-tempt{0%,16%,100%{translate:0 0;rotate:0deg}5%{translate:0 -14px;rotate:-4deg}9%{translate:0 0;rotate:3deg}12%{translate:0 -4px;rotate:-1deg}}
-/* he stands by and watches it */
-.gm-w{position:absolute;right:calc(50% - clamp(0px,1svh,10px));bottom:0;width:clamp(170px,36svh,460px);max-width:none;transition:transform .5s var(--ease),opacity .25s}.gm[data-on]:not([data-on=""],[data-on=back]) .gm-w{opacity:0;transform:translateX(-60px)}
-.gm-a{display:grid;align-items:center;justify-items:center;min-height:72px;margin-top:clamp(10px,2svh,22px)}.gm-a>*{grid-area:1/1}
-.gm-l{display:flex;gap:12px}.gm-l button{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:rgba(7,14,28,.5);color:#E6EDF5;box-shadow:inset 0 0 0 1px rgba(210,230,255,.18);transition:background .2s,color .2s,transform .3s cubic-bezier(.2,1.6,.4,1)}.gm-l button:hover{transform:translateY(-3px);background:rgba(32,50,76,.9)}.gm-l [aria-pressed=true]{background:#F4F1EA;color:#101B2C}.gm-l button:focus-visible{border-radius:50%}.gm-l svg{width:23px}.gm[data-on]:not([data-on=""],[data-on=back]) .gm-l{visibility:hidden}
-.gm-b{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}.gm-b:empty{display:none}.gm:has(.gm-b button) .gm-l{visibility:hidden}.gm-b button{min-height:56px;padding:0 28px;border-radius:99px;font-weight:600;font-size:17px;background:rgba(6,12,24,.42);color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55);transition:transform .15s,background .2s;animation:gm-in .5s .2s var(--ease) both}.gm-b button:hover{background:rgba(6,12,24,.7)}.gm-b button:active{transform:scale(.96)}.gm-b button:first-child{background:#fff;color:#101B2C;box-shadow:none}.gm-b button:first-child:hover{background:#E6EDF5}
-.gm-n{display:grid;justify-items:center;margin-top:clamp(12px,2.4svh,28px)}.gm-n .fine{margin-top:12px;color:#E2EAF3}.gm[data-on=open] .gm-n,.gm[data-on=push] .gm-n{visibility:hidden}
-/* open: its colour takes the whole screen */
-.gm-f{position:absolute;z-index:2;inset:0;background:var(--c);color:#fff;visibility:hidden;clip-path:inset(var(--t,40%) var(--r,45%) var(--b,40%) var(--l,45%) round 60px);transition:clip-path .42s cubic-bezier(.5,0,.2,1),visibility 0s .42s;pointer-events:none}.gm-f svg{position:absolute;left:var(--x,50%);top:var(--y,50%);width:clamp(81px,13.5svh,173px);translate:-50% -50%;transition:scale .6s cubic-bezier(.2,1.2,.35,1),left .6s cubic-bezier(.3,.8,.3,1)}
-.gm[data-on=open] .gm-f,.gm[data-on=push] .gm-f{visibility:visible;clip-path:inset(0 round 0);transition:clip-path .55s cubic-bezier(.6,0,.15,1)}.gm[data-on=open] .gm-f svg,.gm[data-on=push] .gm-f svg{scale:1.75;left:50%}.gm[data-on=open] .gm-t,.gm[data-on=push] .gm-t{visibility:hidden}
-.gm-lean{position:absolute;z-index:3;left:-14px;bottom:0;width:clamp(200px,min(32vw,56svh),500px);max-width:none;transform:translate(-105%,12%) rotate(-16deg);transform-origin:0 100%;transition:transform .3s ease-in,visibility 0s .3s;visibility:hidden;pointer-events:none}.gm[data-on=open] .gm-lean{visibility:visible;transform:none;transition:transform .65s .45s cubic-bezier(.2,1.25,.35,1)}
-/* closed: he puts his shoulder into it and the whole screen goes. Both move on the same clock */
-.gm-push{position:absolute;z-index:3;right:100%;bottom:3svh;width:clamp(210px,min(38vw,62svh),560px);max-width:none;margin-right:-26px;visibility:hidden;pointer-events:none}
-.gm[data-on=push] .gm-f{animation:gm-go 1.7s both;border-radius:44px 0 0 44px}.gm[data-on=push] .gm-push{visibility:visible;animation:gm-go 1.7s both}@keyframes gm-go{0%{transform:none;animation-timing-function:cubic-bezier(.2,.8,.3,1)}20%{transform:translateX(var(--h1,17vw));animation-timing-function:ease-in-out}34%{transform:translateX(var(--h2,15vw));animation-timing-function:cubic-bezier(.6,0,.75,.6)}100%{transform:translateX(150vw)}}
-.gm[data-on=push] .gm-v,.gm[data-on=push] .gm-a{opacity:0;transition:opacity .2s}.gm[data-on=back] .gm-t{animation:gm-roll 1s cubic-bezier(.2,.9,.3,1) both}@keyframes gm-roll{from{transform:translateX(70vw) rotate(540deg)}}
-/* locked: he lands on it */
-.gm-k{position:absolute;z-index:2;bottom:0;left:calc(50% - clamp(30px,5svh,50px));width:auto;height:clamp(250px,42svh,560px);max-width:none;visibility:hidden;pointer-events:none;filter:drop-shadow(0 20px 30px rgba(1,6,18,.5))}.gm[data-on=lock] .gm-k{visibility:visible;animation:gm-drop .85s both}@keyframes gm-drop{0%{transform:translateY(-110svh) rotate(-8deg);animation-timing-function:cubic-bezier(.5,0,.9,.6)}45%{transform:none}55%{transform:translateY(8px) scale(1.06,.93)}72%{transform:translateY(-14px) rotate(2deg)}100%{transform:none}}
-.gm[data-on=lock] .gm-t{filter:saturate(.7) brightness(.72);transform:translateX(calc(var(--off)*-1 - 34%)) rotate(-8deg) scale(1.12);transition:transform .4s cubic-bezier(.3,.8,.3,1),filter .3s .36s}.gm[data-on=lock] .gm-t.no{animation:gm-no .4s}@keyframes gm-no{20%,60%{translate:-9px 0}40%,80%{translate:9px 0}}
-@media (max-width:820px){.gm{--off:min(21vw,9.5svh);padding-inline:16px}.gm-w{right:calc(50% - 6px);width:min(46vw,24svh)}.gm-m{min-height:clamp(230px,34svh,330px)}.gm-t{width:clamp(124px,min(38vw,19svh),180px)}.gm-f svg{width:90px}.gm-lean{width:min(56vw,24svh)}.gm-b button{min-height:52px;padding:0 18px;font-size:16px}.gm-n .fine{max-width:34ch}.gm-k{height:clamp(230px,36svh,320px)}}
+/* ================= the dive: everything below the hero =================
+   .sea is one fixed sheet of water. home.js lifts it over the screen after the hero (--sea) and drops it again for the last section. */
+.sea{--ln:rgba(190,255,246,.85);position:absolute;inset:0 0 -96px;transform:translate3d(0,130%,0);will-change:transform}
+.wtr{position:absolute;inset:12px 0 0;overflow:hidden;background:linear-gradient(#06264A,#041430 60%,#030C1E)}.wtr>i{position:absolute;pointer-events:none}.sea canvas{position:absolute;inset:0;width:100%;height:100%}
+.wave{position:absolute;z-index:1;left:0;top:-58px;width:200%;max-width:none;height:150px;overflow:visible}.wave path{fill:url(#wv);fill-opacity:.5}.wave path:nth-of-type(2){fill-opacity:1}.wave path:nth-of-type(3){fill:none;stroke:var(--ln);stroke-width:3;vector-effect:non-scaling-stroke}
+html:not(.paused) .wave path{animation:wave 9s linear infinite reverse}html:not(.paused) .wave path+path{animation:wave 6s linear infinite}@keyframes wave{to{transform:translateX(-1200px)}}
+.sh{inset:0 0 -20%;background:50% 0/cover no-repeat;-webkit-mask:linear-gradient(#000 66%,transparent);mask:linear-gradient(#000 66%,transparent);will-change:transform,opacity}
+.bd{inset:auto 0 0;height:100vh;background:50% 100%/cover no-repeat;-webkit-mask:linear-gradient(transparent,#000 45%);mask:linear-gradient(transparent,#000 45%);transform:translateY(115%);will-change:transform}
+.ray{left:12%;top:-20%;width:26vw;height:120%;background:linear-gradient(rgba(120,255,226,.3),transparent 78%);filter:blur(26px);transform:skewX(-16deg);opacity:var(--ry,1)}.ray+.ray{left:58%;width:16vw;transform:skewX(-22deg)}html:not(.paused) .ray{animation:ray 9s ease-in-out infinite alternate}html:not(.paused) .ray+.ray{animation:ray 13s -5s ease-in-out infinite alternate}@keyframes ray{from{translate:-5vw 0}to{translate:9vw 0}}
+.pin{position:sticky;top:0;height:100svh;min-height:560px;overflow:clip}
+.swim{will-change:transform}
 
-/* ---------- 4. the clock over the clouds ---------- */
-.sky-s{min-height:max(100svh,780px);display:grid;align-content:space-between;justify-items:center;padding:clamp(100px,14vh,150px) 0 clamp(36px,6vh,80px);text-align:center;overflow:clip}
-.sky-c{display:grid;justify-items:center}.sky-c small{font-size:16px;color:#C6D2E1}.sky-c b{margin-top:4px;font:600 clamp(20px,2vw,28px)/1.2 var(--head)}.sky-c time{margin-top:10px;font:550 clamp(96px,min(23.500vw,37svh),400px)/.8 var(--sans);letter-spacing:-.06em;font-variant-numeric:tabular-nums;background:linear-gradient(#fff 20%,rgba(170,205,245,.5) 95%);-webkit-background-clip:text;background-clip:text;color:transparent;padding:.03em .08em .05em 0}
-.sky-s::before{content:'';position:absolute;z-index:-1;left:50%;bottom:0;width:min(1200px,140%);height:46%;translate:-50% 0;background:radial-gradient(closest-side,rgba(4,11,30,.8),rgba(4,11,30,.5) 55%,transparent)}.river{position:relative;width:100%;height:120px;margin:22px 0}.river li{position:absolute;left:0;top:26px;display:flex;align-items:center;gap:13px;height:66px;padding:0 24px 0 14px;border-radius:99px;background:rgba(14,26,48,.78);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 0 0 1px rgba(210,230,255,.12),0 16px 40px rgba(2,8,20,.4);text-align:left;font-weight:550;font-size:16px;line-height:1.25;white-space:nowrap;will-change:transform;transition:background .35s,box-shadow .35s,color .35s}.river .fi{width:38px;height:38px;border-radius:50%;font-size:16px}.river small{display:block;font-weight:400;font-size:13.500px;color:#B9C7D9}
-.river em{max-width:0;overflow:hidden;font-style:normal;font-weight:600;font-size:14px;opacity:0;transition:max-width .4s,opacity .3s}.river .yes em,.river .no em{max-width:60px;opacity:1}.river .yes{background:linear-gradient(#FFE4AE,#FFC46E);color:#2A1804;box-shadow:0 0 60px rgba(255,186,90,.55)}.river .yes small{color:#5B3A0C}.river .no{color:#B4C1D2}.river .no .fi{filter:grayscale(1);opacity:.6}
-.river.flat{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;height:auto;padding:0 20px}.river.flat li{position:static;transform:none!important;opacity:1!important}
-.sky-w{display:grid;justify-items:center;padding:0 24px}.sky-w .lead{margin:16px 0 22px;max-width:38em}
-@media (max-width:560px){.river li{height:58px;font-size:15px}.river .fi{width:32px;height:32px}}
+/* ---------- 2. going under ---------- */
+.dive{height:210vh}.dive .pin{display:grid;place-content:center;padding-bottom:13vh;text-align:center}.dive h2{font-size:clamp(52px,10.5vw,176px);line-height:.94;letter-spacing:-.045em}.dive h2 span{display:block;color:#A9F3EA}.dive .lead{margin:30px auto 0;max-width:34em;text-wrap:balance}
+.dive .swim{position:absolute;left:0;top:0;width:clamp(260px,34vw,600px);margin:calc(clamp(260px,34vw,600px)*-.22) 0 0 calc(clamp(260px,34vw,600px)*-.5);transform:translate(-60vw,0)}
 
-/* ---------- 5. the day ---------- */
-.day-s{height:480vh}.day{position:sticky;top:0;height:100svh;min-height:600px;overflow:clip;display:grid;grid-template-rows:auto 1fr auto;justify-items:center;padding:clamp(180px,34svh,330px) 24px clamp(18px,3svh,34px);text-align:center}
-.day h2{max-width:11em;font-size:clamp(34px,min(4.700vw,7svh),70px)}
-.arc{position:absolute;inset:0;pointer-events:none}.arc>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.arc path{fill:none;stroke:rgba(255,236,200,.5);stroke-width:1.500;stroke-dasharray:2 9;stroke-linecap:round}
-.ev{position:absolute;z-index:2;display:grid;justify-items:center;width:112px;margin-left:-56px;font-size:14.500px;line-height:1.25;font-weight:550;text-shadow:0 1px 14px rgba(3,10,26,.95),0 0 4px rgba(3,10,26,.6);transition:opacity .5s,left .9s cubic-bezier(.4,0,.2,1),top .9s cubic-bezier(.4,-.6,.3,1)}.ev small{font-weight:450;font-size:13.500px;color:#E2EAF3}
-.ev .lan{width:44px;margin-bottom:8px;transition:transform .5s cubic-bezier(.2,1.600,.4,1)}.ev>i{width:18px;height:18px;margin:14px 0 14px;border-radius:50%;background:#DCE9F7;box-shadow:0 0 0 6px rgba(220,233,247,.2),0 0 22px rgba(170,210,250,.7)}.ev.wait{opacity:0}.ev.now .lan{transform:scale(1.250)}.ev.past{opacity:.62}
-.sun{position:absolute;z-index:1;width:0;height:0}.sun::before{content:'';position:absolute;inset:-130px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,240,205,.95) 0 15%,rgba(255,206,122,.6) 22%,rgba(255,176,82,.2) 50%,transparent)}.sun-t{position:absolute;z-index:3;left:0;top:-88px;translate:-50% 0;padding:8px 15px;border-radius:99px;background:#FFF4DC;color:#2A1804;font-weight:650;font-size:17px;font-variant-numeric:tabular-nums;box-shadow:0 10px 26px rgba(3,10,26,.35)}
-.cards{position:relative;align-self:center;width:min(820px,100%);height:clamp(190px,27svh,240px)}
-.cd{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1.080fr;align-items:center;gap:34px;padding:28px 34px;border-radius:44px;text-align:left;opacity:0;visibility:hidden;transform:translateY(46px) scale(.95);transition:transform .5s var(--ease),opacity .25s,visibility 0s .3s}.cd>*,.cx-say>span{min-width:0}.cx-say i{flex-wrap:wrap}.cd h3{font:600 clamp(25px,2.400vw,33px)/1.1 var(--head);letter-spacing:-.015em}.cd p{margin-top:10px;font-size:16.500px;line-height:1.45;color:#DCE5F0}
-.cd.gone{transform:translateY(-46px) scale(.95)}.cd.on{opacity:1;visibility:visible;transform:none;transition:transform .55s cubic-bezier(.2,1.15,.35,1),opacity .25s}
-/* --p runs 0 to 1 through each moment, and every example is drawn from it */
-.cd>[class^=cx]{--in:clamp(0,(var(--p) - var(--at,0))*5,1)}.cx-src .src,.cx-sort span,.cx-plan span,.cx-cut span{opacity:var(--in);transform:translateX(calc((1 - var(--in))*60px))}.cx-src .src,.cx-sort span,.cx-plan span,.cx-cut span,.cx-week .lan{--in:clamp(0,(var(--p) - var(--at,0))*5,1)}
-:is(.cx-src,.cx-sort)>:nth-child(1){--at:.02}:is(.cx-src,.cx-sort)>:nth-child(2){--at:.32}:is(.cx-src,.cx-sort)>:nth-child(3){--at:.62}.cx-plan>:nth-child(2),.cx-cut>:nth-child(2){--at:.14}.cx-plan>:nth-child(3),.cx-cut>:nth-child(3){--at:.38}.cx-plan>:nth-child(4),.cx-cut>:nth-child(4){--at:.62}
-.cx-sort,.cx-plan{display:grid;gap:8px}.cx-sort span,.cx-plan span{display:flex;align-items:center;gap:12px;min-height:50px;padding:6px 18px 6px 14px;border-radius:99px;background:rgba(5,12,26,.55);font-weight:550;font-size:16px;line-height:1.25}.cx-sort .lan,.cx-plan .lan{flex:none;width:28px}.cx-sort i{flex:none;width:12px;height:12px;margin:0 8px;border-radius:50%;background:#DCE9F7;box-shadow:0 0 0 4px rgba(220,233,247,.2)}.cx-sort em,.cx-plan em{font-style:normal;font-weight:400;font-size:14.5px;color:#C6D2E1}.cx-sort em{margin-left:auto;white-space:nowrap}
-.cx-plan{gap:6px}.cx-plan span{min-height:42px;padding-block:3px}.cx-plan .lan{width:24px}.cx-plan>b{justify-self:start;padding:11px 20px;border-radius:99px;background:var(--cyan);color:var(--on-cyan);font-weight:600;font-size:15px;line-height:1.2;scale:calc(1 - .07*clamp(0,1 - abs(var(--p) - .1)*14,1))}
-.cx-cut{display:flex;flex-wrap:wrap;gap:6px}.cx-cut>b{width:100%;margin-bottom:4px;padding:13px 20px;border-radius:24px;background:linear-gradient(#FFDFA0,#FFC46E);color:#2A1804;font:600 20px/1.2 var(--head)}.cx-cut span{flex:var(--w) 1 auto;min-width:0;padding:12px 6px 12px 14px;border-radius:22px;background:rgba(255,206,122,.2);box-shadow:inset 0 0 0 1.5px rgba(255,206,122,.6);font-weight:550;font-size:15px;line-height:1.3}.cx-cut em{display:block;font-style:normal;font-weight:400;font-size:14px;color:#E6D9C0;white-space:nowrap}
-.cx-run{position:relative;padding-bottom:18px}.cx-run b{font-weight:550}.cx-run>i{position:absolute;left:8px;right:0;bottom:0;height:6px;border-radius:9px;background:linear-gradient(90deg,#FFC46E,#FFE3A8) 0/calc(var(--p)*100%) 100% no-repeat,rgba(210,230,255,.18)}
-.cx-move path:first-child{stroke-dasharray:1;stroke-dashoffset:calc(1 - clamp(0,var(--p)*2.4,1))}.cx-move path+path,.cx-move b{opacity:clamp(0,(var(--p) - .36)*8,1)}
-.cx-week{display:grid;grid-template-columns:repeat(5,1fr);gap:0 10px;align-items:end;text-align:center;font-size:14.5px}.cx-week div{display:grid;justify-items:center;gap:3px}.cx-week .lan{width:26px;opacity:calc(.18 + .82*var(--in))}.cx-week div:nth-child(2){--d:.16}.cx-week div:nth-child(3){--d:.32}.cx-week div:nth-child(4){--d:.48}.cx-week div:nth-child(5){--d:.64}.cx-week .lan{--at:var(--d,0)}.cx-week div:nth-child(5) .lan{opacity:calc(.12 + .2*var(--in))}.cx-week small{margin-top:4px;color:#DCE5F0}.cx-week p{grid-column:1/-1;margin:10px 0 0!important;font-size:15.5px!important;color:#FFDFA3!important}
-.cx-src{display:grid;justify-items:start;gap:9px}.src{display:flex;align-items:center;gap:12px;padding:8px 22px 8px 9px;border-radius:99px;background:rgba(5,12,26,.55);font-style:normal;font-weight:550;font-size:16px}.src:nth-child(2){margin-left:34px}.src:nth-child(3){margin-left:12px}.src b{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;font-size:15px}.s-g b{background:#fff;color:#2A6BDB}.s-n b{background:#F4F1EA;color:#111}.s-i b{background:#86D5B2;color:#0C1924;font-size:21px}
-.cx-say{display:flex;align-items:end;gap:10px}.cx-say img{width:92px;height:92px;flex:none}.cx-say>span{padding:16px 20px;border-radius:28px 28px 28px 8px;background:#F5F2EB;color:#17243A;font-size:16px;line-height:1.4}.cx-say i{display:flex;gap:8px;margin-top:12px}.cx-say em{padding:9px 15px;border-radius:99px;background:rgba(23,36,58,.1);font-style:normal;font-weight:600;font-size:14.500px;white-space:nowrap}.cx-say em:first-child{background:#17243A;color:#fff}
-.cx-run{display:flex;align-items:center;gap:18px;font-weight:550;font-size:16.500px;line-height:1.35}.cx-run small{display:block;font-weight:400;font-size:14.500px;color:#C6D2E1}.cx-run .lan{width:58px;margin-left:8px}.cx-run time{margin-left:auto;font-size:46px;font-weight:550;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
-.cx-move{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 14px;font:600 42px/1 var(--head)}.cx-move s{font-size:30px;color:#A9B8CB}.cx-move b{font-weight:inherit;color:#FFD894}.cx-move svg{width:64px;fill:none;stroke:#FFD894;stroke-width:2;stroke-linecap:round}.cx-move span{display:flex;justify-content:space-between;width:100%;margin-top:14px;padding:12px 22px;border-radius:99px;background:rgba(5,12,26,.55);font:550 16px/1.3 var(--sans)}.cx-move em{font-style:normal;color:var(--cyan)}
-.day-b{display:flex;gap:4px;width:min(880px,100%);margin-top:18px}.day-b button{flex:1;display:grid;align-content:center;gap:8px;min-width:0;min-height:48px;font-size:14.5px;font-weight:500;color:#DCE5F0;text-shadow:0 1px 10px rgba(3,10,26,.8);transition:color .2s}.day-b i{height:5px;margin:0 3px;border-radius:9px;background:linear-gradient(#FFD894,#FFD894) 0/calc(var(--f,0)*100%) 100% no-repeat,rgba(225,236,250,.32)}.day-b [aria-pressed=true]{color:#fff;font-weight:650}.day-b button:hover{color:#fff}
-#arc-on{stroke:#FFE0A0!important;stroke-width:3!important;stroke-dasharray:1!important;stroke-dashoffset:1;filter:drop-shadow(0 0 8px rgba(255,190,90,.8))}.ev b{font-weight:inherit}.ev{transition:opacity .4s,translate .6s cubic-bezier(.2,1.4,.4,1),left .9s cubic-bezier(.4,0,.2,1),top .9s cubic-bezier(.4,-.6,.3,1)!important}.ev.wait{translate:0 -90px}.ev.job.wait{translate:0 70px}
-@media (max-height:780px) and (min-width:761px){.day{padding-top:33svh}.ev{font-size:0}.ev small{display:none}.day h2{font-size:42px}.cards{height:204px}.cx-week .lan{width:21px}.cx-week p{margin-top:6px!important}.cx-plan>b{padding-block:7px}.cx-plan span{min-height:36px}.cd{padding-block:18px}.src{padding-block:5px}}
-@media (max-width:760px){.sun-t{top:-66px;padding:6px 12px;font-size:15px}.sun::before{inset:-80px}}
+/* ---------- 3. the film, in a bubble ---------- */
+.film-s{height:270vh}.film{position:absolute;inset:0;display:grid;place-items:center;background:#0A0A0A;clip-path:circle(var(--r,0px) at 50% var(--cy,50%))}.film video{width:100%;height:100%;object-fit:contain}@media (min-aspect-ratio:3/2) and (max-aspect-ratio:2/1){.film video{object-fit:cover}}
+.film-r{position:absolute;left:50%;top:var(--cy,50%);width:calc(var(--r,0px)*2);aspect-ratio:1;translate:-50% -50%;border-radius:50%;pointer-events:none;background:radial-gradient(circle at 30% 24%,rgba(255,255,255,.75) 0 1.5%,rgba(255,255,255,.2) 5%,transparent 13%);box-shadow:inset 0 0 0 2px rgba(200,255,250,.7),inset 0 0 90px rgba(120,230,240,.4),0 0 90px rgba(80,200,230,.3)}
+#film-s{position:absolute;right:24px;bottom:24px;display:flex;align-items:center;gap:8px;height:46px;padding:0 18px 0 14px;border-radius:99px;background:rgba(9,17,31,.78);color:#fff;font-weight:600;font-size:15px;box-shadow:inset 0 0 0 1px rgba(210,230,255,.3);opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s}.film-s.full #film-s{opacity:1;visibility:visible;transition:opacity .3s}#film-s:hover{background:#20324C}#film-s svg{width:18px;height:18px}.i-on,.loud .i-off{display:none}.loud .i-on{display:inline}
 
-/* ---------- 6. groups ---------- */
-.grp-s{padding:clamp(110px,16vh,180px) 0;overflow:clip}.grp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.050fr);align-items:center;gap:clamp(36px,6vw,100px);width:min(1320px,100% - 48px)}.grp h2{font-size:clamp(40px,4.900vw,76px)}.grp .lead{margin-top:22px}
-.room{display:flex;align-items:center;gap:18px;margin-top:34px;padding:14px 14px 14px 20px;border-radius:99px;max-width:560px}.room p{flex:1;min-width:0;line-height:1.3}.room b{display:block;font-weight:600;font-variant-numeric:tabular-nums}.room small{font-size:14.500px;color:#C6D2E1}.room button{flex:none;min-height:48px;padding:0 24px;border-radius:99px;background:var(--cyan);color:var(--on-cyan);font-weight:600}.room button:hover{background:var(--cyan-h)}
-.faces{display:flex}.faces i{display:grid;place-items:center;width:44px;height:44px;margin-left:-13px;border-radius:50%;background:#FFC46E;color:#2A1804;font-style:normal;font-weight:650;font-size:15px;box-shadow:0 0 0 3px #16263F}.faces i:nth-child(2){background:#8BE3F0}.faces i:first-child{margin:0}.faces .you{box-shadow:none;width:0;margin:0;background:#F4F1EA;font-size:0;overflow:hidden;transition:.4s cubic-bezier(.2,1.400,.4,1)}.room.in .you{box-shadow:0 0 0 3px #16263F;width:44px;margin-left:-13px;font-size:13px}
-.rise{position:relative;display:grid;grid-template-columns:repeat(4,1fr);height:clamp(480px,70vh,660px)}.rise li{position:relative;display:grid;align-content:start;justify-items:center;text-align:center;transform:translateY(calc((100 - var(--n))*1.080%*var(--up,0) + 62%*(1 - var(--up,0))));transition:transform 1.900s cubic-bezier(.25,.8,.3,1);text-shadow:0 1px 14px rgba(3,10,26,.9)}.rise.up li{--up:1}.rise li:nth-child(2){transition-delay:.12s}.rise li:nth-child(3){transition-delay:.24s}.rise li:nth-child(4){transition-delay:.36s}
-.rise .lan{width:clamp(58px,7.400vw,108px)}html:not(.paused) .rise .lan{animation:sway 5s ease-in-out infinite alternate}.rise li:nth-child(even) .lan{animation-duration:6.300s!important}@keyframes sway{from{transform:translateY(-5px) rotate(-2.500deg)}to{transform:translateY(6px) rotate(2.500deg)}}
-.rise small{margin-top:10px}.rise b{margin-top:14px;font-weight:550;font-size:17px}.rise strong{font:600 clamp(44px,5.600vw,80px)/1.120 var(--head);letter-spacing:-.03em;font-variant-numeric:tabular-nums}.rise small{font-size:14.500px;color:#D3DDEA}.rise .me strong,.rise .me b{color:#FFDFA3}.rise .me small{color:#A4EBF5}.cool .lan{--l0:#EAF7FF;--lg:url(#lgc);--l4:#24507A;--l5:#1E3A57;filter:drop-shadow(0 0 22px rgba(130,190,240,.5))}
-@media (max-width:940px){.grp{grid-template-columns:minmax(0,1fr)}.rise{height:460px}}@media (max-width:480px){.room{gap:10px;padding-left:12px}.room small{font-size:13.500px}.room button{padding:0 18px}.faces i{width:36px;height:36px}.rise{margin-inline:-8px}}
+/* ---------- 4. the set-up ---------- */
+.set{min-height:max(108svh,800px);display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);grid-template-rows:auto 1fr;gap:0 40px;padding:clamp(110px,17vh,190px) clamp(24px,6vw,110px) clamp(40px,8vh,90px);overflow:clip}
+.set-w{grid-column:1}.set-t{min-height:1.2em;margin-top:clamp(24px,4vh,46px);font:600 clamp(26px,4.3vw,68px)/1.15 var(--head);letter-spacing:-.03em;color:#FFD894;text-shadow:0 0 50px rgba(255,176,82,.4);white-space:nowrap}.set-t i{display:inline-block;width:.07em;height:.95em;margin-left:.06em;vertical-align:-.13em;background:#FFD894}html:not(.paused) .set-t i{animation:car 1s steps(2) infinite}@keyframes car{50%{opacity:0}}
+.set-o{align-self:center;display:flex;gap:clamp(18px,3vw,54px);margin-top:30px}.pop{display:grid;justify-items:center;gap:16px;width:clamp(120px,14vw,220px);text-align:center;font-weight:550;font-size:clamp(15px,1.25vw,19px);line-height:1.3;opacity:0}
+.pop b{position:relative;display:grid;place-items:center;width:100%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 30% 24%,rgba(255,255,255,.85) 0 3%,rgba(255,255,255,.25) 7%,transparent 15%),radial-gradient(circle,rgba(110,220,240,.06) 55%,rgba(150,240,250,.34));box-shadow:inset 0 0 0 1.5px rgba(200,250,255,.65),0 0 60px rgba(70,190,230,.22)}.pop svg{width:42%;fill:#fff}
+.set-b{grid-column:2;grid-row:2;align-self:end;justify-self:end;width:min(100%,520px)}.set-b img{width:100%;filter:drop-shadow(0 0 70px rgba(255,190,98,.3))}html:not(.paused) .set-b img{animation:float 7s ease-in-out infinite alternate}@keyframes float{from{transform:translateY(-14px) rotate(-2deg)}to{transform:translateY(16px) rotate(2deg)}}
+.set-c{grid-column:2;grid-row:1;justify-self:end;font:600 clamp(96px,14.5vw,270px)/.8 var(--sans);letter-spacing:-.06em;font-variant-numeric:tabular-nums;color:#fff;opacity:.16;transition:opacity .5s}.set-c.go{opacity:1}
 
-/* ---------- 7. time ---------- */
-.time-s{padding:clamp(110px,16vh,180px) 0}.time-s h2{max-width:11em;margin:0 auto;text-align:center}.time{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.200fr);gap:20px;margin-top:clamp(40px,6vw,70px)}.time .glass{padding:30px 34px;border-radius:44px}.time h3{display:flex;justify-content:space-between;gap:12px;font-size:18px}.time h3 span{font-weight:500;color:#FFD894;font-size:15.500px}
-.sites{display:flex;flex-direction:column}.sites ul{display:grid;flex:1;align-content:space-evenly;gap:6px;margin:18px 0}.sites li{position:relative;isolation:isolate;display:flex;align-items:center;gap:13px;min-height:50px;padding:0 16px 0 9px;border-radius:99px;font-weight:550;overflow:hidden}.sites li::before{content:'';position:absolute;z-index:-1;inset:0;width:calc(var(--v)*1%*var(--g,0));min-width:50px;border-radius:99px;background:var(--c);opacity:.27;transition:width 1.300s var(--ease)}.sites.in li{--g:1}.sites .fi{width:32px;height:32px;border-radius:50%;font-size:13px}.sites time{margin-left:auto;font-variant-numeric:tabular-nums}.sites>p{display:flex;align-items:center;gap:8px;font-size:14.500px;color:#C6D2E1}.sites>p i{width:11px;height:11px;border-radius:50%;background:#8BE3F0}.sites>p i+i,.sites>p i:nth-of-type(2){margin-left:12px;background:#FFB36B}
-.dots{display:grid;grid-template-columns:repeat(12,1fr);grid-template-rows:repeat(7,1fr);grid-auto-flow:column;gap:clamp(3px,.600vw,8px) 0;margin:26px 0 24px;justify-items:center}.dots i{width:clamp(14px,1.900vw,27px);aspect-ratio:1;border-radius:50%;background:rgba(210,230,255,.1);position:relative}.dots i::after{content:'';position:absolute;inset:calc((1 - var(--k))*38%);border-radius:50%;background:radial-gradient(circle at 50% 42%,#FFF8E4,#FFC873 55%,#F2A047);box-shadow:0 0 calc(var(--k)*22px) rgba(255,180,82,.8);opacity:0;transform:scale(0);transition:transform .6s cubic-bezier(.2,1.600,.4,1) var(--w),opacity .3s var(--w)}.dots.in i[style*="--k"]::after{opacity:calc(.35 + var(--k)*.65);transform:none}.dots .today{box-shadow:0 0 0 2px #8BE3F0}
-.month dl{display:flex;flex-wrap:wrap;gap:10px 40px}.month dt{font-size:14.500px;color:#C6D2E1}.month dd{font:600 29px/1.2 var(--head)}
-.trust{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:26px 60px;margin-top:clamp(56px,7vw,92px)}.trust h3{max-width:7em;font:600 clamp(30px,3.200vw,46px)/1.060 var(--head);letter-spacing:-.02em}.trust ul{display:grid;grid-template-columns:repeat(3,1fr);gap:34px;font-size:16.500px;color:#DCE5F0}.trust li{padding-top:16px;border-top:2px solid #FFC46E}
-.time-s .fine{margin-top:34px}
-@media (max-width:900px){.time,.trust{grid-template-columns:minmax(0,1fr)}.trust h3{max-width:none}}@media (max-width:620px){.trust ul{grid-template-columns:1fr;gap:18px}.time .glass{padding:24px 20px;border-radius:36px}.month dl{gap:10px 26px}}
+/* ---------- 5. bait ---------- */
+.bait{height:420vh}.hooks{position:absolute;inset:0}
+.hk{position:absolute;left:calc(var(--x)*1%);top:0;height:calc(var(--y)*1svh);transform-origin:50% -20svh;translate:0 calc(var(--up,1)*-90svh)}html:not(.paused) .hk{animation:hang 5s calc(var(--d)) ease-in-out infinite alternate}@keyframes hang{from{rotate:-4deg}to{rotate:4deg}}
+.hk i{position:absolute;left:-1px;top:-20svh;bottom:0;width:2px;background:linear-gradient(rgba(220,245,255,.25),rgba(220,245,255,.85));transition:transform .5s cubic-bezier(.4,0,.2,1);transform-origin:50% 0}
+.hk b{position:absolute;left:0;top:100%;display:grid;place-items:center;width:clamp(92px,min(12vw,20svh),190px);aspect-ratio:1;margin-left:calc(clamp(92px,min(12vw,20svh),190px)*-.5);border-radius:27%;background:#E1121F;color:#fff;box-shadow:inset 0 2px 1px rgba(255,255,255,.4),inset 0 -10px 24px rgba(0,0,0,.2),0 0 90px rgba(255,90,90,.3);transition:transform 1.5s cubic-bezier(.45,.05,.8,.6),opacity .5s 1s}.hk b svg{width:54%;fill:currentColor}
+.hk[data-l=ig] b{background:linear-gradient(35deg,#E8792B,#D42E6B 42%,#8A35B8 78%,#5B45C9)}.hk[data-l=x] b{background:#08090B}.hk[data-l=rd] b{background:#E03D00}
+.hk.cut i{transform:scaleY(.25)}.hk.cut b{transform:translate(var(--fx,40px),105svh) rotate(var(--fr,150deg));opacity:0}.hk:nth-child(3){--fx:-60px;--fr:-130deg}.hk:nth-child(4){--fr:200deg}.hk:nth-child(3) *{transition-delay:.12s}.hk:nth-child(4) *{transition-delay:.24s}
+.snip{position:absolute;z-index:2;left:0;top:0;width:clamp(200px,min(27vw,46svh),430px);max-width:none;transform:translate(-120%,60svh);will-change:transform}
+.ask{position:absolute;z-index:3;left:0;top:0;width:max-content;padding:16px 24px;border-radius:30px 30px 30px 8px;background:#F5F2EB;color:#17243A;font-weight:600;font-size:clamp(17px,1.5vw,23px);opacity:0;scale:.7;transform-origin:0 100%;transition:opacity .2s,scale .4s cubic-bezier(.2,1.5,.4,1)}.pin[data-k="1"] .ask{opacity:1;scale:1}
+.lockd{position:absolute;z-index:2;left:50%;top:9svh;height:min(50svh,520px);width:auto;max-width:none;translate:-50% 0;transform:translateY(-75svh) rotate(-9deg);opacity:0;filter:drop-shadow(0 0 70px rgba(255,196,90,.35));transition:transform .6s cubic-bezier(.5,0,.9,.5),opacity .1s .5s}.pin[data-k="3"] .lockd{transform:none;opacity:1;transition:transform 1.1s .35s cubic-bezier(.2,1.25,.35,1),opacity .1s .35s}
+.bait-w{position:absolute;z-index:3;inset:auto 24px clamp(40px,9svh,100px);display:grid;text-align:center}.bait-w>div{grid-area:1/1;align-self:end;opacity:0;visibility:hidden;transform:translateY(50px);transition:transform .4s ease-in,opacity .2s,visibility 0s .2s}.bait-w h2,.bait-w h3{font:600 clamp(42px,min(7.6vw,13svh),128px)/.98 var(--head);letter-spacing:-.04em;text-shadow:0 2px 40px rgba(3,10,26,.6)}.bait-w .lead{margin:18px auto 0;max-width:36em;text-wrap:balance}
+.pin[data-k="0"] .bait-w>:nth-child(1),.pin[data-k="1"] .bait-w>:nth-child(2),.pin[data-k="2"] .bait-w>:nth-child(3),.pin[data-k="3"] .bait-w>:nth-child(4){opacity:1;visibility:visible;transform:none;transition:transform .7s .12s var(--ease),opacity .4s .12s}
 
-/* ---------- 8. pricing ---------- */
-.price-s{padding:clamp(110px,16vh,180px) 0 0}.price-t{display:grid;justify-items:center;text-align:center}.price-t .lead{margin:18px 0 26px;text-wrap:balance}
-.plans{display:grid;grid-template-columns:1fr 1.160fr 1fr;align-items:center;gap:18px;margin-top:86px}.plan{position:relative;display:flex;flex-direction:column;align-items:flex-start;padding:34px;border-radius:44px}.plan h3{font:600 32px/1.1 var(--head)}.plan>p{margin-top:6px;color:#D3DDEA}.price{display:flex;align-items:baseline;gap:10px;margin:24px 0 22px}.price b{font:600 62px/1 var(--head);letter-spacing:-.04em}.price span{color:#D3DDEA;font-size:15px}
-.plan ul{display:grid;gap:12px;margin-bottom:30px;font-size:16px}.plan li{padding-left:27px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.500l3.200 3.200L13 5' fill='none' stroke='%238BE3F0' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") 0 4px/16px no-repeat}.plan .btn{width:100%;margin-top:auto}.plan small{margin-top:14px;font-size:14px;color:#D3DDEA}.left-n{margin:12px 0!important;font-size:14.500px;color:var(--warm)!important}
-.plan-hi{padding:52px 40px 40px;background:linear-gradient(170deg,rgba(150,98,42,.72),rgba(26,28,44,.86) 46%,rgba(10,19,36,.9));box-shadow:inset 0 1px 0 rgba(255,235,200,.5),inset 0 0 0 1px rgba(255,205,130,.3),0 0 130px rgba(255,170,70,.2),0 30px 90px rgba(2,8,20,.6)}.plan-hi>.lan{position:absolute;left:50%;top:-62px;width:82px;margin-left:-41px}
-.price-s>.fine{margin-top:26px;text-align:center}
-@media (max-width:940px){.plans{grid-template-columns:minmax(0,520px);justify-content:center}.plan-hi{order:-1}}@media (max-width:480px){.plan{padding:28px 24px}.plan-hi{padding-top:44px}}
+/* ---------- 6. the day is a current ---------- */
+.flow{min-height:max(110svh,800px);display:grid;grid-template-rows:auto minmax(330px,1fr) auto;grid-template-columns:1fr auto;padding:clamp(100px,15vh,170px) 0 clamp(50px,9vh,100px);overflow:clip}.flow h2{grid-column:1/-1;max-width:11em;margin-left:clamp(24px,6vw,110px)}
+.cur{grid-column:1/-1;position:relative}.cur>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.cur path{fill:none;stroke:#7FE6E6;stroke-opacity:.5;stroke-width:2;stroke-dasharray:90 46 14 46;stroke-linecap:round}.cur path:nth-child(1){stroke-opacity:.2}.cur path:nth-child(3){stroke-opacity:.28;stroke-dasharray:40 80}
+.cur .swim{position:absolute;z-index:3;left:0;top:0;width:clamp(190px,21vw,380px);max-width:none}
+.fe{position:absolute;z-index:2;left:0;top:0;display:grid;justify-items:center;width:150px;margin-left:-75px;text-align:center;font-weight:600;font-size:clamp(15px,1.3vw,20px);line-height:1.25;will-change:transform;text-shadow:0 1px 14px rgba(3,10,26,.95)}.fe .lan{width:clamp(50px,5vw,84px);margin-bottom:12px;filter:none;opacity:.6;transition:opacity .5s,filter .5s,transform .7s cubic-bezier(.2,1.6,.4,1)}.fe>i{width:26px;height:26px;margin:22px 0 24px;border-radius:50%;background:radial-gradient(circle at 34% 28%,#fff,#BFD9EE 60%,#7FA3C4)}.fe small{font-weight:450;font-size:.86em;color:#C9D8E8}
+.fe.on .lan{opacity:1;transform:scale(1.35) translateY(-8px);filter:drop-shadow(0 0 22px rgba(255,176,82,.9)) drop-shadow(0 0 60px rgba(255,160,66,.6))}.fe.done .lan{opacity:.95;filter:drop-shadow(0 0 14px rgba(255,176,82,.6))}
+.flow-b{display:flex;align-items:end;gap:clamp(18px,2.4vw,40px);margin-left:clamp(24px,6vw,110px)}.flow-b b{font:600 clamp(72px,11vw,190px)/.8 var(--sans);letter-spacing:-.06em;font-variant-numeric:tabular-nums}.flow-b p{max-width:16em;min-height:3.9em;display:flex;align-items:end;font-weight:550;font-size:clamp(17px,1.55vw,24px);line-height:1.3;color:#FFDFA3}.flow-b span{animation:up .5s var(--ease)}@keyframes up{from{opacity:0;transform:translateY(16px)}}
+.flow-s{align-self:end;display:flex;flex-wrap:wrap;gap:12px 16px;max-width:380px;margin-right:clamp(24px,6vw,110px);color:#C9D8E8;font-size:16px}.flow-s svg{width:26px;height:26px;fill:#fff}.flow-s span{width:100%}
 
-/* ---------- 9. questions, 10. last call ---------- */
-.faq-s{padding:clamp(120px,17vh,200px) 0}.faq-s h2{text-align:center;margin-bottom:46px}.qa{display:grid;gap:10px;width:min(820px,100%);margin-inline:auto}
-.qa details{border-radius:34px;background:rgba(14,26,48,.8);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 0 0 1px rgba(210,230,255,.09);transition:background .2s}.qa details[open],.qa details:hover{background:rgba(27,45,74,.86)}.qa summary{display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:66px;padding:12px 28px;border-radius:34px;font-weight:550;font-size:18px;cursor:pointer;list-style:none}.qa summary::-webkit-details-marker{display:none}.qa summary::after{content:'';flex:none;width:10px;height:10px;margin-top:-5px;border:solid #FFC46E;border-width:0 2px 2px 0;rotate:45deg;transition:rotate .2s,margin .2s}.qa [open] summary::after{rotate:225deg;margin-top:5px}.qa p{padding:0 28px 26px;max-width:64ch;color:#D3DDEA}.qa p a{color:#A4EBF5}
-.end{min-height:100svh;padding:clamp(130px,20vh,220px) 24px 0;text-align:center;overflow:clip}.end::before{content:'';position:absolute;z-index:-1;left:50%;top:6%;width:min(1100px,130%);height:60%;translate:-50% 0;background:radial-gradient(closest-side,rgba(5,17,44,.6),transparent)}.end h2{max-width:11em;margin-inline:auto;font-size:clamp(42px,7vw,108px)}.end>small{display:block;margin-top:18px;font-size:16px}
+/* ---------- 7. the crew ---------- */
+.crew{min-height:max(128svh,940px);padding:clamp(110px,17vh,190px) 0 0;overflow:clip}.crew-w{width:min(46vw,680px);margin-left:auto;margin-right:clamp(24px,6vw,110px);text-align:right}.crew .lead{margin:22px 0 0 auto;max-width:27em}
+.jel{position:absolute;inset:0}.jel li{--w:clamp(110px,16vw,290px);position:absolute;left:var(--l);top:calc((100 - var(--n))*1.15% + 13%);width:calc(var(--w)*var(--k));display:grid;justify-items:center;text-align:center;transform:translate3d(0,calc(var(--py,0)*1px),0);will-change:transform}.jel li:nth-child(1){--l:4%}.jel li:nth-child(2){--l:26%}.jel li:nth-child(3){--l:54%;top:52%}.jel li:nth-child(4){--l:78%}
+.jel li>span{position:relative;display:block;width:100%;filter:drop-shadow(0 0 60px rgba(255,170,70,.4))}.jel img{width:100%}.jel img:first-child{clip-path:inset(26.5% 0 0);transform-origin:50% 26%}.jel img+img{position:absolute;inset:0;clip-path:inset(0 0 73%);transform-origin:50% 26%}
+html:not(.paused) .jel img:first-child{animation:tent 3.4s ease-in-out infinite}html:not(.paused) .jel img+img{animation:bell 3.4s ease-in-out infinite}html:not(.paused) .jel li>span{animation:rise 3.4s ease-in-out infinite}@keyframes bell{0%,100%{transform:scale(1)}35%{transform:scale(.86,1.08)}60%{transform:scale(1.07,.95)}}@keyframes tent{0%,100%{transform:none}35%{transform:scale(.86,1.07) skewX(1.5deg)}65%{transform:scale(1.05,.96) skewX(-1.5deg)}}@keyframes rise{0%,100%{transform:none}50%{transform:translateY(-22px)}}.jel li:nth-child(2) *{animation-delay:-1.2s!important;animation-duration:4s!important}.jel li:nth-child(3) *{animation-delay:-2.3s!important}.jel li:nth-child(4) *{animation-delay:-.6s!important;animation-duration:4.6s!important}
+.jel strong{position:absolute;top:calc(var(--w)*var(--k)*.17);font:600 calc(var(--w)*var(--k)*.34)/1 var(--sans);letter-spacing:-.05em;font-variant-numeric:tabular-nums;color:#4A2204}.jel b{position:absolute;top:calc(var(--w)*var(--k)*.62);left:98%;white-space:nowrap;font-weight:650;font-size:clamp(17px,1.6vw,24px)}.jel small{position:absolute;top:calc(var(--w)*var(--k)*.62 + 1.9em);left:98%;white-space:nowrap;font-size:15px;color:#C9D8E8}.jel .me small{color:#A4EBF5}.jel .cool>span{filter:hue-rotate(165deg) saturate(.8) drop-shadow(0 0 40px rgba(255,170,70,.35))}.jel .cool strong{color:#06263A}
+
+/* ---------- 8. drifting lights that spell the week ---------- */
+.lit{height:max(118svh,820px);display:grid;grid-template-rows:auto 1fr auto;justify-items:center;padding:clamp(90px,14vh,150px) 24px clamp(60px,12vh,130px);text-align:center;overflow:clip}.lit h2{max-width:13em;font-size:clamp(34px,4.2vw,64px)}.lit canvas{position:absolute;inset:0;width:100%;height:100%}.lit-c{grid-row:3;font-weight:550;font-size:clamp(21px,2.3vw,36px);color:#FFDFA3}.lit-c.in{animation:up .6s var(--ease)}
+
+/* ---------- 9. the lake bed ---------- */
+.bed{min-height:max(120svh,900px);display:grid;justify-items:center;align-content:start;padding:clamp(120px,20vh,220px) 24px 0;text-align:center}.bed h2{font-size:clamp(46px,8vw,132px);letter-spacing:-.04em}.bed ul{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(24px,4vw,70px);width:min(1100px,100%);margin-top:clamp(34px,5vh,60px);font-size:clamp(17px,1.35vw,20px);color:#DCE5F0}.bed img{position:absolute;bottom:5svh;width:clamp(220px,25vw,400px);filter:drop-shadow(0 0 60px rgba(255,180,80,.35))}
+
+/* ---------- 10. pricing: three lines, not three boxes ---------- */
+.price-s{padding:clamp(130px,22vh,260px) clamp(24px,6vw,110px) 0}.price-s>.lead{margin-top:20px}.plans{margin-top:clamp(40px,7vh,80px)}
+.plan{position:relative;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1.2fr) 270px;align-items:center;gap:24px clamp(24px,4vw,80px);padding:clamp(28px,4.5vh,48px) 0;border-top:1px solid rgba(190,235,255,.24)}.plan h3{font:600 clamp(20px,1.8vw,28px)/1.1 var(--head);color:#C9D8E8}.price{margin-top:8px}.price b{font:600 clamp(60px,8vw,136px)/.95 var(--sans);letter-spacing:-.055em}.price span{display:block;margin-top:12px;font-size:16px;color:#C9D8E8}.plan>p{color:#DCE5F0;font-size:17px}.plan .btn{width:100%;min-height:58px;font-size:17px}.plan small{display:block;margin-top:12px;font-size:14px;line-height:1.45;color:#C9D8E8}.left-n{margin-top:10px;font-size:14.500px;color:var(--warm)}
+.plan-hi{padding-block:clamp(64px,12vh,120px)}.plan-hi h3{color:#FFD894}.plan-hi .price b{font-size:clamp(84px,12vw,210px);color:#FFE3AE;text-shadow:0 0 90px rgba(255,176,82,.45)}.plan-hi>.lan{position:absolute;right:104px;top:0;width:62px}html:not(.paused) .plan-hi>.lan{animation:float 5s ease-in-out infinite alternate}.price-s>.fine{padding-top:22px;border-top:1px solid rgba(190,235,255,.24)}
+
+/* ---------- 11. questions, 12. the surface ---------- */
+.faq-s{padding:clamp(130px,20vh,230px) clamp(24px,6vw,110px) clamp(120px,24vh,280px)}.faq-s dl{columns:3 300px;column-gap:clamp(36px,5vw,90px);margin-top:clamp(40px,7vh,80px)}.faq-s dl>div{break-inside:avoid;padding-bottom:40px}.faq-s dt{font-weight:650;font-size:20px;line-height:1.3;letter-spacing:-.01em}.faq-s dd{margin-top:8px;color:#D3E2EE}.faq-s dd a{color:#A4EBF5}
+.end{min-height:112svh;padding:clamp(150px,27vh,300px) 24px 0;text-align:center;overflow:clip}.end::before{content:'';position:absolute;z-index:-1;left:50%;top:6%;width:min(1200px,130%);height:62%;translate:-50% 0;background:radial-gradient(closest-side,rgba(5,17,44,.62),transparent)}.end h2{font-size:clamp(52px,8.6vw,160px);line-height:.95;letter-spacing:-.045em}.end .btn{min-height:64px;margin-top:38px;padding:0 36px;font-size:19px;font-weight:600}.end>small{display:block;margin-top:18px;font-size:16px}
+
+@media (max-width:1100px){.flow-s{grid-column:1/-1;max-width:560px;margin:26px 24px 0 clamp(24px,6vw,110px)}.flow{min-height:900px}.crew-w{width:min(620px,100% - 48px);margin-inline:auto 24px}.crew{min-height:1180px}.jel{top:300px}.plan{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.plan>div:last-child{grid-column:1/-1;max-width:420px}.plan-hi>.lan{right:24px}}
+
 /* ================= phones =================
    Its own design, not the wide page squeezed: words start at the left edge, lists are plain lines and not cards, and what you press sits low, under the thumb. */
 @media (max-width:760px){
   .lg{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-  .wrap,.grp{width:calc(100% - 40px)}main h2{font-size:clamp(38px,11.6vw,56px);line-height:1;letter-spacing:-.035em}main .lead{font-size:17.5px;line-height:1.5}
+  .wrap{width:calc(100% - 40px)}main h2{font-size:clamp(38px,11.6vw,56px);line-height:1;letter-spacing:-.035em}main .lead{font-size:17.5px;line-height:1.5}
   /* header and menu */
   .nav{inset:0 0 auto;padding-top:env(safe-area-inset-top);transition:transform .35s var(--ease)}.nav.away:not(:focus-within){transform:translateY(-100%)}
   .nav-in{width:100%;height:64px;padding:0 10px 0 20px;border-radius:0}.nav.solid{background:rgba(5,12,28,.86);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}.nav.solid .nav-in{background:none;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
@@ -250,49 +217,27 @@ html:not(.paused) .gm.seen[data-on=""] .gm-t:not(:hover){animation:gm-tempt 4.2s
   .boat{width:min(58vw,30svh);margin-left:calc(min(58vw,30svh)*-.5);bottom:max(150px,21svh)}
   .still{position:absolute;left:auto;right:16px;bottom:auto;top:calc(100svh - 58px - env(safe-area-inset-bottom));background:none;box-shadow:none}
   .end h2{max-width:none;margin:0;font-size:min(12.7vw,64px)}
-  /* film: edge to edge */
-  .film-s{padding:0 0 8px;scroll-margin-top:0}.film{width:100%;min-width:0;animation:none}.film video{border-radius:0;box-shadow:none}.film-b{justify-content:flex-start;margin:6px 0 0 8px;gap:0}.film-b button{background:none;box-shadow:none;font-weight:550}
-  /* the clock, and what stays open under it */
-  .sky-s{min-height:0;padding:104px 20px 150px;text-align:left}.sky-s::before{left:0;top:-90px;bottom:0;translate:none;width:100%;height:auto;background:linear-gradient(transparent,rgba(4,11,30,.86) 200px calc(100% - 190px),transparent)}.sky-c{justify-items:start}.sky-c b{font-size:24px}.sky-c time{margin:18px 0 0 -.05em;font-size:35vw;padding:.04em .1em .06em 0}
-  .sky-w{display:contents}.sky-s{display:flex;flex-direction:column}.sky-w h2{margin-top:76px}.sky-w .lead{margin:16px 0 26px}.sky-w .pick{align-self:stretch}.pick{display:flex}.pick button{flex:1;padding:0 12px;white-space:nowrap}
-  .river,.river.flat{order:1;display:block;height:auto;margin:14px 0 0;padding:0}.river li,.river.flat li{position:static;display:flex;height:auto;min-height:68px;padding:10px 0;border-radius:0;background:none;box-shadow:0 1px 0 rgba(210,230,255,.16);font-size:16.5px;white-space:normal}.river .fi{width:36px;height:36px}.river li>span{flex:1;min-width:0;transition:opacity .3s}.river em,.river .yes em,.river .no em{max-width:none;font-size:15px;opacity:1}.river .yes{background:none;color:#fff;box-shadow:0 1px 0 rgba(210,230,255,.16)}.river .yes small{color:#B9C7D9}.river .yes em{color:#FFD894}.river .no{color:#fff}.river .no>span{opacity:.62}.river .no em{color:#B9C7D9}
-  /* the day: the sun over the top, one thing at a time underneath */
-  .day-s{height:430vh}.day{min-height:0;grid-template-rows:auto minmax(0,1fr) auto;justify-items:stretch;padding:40svh 20px calc(8px + env(safe-area-inset-bottom));text-align:left}.day::before{content:'';position:absolute;inset:30% 0 0;background:linear-gradient(transparent,rgba(5,13,32,.8) 34%)}
-  .day h2{position:relative;max-width:none;font:550 16px/1.3 var(--sans);letter-spacing:0;color:#FFDFA3}.cards{width:100%;height:auto;align-self:stretch;margin-top:12px}.cd{display:block;padding:0;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;border-radius:0}.cd h3{font-size:clamp(30px,9.6vw,44px);line-height:1.02;letter-spacing:-.03em;text-wrap:balance}.cd p{margin-top:12px;font-size:17px}.cd>[class^=cx]{margin-top:22px}
-  .cx-src,.cx-sort,.cx-plan{display:block}.src{width:100%}.src,.cx-sort span,.cx-plan span{min-height:48px;margin:0!important;padding:7px 0;border-radius:0;background:none;box-shadow:0 -1px 0 rgba(210,230,255,.18);font-size:16px}.src b{width:32px;height:32px}.cx-plan>b{display:none}.cx-sort .lan,.cx-plan .lan{width:22px}.cx-sort i{margin:0 5px}.cx-plan em{margin-left:auto}
-  .cx-week .lan{width:21px}.cx-say img{width:76px;height:76px}.cx-run time{font-size:40px}.cx-move{justify-content:flex-start;font-size:46px}.cx-move span{padding:14px 0;border-radius:0;background:none;box-shadow:0 -1px 0 rgba(210,230,255,.18)}
-  .day-b{position:relative;width:100%;gap:0;margin:0}.day-b span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.day-b i{height:3px;margin:0 2px}.day-b button{min-height:44px}
-  .ev{font-size:0;width:44px;margin-left:-22px}.ev small{display:none}.ev .lan{width:27px}.ev>i{width:12px;height:12px;margin:8px 0}.sun-t{top:-66px;padding:6px 12px;font-size:15px}.sun::before{inset:-80px}
-  /* groups */
-  .grp-s{padding:104px 0 40px}.grp-s::before{content:'';position:absolute;inset:0 0 auto;height:470px;background:linear-gradient(transparent,rgba(4,11,30,.72) 25% 75%,transparent)}.grp{position:relative}.grp{gap:44px}.grp .lead{margin-top:18px}.room{max-width:none;margin-top:24px;padding:16px 0;gap:14px;border-radius:0;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 -1px 0 rgba(210,230,255,.2),0 1px 0 rgba(210,230,255,.2)}.faces i{width:38px;height:38px}.rise{height:430px;margin-inline:-6px}.rise .lan{width:19vw}.rise strong{font-size:13.5vw}.rise small{font-size:13.5px;white-space:nowrap}
-  /* time, prices and questions share one quiet night sky, so the words are easy to read */
-  .time-s,.price-s,.faq-s{position:relative;width:100%;margin:0;background:#071126}.time-s{padding:160px 0 0;background:linear-gradient(transparent,#071126 180px)}.price-s,.faq-s{padding:120px 20px 0}.faq-s{padding-bottom:180px;background:linear-gradient(#071126 calc(100% - 160px),transparent)}
-  .time-s h2,.faq-s h2{max-width:none;margin:0;text-align:left}.time{display:block;margin-top:44px}.time .glass{padding:0;border-radius:0;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}.month{margin-top:64px}.time h3,.trust h3{font:550 17px/1.3 var(--sans);letter-spacing:0}
-  .sites ul{gap:0;margin:8px 0 16px}.sites li{min-height:62px;padding:0 0 4px;border-radius:0;gap:12px;overflow:visible}.sites li::before{inset:auto auto 0 0;height:3px;min-width:0;opacity:1}.sites li::after{content:'';position:absolute;z-index:-2;inset:auto 0 0;height:3px;border-radius:9px;background:rgba(210,230,255,.1)}
-  .dots{gap:5px 0;margin:22px 0 28px}.dots i{width:min(6.4vw,30px)}.month dl{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between}.month dd{font-size:32px}
-  .trust{display:block;margin-top:72px}.trust ul{display:block;margin-top:10px;font-size:18px;color:#EDF2F8}.trust h3{font:600 32px/1.1 var(--head);letter-spacing:-.025em}.trust li{padding:16px 0;border-top:0;box-shadow:0 1px 0 rgba(210,230,255,.16)}
-  .price-s{display:flex;flex-direction:column}.price-t{display:contents}.price-s h2{text-align:left}.price-t .lead{margin:16px 0 28px;text-align:left;text-wrap:pretty}.pick.which{display:flex}.money{order:2;align-self:flex-start;margin-top:26px}.money button{padding:0 18px;font-size:15px}.price-s>.fine{order:3;margin-top:12px;text-align:left}
-  .plans{display:block;margin-top:34px}.plan,.plan-hi{padding:0;border-radius:0;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}.plans[data-w=free] .plan:not([data-p=free]),.plans[data-w=pro] .plan:not([data-p=pro]),.plans[data-w=life] .plan:not([data-p=life]),.plan h3,.plan .lan{display:none}
-  .plan>p:first-of-type{order:1;margin:0;font-size:17px}.price{order:0;margin:0 0 12px;gap:12px}.price b{font-size:clamp(76px,24vw,112px);line-height:.95;letter-spacing:-.055em}.price span{max-width:8em;line-height:1.3}.plan ul{order:3;display:block;width:100%;margin:24px 0 0;font-size:16.5px}.plan li{padding:13px 0 13px 28px;background-position:0 17px;box-shadow:0 -1px 0 rgba(210,230,255,.16)}.plan .btn{order:2;min-height:58px;margin-top:22px;font-size:17px;font-weight:600;background:var(--cyan);color:var(--on-cyan);box-shadow:none}.plan .left-n{order:2}.plan small{order:4}
-  .qa{margin-top:26px;gap:0;width:100%}.faq-s h2{margin:0}.qa details,.qa details[open],.qa details:hover{border-radius:0;background:none;box-shadow:0 1px 0 rgba(210,230,255,.16)}.qa summary{min-height:68px;padding:16px 4px 16px 0;border-radius:0;font-size:18px;line-height:1.3}.qa summary:focus-visible{outline-offset:-2px}.qa p{padding:0 24px 24px 0;font-size:17px}
+  /* the dive */
+  .set{display:flex;flex-direction:column;min-height:100svh;padding-inline:20px}.set-t{white-space:normal;min-height:2.3em}.set-o{align-self:stretch;justify-content:space-between;gap:12px}.pop{width:30%;font-size:14.5px}.set-b{width:62%;align-self:flex-end;margin-top:30px}.set-c{margin-top:20px;align-self:flex-start}
+  .hk b{width:68px;margin-left:-34px}.ask{font-size:15px;padding:12px 16px}.flow{grid-template-columns:1fr}.flow h2,.flow-b{margin-left:20px}.flow-b{flex-direction:column;align-items:flex-start}.flow-b p{min-height:2.7em;align-items:flex-start}.flow-s{margin:24px 20px 0}.fe{width:108px;margin-left:-54px}
+  .crew-w{text-align:left;margin-inline:20px;width:auto}.crew .lead{margin-left:0}.crew{min-height:1080px}.jel li{--w:27vw}.jel li:nth-child(3){top:44%}.jel b,.jel small{left:50%;translate:-50% 0;top:calc(var(--w)*var(--k)*2.25)}.jel small{top:calc(var(--w)*var(--k)*2.25 + 1.7em);font-size:14px}.jel li:nth-child(1){--l:2%}.jel li:nth-child(2){--l:28%}.jel li:nth-child(3){--l:62%}.jel li:nth-child(4){--l:6%;top:62%}
+  .bed ul{grid-template-columns:1fr;gap:18px}.bed{min-height:960px}.plan{grid-template-columns:minmax(0,1fr)}.price{flex-wrap:wrap}.film-s{height:200vh}#film-s{right:16px;bottom:16px}
+  .end .btn{align-self:flex-start;margin-top:24px}.end h2{font-size:min(15vw,72px)}
   .foot{padding:56px 0 calc(28px + env(safe-area-inset-bottom))}.foot-in>div{grid-column:1/-1}.foot nav a{padding:11px 0}.foot-base{margin-top:36px}
   /* sign-up comes up from the bottom edge */
   .ov{padding:0;place-items:end stretch}.modal{width:100%;padding:16px 20px calc(24px + env(safe-area-inset-bottom));border-radius:30px 30px 0 0;transform:translateY(60px)}
 }
-@media (max-width:760px) and (max-height:700px){.hero-p{font-size:16.5px;margin-top:12px}.boat{bottom:140px}.day{padding-top:36svh}.cd h3{font-size:28px}.cd p{margin-top:7px;font-size:15px;line-height:1.35}.cd>[class^=cx]{margin-top:12px}.src,.cx-sort span,.cx-plan span{min-height:38px;padding:3px 0;font-size:15px}.src b{width:26px;height:26px}.cx-week .lan{width:16px}.cx-say img{display:none}.cx-say>span{padding:12px 16px;font-size:15px}.cx-cut>b{padding:9px 16px;font-size:18px}.cx-cut span{padding-block:7px}.cards{margin-top:6px}}
-@media (max-width:760px) and (min-height:820px){.cd>[class^=cx]{margin-top:30px}.src,.cx-sort span,.cx-plan span{min-height:60px;font-size:17px}.cx-week .lan{width:26px}}
+@media (max-width:760px) and (max-height:700px){.hero-p{font-size:16.5px;margin-top:12px}.boat{bottom:140px}}
 @media (max-width:760px) and (max-height:600px){.boat{display:none}}
-@media (max-width:374px){.try input{padding-left:16px;font-size:16px}.try button{padding:0 17px}.ob-fld label{white-space:nowrap;font-size:14.5px}.gm-a{min-height:114px}.gm-v p:first-child{font-size:38px}}
+@media (max-width:374px){.try input{padding-left:16px;font-size:16px}.try button{padding:0 17px}.ob-fld label{white-space:nowrap;font-size:14.5px}}
 /* a phone on its side */
 @media (max-height:480px) and (min-width:761px){.still{position:absolute;bottom:auto;top:calc(100svh - 58px)}}
-@media (min-width:1900px){.grp{width:1560px}.game{width:1360px}.time-s .wrap,.price-s{width:1400px}.cards{width:940px}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition-duration:.01s!important;transition-delay:0s!important}}
-@media (forced-colors:active){.pick [aria-pressed=true]{outline:2px solid Highlight}}
 </style>
 </head>
 <body>
-<!-- The home page. One painted valley sits still behind everything (.world) and changes with the section you are in: data-scene picks the painting, data-dim how much it steps back.
-     Every product picture is live HTML in the app's own look. Names, times and scores in them are examples. The moving parts are in home.js. -->
+<!-- The home page. The hero sits on a painted lake (.world). Scroll, and the lake (.sea) rises over the screen: every section after it is one dive, down to the lake bed and back up to morning.
+     data-depth says how deep a section is, 0 at the surface to 1 at the bottom. Nothing below the hero needs a click: it all moves by itself or with the scroll, in home.js. Names, times and scores are examples. -->
 <a class="skip" href="#top">Skip to the page</a>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
   <radialGradient id="lg" cx=".5" cy=".62" r=".7"><stop stop-color="#FFE9B8"/><stop offset=".55" stop-color="#FFC36B"/><stop offset="1" stop-color="#E8923C"/></radialGradient>
@@ -309,9 +254,10 @@ html:not(.paused) .gm.seen[data-on=""] .gm-t:not(:hover){animation:gm-tempt 4.2s
   <symbol id="l-gc" viewBox="0 0 24 24"><path d="M18.316 5.684H24v12.632h-5.684V5.684zM5.684 24h12.632v-5.684H5.684V24zM18.316 5.684V0H1.895A1.894 1.894 0 0 0 0 1.895v16.421h5.684V5.684h12.632zm-7.207 6.25v-.065c.272-.144.5-.349.687-.617s.279-.595.279-.982c0-.379-.099-.72-.3-1.025a2.05 2.05 0 0 0-.832-.714 2.703 2.703 0 0 0-1.197-.257c-.6 0-1.094.156-1.481.467-.386.311-.65.671-.793 1.078l1.085.452c.086-.249.224-.461.413-.633.189-.172.445-.257.767-.257.33 0 .602.088.816.264a.86.86 0 0 1 .322.703c0 .33-.12.589-.36.778-.24.19-.535.284-.886.284h-.567v1.085h.633c.407 0 .748.109 1.02.327.272.218.407.499.407.843 0 .336-.129.614-.387.832s-.565.327-.924.327c-.351 0-.651-.103-.897-.311-.248-.208-.422-.502-.521-.881l-1.096.452c.178.616.505 1.082.977 1.401.472.319.984.478 1.538.477a2.84 2.84 0 0 0 1.293-.291c.382-.193.684-.458.902-.794.218-.336.327-.72.327-1.149 0-.429-.115-.797-.344-1.105a2.067 2.067 0 0 0-.881-.689zm2.093-1.931l.602.913L15 10.045v5.744h1.187V8.446h-.827l-2.158 1.557zM22.105 0h-3.289v5.184H24V1.895A1.894 1.894 0 0 0 22.105 0zm-3.289 23.5l4.684-4.684h-4.684V23.5zM0 22.105C0 23.152.848 24 1.895 24h3.289v-5.184H0v3.289z"/></symbol></defs></svg>
 
 <div class="world" id="world" aria-hidden="true">
-  <i data-w="aurora" class="on"></i><i data-w="dusk"></i><i data-w="summit"></i><i data-w="dawn"></i><i data-w="village"></i><i data-w="night"></i>
+  <i data-w="aurora" class="on"></i><i data-w="dawn"></i>
   <b></b><canvas id="motes"></canvas>
   <div class="boat" id="boat"><img src="scenes/bodi-boat.webp" width="900" height="544" alt=""><img class="refl" src="scenes/bodi-boat.webp" width="900" height="544" alt=""></div>
+  <div class="sea" id="sea"><svg class="wave" viewBox="0 0 2400 150" preserveAspectRatio="none"><defs><linearGradient id="wv" x1="0" y1="0" x2="0" y2="150" gradientUnits="userSpaceOnUse"><stop offset=".15" stop-color="#2BB3B4"/><stop offset=".45" stop-color="#1FA0AE"/><stop offset="1" stop-color="#1FA0AE" stop-opacity="0"/></linearGradient></defs><path/><path/><path/></svg><div class="wtr"><i class="sh" id="sh"></i><i class="ray"></i><i class="ray"></i><i class="bd" id="bd"></i></div><canvas id="sea-c"></canvas></div>
 </div>
 
 <header class="nav" id="nav">
@@ -327,7 +273,7 @@ html:not(.paused) .gm.seen[data-on=""] .gm-t:not(:hover){animation:gm-tempt 4.2s
 <main id="top" tabindex="-1">
 
   <!-- 1. What he is. What people type here goes into the sign-up, like the last box -->
-  <section class="hero" id="s-hero" data-scene="aurora" data-dim=".05" aria-labelledby="h-hero">
+  <section class="hero" id="s-hero" data-depth="0" aria-labelledby="h-hero">
     <h1 id="h-hero"><span class="sr">Bodi helps you lock in, stay focused and get stuff done.</span>
       <span aria-hidden="true">Bodi helps you <span class="turn" id="turn"><span class="on">lock in.</span><span>stay focused.</span><span>get stuff done.</span></span></span></h1>
     <p class="hero-p">Tell him the task. He opens what you need, starts the clock, and brings you back when you drift.</p>
@@ -335,140 +281,113 @@ html:not(.paused) .gm.seen[data-on=""] .gm-t:not(:hover){animation:gm-tempt 4.2s
     <p class="hero-j"><a href="#features">Watch the film</a><span>For Chrome. Free to join, no card needed.</span></p>
   </section>
 
-  <!-- 2. The overview film: the whole product in 49 seconds. Browsers keep these files for a day, so a new cut gets a new file name. home.js loads it when it comes on screen, plays it without sound while it is on screen, and holds the two buttons -->
-  <section class="film-s" id="features" data-scene="aurora" data-dim=".3" aria-labelledby="h-film">
+  <!-- 2. The dive. He goes under, and the noise stays up there. The swimmer follows the scroll (home.js) -->
+  <section class="dive" data-depth="0" aria-labelledby="h-dive"><div class="pin">
+    <div class="dive-w"><h2 id="h-dive">Leave the noise <span>up there.</span></h2><p class="lead">Bodi lives in Chrome. He sets your work up, keeps distractions off you, and stays until it’s done.</p></div>
+    <img class="swim" id="swim" src="scenes/bodi-swim.webp" width="1000" height="444" alt="">
+  </div></section>
+
+  <!-- 3. The overview film, inside an air bubble that grows until it is the whole screen. Browsers keep these files for a day, so a new cut gets a new file name -->
+  <section class="film-s" id="features" data-depth=".3" aria-labelledby="h-film"><div class="pin">
     <h2 class="sr" id="h-film">Bodi in 49 seconds</h2>
-    <div class="film" id="film-box"><video id="film-v" poster="film/overview-3.webp" width="1920" height="1080" muted loop playsinline preload="none" aria-describedby="film-d" tabindex="-1"></video>
-      <p class="sr" id="film-d">A short black and white animation. It is 11:41 PM and a wide-awake eye is stuck on one more video. Then the night starts again at 9:00 PM, with Bodi. You tell him the task. He opens the tabs you need, starts the draft with his own cursor and starts the clock. When you drift he nudges, closes, then locks. You ask to open x.com, he asks what for, and gives you five minutes. Only the noise goes. He plans tomorrow, moves it and starts it. You focus with friends, and he learns your best hours. This time you end the night fast asleep.</p>
-      <div class="film-b"><button type="button" id="film-p" aria-label="Play the film"><svg class="bodi-glyph" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path class="i-pause" d="M8 5V19M16 5V19"/><path class="i-play" d="M6 5Q6 2 9 4L20 11Q21 12 20 13L9 20Q6 22 6 19Z"/></svg></button>
-        <button type="button" id="film-s"><svg class="bodi-glyph" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10V14H7L12 18V6L7 10Z"/><path class="i-on" d="M15.5 9Q17.5 12 15.5 15M18 6.5Q22 12 18 17.5"/><path class="i-off" d="M16 10L20 14M20 10L16 14"/></svg><span>Sound on</span></button></div></div>
+    <div class="film" id="film-box"><video id="film-v" poster="film/overview-3.webp" width="1920" height="1080" muted loop playsinline preload="none" aria-describedby="film-d" tabindex="-1"></video></div>
+    <i class="film-r" aria-hidden="true"></i>
+    <button type="button" id="film-s"><svg class="bodi-glyph" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10V14H7L12 18V6L7 10Z"/><path class="i-on" d="M15.5 9Q17.5 12 15.5 15M18 6.5Q22 12 18 17.5"/><path class="i-off" d="M16 10L20 14M20 10L16 14"/></svg><span>Sound on</span></button>
+    <p class="sr" id="film-d">A short black and white animation. It is 11:41 PM and a wide-awake eye is stuck on one more video. Then the night starts again at 9:00 PM, with Bodi. You tell him the task. He opens the tabs you need, starts the draft with his own cursor and starts the clock. When you drift he nudges, closes, then locks. You ask to open x.com, he asks what for, and gives you five minutes. Only the noise goes. He plans tomorrow, moves it and starts it. You focus with friends, and he learns your best hours. This time you end the night fast asleep.</p>
+  </div></section>
+
+  <!-- 4. The set-up. It plays by itself: a task is typed, what it needs floats up, the clock starts. TASKS in home.js -->
+  <section class="set" id="setup" data-depth=".5" aria-labelledby="h-set">
+    <div class="set-w"><h2 id="h-set">You say it.<br>He sets it up.</h2>
+      <p class="sr">For example, you say “Write the launch post”. Bodi starts the draft in Google Docs, opens your notes in Notion and starts a 25 minute timer.</p>
+      <p class="set-t" aria-hidden="true"><span id="set-t">Write the launch post</span><i></i></p></div>
+    <div class="set-o" id="set-o" aria-hidden="true"></div>
+    <div class="set-b" aria-hidden="true"><img src="scenes/bodi-desk.webp" width="602" height="472" alt="" loading="lazy"></div>
+    <p class="set-c" id="set-c" aria-hidden="true">25:00</p>
   </section>
 
-  <!-- 3. Drift: one big app and one thing to do, press it. Nudge, close, lock. home.js holds the rules. -->
-  <section class="gm" id="how" data-scene="dusk" data-dim=".22" data-on="" data-app="yt" data-firm="1" aria-labelledby="h-drift">
-    <h2 class="sr" id="h-drift">What Bodi does when you get distracted</h2>
-    <div class="gm-f" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#l-yt"/></svg></div>
-    <div class="gm-v"><p id="g-say" aria-live="polite">Go on. Open YouTube.</p><p class="lead" id="g-sub">You said you’d write the launch post.</p></div>
-    <div class="gm-m"><img class="gm-w" src="bodi/mood/mood-watch.webp" width="512" height="512" alt="" loading="lazy">
-      <button type="button" class="gm-t" id="g-app" aria-label="Open YouTube"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#l-yt"/></svg></button>
-      <img class="gm-k" src="scenes/bodi-lock.webp" width="400" height="620" alt="" loading="lazy"></div>
-    <div class="gm-a"><div class="gm-l" role="group" aria-label="Which app to open"><button type="button" data-l="yt" aria-label="YouTube" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#l-yt"/></svg></button><button type="button" data-l="ig" aria-label="Instagram" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#l-ig"/></svg></button><button type="button" data-l="x" aria-label="X" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#l-x"/></svg></button><button type="button" data-l="rd" aria-label="Reddit" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#l-rd"/></svg></button></div><div class="gm-b" id="g-b"></div></div>
-    <div class="gm-n"><div class="pick" role="group" aria-label="How firm Bodi is"><button type="button" data-f="1" aria-pressed="true">Nudge</button><button type="button" data-f="2" aria-pressed="false">Close</button><button type="button" data-f="3" aria-pressed="false">Lock</button></div>
-      <p class="fine">You choose how firm he is. These answers are scripted, the real Bodi reads what you write.</p></div>
-    <img class="gm-lean" src="scenes/bodi-lean.webp" width="879" height="715" alt="" loading="lazy">
-    <img class="gm-push" src="scenes/bodi-push.webp" width="900" height="825" alt="" loading="lazy">
+  <!-- 5. Distractions are bait. Scrolling brings him along the lines: he nudges, he cuts one, then he cuts them all and locks up. data-k is the step -->
+  <section class="bait" id="how" data-depth=".72" aria-labelledby="h-drift"><div class="pin" id="bait" data-k="0">
+    <div class="hooks" aria-hidden="true"><div class="hk" data-l="ig" style="--x:13;--y:30;--d:-1s"><i></i><b><svg viewBox="0 0 24 24"><use href="#l-ig"/></svg></b></div><div class="hk" data-l="yt" style="--x:35;--y:40;--d:-3s"><i></i><b><svg viewBox="0 0 24 24"><use href="#l-yt"/></svg></b></div><div class="hk" data-l="x" style="--x:62;--y:26;--d:-2s"><i></i><b><svg viewBox="0 0 24 24"><use href="#l-x"/></svg></b></div><div class="hk" data-l="rd" style="--x:85;--y:37;--d:-4s"><i></i><b><svg viewBox="0 0 24 24"><use href="#l-rd"/></svg></b></div></div>
+    <img class="snip" id="snip" src="scenes/bodi-snip.webp" width="760" height="765" alt="" loading="lazy">
+    <p class="ask" aria-hidden="true">Is this for the launch post?</p>
+    <img class="lockd" src="scenes/bodi-lock.webp" width="400" height="620" alt="" loading="lazy">
+    <div class="bait-w"><div><h2 id="h-drift">They’re all fishing for you.</h2><p class="lead">Every one of them is built to pull you off your work.</p></div>
+      <div><h3>Drift, and he nudges.</h3><p class="lead">He reads the page, not just the address. The video you need stays open.</p></div>
+      <div><h3>Keep going, he cuts it.</h3><p class="lead">The tab closes. If he got it wrong, one press brings it back.</p></div>
+      <div><h3>Still at it? Locked.</h3><p class="lead">Need it after all? Ask him, and say what for. You choose how firm he is.</p></div></div>
+  </div></section>
+
+  <!-- 6. The day is a current. It flows past him by itself, and he keeps it in order. DAY in home.js -->
+  <section class="flow" id="planning" data-depth=".85" aria-labelledby="h-plan">
+    <h2 id="h-plan">He plans the day around your meetings.</h2>
+    <div class="cur" id="cur" role="img" aria-label="An example Thursday. Stand-up, lunch and an investor call come from Google Calendar. Bodi puts the launch post, the sign-up bug, comparing email tools and answering beta users around them, starts focus for each one, and moves the last from 4:00 to 5:00 when the call runs on."><svg aria-hidden="true"><path/><path/><path/></svg><img class="swim" src="scenes/bodi-swim.webp" width="1000" height="444" alt="" loading="lazy"></div>
+    <div class="flow-b" aria-hidden="true"><b id="fl-t">10:10</b><p id="fl-s"><span>Launch post, in your best hour. Focus started by itself.</span></p></div>
+    <p class="flow-s"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#l-gc"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#l-no"/></svg><span>Reads Google Calendar, Notion and any iCal link. Splits big jobs, nudges you before each one, and wraps up your week.</span></p>
   </section>
 
-  <!-- 4. The focus clock over the clouds. Pages drift by; each is judged against the task as it crosses the moon -->
-  <section class="sky-s" data-scene="summit" data-dim="0" aria-labelledby="h-quiet">
-    <div class="sky-c" aria-hidden="true"><small>Focusing on</small><b id="q-task">Write the launch post</b><time id="q-time">24:59</time></div>
-    <ul class="river" id="q-list">
-      <li data-open="10"><b class="fi f-yt"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#l-yt"/></svg></b><span>How to write a launch post<small>youtube.com</small></span><em></em></li>
-      <li data-open="00"><b class="fi f-x"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#l-x"/></svg></b><span>Home<small>x.com</small></span><em></em></li>
-      <li data-open="01"><b class="fi f-gh"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#l-gh"/></svg></b><span>signup.ts<small>github.com</small></span><em></em></li>
-      <li data-open="00"><b class="fi f-yt"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#l-yt"/></svg></b><span>Top 10 goals of the season<small>youtube.com</small></span><em></em></li>
-      <li data-open="10"><b class="fi f-rd"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#l-rd"/></svg></b><span>What worked for our launch<small>reddit.com</small></span><em></em></li>
-      <li data-open="01"><b class="fi f-yt"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#l-yt"/></svg></b><span>Safari form bugs, explained<small>youtube.com</small></span><em></em></li>
-    </ul>
-    <div class="sky-w"><h2 id="h-quiet">Only the noise goes quiet.</h2>
-      <p class="lead">He reads the page, not just the address. The video you need stays open. The one after it doesn’t.</p>
-      <div class="pick" role="group" aria-label="Change the task"><button type="button" data-q="0" aria-pressed="true">Launch post</button><button type="button" data-q="1" aria-pressed="false">Sign-up bug</button></div></div>
+  <!-- 7. Groups. Everyone floats as high as their score -->
+  <section class="crew" id="groups" data-depth="1" aria-labelledby="h-group">
+    <div class="crew-w"><h2 id="h-group">You’re not down here alone.</h2><p class="lead">Share a code and see who’s working right now. The score is for real focus, so longer hours don’t beat better ones.</p></div>
+    <ol class="jel" id="jel" aria-label="An example group, scored out of 100">
+      <li style="--n:91;--k:0.9"><span aria-hidden="true"><img src="scenes/jelly.webp" width="506" height="1120" alt="" loading="lazy"><img src="scenes/jelly.webp" width="506" height="1120" alt="" loading="lazy"></span><strong data-n="91">91</strong><b>Priya</b><small>6 h 10</small></li>
+      <li class="me" style="--n:87;--k:1.15"><span aria-hidden="true"><img src="scenes/jelly.webp" width="506" height="1120" alt="" loading="lazy"><img src="scenes/jelly.webp" width="506" height="1120" alt="" loading="lazy"></span><strong data-n="87">87</strong><b>You</b><small>Focusing now</small></li>
+      <li style="--n:74;--k:0.8"><span aria-hidden="true"><img src="scenes/jelly.webp" width="506" height="1120" alt="" loading="lazy"><img src="scenes/jelly.webp" width="506" height="1120" alt="" loading="lazy"></span><strong data-n="74">74</strong><b>Tom</b><small>8 h 40</small></li>
+      <li class="cool" style="--n:58;--k:0.65"><span aria-hidden="true"><img src="scenes/jelly.webp" width="506" height="1120" alt="" loading="lazy"><img src="scenes/jelly.webp" width="506" height="1120" alt="" loading="lazy"></span><strong data-n="58">58</strong><b>Sam</b><small>3 h 05</small></li>
+    </ol>
   </section>
 
-  <!-- 5. The calendar. The section is tall and its inside stays put: scrolling carries the sun across the day and plays eight moments (data-d), each driven by --p, how far through it you are -->
-  <section class="day-s" id="planning" data-scene="dawn" data-dim=".34" aria-labelledby="h-plan">
-    <div class="day" id="cal" data-d="0">
-      <div class="arc" id="arc" role="img" aria-label="An example Thursday from 9 to 6. Stand-up, lunch and an investor call come from Google Calendar. The launch post, the sign-up bug, comparing email tools and answering beta users are lanterns around them. The last one moves from 4:00 to 5:00 when the call runs on."><svg aria-hidden="true"><path/><path id="arc-on"/></svg><div class="sun" id="sun"></div><b class="sun-t" id="cal-now">8:30</b></div>
-      <h2 id="h-plan">Your calendar, with someone minding it.</h2>
-      <div class="cards">
-        <div class="cd"><div><h3>It’s all in one place</h3><p>Your meetings, your Notion tasks and your own list land on one page.</p></div>
-          <div class="cx-src" aria-hidden="true"><i class="src s-g"><b><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#l-gc"/></svg></b>Google Calendar</i><i class="src s-n"><b><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#l-no"/></svg></b>Notion</i><i class="src s-i"><b>+</b>Apple, Outlook, any iCal link</i></div></div>
-        <div class="cd"><div><h3>He knows what needs focus</h3><p>Work gets a lantern. Meetings, breaks and errands stay a small dot, so they never lock you in.</p></div>
-          <div class="cx-sort" aria-hidden="true"><span><svg class="lan" viewBox="0 0 64 76" aria-hidden="true"><use href="#lantern"/></svg>Launch post<em>Focused work</em></span><span><i></i>Investor call<em>Meeting</em></span><span><i></i>Lunch<em>Break</em></span></div></div>
-        <div class="cd"><div><h3>One press plans the day</h3><p>He fits your work around your meetings. Deadlines first, and the longest in your best hour.</p></div>
-          <div class="cx-plan" aria-hidden="true"><b>Plan my day</b><span><svg class="lan" viewBox="0 0 64 76" aria-hidden="true"><use href="#lantern"/></svg>10:10<em>Launch post, your best hour</em></span><span><svg class="lan" viewBox="0 0 64 76" aria-hidden="true"><use href="#lantern"/></svg>11:35<em>Sign-up bug, due today</em></span><span><svg class="lan" viewBox="0 0 64 76" aria-hidden="true"><use href="#lantern"/></svg>1:40<em>Email tools</em></span></div></div>
-        <div class="cd"><div><h3>Big jobs get cut up</h3><p>Too big to start? He splits it into blocks you can finish.</p></div>
-          <div class="cx-cut" aria-hidden="true"><b>Compare email tools</b><span style="--w:25">Collect<em>25 min</em></span><span style="--w:45">Compare<em>45 min</em></span><span style="--w:20">Decide<em>15 min</em></span></div></div>
-        <div class="cd"><div><h3>He nudges you first</h3><p>A few minutes before, he says what’s next and offers to set it up.</p></div>
-          <div class="cx-say" aria-hidden="true"><img src="bodi/mood/mood-encourage-256.webp" alt="" width="92" height="92" loading="lazy"><span>Launch post is coming up in 5 min. Want me to set it up?<i><em>Set it up</em><em>Not now</em></i></span></div></div>
-        <div class="cd"><div><h3>Focus starts by itself</h3><p>The timer runs and distractions shut, without you pressing anything. It stops for your breaks too.</p></div>
-          <div class="cx-run" aria-hidden="true"><svg class="lan" viewBox="0 0 64 76" aria-hidden="true"><use href="#lantern"/></svg><span><b id="cx-n">Launch post</b><small id="cx-s">Locked in until 11:30</small></span><time id="cx-t">80:00</time><i></i></div></div>
-        <div class="cd"><div><h3>He re-plans when it slips</h3><p>The call ran on. He finds your last job a new time today, and asks before moving it to another day.</p></div>
-          <div class="cx-move" aria-hidden="true"><s>4:00</s><svg viewBox="0 0 60 20"><path pathLength="1" d="M2 14Q28-6 54 12"/><path d="M46 12l9 1 1-9"/></svg><b>5:00</b><span>Answer beta users<em>Undo</em></span></div></div>
-        <div class="cd"><div><h3>He wraps up the week</h3><p>What got done, what slipped, and a draft of next week. Nothing is saved until you say so.</p></div>
-          <div class="cx-week" aria-hidden="true"><div><svg class="lan" viewBox="0 0 64 76" aria-hidden="true"><use href="#lantern"/></svg><svg class="lan" viewBox="0 0 64 76" aria-hidden="true"><use href="#lantern"/></svg><svg class="lan" viewBox="0 0 64 76" aria-hidden="true"><use href="#lantern"/></svg><small>Mon</small></div><div><svg class="lan" viewBox="0 0 64 76" aria-hidden="true"><use href="#lantern"/></svg><svg class="lan" viewBox="0 0 64 76" aria-hidden="true"><use href="#lantern"/></svg><small>Tue</small></div><div><svg class="lan" viewBox="0 0 64 76" aria-hidden="true"><use href="#lantern"/></svg><svg class="lan" viewBox="0 0 64 76" aria-hidden="true"><use href="#lantern"/></svg><svg class="lan" viewBox="0 0 64 76" aria-hidden="true"><use href="#lantern"/></svg><small>Wed</small></div><div><svg class="lan" viewBox="0 0 64 76" aria-hidden="true"><use href="#lantern"/></svg><svg class="lan" viewBox="0 0 64 76" aria-hidden="true"><use href="#lantern"/></svg><svg class="lan" viewBox="0 0 64 76" aria-hidden="true"><use href="#lantern"/></svg><svg class="lan" viewBox="0 0 64 76" aria-hidden="true"><use href="#lantern"/></svg><small>Thu</small></div><div><svg class="lan" viewBox="0 0 64 76" aria-hidden="true"><use href="#lantern"/></svg><svg class="lan" viewBox="0 0 64 76" aria-hidden="true"><use href="#lantern"/></svg><small>Fri</small></div><p>12 done, 2 to carry over</p></div></div>
-      </div>
-      <div class="day-b" role="group" aria-label="What he does with your day"><button type="button" data-cal="0" aria-pressed="true"><i></i><span>Calendars</span></button><button type="button" data-cal="1" aria-pressed="false"><i></i><span>Sorts</span></button><button type="button" data-cal="2" aria-pressed="false"><i></i><span>Plans</span></button><button type="button" data-cal="3" aria-pressed="false"><i></i><span>Splits</span></button><button type="button" data-cal="4" aria-pressed="false"><i></i><span>Nudges</span></button><button type="button" data-cal="5" aria-pressed="false"><i></i><span>Starts</span></button><button type="button" data-cal="6" aria-pressed="false"><i></i><span>Re-plans</span></button><button type="button" data-cal="7" aria-pressed="false"><i></i><span>Reviews</span></button></div>
+  <!-- 8. The week, spelled out by drifting lights (a canvas). NUMS in home.js -->
+  <section class="lit" data-depth="1" aria-labelledby="h-week">
+    <h2 id="h-week">He keeps count, so you can see it add up.</h2>
+    <p class="sr">An example week: 15 hours of focus, 88 percent on task, best hours 9 to 11, 14 days in a row.</p>
+    <canvas id="lit" aria-hidden="true"></canvas><p class="lit-c" id="lit-c" aria-hidden="true">of real focus this week</p>
+  </section>
+
+  <!-- 9. The lake bed. The painting is in .sea and rises as this section arrives -->
+  <section class="bed" id="trust" data-depth="1" aria-labelledby="h-trust">
+    <h2 id="h-trust">He asks before he&nbsp;acts.</h2>
+    <ul><li>He checks before closing tabs in a set-up, and you can bring them back.</li><li>He never types into password or payment fields.</li><li>He keeps short notes, never recordings. Delete them any time.</li></ul>
+    <img src="scenes/bodi-desk.webp" width="602" height="472" alt="" loading="lazy">
+  </section>
+
+  <!-- 10. Pricing, on the way back up -->
+  <section class="price-s" id="pricing" data-depth=".62" aria-labelledby="price-h">
+    <h2 id="price-h">Free is useful. Pro knows&nbsp;you.</h2><p class="lead">Everyone gets 7 days of Pro. After that, Free is yours for good. Nothing to pay until launch.</p>
+    <div class="plans">
+      <article class="plan"><div><h3>Free</h3><p class="price"><b data-gbp="0">£0</b><span>forever</span></p></div>
+        <p>Unlimited focus blocks and site blocking. Nudges when you drift. One set-up and ten chats a day. Stats, streaks and your last 7 days.</p>
+        <div><button class="btn btn-line" data-join="free">Join the waitlist</button></div></article>
+      <article class="plan plan-hi"><svg class="lan" viewBox="0 0 64 76" aria-hidden="true"><use href="#lantern"/></svg><div><h3>Pro</h3><p class="price"><b data-gbp="3.99">£3.99</b><span>a month, locked for life</span></p></div>
+        <p>Unlimited set-ups and chat, with the smarter model. He closes and locks distractions, not just nudges. He remembers how you work, starts blocks on a schedule and keeps 30 days of insights.</p>
+        <div><button class="btn" data-join="founding">Claim a founding spot</button><p class="left-n" data-left="founding" hidden></p><small>Founding price for the first 500. After that, <span data-gbp="7.99">£7.99</span> a month or <span data-gbp="49.99">£49.99</span> a year.</small></div></article>
+      <article class="plan"><div><h3>Lifetime</h3><p class="price"><b data-gbp="69.99">£69.99</b><span>once</span></p></div>
+        <p>Everything in Pro and every future update. Pay once. First 200 only. Fair use applies.</p>
+        <div><button class="btn btn-line" data-join="lifetime">Get lifetime access</button><p class="left-n" data-left="lifetime" hidden></p></div></article>
     </div>
+    <p class="fine">Prices in <span data-curname>GBP</span>.</p>
   </section>
 
-  <!-- 6. Groups: everyone's lantern hangs as high as their score -->
-  <section class="grp-s" id="groups" data-scene="village" data-dim=".12" aria-labelledby="h-group">
-    <div class="wrap grp">
-      <div class="grp-w"><h2 id="h-group">Focus with people who are also building.</h2><p class="lead">Share a code and see who’s working right now. Everyone gets a score out of 100 for real focus, so Tom’s longer hours don’t beat your better ones.</p>
-        <div class="room" id="room"><span class="faces" aria-hidden="true"><i>T</i><i>P</i><i class="you">You</i></span><p><b id="room-t">Tom opened a room</b><small id="room-s">45 minutes, everyone on the same clock</small></p><button type="button" id="room-b">Join</button></div></div>
-      <ol class="rise" id="rise" aria-label="An example group, scored out of 100">
-        <li style="--n:91"><svg class="lan" viewBox="0 0 64 76" aria-hidden="true"><use href="#lantern"/></svg><b>Priya</b><strong data-n="91">91</strong><small>6 h 10</small></li><li class="me" style="--n:87"><svg class="lan" viewBox="0 0 64 76" aria-hidden="true"><use href="#lantern"/></svg><b>You</b><strong data-n="87">87</strong><small>Focusing now</small></li><li style="--n:74"><svg class="lan" viewBox="0 0 64 76" aria-hidden="true"><use href="#lantern"/></svg><b>Tom</b><strong data-n="74">74</strong><small>8 h 40</small></li><li class="cool" style="--n:58"><svg class="lan" viewBox="0 0 64 76" aria-hidden="true"><use href="#lantern"/></svg><b>Sam</b><strong data-n="58">58</strong><small>3 h 05</small></li>
-      </ol>
-    </div>
-  </section>
-
-  <!-- 7. Where the time went -->
-  <section class="time-s" data-scene="night" data-dim=".3" aria-labelledby="h-week">
-    <div class="wrap">
-      <h2 id="h-week">Every focused day leaves a light on.</h2>
-      <div class="time">
-        <div class="glass sites"><h3>Where today went</h3>
-          <ul><li style="--v:100;--c:#8BE3F0"><b class="fi f-doc"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#l-doc"/></svg></b>Google Docs<time>1 h 52</time></li><li style="--v:61;--c:#8BE3F0"><b class="fi f-gh"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#l-gh"/></svg></b>GitHub<time>1 h 08</time></li><li style="--v:29;--c:#8BE3F0"><b class="fi f-no"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#l-no"/></svg></b>Notion<time>32 min</time></li><li style="--v:21;--c:#FFB36B"><b class="fi f-yt"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#l-yt"/></svg></b>YouTube<time>24 min</time></li><li style="--v:8;--c:#FFB36B"><b class="fi f-x"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#l-x"/></svg></b>X<time>9 min</time></li></ul>
-          <p><i></i>For your work<i></i>Not for it</p></div>
-        <div class="glass month"><h3>Twelve weeks of focus<span>14 days in a row</span></h3><div class="dots" id="dots" role="img" aria-label="An example of twelve weeks. Each day is a dot that glows brighter the longer you focused. The recent weeks are the brightest."></div>
-          <dl><div><dt>This week</dt><dd>15 h</dd></div><div><dt>On task</dt><dd>88%</dd></div><div><dt>Best hours</dt><dd>9 to 11</dd></div></dl></div>
-      </div>
-      <div class="trust"><h3>He asks before he acts.</h3><ul><li>He checks before closing tabs in a set-up, and you can bring them back.</li><li>He never types into password or payment fields.</li><li>He keeps short notes, never recordings. Delete them any time.</li></ul></div>
-      <p class="fine">Example numbers.</p>
-    </div>
-  </section>
-
-  <!-- 8. Pricing -->
-  <section class="wrap price-s" id="pricing" data-scene="village" data-dim=".42" aria-labelledby="price-h">
-    <div class="price-t"><h2 id="price-h">Free is useful. Pro knows you.</h2><p class="lead">Everyone gets 7 days of Pro. After that, Free is yours for good. Nothing to pay until launch.</p>
-      <div class="pick money" role="group" aria-label="Currency"><button type="button" data-cur="GBP" aria-pressed="true">£ GBP</button><button type="button" data-cur="USD" aria-pressed="false">$ USD</button></div>
-      <div class="pick which" role="group" aria-label="Plan"><button type="button" data-w="free" aria-pressed="false">Free</button><button type="button" data-w="pro" aria-pressed="true">Pro</button><button type="button" data-w="life" aria-pressed="false">Lifetime</button></div></div>
-    <div class="plans" data-w="pro">
-      <article class="plan glass" data-p="free"><h3>Free</h3><p>Useful every single day.</p><div class="price"><b data-gbp="0">£0</b><span>forever</span></div>
-        <ul><li>Unlimited focus blocks and site blocking</li><li>Nudges when you drift</li><li>1 set-up and 10 chats a day</li><li>Stats, streaks and your last 7 days</li></ul>
-        <button class="btn btn-line" data-join="free">Join the waitlist</button></article>
-      <article class="plan plan-hi glass" data-p="pro"><svg class="lan" viewBox="0 0 64 76" aria-hidden="true"><use href="#lantern"/></svg><h3>Pro</h3><p>Bodi gets to know you. Founding price, first 500.</p><div class="price"><b data-gbp="3.99">£3.99</b><span>a month, locked for life</span></div>
-        <ul><li>Unlimited set-ups, with one-tap recipes</li><li>He closes and locks distractions, not just nudges</li><li>He remembers how you work</li><li>Unlimited chat with the smarter model</li><li>Scheduled blocks, weekly recaps, 30 days of insights</li></ul>
-        <button class="btn" data-join="founding">Claim a founding spot</button><p class="left-n" data-left="founding" hidden></p>
-        <small>After the founding spots, Pro is <span data-gbp="7.99">£7.99</span> a month or <span data-gbp="49.99">£49.99</span> a year.</small></article>
-      <article class="plan glass" data-p="life"><h3>Lifetime</h3><p>Pay once. First 200 only.</p><div class="price"><b data-gbp="69.99">£69.99</b><span>once</span></div>
-        <ul><li>Everything in Pro</li><li>Every future update</li><li>Fair use applies</li></ul><p class="left-n" data-left="lifetime" hidden></p>
-        <button class="btn btn-line" data-join="lifetime">Get lifetime access</button></article>
-    </div>
-    <p class="fine">No card until launch. Prices in <span data-curname>GBP</span>.</p>
-  </section>
-
-  <!-- 9. Questions -->
-  <section class="wrap faq-s" id="faq" data-scene="summit" data-dim=".4" aria-labelledby="faq-h">
+  <!-- 11. Questions, all open, so there is nothing to click. build.py reads these for search engines -->
+  <section class="faq-s" id="faq" data-depth=".34" aria-labelledby="faq-h">
     <h2 id="faq-h">Things people ask.</h2>
-    <div class="qa">
-      <details open><summary>What is Bodi?</summary><p>Bodi is an AI focus app that lives in Chrome. You tell him the task, he sets up your work, runs the timer and brings you back when you drift. Think of him as a focus buddy who can also do things for you. <a href="what-is-bodi.html">Read the full facts</a>.</p></details>
-      <details><summary>Does it work outside Chrome?</summary><p>Setting up work and blocking distractions happen in Chrome on a computer. That’s where we’re starting.</p></details>
-      <details><summary>How does he know what’s a distraction?</summary><p>He compares the page with what you’re working on. A coding tutorial stays open during a coding block, and a random video doesn’t. You can set your own lists too.</p></details>
-      <details><summary>What can he see?</summary><p>The tabs and sites you allow. He keeps short notes about how you work, never recordings, and you can delete them.</p></details>
-      <details><summary>What’s the difference between Free and Pro?</summary><p>Free does the daily basics: unlimited focus blocks and blocking, nudges when you drift, one set-up and ten chats a day. With Pro, Bodi remembers how you work, sets you up the way you like, closes distractions for you and starts blocks on a schedule. Everyone gets 7 days of Pro when they install.</p></details>
-      <details><summary>What does “unlimited” mean for Lifetime?</summary><p>Unlimited focus blocks, blocking and stats. Set-ups have a fair-use limit of 30 a day, so Bodi stays affordable for everyone.</p></details>
-      <details><summary>Is this BODi, the workout app?</summary><p>No. Bodi helps you focus on work in Chrome. BODi is a separate fitness service, once called Beachbody. We just share a name.</p></details>
-      <details><summary>When can I use it?</summary><p>We’re starting with a small pilot. Founding members get in first, then the waitlist from the top of the leaderboard. Every friend who joins with your link moves you up.</p></details>
-    </div>
+    <dl>
+      <div><dt>What is Bodi?</dt><dd>Bodi is an AI focus app that lives in Chrome. You tell him the task, he sets up your work, runs the timer and brings you back when you drift. Think of him as a focus buddy who can also do things for you. <a href="what-is-bodi.html">Read the full facts</a>.</dd></div>
+      <div><dt>Does it work outside Chrome?</dt><dd>Setting up work and blocking distractions happen in Chrome on a computer. That’s where we’re starting.</dd></div>
+      <div><dt>How does he know what’s a distraction?</dt><dd>He compares the page with what you’re working on. A coding tutorial stays open during a coding block, and a random video doesn’t. You can set your own lists too.</dd></div>
+      <div><dt>What can he see?</dt><dd>The tabs and sites you allow. He keeps short notes about how you work, never recordings, and you can delete them.</dd></div>
+      <div><dt>What’s the difference between Free and Pro?</dt><dd>Free does the daily basics: unlimited focus blocks and blocking, nudges when you drift, one set-up and ten chats a day. With Pro, Bodi remembers how you work, sets you up the way you like, closes distractions for you and starts blocks on a schedule. Everyone gets 7 days of Pro when they install.</dd></div>
+      <div><dt>What does “unlimited” mean for Lifetime?</dt><dd>Unlimited focus blocks, blocking and stats. Set-ups have a fair-use limit of 30 a day, so Bodi stays affordable for everyone.</dd></div>
+      <div><dt>Is this BODi, the workout app?</dt><dd>No. Bodi helps you focus on work in Chrome. BODi is a separate fitness service, once called Beachbody. We just share a name.</dd></div>
+      <div><dt>When can I use it?</dt><dd>We’re starting with a small pilot. Founding members get in first, then the waitlist from the top of the leaderboard. Every friend who joins with your link moves you up.</dd></div>
+    </dl>
   </section>
 
-  <!-- 10. Last call. What people type here goes into the sign-up with their answers. -->
-  <section class="end" id="s-cta" data-scene="dawn" data-dim=".08" aria-labelledby="h-end">
-    <h2 id="h-end">What’s the one thing you need to finish?</h2>
-    <form class="try ask" id="ask"><label class="sr" for="ask-t">The one thing you need to finish</label><input id="ask-t" type="text" maxlength="120" autocomplete="off" placeholder="The pitch deck"><button class="js-cta" type="submit">Join<span class="lg">&nbsp;the waitlist</span></button></form>
-    <small>He’ll have it ready when you get in.</small>
+  <!-- 12. Back up, and it's morning -->
+  <section class="end" id="s-cta" data-depth="0" aria-labelledby="h-end">
+    <h2 id="h-end">Come up with it&nbsp;done.</h2>
+    <button class="btn js-cta" data-join="free">Join the waitlist</button>
+    <small>For Chrome. Free to join, no card needed.</small>
   </section>
 </main>
 <button type="button" class="still" id="d-pause" aria-label="Pause the animations"><svg class="bodi-glyph" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path class="i-pause" d="M8 5V19M16 5V19"/><path class="i-play" d="M6 5Q6 2 9 4L20 11Q21 12 20 13L9 20Q6 22 6 19Z"/></svg></button>
@@ -598,133 +517,145 @@ html:not(.paused) .gm.seen[data-on=""] .gm-t:not(:hover){animation:gm-tempt 4.2s
   let paused=still;const onPause=[],setPaused=v=>{paused=v;root.classList.toggle('paused',v);$('#d-pause').setAttribute('aria-label',v?'Play the animations':'Pause the animations');onPause.forEach(f=>f());};
   $('#d-pause').onclick=()=>setPaused(!paused);
 
-  // ---------- the overview film: loads when it comes on screen, plays silently while on screen ----------
-  (function(){
-    const box=$('#film-box'),v=$('#film-v'),pb=$('#film-p'),sb=$('#film-s'),lite=still||!!(navigator.connection&&navigator.connection.saveData);
-    let inView=false,want=!lite;
-    const src=()=>{if(!v.src)v.src=matchMedia('(max-width:760px)').matches?'film/overview-3-s.mp4':'film/overview-3.mp4';};
-    const sync=()=>{if(want&&inView&&!document.hidden){src();v.play().catch(()=>{});}else v.pause();};
-    const draw=()=>{const on=!v.paused;box.classList.toggle('playing',on);pb.setAttribute('aria-label',on?'Pause the film':'Play the film');};
-    const sound=on=>{v.muted=!on;v.loop=!on;box.classList.toggle('loud',on);$('span',sb).textContent=on?'Sound off':'Sound on';};
-    ['play','pause'].forEach(e=>v.addEventListener(e,draw));
-    pb.onclick=()=>{want=v.paused;inView=inView||want;sync();};
-    // sound starts the story again from the top, plays it once, then goes back to a silent loop
-    sb.onclick=()=>{const on=v.muted;sound(on);if(on){src();v.currentTime=0;want=inView=true;sync();}};
-    v.addEventListener('ended',()=>{sound(false);want=!lite&&!paused;v.currentTime=0;sync();});
-    onPause.push(()=>{want=!paused&&!lite;sync();});document.addEventListener('visibilitychange',sync);
-    if(!lite)new IntersectionObserver((es,o)=>{if(es.some(e=>e.isIntersecting)){src();v.preload='auto';o.disconnect();}},{rootMargin:'0px'}).observe(box);
-    seen(box,x=>{inView=x;sync();},.3);
-  })();
+  // ---------- one loop draws the page. Each part adds a function: (now, seconds since the last frame, or 0 while paused) ----------
+  // Things tied to the scroll follow it at any time. Things that move by themselves use dt, so the pause button stops them.
+  const parts=[],vh=()=>innerHeight,box=e=>e.getBoundingClientRect(),near=(r,m=0)=>r.top<vh()+m&&r.bottom>-m,lerp=(a,b,t)=>a+(b-a)*t,ease=t=>t*t*(3-2*t);
+  // how far a tall section has scrolled, 0 when its pinned screen locks and 1 when it lets go. It trails the wheel by a breath, so clicks turn into one glide
+  const glide=sec=>{let v=null;return ()=>{const r=box(sec),t=-r.top/Math.max(1,r.height-vh());v=v===null||still||Math.abs(t-v)>1.5?t:v+(t-v)*.14;return v;};};
 
-  // ---------- the valley: the section in the middle of the screen picks the painting ----------
+  // ---------- the lake: up over the hero, down through the page, and away again at the end ----------
+  let bubble=()=>{};
   (function(){
-    const world=$('#world'),pics=Object.fromEntries($$('#world>i').map(e=>[e.dataset.w,e])),secs=$$('[data-scene]'),small=matchMedia('(max-aspect-ratio:4/5)'),order=secs.map(s=>s.dataset.scene),boat=$('#boat'),foot=$('.foot');
-    const load=n=>{const p=pics[n],u=`url(scenes/${n}${small.matches?'-s':''}.webp)`;if(p&&p.dataset.u!==u){p.dataset.u=u;p.style.backgroundImage=u;}};small.addEventListener('change',()=>Object.entries(pics).forEach(([n,p])=>p.dataset.u&&load(n)));
-    let now=-1,busy=false;
-    const draw=()=>{busy=false;const h=innerHeight,mid=h*.55;let i=secs.findIndex(s=>{const r=s.getBoundingClientRect();return r.top<=mid&&r.bottom>mid;});if(i<0)i=secs.length-1;
-      const s=secs[i],r=s.getBoundingClientRect(),p=clamp((mid-r.top)/r.height);
-      if(!still){world.style.setProperty('--py',((.5-p)*3).toFixed(2)+'%');world.style.setProperty('--ps',(1.03+p*.05).toFixed(4));
-        // he rows out of the first screen, and back in for the last one
-        const out=clamp(scrollY/h),back=clamp(secs[secs.length-1].getBoundingClientRect().top/h),W=innerWidth*.62;boat.style.setProperty('--sail',(out<1?out*W:-back*W).toFixed(1));boat.style.setProperty('--bo',out<1?1-out**3:back<1?1:0);}
-      else boat.style.setProperty('--bo',i===0||i===secs.length-1?1:0);
-      // the picture leaves with the last section, so the footer slides over nothing
-      world.style.transform=`translateY(${Math.min(0,foot.getBoundingClientRect().top-h)}px)`;
-      if(i!==now){now=i;load(order[i]);load(order[i+1]);load(order[i-1]);Object.entries(pics).forEach(([n,e])=>{e.classList.toggle('on',n===order[i]);e.style.opacity='';});world.classList.remove('scrub');world.style.setProperty('--dim',s.dataset.dim);}
-      if(s.id==='planning'){load('dusk');world.classList.add('scrub');pics.dawn.style.opacity=1;pics.dusk.style.opacity=clamp((p-.5)/.34).toFixed(3);}};
-    const ask=()=>{if(!busy){busy=true;requestAnimationFrame(draw);}};addEventListener('scroll',ask,{passive:true});addEventListener('resize',ask);load('aurora');load('dusk');draw();
-    // small warm lights drifting up, and away from the pointer
-    const c=$('#motes'),x=c.getContext('2d');let W,H,raf,mx=-999,my=-999,m=[];const size=()=>{W=c.width=innerWidth;H=c.height=innerHeight;const n=Math.min(46,Math.round(W/30));m=Array.from({length:n},()=>({x:Math.random()*W,y:Math.random()*H,r:.7+Math.random()*1.9,s:.08+Math.random()*.24,a:Math.random()*7}));};size();addEventListener('resize',size);
+    const world=$('#world'),sea=$('#sea'),sh=$('#sh'),bd=$('#bd'),boat=$('#boat'),foot=$('.foot'),end=$('#s-cta'),bed=$('#trust'),after=$('#pricing'),secs=$$('[data-depth]'),pics=Object.fromEntries($$('#world>i').map(e=>[e.dataset.w,e])),small=matchMedia('(max-aspect-ratio:4/5)');
+    const file={sh:'shallow',bd:'bed'},load=(e,n)=>{const u=`url(scenes/${n}${small.matches?'-s':''}.webp)`;if(e.dataset.u!==u){e.dataset.u=u;e.style.backgroundImage=u;}};
+    // the wave repeats every 1200, which is how far css slides it
+    $$('.wave path').forEach((p,k)=>{const i=k?1:0;let d='';for(let x=0;x<=2400;x+=20)d+=`${d?'L':'M'}${x} ${(38+Math.sin(x/1200*Math.PI*2*(i?2:3))*(i?13:17)+Math.sin(x/1200*Math.PI*2*(i?5:7))*5).toFixed(1)}`;p.setAttribute('d',k<2?d+'V150H0Z':d);});
+    load(pics.aurora,'aurora');
+    let D=0;
+    parts.push((now,dt)=>{const h=vh(),er=box(end).top,fr=box(foot).top,up=ease(clamp((scrollY/h-.06)/.8)),down=ease(clamp((h*1.02-er)/(h*.92))),lvl=up*(1-down);
+      if(lvl>0||scrollY>h*.02){load(sh,file.sh);load(bd,file.bd);}
+      if(er<h*3)load(pics.dawn,'dawn');const dawn=er<h*2;pics.dawn.classList.toggle('on',dawn);pics.aurora.classList.toggle('on',!dawn);
+      sea.style.transform=`translate3d(0,${((1-lvl)*(h+160)-96*lvl).toFixed(1)}px,0)`;sea.style.visibility=lvl>0?'visible':'hidden';
+      world.style.setProperty('--dim',.05);if(!still){const p=dawn?clamp(er/h,-1,1):-clamp(scrollY/h);world.style.setProperty('--py',(p*1.5).toFixed(2)+'%');}
+      // he rows out of the first screen, and back in for the last one
+      const out=clamp(scrollY/h),back=clamp(er/h),W=innerWidth*.62;boat.style.setProperty('--sail',(still?0:dawn?-back*W:out*W).toFixed(1));boat.style.setProperty('--bo',dawn?(back<1?1:0):1-out**3);
+      world.style.transform=`translateY(${Math.min(0,fr-h)}px)`;
+      // depth: read between the middles of the two nearest sections
+      let a=null,b=null;for(const s of secs){const r=box(s),m=r.top+r.height/2-h/2,v=+s.dataset.depth;if(m<=0)a=[m,v];else{b=[m,v];break;}}
+      D=a&&b?lerp(a[1],b[1],-a[0]/(b[0]-a[0])):(a||b)[1];
+      sh.style.transform=`translate3d(0,${(-D*62).toFixed(2)}%,0)`;sh.style.opacity=clamp(1.15-D*1.1).toFixed(3);sea.style.setProperty('--ry',clamp(.95-D*1.2).toFixed(3));
+      const tr=box(bed),ar=box(after);bd.style.transform=`translate3d(0,${(ar.top<h?clamp((h-ar.top)/(h*.9)):1-clamp((h-tr.top)/(h*1.05)))*115}%,0)`;});
+    // small lights and bubbles in the water; over the hero, the same warm lights as before
+    const c=$('#motes'),x=c.getContext('2d'),c2=$('#sea-c'),x2=c2.getContext('2d');let W,H,m=[],bub=[],mx=-999,my=-999;
+    const size=()=>{W=c.width=c2.width=innerWidth;H=c.height=c2.height=innerHeight;m=Array.from({length:Math.min(46,Math.round(W/30))},()=>({x:Math.random()*W,y:Math.random()*H,r:.7+Math.random()*1.9,s:.08+Math.random()*.24,a:Math.random()*7}));};size();addEventListener('resize',size);
     if(matchMedia('(pointer:fine)').matches)addEventListener('pointermove',e=>{mx=e.clientX;my=e.clientY;},{passive:true});
-    const tick=t=>{x.clearRect(0,0,W,H);for(const p of m){p.y-=p.s;p.x+=Math.sin(t/2600+p.a)*.16;const dx=p.x-mx,dy=p.y-my,d=dx*dx+dy*dy;if(d<16000){const k=(1-d/16000)*1.6;p.x+=dx/126*k;p.y+=dy/126*k;}if(p.y<-8){p.y=H+8;p.x=Math.random()*W;}const g=.25+.3*Math.sin(t/900+p.a*3);x.fillStyle=`rgba(255,206,130,${g>0?g:0})`;x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fill();}raf=requestAnimationFrame(tick);};
-    const go=()=>{cancelAnimationFrame(raf);if(!paused&&!document.hidden)raf=requestAnimationFrame(tick);else x.clearRect(0,0,W,H);};onPause.push(go);document.addEventListener('visibilitychange',go);go();
+    bubble=(bx,by,n=1,spread=14)=>{if(paused)return;for(let i=0;i<n&&bub.length<170;i++)bub.push({x:bx+(Math.random()-.5)*spread,y:by+(Math.random()-.5)*spread,r:1.5+Math.random()**2*11,v:50+Math.random()*90,a:Math.random()*7,l:1});};
+    let was=scrollY;
+    parts.push((now,dt)=>{const dy=scrollY-was;was=scrollY;
+      if(scrollY<H||box(end).top<H){x.clearRect(0,0,W,H);if(!paused)for(const p of m){p.y-=p.s*dt*60;p.x+=Math.sin(now/2600+p.a)*.16;const dx=p.x-mx,d2=p.y-my,d=dx*dx+d2*d2;if(d<16000){const k=(1-d/16000)*1.6;p.x+=dx/126*k;p.y+=d2/126*k;}if(p.y<-8){p.y=H+8;p.x=Math.random()*W;}const g=.25+.3*Math.sin(now/900+p.a*3);x.fillStyle=`rgba(255,206,130,${g>0?g:0})`;x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fill();}}
+      if(sea.style.visibility==='hidden')return;x2.clearRect(0,0,W,H);
+      // specks: they slide with the scroll, near ones faster, which is what makes it feel deep
+      x2.fillStyle='#BFF3F0';if(!paused)for(const p of m){const k=p.r/2.6;p.sy=(((p.sy??p.y)-dy*k*.5-dt*6*k)%H+H)%H;x2.globalAlpha=(.12+.3*k)*(.6+.4*Math.sin(now/1300+p.a));x2.beginPath();x2.arc(p.x+Math.sin(now/2100+p.a)*14,p.sy,p.r*.9,0,7);x2.fill();}
+      x2.lineWidth=1.2;x2.strokeStyle='#D8FFFA';if(dt&&Math.random()<dt*1.3)bubble(Math.random()*W,H+10,2,40);
+      bub=bub.filter(b=>{b.y-=b.v*dt+dy*.75;b.x+=Math.sin(now/260+b.a)*b.r*.09;b.l-=dt*.16;if(b.y<-20||b.y>H+400||b.l<=0)return false;x2.globalAlpha=Math.min(1,b.l*2)*.6;x2.beginPath();x2.arc(b.x,b.y,b.r,0,7);x2.stroke();x2.globalAlpha*=.8;x2.beginPath();x2.arc(b.x-b.r*.35,b.y-b.r*.35,b.r*.18+.3,0,7);x2.fill();return true;});x2.globalAlpha=1;});
   })();
 
   // ---------- the headline's last line ----------
   (function(){const words=$$('#turn>span');let word=0;setInterval(()=>{if(paused||document.hidden||scrollY>innerHeight)return;const old=words[word];word=(word+1)%words.length;words.forEach(w=>w.classList.toggle('off',w===old));old.classList.remove('on');words[word].classList.add('on');},2800);})();
 
-  // ---------- getting distracted: press the app. The first time he nudges, then he pushes it off the screen, then he sits on it. css draws every state from data-on ----------
+
+  // ---------- going under: down from the top left, along the bottom, and up and out ----------
   (function(){
-    const sec=$('#how'),app=$('#g-app'),say=$('#g-say'),sub=$('#g-sub'),row=$('#g-b'),flood=sec.querySelector('.gm-f'),firms=$$('.gm-n [data-f]'),apps=$$('.gm-l [data-l]'),NAME={yt:'YouTube',ig:'Instagram',x:'X',rd:'Reddit'};
-    let k='yt',firm=1,timer=0,clock=0,noes=0,held=false;const n=()=>NAME[k],wait=(f,ms)=>{clearTimeout(timer);timer=setTimeout(f,still?0:ms);};
-    const talk=(t,s,acts)=>{held=held&&document.activeElement===document.body||row.contains(document.activeElement)||document.activeElement===app;say.textContent=t;say.classList.toggle('clock',/^\d+:/.test(t));sub.textContent=s||'';if(!still)[say,sub].forEach(e=>{e.style.animation='none';void e.offsetWidth;e.style.animation='';});
-      row.replaceChildren(...(acts||[]).map(([l,f])=>{const b=el('button','',l);b.type='button';b.onclick=f;return b;}));if(held)(row.firstChild||app).focus({preventScroll:true});};
-    const on=v=>{sec.dataset.on=v;app.disabled=!['','back','lock'].includes(v);},setFirm=f=>{firm=f;sec.dataset.firm=f;firms.forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.f===f)));};
-    // the app's own colour grows out of its icon until it is the whole screen
-    const measure=()=>{const a=app.getBoundingClientRect(),s=sec.getBoundingClientRect(),v={t:a.top-s.top,r:s.right-a.right,b:s.bottom-a.bottom,l:a.left-s.left,x:a.left-s.left+a.width/2,y:a.top-s.top+a.height/2};for(const i in v)flood.style.setProperty('--'+i,v[i]+'px');};
-    const dare=()=>talk(...[,['Go on. Open '+n()+'.','You said you’d write the launch post.'],['Open it again.','See what happens this time.'],['Third time lucky?','I wouldn’t.']][firm]);
-    const reset=f=>{clearTimeout(timer);clearInterval(clock);noes=0;on('');setFirm(f);dare();};
-    function open(){
-      clearTimeout(timer);
-      if(sec.dataset.on==='lock'){app.classList.remove('no');void app.offsetWidth;app.classList.add('no');return;}
-      if(firm===3){on('lock');locked('It’s shut until the post is done.');return;}
-      measure();on('open');
-      if(firm===1){talk('Is this for the launch post?','',[['No, take me back',()=>reset(2)],['It is, honest',()=>{talk('Then it stays open.','I only shut the things that aren’t for the task.',[['I’m done with it',()=>reset(2)]]);}]]);return;}
-      talk('Nope.','');wait(()=>{on('push');wait(()=>{on('back');setFirm(3);talk('Closed it for you.','You can try once more.');},1700);},1000);}
-    const locked=s=>talk(n()+' can wait.',s,[['I need it for something',why],['Start again',()=>reset(1)]]);
-    function why(){talk('Go on then. What for?','',[['The demo clip',()=>talk('Fine. Five minutes.','I’ll check that’s what you’re doing.',[['Open '+n(),visit]])],['I’m just bored',()=>{noes++;if(noes>1)talk('Still no.','It’s all yours when the post is done.',[['Start again',()=>reset(1)]]);else talk('Honest, but no.','Finish the post, then it’s all yours.',[['Ask again',why],['Start again',()=>reset(1)]]);}]]);}
-    function visit(){let s=300;const show=()=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;measure();on('open');talk(show(),'Then it shuts itself.',[['I’m done with it',()=>{reset(1);talk('Quicker than you said. Good.','');}]]);say.setAttribute('aria-live','off');clearInterval(clock);clock=setInterval(()=>{if(sec.dataset.on!=='open'){clearInterval(clock);return;}if(!paused&&!document.hidden&&s>0)say.textContent=(s--,show());if(!s)reset(1);},1000);setTimeout(()=>say.setAttribute('aria-live','polite'),500);}
-    app.onclick=()=>{open();track('cta_click',{location:'other',label:'distracted: '+n()+' '+firm});};
-    apps.forEach(b=>b.onclick=()=>{k=b.dataset.l;sec.dataset.app=k;apps.forEach(x=>x.setAttribute('aria-pressed',String(x===b)));app.setAttribute('aria-label','Open '+n());sec.querySelectorAll('.gm-f use,.gm-t use').forEach(u=>u.setAttribute('href','#l-'+k));on('');dare();});
-    firms.forEach(b=>b.onclick=()=>reset(+b.dataset.f));
-    addEventListener('resize',()=>{if(sec.dataset.on==='open')measure();});seen(sec,v=>v&&sec.classList.add('seen'),.35);
+    const sec=$('.dive'),sw=$('#swim');
+    parts.push((now,dt)=>{const r=box(sec);if(!near(r,200))return;const h=vh(),W=innerWidth,p=clamp((h*.62-r.top)/(r.height-h*.35)),q=1-p,A=[-.22*W,-.1*h],B=[.3*W,1.5*h],C=[1.25*W,.5*h],at=i=>q*q*A[i]+2*q*p*B[i]+p*p*C[i],v=i=>2*q*(B[i]-A[i])+2*p*(C[i]-B[i]),x=at(0),y=at(1),a=Math.atan2(v(1),v(0));
+      sw.style.transform=`translate3d(${x.toFixed(1)}px,${(y+(paused?0:Math.sin(now/420)*7)).toFixed(1)}px,0) rotate(${(a*57.3*.8+(paused?0:Math.sin(now/210)*2.2)).toFixed(2)}deg)`;
+      if(dt&&p>.02&&p<.98&&Math.random()<dt*26){const L=sw.offsetWidth*.42;bubble(x-Math.cos(a)*L,y-Math.sin(a)*L+r.top*0,1,46);}});
   })();
 
-  // ---------- the clock runs while you look at it, and pages drift through its light ----------
+  // ---------- the film: it grows out of a bubble with the scroll, and plays silently while you can see it ----------
   (function(){
-    const sec=$('.sky-s'),t=$('#q-time'),list=$('#q-list'),rows=[...list.children],btns=$$('[data-q]'),task=$('#q-task'),NAMES=['Write the launch post','Fix the sign-up bug'];let left=1499,q=0,raf,last=0,off=0,vis=false,w=[],total=1;
-    setInterval(()=>{if(!vis||paused||document.hidden)return;left=left>0?left-1:1500;t.textContent=String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0');},1000);
-    const judge=(r,on)=>{const open=r.dataset.open[q]==='1';r.classList.toggle('yes',on&&open);r.classList.toggle('no',on&&!open);r.querySelector('em').textContent=open?'Open':'Shut';};
-    const measure=()=>{w=rows.map(r=>r.offsetWidth+40);total=Math.max(w.reduce((a,b)=>a+b,0),innerWidth+420);};
-    const place=()=>{let x=-off;const mid=innerWidth*.52,gap=(total-w.reduce((a,b)=>a+b,0))/rows.length;rows.forEach((r,i)=>{const c=((x+320)%total+total)%total-320,centre=c+w[i]/2;x+=w[i]+gap;const past=clamp((mid-centre)/(innerWidth*.36)),on=centre<mid+40;judge(r,on);const no=on&&r.dataset.open[q]!=='1';r.style.transform=`translate3d(${c}px,${no?past*past*150:Math.sin(c/170)*7}px,0) rotate(${no?-past*15:0}deg)`;r.style.opacity=no?1-past*.95:1;});};
-    const tick=now=>{const d=Math.min(50,now-last);last=now;off=(off+d*.075)%total;place();raf=requestAnimationFrame(tick);};
-    const list_=matchMedia('(max-width:760px)'),run=()=>{cancelAnimationFrame(raf);const flat=paused||list_.matches;list.classList.toggle('flat',flat);if(flat){rows.forEach(r=>judge(r,true));return;}measure();place();if(vis)raf=requestAnimationFrame(n=>{last=n;tick(n);});};
-    btns.forEach(b=>b.onclick=()=>{q=+b.dataset.q;btns.forEach(x=>x.setAttribute('aria-pressed',String(x===b)));task.textContent=NAMES[q];if(paused||list_.matches)rows.forEach(r=>judge(r,true));else place();track('cta_click',{location:'other',label:'blocking: '+b.textContent});});
-    onPause.push(run);addEventListener('resize',run);seen(sec,v=>{vis=v;run();},.05);document.fonts&&document.fonts.ready.then(run);run();
+    const sec=$('#features'),pin=sec.querySelector('.pin'),v=$('#film-v'),sb=$('#film-s'),lite=still||!!(navigator.connection&&navigator.connection.saveData),go=glide(sec);let on=false;
+    if(lite)v.controls=true;
+    const src=()=>{if(!v.src)v.src=matchMedia('(max-width:760px)').matches?'film/overview-3-s.mp4':'film/overview-3.mp4';};if(lite)v.addEventListener('play',src);if(lite)src();
+    const sync=()=>{if(on&&!document.hidden&&!paused&&!lite){src();v.play().catch(()=>{});}else v.pause();};
+    const sound=s=>{v.muted=!s;v.loop=!s;sec.classList.toggle('loud',s);sb.querySelector('span').textContent=s?'Sound off':'Sound on';};
+    // sound starts the story again from the top, plays it once, then goes back to a silent loop
+    sb.onclick=()=>{const s=v.muted;sound(s);if(s){src();v.currentTime=0;v.play().catch(()=>{});}};
+    v.addEventListener('ended',()=>{sound(false);v.currentTime=0;sync();});onPause.push(sync);document.addEventListener('visibilitychange',sync);
+    parts.push(now=>{const r=box(sec);if(!near(r,vh()*.5)){if(on){on=false;if(!v.muted)sound(false);sync();}return;}src();if(v.preload==='none'&&!lite)v.preload='auto';
+      const t=go(),h=vh(),W=innerWidth,full=Math.hypot(W,h)/2+4,small=Math.min(W,h)*.2,g=ease(clamp((t+.45)/.72)),o=ease(clamp((t-.8)/.32)),R=still?full:lerp(lerp(small*.5,full,g*g*.75+g*.25),small,o);
+      pin.style.setProperty('--r',R.toFixed(1)+'px');pin.style.setProperty('--cy',(50+(1-g)*14-o*22).toFixed(2)+'%');sec.classList.toggle('full',R>full*.72);
+      const see=R>small*1.1&&r.top<h*.8&&r.bottom>h*.2;if(see!==on){on=see;if(!on&&!v.muted)sound(false);sync();}});
   })();
 
-  // ---------- the day: scrolling carries the sun from 8:30 to 6 through eight moments. Something moves the whole way, so it never feels stuck ----------
+  // ---------- the set-up: types a task, floats up what it needs, starts the clock, then takes the next one ----------
   (function(){
-    const sec=$('#planning'),cal=$('#cal'),arc=$('#arc'),svg=arc.querySelector('svg'),path=svg.querySelector('path'),lit=$('#arc-on'),sun=$('#sun'),now=$('#cal-now'),btns=$$('[data-cal]'),cards=$$('.cd'),N=8,AT=[510,522,534,548,604,611,950,1046,1072],timer=$('#cx-t'),tn=$('#cx-n'),ts=$('#cx-s');
-    const DAY=[[565,'Stand-up',0,''],[612,'Launch post',1,'10:10'],[693,'Sign-up bug',1,'11:35'],[762,'Lunch',0,''],[822,'Email tools',1,'1:40'],[900,'Investor call',0,''],[962,'Beta users',1,'4:00']];
-    const evs=DAY.map(([m,t,work,at])=>{const e=el('div','ev'+(work?' job':''),(work?L:'<i></i>')+`<b>${t}</b>`+(at?`<small>${at}</small>`:''));e.dataset.m=m;arc.append(e);return e;}),last=evs[6],dots=evs.filter(e=>!e.matches('.job')),jobs=evs.filter(e=>e.matches('.job'));
-    const say=m=>`${(Math.floor(m/60)+11)%12+1}:${String(Math.floor(m%60)).padStart(2,'0')}`;
-    const at=m=>{const t=(m-510)/570,W=innerWidth,H=cal.clientHeight,pad=W>760?.07:.08;return [W*(pad+t*(1-2*pad)),H*((W>760?.66:.335)-(W>760?.47:.17)*Math.pow(Math.sin(Math.PI*clamp(t,.0,1)),.62))];};
-    let d=-1,cur=-1,want=0,going=false,run=[0];
-    const lay=()=>{let p='',px,py;run=[0];for(let m=510;m<=1080;m+=6){const[x,y]=at(m);if(p)run.push(run[run.length-1]+Math.hypot(x-px,y-py));px=x;py=y;p+=(p?'L':'M')+x.toFixed(1)+' '+y.toFixed(1);}path.setAttribute('d',p);lit.setAttribute('d',p);lit.setAttribute('pathLength','1');evs.forEach(e=>{const m=e===last&&d>5?1022:+e.dataset.m,[x,y]=at(m);e.style.left=x+'px';e.style.top=y-(innerWidth>760?26:16)+'px';});};
-    const along=m=>{const i=(m-510)/6,k=Math.floor(i);return (run[k]+(run[Math.min(k+1,run.length-1)]-run[k])*(i-k))/run[run.length-1];};
-    const draw=()=>{const f=Math.min(cur*N,N-.0001),k=Math.floor(f),p=f-k,s=clamp((p-.06)/.72);
-      // the long stretch from the launch post to the call waits a moment, then sweeps
-      const mins=AT[k]+(AT[k+1]-AT[k])*(k===5?p**2.6:p),[x,y]=at(mins);sun.style.transform=now.style.transform=`translate(${x}px,${y}px)`;now.textContent=say(mins);lit.style.strokeDashoffset=1-along(mins);
-      cal.style.setProperty('--p',s.toFixed(3));btns.forEach((b,i)=>b.style.setProperty('--f',i<k?1:i>k?0:p.toFixed(3)));
-      // meetings land with the calendars, work lands when he plans
-      dots.forEach((e,i)=>e.classList.toggle('wait',k===0&&s<.12+i*.3));jobs.forEach((e,i)=>e.classList.toggle('wait',k<2||k===2&&s<.12+i*.24));
-      evs.forEach(e=>{const m=+e.dataset.m,l=e===last;e.classList.toggle('past',!l&&mins>m+44&&k<7);e.classList.toggle('now',k===7&&e.matches('.job')||k>3&&k<7&&!l&&mins>=m-8&&mins<=m+44||k===3&&e===evs[4]||k===6&&l);});
-      if(k===5){const j=mins<690?[690,'Launch post','Locked in until 11:30']:mins<765?[765,'Sign-up bug','Locked in until 12:45']:mins<815?[0,'Lunch','He stops for your break']:mins<900?[900,'Email tools','Locked in until 3:00']:[0,'Investor call','Meetings never lock you in'];
-        tn.textContent=j[1];ts.textContent=j[2];const r=(j[0]-mins)*60;timer.textContent=j[0]?`${Math.floor(r/60)}:${String(Math.floor(r%60)).padStart(2,'0')}`:'Off';}
-      if(k!==d){const was=d;d=k;cal.dataset.d=k;cards.forEach((e,i)=>{e.classList.toggle('on',i===k);e.classList.toggle('gone',i<k);});btns.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===k)));last.querySelector('small').textContent=k>5?'5:00':'4:00';if(was<0||(was>5)!==(k>5))lay();}};
-    // the picture trails the scroll by a breath, so wheel clicks turn into one glide
-    const step=()=>{const gap=want-cur;cur=Math.abs(gap)<.0004||still?want:cur+gap*.16;draw();if(cur!==want)requestAnimationFrame(step);else going=false;};
-    const read=()=>{const r=sec.getBoundingClientRect();want=clamp(-r.top/(r.height-innerHeight));if(cur<0||r.top>innerHeight||r.bottom<0){if(cur!==want){cur=want;draw();}return;}if(!going){going=true;requestAnimationFrame(step);}};
-    addEventListener('scroll',read,{passive:true});addEventListener('resize',()=>{lay();read();});
-    btns.forEach(b=>b.onclick=()=>{const i=+b.dataset.cal,h=sec.offsetHeight-innerHeight,y=sec.getBoundingClientRect().top+scrollY;scrollTo({top:y+h*(i+(i===5?.5:.8))/N,behavior:still?'auto':'smooth'});track('cta_click',{location:'other',label:'calendar: '+b.textContent});});
-    lay();read();
+    const sec=$('#setup'),txt=$('#set-t'),out=$('#set-o'),clk=$('#set-c');
+    const TASKS=[['Write the launch post',['doc','Draft started'],['no','Your launch notes'],['gh','What shipped']],['Fix the sign-up bug',['gh','The right file'],['no','The bug report'],['yt','A video that helps']],['Plan next week',['gc','Your calendar'],['no','Your task list'],['doc','A plan, drafted']]];
+    let i=0,T=0,made=-1;const pops=()=>[...out.children],spring=t=>t<=0?0:1-Math.exp(-5.5*t)*Math.cos(9*t);
+    const build=()=>{made=i;out.innerHTML=TASKS[i].slice(1).map(([l,t])=>`<div class="pop"><b><svg viewBox="0 0 24 24"><use href="#l-${l}"/></svg></b><span>${t}</span></div>`).join('');};build();
+    const draw=()=>{const name=TASKS[i][0],typed=name.length*.05,END=typed+6.4,close=clamp((T-END)/.5);if(made!==i)build();
+      txt.textContent=close?name.slice(0,Math.ceil(name.length*(1-close))):name.slice(0,Math.floor(T/.05));
+      pops().forEach((e,k)=>{const t=T-typed-.25-k*.32,s=spring(t);e.style.opacity=close?1-close:clamp(t*5);e.style.transform=`translate3d(${Math.sin(T*1.3+k*2)*7}px,${((1-s)*vh()*.42+Math.sin(T*1.7+k*1.4)*9-close*70).toFixed(1)}px,0) scale(${(.7+.3*Math.min(1.1,s)+close*.35).toFixed(3)})`;});
+      const c=T-typed-1.5;clk.classList.toggle('go',c>0&&!close);const s=c>0?1500-Math.floor(c):1500;clk.textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;if(T>END+.8){T=0;i=(i+1)%TASKS.length;}};
+    if(still)T=4;draw();
+    parts.push((now,dt)=>{const r=box(sec);if(!dt||r.top>vh()*.7||r.bottom<0)return;const a=T;T+=dt;draw();TASKS[i].slice(1).forEach((_,k)=>{const at=TASKS[i][0].length*.05+.45+k*.32;if(a<at&&T>=at){const e=out.children[k],q=e&&box(e);if(q)bubble(q.left+q.width/2,q.top+q.height*.6,9,q.width*.8);}});});
   })();
 
-  // ---------- pricing on phones: one plan at a time ----------
-  $$('.which button').forEach(b=>b.onclick=()=>{$('.plans').dataset.w=b.dataset.w;$$('.which button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));});
-
-  // ---------- groups: lanterns rise to their score, and a room you can step into ----------
+  // ---------- bait: he comes along the lines with the scissors ----------
   (function(){
-    const rise=$('#rise'),room=$('#room'),t=$('#room-t'),s=$('#room-s'),b=$('#room-b');let up=false,left=2700,id;
-    seen(rise,v=>{if(!v||up)return;up=true;rise.classList.add('up');if(still)return;const t0=performance.now(),n=$$('#rise strong'),tick=now=>{const k=clamp((now-t0)/1700),e=1-(1-k)**3;n.forEach(x=>x.textContent=Math.round(x.dataset.n*e));if(k<1)requestAnimationFrame(tick);};tick(t0);},.25);
-    b.onclick=()=>{const go=!room.classList.contains('in');room.classList.toggle('in',go);clearInterval(id);b.textContent=go?'Leave':'Join';left=2700;const put=()=>{t.textContent=`${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}`;};if(go){put();s.textContent='You, Tom and Priya are in';id=setInterval(()=>{if(!paused){left--;put();}},1000);}else{t.textContent='Tom opened a room';s.textContent='45 minutes, everyone on the same clock';}track('cta_click',{location:'other',label:'room: '+(go?'join':'leave')});};
+    const sec=$('#how'),pin=$('#bait'),hk=$$('.hk'),sn=$('#snip'),ask=pin.querySelector('.ask'),go=glide(sec);let k=-1;
+    // where the tip of the scissors is, as shares of the screen, at each point of the scroll
+    const PATH=[[0,-.1,.85],[.2,-.05,.75],[.3,.3,.44],[.46,.3,.4],[.53,.352,.24],[.62,.36,.22],[.74,.6,.12],[.84,1.25,-.1]];
+    parts.push((now,dt)=>{const r=box(sec);if(!near(r,100))return;const p=clamp(go(),-.4,1.2),h=vh(),W=innerWidth,n=p<.24?0:p<.5?1:p<.76?2:3;
+      hk.forEach((e,i)=>e.style.setProperty('--up',(1-ease(clamp((p+.34-i*.05)/.3))+clamp(p)*(i%2?.05:-.04)).toFixed(3)));
+      let i=0;while(i<PATH.length-2&&p>PATH[i+1][0])i++;const A=PATH[i],B=PATH[i+1],t=ease(clamp((p-A[0])/(B[0]-A[0]))),w=sn.offsetWidth,x=lerp(A[1],B[1],t)*W-w*.93,y=lerp(A[2],B[2],t)*h-w*.12+(paused?0:Math.sin(now/700)*9);
+      sn.style.transform=`translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) rotate(${(paused?0:Math.sin(now/900)*3).toFixed(2)}deg)`;ask.style.transform=`translate3d(${Math.min(W*.425,W-ask.offsetWidth-16).toFixed(1)}px,${(h*.5+(paused?0:Math.sin(now/700)*6)).toFixed(1)}px,0)`;
+      if(n!==k){const was=k;k=n;pin.dataset.k=n;hk.forEach((e,j)=>{const cut=n>2||n===2&&j===1;if(cut&&!e.classList.contains('cut')&&was>=0){const q=box(e);bubble(q.left,q.bottom,16,110);}e.classList.toggle('cut',cut);});}});
   })();
 
-  // ---------- the widgets fill in when you reach them ----------
+  // ---------- the day: a current carries it past him. m is the minute of the day, and a minute is a fixed stretch of water ----------
   (function(){
-    const dots=$('#dots'),sites=$('.sites');let r=7;const rnd=()=>(r=r*16807%2147483647)/2147483647;
-    for(let i=0;i<84;i++){const e=el('i'),w=Math.floor(i/7),day=i%7,streak=i>=66&&i<80,k=streak?.55+rnd()*.45:rnd()<(day>4?.62:.2)-w*.014?0:.2+rnd()*(.45+w*.035);if(i<80&&k)e.style.cssText=`--k:${Math.min(1,k).toFixed(2)};--w:${w*55+day*18}ms`;if(i===79)e.className='today';dots.append(e);}
-    [dots,sites].forEach(e=>seen(e,v=>v&&e.classList.add('in'),.3));
+    const sec=$('#planning'),cur=$('#cur'),paths=[...cur.querySelectorAll('path')],sw=cur.querySelector('.swim'),clock=$('#fl-t'),line=$('#fl-s');
+    const DAY=[[555,'Stand-up'],[620,'Launch post','10:10'],[700,'Sign-up bug','11:35'],[768,'Lunch'],[832,'Email tools','1:40'],[905,'Investor call'],[970,'Beta users','4:00']],FROM=515,TO=1110;
+    const SAY=[[515,'Your day, already in order.'],[545,'Stand-up. Meetings never lock you in.'],[590,'Launch post in 5. Want him to set it up?'],[610,'Launch post, in your best hour. Focus started by itself.'],[688,'Sign-up bug next, because it’s due today.'],[757,'Lunch. He stops for your break too.'],[820,'Email tools, cut into three small blocks.'],[895,'Investor call. It’s in Google Calendar, so he left room.'],[945,'The call ran on. Beta users moved to 5:00.'],[1012,'Beta users. Last one, then you’re done.'],[1075,'Four done, nothing lost. That’s the day.']];
+    const evs=DAY.map(([m,t,at])=>{const e=el('div','fe',(at?L:'<i></i>')+`<span>${t}</span>`+(at?`<small>${at}</small>`:''));cur.append(e);return e;}),last=evs[6];
+    let m=still?622:FROM,said='',slip=0,ph=0;
+    const say=v=>`${(Math.floor(v/60)+11)%12+1}:${String(Math.floor(v%60/5)*5).padStart(2,'0')}`;
+    const draw=now=>{const W=cur.clientWidth,H=cur.clientHeight,px=Math.max(3.1,W/300),me=W*(W<760?.34:.4),wave=x=>H*.5+Math.sin(x/W*5.2+ph)*H*.17+Math.sin(x/W*2.1-ph*.6)*H*.07;
+      paths.forEach((p,i)=>{let d='';for(let x=-40;x<=W+40;x+=W/36)d+=(d?'L':'M')+x.toFixed(0)+' '+(wave(x)+(i-1)*(26+Math.sin(x/W*4+i)*16)).toFixed(1);p.setAttribute('d',d);p.style.strokeDashoffset=(m*px*(1+i*.12)).toFixed(0);});
+      slip+=((m>945&&m<1100?1:0)-slip)*(still?1:.05);
+      evs.forEach((e,i)=>{const at=DAY[i][0]+(e===last?slip*62:0),x=me+(at-m)*px;e.style.transform=`translate3d(${x.toFixed(1)}px,${(wave(x)-(DAY[i][2]?64:38)-(e===last?Math.sin(slip*Math.PI)*90:0)).toFixed(1)}px,0)`;e.style.visibility=x<-160||x>W+160?'hidden':'';e.classList.toggle('on',Math.abs(at-m)<34&&!!DAY[i][2]);e.classList.toggle('done',at<m-34);});last.querySelector('small').textContent=slip>.4?'5:00':'4:00';
+      const w=sw.offsetWidth,y=wave(me),a=Math.atan2(wave(me+60)-wave(me-60),120);sw.style.transform=`translate3d(${(me-w*1.12).toFixed(1)}px,${(y-w*.22+Math.sin(now/400)*4).toFixed(1)}px,0) rotate(${(a*50+Math.sin(now/210)*1.8).toFixed(2)}deg)`;
+      clock.textContent=say(m);let s=SAY[0][1];for(const [t,q] of SAY)if(m>=t)s=q;if(s!==said){said=s;line.innerHTML=`<span>${s}</span>`;}return [me-w*1.05,y];};
+    draw(0);addEventListener('resize',()=>draw(0));
+    parts.push((now,dt)=>{const r=box(sec);if(!dt||!near(r))return;m+=dt*17;ph+=dt*.55;if(m>TO+40)m=FROM-70;const [x,y]=draw(now);if(Math.random()<dt*7)bubble(x,box(cur).top+y,1,24);});
+  })();
+
+  // ---------- the crew: near ones pass you faster, and the scores count up once ----------
+  (function(){
+    const sec=$('#groups'),li=$$('#jel li'),K=[.05,.16,.1,.02];
+    parts.push(()=>{const r=box(sec);if(!near(r,300)||still)return;const c=r.top+r.height/2-vh()/2;li.forEach((e,i)=>e.style.setProperty('--py',(c*K[i]*2).toFixed(1)));});
+    let up=still;seen($('#jel'),v=>{if(!v||up)return;up=true;const t0=performance.now(),n=$$('#jel strong'),tick=now=>{const k=clamp((now-t0)/1700),e=1-(1-k)**3;n.forEach(x=>x.textContent=Math.round(x.dataset.n*e));if(k<1)requestAnimationFrame(tick);};requestAnimationFrame(tick);},.1);
+  })();
+
+  // ---------- the week: loose lights gather into a number, hold, scatter, and gather into the next ----------
+  (function(){
+    const sec=$('.lit'),c=$('#lit'),x=c.getContext('2d'),cap=$('#lit-c'),NUMS=[['15h','of real focus this week'],['88%','of it on task'],['9 to 11','your best hours'],['14 days','in a row']];
+    let W=0,H=0,ps=[],i=0,T=0,D=1;
+    const aim=()=>{const o=document.createElement('canvas');o.width=W;o.height=H;const g=o.getContext('2d',{willReadFrequently:true});let s=Math.min(H*.56,W*.42);const font=()=>g.font=`700 ${s}px -apple-system,"SF Pro Display","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif`;font();const w=g.measureText(NUMS[i][0]).width;if(w>W*.84){s*=W*.84/w;font();}g.textAlign='center';g.textBaseline='middle';g.fillText(NUMS[i][0],W/2,H*.55);
+      const d=g.getImageData(0,0,W,H).data,pts=[];for(let y=0;y<H;y+=3)for(let q=0;q<W;q+=3)if(d[(y*W+q)*4+3]>128)pts.push(q,y);const n=pts.length/2;ps.forEach(p=>{const k=Math.floor(Math.random()*n)*2;p.tx=pts[k]+Math.random()*3;p.ty=pts[k+1]+Math.random()*3;});cap.textContent=NUMS[i][1];cap.classList.remove('in');void cap.offsetWidth;cap.classList.add('in');};
+    const size=()=>{D=Math.min(1.5,devicePixelRatio||1);W=Math.round(c.clientWidth);H=Math.round(c.clientHeight);c.width=W*D;c.height=H*D;const n=Math.round(Math.min(6800,Math.max(2200,W*4)));ps=Array.from({length:n},()=>({x:Math.random()*W,y:Math.random()*H,vx:0,vy:0,a:Math.random()*7,r:1.3+Math.random()**2*2.6,k:2.2+Math.random()*3.4,c:Math.random()<.22?1:0}));aim();if(still||paused){ps.forEach(p=>{p.x=p.tx;p.y=p.ty;});paint(0);}};
+    const paint=now=>{x.setTransform(D,0,0,D,0,0);x.clearRect(0,0,W,H);for(const col of [0,1]){x.fillStyle=col?'#8BE3F0':'#FFCF86';for(const p of ps)if(p.c===col){x.globalAlpha=.72+.28*Math.sin(now/500+p.a*3);x.fillRect(p.x,p.y,p.r,p.r);}}x.globalAlpha=1;};
+    let ready=false;addEventListener('resize',()=>ready&&size());if(still)addEventListener('load',()=>{ready=true;size();});
+    parts.push((now,dt)=>{const r=box(sec);if(!near(r,100))return;if(!ready){ready=true;size();}if(!dt)return;const show=r.top<vh()*.45&&r.bottom>vh()*.4;if(show)T+=dt;if(T>5){T=0;i=(i+1)%NUMS.length;aim();}
+      const hold=show&&T>.9;for(const p of ps){if(hold){const f=p.k*2.4;p.vx+=((p.tx-p.x)*f-p.vx*4.6)*dt;p.vy+=((p.ty-p.y)*f-p.vy*4.6)*dt;}else{p.vx+=(Math.sin(p.y/90+now/900+p.a)*150-p.vx*1.2)*dt;p.vy+=(Math.cos(p.x/110+now/1100+p.a)*130-p.vy*1.2)*dt;}p.x+=p.vx*dt;p.y+=p.vy*dt;}paint(now);});
+  })();
+
+  // ---------- run it. While paused or on a hidden tab only the scroll moves things ----------
+  (function(){
+    let last=performance.now(),id=0;const frame=now=>{const dt=paused?0:Math.min(.05,(now-last)/1000);last=now;for(const f of parts)f(now,dt);id=document.hidden?0:requestAnimationFrame(frame);};
+    const go=()=>{if(!id&&!document.hidden){last=performance.now();id=requestAnimationFrame(frame);}};document.addEventListener('visibilitychange',go);go();
   })();
   if(still)setPaused(true);
 
@@ -844,8 +775,8 @@ html:not(.paused) .gm.seen[data-on=""] .gm-t:not(:hover){animation:gm-tempt 4.2s
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!ov.hidden)close();});
 
 
-  // the box at the top and the one at the end: carry the task into the sign-up
-  [['#try','#try-t'],['#ask','#ask-t']].forEach(([f,i])=>$(f).addEventListener('submit',e=>{e.preventDefault();const task=$(i).value.trim();if(!JOINED)send({stage:'click',plan:'free',page:'index',cur:CUR});open('free',false,task);}));
+  // the box at the top carries the task into the sign-up
+  $('#try').addEventListener('submit',e=>{e.preventDefault();const task=$('#try-t').value.trim();if(!JOINED)send({stage:'click',plan:'free',page:'index',cur:CUR});open('free',false,task);});
 })();
 
 </script>

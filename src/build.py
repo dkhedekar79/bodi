@@ -138,13 +138,13 @@ import guides as _guides
 # Shown in search results and share previews. The other pages swap these for their own.
 HOME_TITLE = 'Bodi: the AI focus app and focus buddy for Chrome'
 HOME_DESC = 'Tell Bodi the task. He sets up your work in Chrome, runs the timer and brings you back when you drift. Planning and focus groups too. Free to join.'
-HOME_UPDATED = '2026-12-26'  # change this when the home page text changes
+HOME_UPDATED = '2026-12-28'  # change this when the home page text changes
 OG_ALT = 'Bodi, a penguin in headphones, working on a laptop at night, under the words: The AI buddy that keeps you locked in'
 def head_for(h, file, title, desc):
     """The shared <head>, with this page's own title, description and address."""
     return (h.replace(HERO_PRELOAD, '').replace(HOME_TITLE, title).replace(HOME_DESC, desc)
             .replace('href="' + SITE_URL + '"', 'href="' + SITE_URL + file + '"').replace('content="' + SITE_URL + '"', 'content="' + SITE_URL + file + '"'))
-_faq = re.findall(r'<details[^>]*><summary>(.*?)</summary><p>(.*?)</p></details>', home_body, re.S)
+_faq = re.findall(r'<dt>(.*?)</dt><dd>(.*?)</dd>', home_body, re.S)
 _strip = lambda t: _html.unescape(re.sub(r'<[^>]+>', '', t)).strip()
 ORG_LD = {"@type": "Organization", "@id": SITE_URL + "#org", "name": "Bodi", "alternateName": ["Bodi AI", "Bodi focus buddy"], "url": SITE_URL,
   "logo": SITE_URL + "apple-touch-icon.png", "slogan": "Got your back.", "description": "Bodi makes an AI focus buddy for Chrome.", "sameAs": ["https://github.com/dkhedekar79/bodi"],

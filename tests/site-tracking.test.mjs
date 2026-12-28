@@ -50,14 +50,6 @@ const named = (evs, name) => evs.filter((e) => e.event === name);
   assert.deepEqual(named(evs, 'scroll_depth').map((e) => e.properties.percent).sort((a, c) => a - c), [25, 50, 75, 100]);
   ok('section_view for all 8 sections (once each) and scroll_depth 25/50/75/100');
 
-  await page.locator('#pricing').scrollIntoViewIfNeeded();
-  await page.click('[data-cur="USD"]'); await page.click('[data-cur="GBP"]');
-  evs = await events();
-  assert.deepEqual(named(evs, 'currency_toggle').map((e) => e.properties.currency), ['USD', 'GBP']);
-  await page.click('details:has-text("What can he see?") summary'); await page.waitForTimeout(300);
-  evs = await events();
-  assert.equal(named(evs, 'faq_open')[0].properties.question, 'What can he see?');
-  ok('currency_toggle and faq_open (with the question)');
 
   await page.evaluate(() => document.addEventListener('click', (e) => { if (e.target.closest('header.nav a')) e.preventDefault(); })); // stay on the page
   await page.click('.nav .js-cta'); await page.waitForTimeout(300); await page.keyboard.press('Escape'); await page.waitForTimeout(300);

@@ -30,9 +30,9 @@ If someone installs from the Chrome Web Store without ever visiting the site, th
 | `section_view` | A section is 35% visible, once per page load | `section`: hero, features, how, pricing, faq, cta |
 | `scroll_depth` | First time the visitor passes 25, 50, 75, 100% | `percent` |
 | `cta_click` | Any join button or nav link | `location`: nav, hero, pricing, closing, other. `label`: button text |
-| `currency_toggle` | £ / $ switch | `currency` |
+| `currency_toggle` | £ / $ switch (not on the site since 28 Dec 2026: the currency follows the browser) | `currency` |
 | `plan_click` | A plan button (free, founding, lifetime) | `plan`, `location` |
-| `faq_open` | An FAQ opened | `question` |
+| `faq_open` | An FAQ opened (not on the site since 28 Dec 2026: answers are always open) | `question` |
 | `survey_step` | Each step of the signup answered | `step` (1 is the email step), `question`, `answer`. **ADHD answer is sent as `(not tracked)`. Email and name are never sent.** |
 | `waitlist_join` | Email saved | `via`: funnel or waitlist_page. `plan` (funnel) or `existing` (waitlist page) |
 | `survey_abandon` | Signup closed before the end | `last_step`, `plan` |

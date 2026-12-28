@@ -1,5 +1,5 @@
-<!-- The home page. One painted valley sits still behind everything (.world) and changes with the section you are in: data-scene picks the painting, data-dim how much it steps back.
-     Every product picture is live HTML in the app's own look. Names, times and scores in them are examples. The moving parts are in home.js. -->
+<!-- The home page. The hero sits on a painted lake (.world). Scroll, and the lake (.sea) rises over the screen: every section after it is one dive, down to the lake bed and back up to morning.
+     data-depth says how deep a section is, 0 at the surface to 1 at the bottom. Nothing below the hero needs a click: it all moves by itself or with the scroll, in home.js. Names, times and scores are examples. -->
 <a class="skip" href="#top">Skip to the page</a>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
   <radialGradient id="lg" cx=".5" cy=".62" r=".7"><stop stop-color="#FFE9B8"/><stop offset=".55" stop-color="#FFC36B"/><stop offset="1" stop-color="#E8923C"/></radialGradient>
@@ -16,9 +16,10 @@
   <symbol id="l-gc" viewBox="0 0 24 24"><path d="M18.316 5.684H24v12.632h-5.684V5.684zM5.684 24h12.632v-5.684H5.684V24zM18.316 5.684V0H1.895A1.894 1.894 0 0 0 0 1.895v16.421h5.684V5.684h12.632zm-7.207 6.25v-.065c.272-.144.5-.349.687-.617s.279-.595.279-.982c0-.379-.099-.72-.3-1.025a2.05 2.05 0 0 0-.832-.714 2.703 2.703 0 0 0-1.197-.257c-.6 0-1.094.156-1.481.467-.386.311-.65.671-.793 1.078l1.085.452c.086-.249.224-.461.413-.633.189-.172.445-.257.767-.257.33 0 .602.088.816.264a.86.86 0 0 1 .322.703c0 .33-.12.589-.36.778-.24.19-.535.284-.886.284h-.567v1.085h.633c.407 0 .748.109 1.02.327.272.218.407.499.407.843 0 .336-.129.614-.387.832s-.565.327-.924.327c-.351 0-.651-.103-.897-.311-.248-.208-.422-.502-.521-.881l-1.096.452c.178.616.505 1.082.977 1.401.472.319.984.478 1.538.477a2.84 2.84 0 0 0 1.293-.291c.382-.193.684-.458.902-.794.218-.336.327-.72.327-1.149 0-.429-.115-.797-.344-1.105a2.067 2.067 0 0 0-.881-.689zm2.093-1.931l.602.913L15 10.045v5.744h1.187V8.446h-.827l-2.158 1.557zM22.105 0h-3.289v5.184H24V1.895A1.894 1.894 0 0 0 22.105 0zm-3.289 23.5l4.684-4.684h-4.684V23.5zM0 22.105C0 23.152.848 24 1.895 24h3.289v-5.184H0v3.289z"/></symbol></defs></svg>
 
 <div class="world" id="world" aria-hidden="true">
-  <i data-w="aurora" class="on"></i><i data-w="dusk"></i><i data-w="summit"></i><i data-w="dawn"></i><i data-w="village"></i><i data-w="night"></i>
+  <i data-w="aurora" class="on"></i><i data-w="dawn"></i>
   <b></b><canvas id="motes"></canvas>
   <div class="boat" id="boat"><img src="scenes/bodi-boat.webp" width="900" height="544" alt=""><img class="refl" src="scenes/bodi-boat.webp" width="900" height="544" alt=""></div>
+  <div class="sea" id="sea"><svg class="wave" viewBox="0 0 2400 150" preserveAspectRatio="none"><defs><linearGradient id="wv" x1="0" y1="0" x2="0" y2="150" gradientUnits="userSpaceOnUse"><stop offset=".15" stop-color="#2BB3B4"/><stop offset=".45" stop-color="#1FA0AE"/><stop offset="1" stop-color="#1FA0AE" stop-opacity="0"/></linearGradient></defs><path/><path/><path/></svg><div class="wtr"><i class="sh" id="sh"></i><i class="ray"></i><i class="ray"></i><i class="bd" id="bd"></i></div><canvas id="sea-c"></canvas></div>
 </div>
 
 <header class="nav" id="nav">
@@ -34,7 +35,7 @@
 <main id="top" tabindex="-1">
 
   <!-- 1. What he is. What people type here goes into the sign-up, like the last box -->
-  <section class="hero" id="s-hero" data-scene="aurora" data-dim=".05" aria-labelledby="h-hero">
+  <section class="hero" id="s-hero" data-depth="0" aria-labelledby="h-hero">
     <h1 id="h-hero"><span class="sr">Bodi helps you lock in, stay focused and get stuff done.</span>
       <span aria-hidden="true">Bodi helps you <span class="turn" id="turn"><span class="on">lock in.</span><span>stay focused.</span><span>get stuff done.</span></span></span></h1>
     <p class="hero-p">Tell him the task. He opens what you need, starts the clock, and brings you back when you drift.</p>
@@ -42,140 +43,113 @@
     <p class="hero-j"><a href="#features">Watch the film</a><span>For Chrome. Free to join, no card needed.</span></p>
   </section>
 
-  <!-- 2. The overview film: the whole product in 49 seconds. Browsers keep these files for a day, so a new cut gets a new file name. home.js loads it when it comes on screen, plays it without sound while it is on screen, and holds the two buttons -->
-  <section class="film-s" id="features" data-scene="aurora" data-dim=".3" aria-labelledby="h-film">
+  <!-- 2. The dive. He goes under, and the noise stays up there. The swimmer follows the scroll (home.js) -->
+  <section class="dive" data-depth="0" aria-labelledby="h-dive"><div class="pin">
+    <div class="dive-w"><h2 id="h-dive">Leave the noise <span>up there.</span></h2><p class="lead">Bodi lives in Chrome. He sets your work up, keeps distractions off you, and stays until it’s done.</p></div>
+    <img class="swim" id="swim" src="scenes/bodi-swim.webp" width="1000" height="444" alt="">
+  </div></section>
+
+  <!-- 3. The overview film, inside an air bubble that grows until it is the whole screen. Browsers keep these files for a day, so a new cut gets a new file name -->
+  <section class="film-s" id="features" data-depth=".3" aria-labelledby="h-film"><div class="pin">
     <h2 class="sr" id="h-film">Bodi in 49 seconds</h2>
-    <div class="film" id="film-box"><video id="film-v" poster="film/overview-3.webp" width="1920" height="1080" muted loop playsinline preload="none" aria-describedby="film-d" tabindex="-1"></video>
-      <p class="sr" id="film-d">A short black and white animation. It is 11:41 PM and a wide-awake eye is stuck on one more video. Then the night starts again at 9:00 PM, with Bodi. You tell him the task. He opens the tabs you need, starts the draft with his own cursor and starts the clock. When you drift he nudges, closes, then locks. You ask to open x.com, he asks what for, and gives you five minutes. Only the noise goes. He plans tomorrow, moves it and starts it. You focus with friends, and he learns your best hours. This time you end the night fast asleep.</p>
-      <div class="film-b"><button type="button" id="film-p" aria-label="Play the film"><svg class="bodi-glyph" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path class="i-pause" d="M8 5V19M16 5V19"/><path class="i-play" d="M6 5Q6 2 9 4L20 11Q21 12 20 13L9 20Q6 22 6 19Z"/></svg></button>
-        <button type="button" id="film-s"><svg class="bodi-glyph" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10V14H7L12 18V6L7 10Z"/><path class="i-on" d="M15.5 9Q17.5 12 15.5 15M18 6.5Q22 12 18 17.5"/><path class="i-off" d="M16 10L20 14M20 10L16 14"/></svg><span>Sound on</span></button></div></div>
+    <div class="film" id="film-box"><video id="film-v" poster="film/overview-3.webp" width="1920" height="1080" muted loop playsinline preload="none" aria-describedby="film-d" tabindex="-1"></video></div>
+    <i class="film-r" aria-hidden="true"></i>
+    <button type="button" id="film-s"><svg class="bodi-glyph" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10V14H7L12 18V6L7 10Z"/><path class="i-on" d="M15.5 9Q17.5 12 15.5 15M18 6.5Q22 12 18 17.5"/><path class="i-off" d="M16 10L20 14M20 10L16 14"/></svg><span>Sound on</span></button>
+    <p class="sr" id="film-d">A short black and white animation. It is 11:41 PM and a wide-awake eye is stuck on one more video. Then the night starts again at 9:00 PM, with Bodi. You tell him the task. He opens the tabs you need, starts the draft with his own cursor and starts the clock. When you drift he nudges, closes, then locks. You ask to open x.com, he asks what for, and gives you five minutes. Only the noise goes. He plans tomorrow, moves it and starts it. You focus with friends, and he learns your best hours. This time you end the night fast asleep.</p>
+  </div></section>
+
+  <!-- 4. The set-up. It plays by itself: a task is typed, what it needs floats up, the clock starts. TASKS in home.js -->
+  <section class="set" id="setup" data-depth=".5" aria-labelledby="h-set">
+    <div class="set-w"><h2 id="h-set">You say it.<br>He sets it up.</h2>
+      <p class="sr">For example, you say “Write the launch post”. Bodi starts the draft in Google Docs, opens your notes in Notion and starts a 25 minute timer.</p>
+      <p class="set-t" aria-hidden="true"><span id="set-t">Write the launch post</span><i></i></p></div>
+    <div class="set-o" id="set-o" aria-hidden="true"></div>
+    <div class="set-b" aria-hidden="true"><img src="scenes/bodi-desk.webp" width="602" height="472" alt="" loading="lazy"></div>
+    <p class="set-c" id="set-c" aria-hidden="true">25:00</p>
   </section>
 
-  <!-- 3. Drift: one big app and one thing to do, press it. Nudge, close, lock. home.js holds the rules. -->
-  <section class="gm" id="how" data-scene="dusk" data-dim=".22" data-on="" data-app="yt" data-firm="1" aria-labelledby="h-drift">
-    <h2 class="sr" id="h-drift">What Bodi does when you get distracted</h2>
-    <div class="gm-f" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#l-yt"/></svg></div>
-    <div class="gm-v"><p id="g-say" aria-live="polite">Go on. Open YouTube.</p><p class="lead" id="g-sub">You said you’d write the launch post.</p></div>
-    <div class="gm-m"><img class="gm-w" src="bodi/mood/mood-watch.webp" width="512" height="512" alt="" loading="lazy">
-      <button type="button" class="gm-t" id="g-app" aria-label="Open YouTube"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#l-yt"/></svg></button>
-      <img class="gm-k" src="scenes/bodi-lock.webp" width="400" height="620" alt="" loading="lazy"></div>
-    <div class="gm-a"><div class="gm-l" role="group" aria-label="Which app to open"><button type="button" data-l="yt" aria-label="YouTube" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#l-yt"/></svg></button><button type="button" data-l="ig" aria-label="Instagram" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#l-ig"/></svg></button><button type="button" data-l="x" aria-label="X" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#l-x"/></svg></button><button type="button" data-l="rd" aria-label="Reddit" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#l-rd"/></svg></button></div><div class="gm-b" id="g-b"></div></div>
-    <div class="gm-n"><div class="pick" role="group" aria-label="How firm Bodi is"><button type="button" data-f="1" aria-pressed="true">Nudge</button><button type="button" data-f="2" aria-pressed="false">Close</button><button type="button" data-f="3" aria-pressed="false">Lock</button></div>
-      <p class="fine">You choose how firm he is. These answers are scripted, the real Bodi reads what you write.</p></div>
-    <img class="gm-lean" src="scenes/bodi-lean.webp" width="879" height="715" alt="" loading="lazy">
-    <img class="gm-push" src="scenes/bodi-push.webp" width="900" height="825" alt="" loading="lazy">
+  <!-- 5. Distractions are bait. Scrolling brings him along the lines: he nudges, he cuts one, then he cuts them all and locks up. data-k is the step -->
+  <section class="bait" id="how" data-depth=".72" aria-labelledby="h-drift"><div class="pin" id="bait" data-k="0">
+    <div class="hooks" aria-hidden="true"><div class="hk" data-l="ig" style="--x:13;--y:30;--d:-1s"><i></i><b><svg viewBox="0 0 24 24"><use href="#l-ig"/></svg></b></div><div class="hk" data-l="yt" style="--x:35;--y:40;--d:-3s"><i></i><b><svg viewBox="0 0 24 24"><use href="#l-yt"/></svg></b></div><div class="hk" data-l="x" style="--x:62;--y:26;--d:-2s"><i></i><b><svg viewBox="0 0 24 24"><use href="#l-x"/></svg></b></div><div class="hk" data-l="rd" style="--x:85;--y:37;--d:-4s"><i></i><b><svg viewBox="0 0 24 24"><use href="#l-rd"/></svg></b></div></div>
+    <img class="snip" id="snip" src="scenes/bodi-snip.webp" width="760" height="765" alt="" loading="lazy">
+    <p class="ask" aria-hidden="true">Is this for the launch post?</p>
+    <img class="lockd" src="scenes/bodi-lock.webp" width="400" height="620" alt="" loading="lazy">
+    <div class="bait-w"><div><h2 id="h-drift">They’re all fishing for you.</h2><p class="lead">Every one of them is built to pull you off your work.</p></div>
+      <div><h3>Drift, and he nudges.</h3><p class="lead">He reads the page, not just the address. The video you need stays open.</p></div>
+      <div><h3>Keep going, he cuts it.</h3><p class="lead">The tab closes. If he got it wrong, one press brings it back.</p></div>
+      <div><h3>Still at it? Locked.</h3><p class="lead">Need it after all? Ask him, and say what for. You choose how firm he is.</p></div></div>
+  </div></section>
+
+  <!-- 6. The day is a current. It flows past him by itself, and he keeps it in order. DAY in home.js -->
+  <section class="flow" id="planning" data-depth=".85" aria-labelledby="h-plan">
+    <h2 id="h-plan">He plans the day around your meetings.</h2>
+    <div class="cur" id="cur" role="img" aria-label="An example Thursday. Stand-up, lunch and an investor call come from Google Calendar. Bodi puts the launch post, the sign-up bug, comparing email tools and answering beta users around them, starts focus for each one, and moves the last from 4:00 to 5:00 when the call runs on."><svg aria-hidden="true"><path/><path/><path/></svg><img class="swim" src="scenes/bodi-swim.webp" width="1000" height="444" alt="" loading="lazy"></div>
+    <div class="flow-b" aria-hidden="true"><b id="fl-t">10:10</b><p id="fl-s"><span>Launch post, in your best hour. Focus started by itself.</span></p></div>
+    <p class="flow-s"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#l-gc"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#l-no"/></svg><span>Reads Google Calendar, Notion and any iCal link. Splits big jobs, nudges you before each one, and wraps up your week.</span></p>
   </section>
 
-  <!-- 4. The focus clock over the clouds. Pages drift by; each is judged against the task as it crosses the moon -->
-  <section class="sky-s" data-scene="summit" data-dim="0" aria-labelledby="h-quiet">
-    <div class="sky-c" aria-hidden="true"><small>Focusing on</small><b id="q-task">Write the launch post</b><time id="q-time">24:59</time></div>
-    <ul class="river" id="q-list">
-      <li data-open="10"><b class="fi f-yt"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#l-yt"/></svg></b><span>How to write a launch post<small>youtube.com</small></span><em></em></li>
-      <li data-open="00"><b class="fi f-x"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#l-x"/></svg></b><span>Home<small>x.com</small></span><em></em></li>
-      <li data-open="01"><b class="fi f-gh"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#l-gh"/></svg></b><span>signup.ts<small>github.com</small></span><em></em></li>
-      <li data-open="00"><b class="fi f-yt"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#l-yt"/></svg></b><span>Top 10 goals of the season<small>youtube.com</small></span><em></em></li>
-      <li data-open="10"><b class="fi f-rd"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#l-rd"/></svg></b><span>What worked for our launch<small>reddit.com</small></span><em></em></li>
-      <li data-open="01"><b class="fi f-yt"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#l-yt"/></svg></b><span>Safari form bugs, explained<small>youtube.com</small></span><em></em></li>
-    </ul>
-    <div class="sky-w"><h2 id="h-quiet">Only the noise goes quiet.</h2>
-      <p class="lead">He reads the page, not just the address. The video you need stays open. The one after it doesn’t.</p>
-      <div class="pick" role="group" aria-label="Change the task"><button type="button" data-q="0" aria-pressed="true">Launch post</button><button type="button" data-q="1" aria-pressed="false">Sign-up bug</button></div></div>
+  <!-- 7. Groups. Everyone floats as high as their score -->
+  <section class="crew" id="groups" data-depth="1" aria-labelledby="h-group">
+    <div class="crew-w"><h2 id="h-group">You’re not down here alone.</h2><p class="lead">Share a code and see who’s working right now. The score is for real focus, so longer hours don’t beat better ones.</p></div>
+    <ol class="jel" id="jel" aria-label="An example group, scored out of 100">
+      <li style="--n:91;--k:0.9"><span aria-hidden="true"><img src="scenes/jelly.webp" width="506" height="1120" alt="" loading="lazy"><img src="scenes/jelly.webp" width="506" height="1120" alt="" loading="lazy"></span><strong data-n="91">91</strong><b>Priya</b><small>6 h 10</small></li>
+      <li class="me" style="--n:87;--k:1.15"><span aria-hidden="true"><img src="scenes/jelly.webp" width="506" height="1120" alt="" loading="lazy"><img src="scenes/jelly.webp" width="506" height="1120" alt="" loading="lazy"></span><strong data-n="87">87</strong><b>You</b><small>Focusing now</small></li>
+      <li style="--n:74;--k:0.8"><span aria-hidden="true"><img src="scenes/jelly.webp" width="506" height="1120" alt="" loading="lazy"><img src="scenes/jelly.webp" width="506" height="1120" alt="" loading="lazy"></span><strong data-n="74">74</strong><b>Tom</b><small>8 h 40</small></li>
+      <li class="cool" style="--n:58;--k:0.65"><span aria-hidden="true"><img src="scenes/jelly.webp" width="506" height="1120" alt="" loading="lazy"><img src="scenes/jelly.webp" width="506" height="1120" alt="" loading="lazy"></span><strong data-n="58">58</strong><b>Sam</b><small>3 h 05</small></li>
+    </ol>
   </section>
 
-  <!-- 5. The calendar. The section is tall and its inside stays put: scrolling carries the sun across the day and plays eight moments (data-d), each driven by --p, how far through it you are -->
-  <section class="day-s" id="planning" data-scene="dawn" data-dim=".34" aria-labelledby="h-plan">
-    <div class="day" id="cal" data-d="0">
-      <div class="arc" id="arc" role="img" aria-label="An example Thursday from 9 to 6. Stand-up, lunch and an investor call come from Google Calendar. The launch post, the sign-up bug, comparing email tools and answering beta users are lanterns around them. The last one moves from 4:00 to 5:00 when the call runs on."><svg aria-hidden="true"><path/><path id="arc-on"/></svg><div class="sun" id="sun"></div><b class="sun-t" id="cal-now">8:30</b></div>
-      <h2 id="h-plan">Your calendar, with someone minding it.</h2>
-      <div class="cards">
-        <div class="cd"><div><h3>It’s all in one place</h3><p>Your meetings, your Notion tasks and your own list land on one page.</p></div>
-          <div class="cx-src" aria-hidden="true"><i class="src s-g"><b><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#l-gc"/></svg></b>Google Calendar</i><i class="src s-n"><b><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#l-no"/></svg></b>Notion</i><i class="src s-i"><b>+</b>Apple, Outlook, any iCal link</i></div></div>
-        <div class="cd"><div><h3>He knows what needs focus</h3><p>Work gets a lantern. Meetings, breaks and errands stay a small dot, so they never lock you in.</p></div>
-          <div class="cx-sort" aria-hidden="true"><span><svg class="lan" viewBox="0 0 64 76" aria-hidden="true"><use href="#lantern"/></svg>Launch post<em>Focused work</em></span><span><i></i>Investor call<em>Meeting</em></span><span><i></i>Lunch<em>Break</em></span></div></div>
-        <div class="cd"><div><h3>One press plans the day</h3><p>He fits your work around your meetings. Deadlines first, and the longest in your best hour.</p></div>
-          <div class="cx-plan" aria-hidden="true"><b>Plan my day</b><span><svg class="lan" viewBox="0 0 64 76" aria-hidden="true"><use href="#lantern"/></svg>10:10<em>Launch post, your best hour</em></span><span><svg class="lan" viewBox="0 0 64 76" aria-hidden="true"><use href="#lantern"/></svg>11:35<em>Sign-up bug, due today</em></span><span><svg class="lan" viewBox="0 0 64 76" aria-hidden="true"><use href="#lantern"/></svg>1:40<em>Email tools</em></span></div></div>
-        <div class="cd"><div><h3>Big jobs get cut up</h3><p>Too big to start? He splits it into blocks you can finish.</p></div>
-          <div class="cx-cut" aria-hidden="true"><b>Compare email tools</b><span style="--w:25">Collect<em>25 min</em></span><span style="--w:45">Compare<em>45 min</em></span><span style="--w:20">Decide<em>15 min</em></span></div></div>
-        <div class="cd"><div><h3>He nudges you first</h3><p>A few minutes before, he says what’s next and offers to set it up.</p></div>
-          <div class="cx-say" aria-hidden="true"><img src="bodi/mood/mood-encourage-256.webp" alt="" width="92" height="92" loading="lazy"><span>Launch post is coming up in 5 min. Want me to set it up?<i><em>Set it up</em><em>Not now</em></i></span></div></div>
-        <div class="cd"><div><h3>Focus starts by itself</h3><p>The timer runs and distractions shut, without you pressing anything. It stops for your breaks too.</p></div>
-          <div class="cx-run" aria-hidden="true"><svg class="lan" viewBox="0 0 64 76" aria-hidden="true"><use href="#lantern"/></svg><span><b id="cx-n">Launch post</b><small id="cx-s">Locked in until 11:30</small></span><time id="cx-t">80:00</time><i></i></div></div>
-        <div class="cd"><div><h3>He re-plans when it slips</h3><p>The call ran on. He finds your last job a new time today, and asks before moving it to another day.</p></div>
-          <div class="cx-move" aria-hidden="true"><s>4:00</s><svg viewBox="0 0 60 20"><path pathLength="1" d="M2 14Q28-6 54 12"/><path d="M46 12l9 1 1-9"/></svg><b>5:00</b><span>Answer beta users<em>Undo</em></span></div></div>
-        <div class="cd"><div><h3>He wraps up the week</h3><p>What got done, what slipped, and a draft of next week. Nothing is saved until you say so.</p></div>
-          <div class="cx-week" aria-hidden="true"><div><svg class="lan" viewBox="0 0 64 76" aria-hidden="true"><use href="#lantern"/></svg><svg class="lan" viewBox="0 0 64 76" aria-hidden="true"><use href="#lantern"/></svg><svg class="lan" viewBox="0 0 64 76" aria-hidden="true"><use href="#lantern"/></svg><small>Mon</small></div><div><svg class="lan" viewBox="0 0 64 76" aria-hidden="true"><use href="#lantern"/></svg><svg class="lan" viewBox="0 0 64 76" aria-hidden="true"><use href="#lantern"/></svg><small>Tue</small></div><div><svg class="lan" viewBox="0 0 64 76" aria-hidden="true"><use href="#lantern"/></svg><svg class="lan" viewBox="0 0 64 76" aria-hidden="true"><use href="#lantern"/></svg><svg class="lan" viewBox="0 0 64 76" aria-hidden="true"><use href="#lantern"/></svg><small>Wed</small></div><div><svg class="lan" viewBox="0 0 64 76" aria-hidden="true"><use href="#lantern"/></svg><svg class="lan" viewBox="0 0 64 76" aria-hidden="true"><use href="#lantern"/></svg><svg class="lan" viewBox="0 0 64 76" aria-hidden="true"><use href="#lantern"/></svg><svg class="lan" viewBox="0 0 64 76" aria-hidden="true"><use href="#lantern"/></svg><small>Thu</small></div><div><svg class="lan" viewBox="0 0 64 76" aria-hidden="true"><use href="#lantern"/></svg><svg class="lan" viewBox="0 0 64 76" aria-hidden="true"><use href="#lantern"/></svg><small>Fri</small></div><p>12 done, 2 to carry over</p></div></div>
-      </div>
-      <div class="day-b" role="group" aria-label="What he does with your day"><button type="button" data-cal="0" aria-pressed="true"><i></i><span>Calendars</span></button><button type="button" data-cal="1" aria-pressed="false"><i></i><span>Sorts</span></button><button type="button" data-cal="2" aria-pressed="false"><i></i><span>Plans</span></button><button type="button" data-cal="3" aria-pressed="false"><i></i><span>Splits</span></button><button type="button" data-cal="4" aria-pressed="false"><i></i><span>Nudges</span></button><button type="button" data-cal="5" aria-pressed="false"><i></i><span>Starts</span></button><button type="button" data-cal="6" aria-pressed="false"><i></i><span>Re-plans</span></button><button type="button" data-cal="7" aria-pressed="false"><i></i><span>Reviews</span></button></div>
+  <!-- 8. The week, spelled out by drifting lights (a canvas). NUMS in home.js -->
+  <section class="lit" data-depth="1" aria-labelledby="h-week">
+    <h2 id="h-week">He keeps count, so you can see it add up.</h2>
+    <p class="sr">An example week: 15 hours of focus, 88 percent on task, best hours 9 to 11, 14 days in a row.</p>
+    <canvas id="lit" aria-hidden="true"></canvas><p class="lit-c" id="lit-c" aria-hidden="true">of real focus this week</p>
+  </section>
+
+  <!-- 9. The lake bed. The painting is in .sea and rises as this section arrives -->
+  <section class="bed" id="trust" data-depth="1" aria-labelledby="h-trust">
+    <h2 id="h-trust">He asks before he&nbsp;acts.</h2>
+    <ul><li>He checks before closing tabs in a set-up, and you can bring them back.</li><li>He never types into password or payment fields.</li><li>He keeps short notes, never recordings. Delete them any time.</li></ul>
+    <img src="scenes/bodi-desk.webp" width="602" height="472" alt="" loading="lazy">
+  </section>
+
+  <!-- 10. Pricing, on the way back up -->
+  <section class="price-s" id="pricing" data-depth=".62" aria-labelledby="price-h">
+    <h2 id="price-h">Free is useful. Pro knows&nbsp;you.</h2><p class="lead">Everyone gets 7 days of Pro. After that, Free is yours for good. Nothing to pay until launch.</p>
+    <div class="plans">
+      <article class="plan"><div><h3>Free</h3><p class="price"><b data-gbp="0">£0</b><span>forever</span></p></div>
+        <p>Unlimited focus blocks and site blocking. Nudges when you drift. One set-up and ten chats a day. Stats, streaks and your last 7 days.</p>
+        <div><button class="btn btn-line" data-join="free">Join the waitlist</button></div></article>
+      <article class="plan plan-hi"><svg class="lan" viewBox="0 0 64 76" aria-hidden="true"><use href="#lantern"/></svg><div><h3>Pro</h3><p class="price"><b data-gbp="3.99">£3.99</b><span>a month, locked for life</span></p></div>
+        <p>Unlimited set-ups and chat, with the smarter model. He closes and locks distractions, not just nudges. He remembers how you work, starts blocks on a schedule and keeps 30 days of insights.</p>
+        <div><button class="btn" data-join="founding">Claim a founding spot</button><p class="left-n" data-left="founding" hidden></p><small>Founding price for the first 500. After that, <span data-gbp="7.99">£7.99</span> a month or <span data-gbp="49.99">£49.99</span> a year.</small></div></article>
+      <article class="plan"><div><h3>Lifetime</h3><p class="price"><b data-gbp="69.99">£69.99</b><span>once</span></p></div>
+        <p>Everything in Pro and every future update. Pay once. First 200 only. Fair use applies.</p>
+        <div><button class="btn btn-line" data-join="lifetime">Get lifetime access</button><p class="left-n" data-left="lifetime" hidden></p></div></article>
     </div>
+    <p class="fine">Prices in <span data-curname>GBP</span>.</p>
   </section>
 
-  <!-- 6. Groups: everyone's lantern hangs as high as their score -->
-  <section class="grp-s" id="groups" data-scene="village" data-dim=".12" aria-labelledby="h-group">
-    <div class="wrap grp">
-      <div class="grp-w"><h2 id="h-group">Focus with people who are also building.</h2><p class="lead">Share a code and see who’s working right now. Everyone gets a score out of 100 for real focus, so Tom’s longer hours don’t beat your better ones.</p>
-        <div class="room" id="room"><span class="faces" aria-hidden="true"><i>T</i><i>P</i><i class="you">You</i></span><p><b id="room-t">Tom opened a room</b><small id="room-s">45 minutes, everyone on the same clock</small></p><button type="button" id="room-b">Join</button></div></div>
-      <ol class="rise" id="rise" aria-label="An example group, scored out of 100">
-        <li style="--n:91"><svg class="lan" viewBox="0 0 64 76" aria-hidden="true"><use href="#lantern"/></svg><b>Priya</b><strong data-n="91">91</strong><small>6 h 10</small></li><li class="me" style="--n:87"><svg class="lan" viewBox="0 0 64 76" aria-hidden="true"><use href="#lantern"/></svg><b>You</b><strong data-n="87">87</strong><small>Focusing now</small></li><li style="--n:74"><svg class="lan" viewBox="0 0 64 76" aria-hidden="true"><use href="#lantern"/></svg><b>Tom</b><strong data-n="74">74</strong><small>8 h 40</small></li><li class="cool" style="--n:58"><svg class="lan" viewBox="0 0 64 76" aria-hidden="true"><use href="#lantern"/></svg><b>Sam</b><strong data-n="58">58</strong><small>3 h 05</small></li>
-      </ol>
-    </div>
-  </section>
-
-  <!-- 7. Where the time went -->
-  <section class="time-s" data-scene="night" data-dim=".3" aria-labelledby="h-week">
-    <div class="wrap">
-      <h2 id="h-week">Every focused day leaves a light on.</h2>
-      <div class="time">
-        <div class="glass sites"><h3>Where today went</h3>
-          <ul><li style="--v:100;--c:#8BE3F0"><b class="fi f-doc"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#l-doc"/></svg></b>Google Docs<time>1 h 52</time></li><li style="--v:61;--c:#8BE3F0"><b class="fi f-gh"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#l-gh"/></svg></b>GitHub<time>1 h 08</time></li><li style="--v:29;--c:#8BE3F0"><b class="fi f-no"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#l-no"/></svg></b>Notion<time>32 min</time></li><li style="--v:21;--c:#FFB36B"><b class="fi f-yt"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#l-yt"/></svg></b>YouTube<time>24 min</time></li><li style="--v:8;--c:#FFB36B"><b class="fi f-x"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#l-x"/></svg></b>X<time>9 min</time></li></ul>
-          <p><i></i>For your work<i></i>Not for it</p></div>
-        <div class="glass month"><h3>Twelve weeks of focus<span>14 days in a row</span></h3><div class="dots" id="dots" role="img" aria-label="An example of twelve weeks. Each day is a dot that glows brighter the longer you focused. The recent weeks are the brightest."></div>
-          <dl><div><dt>This week</dt><dd>15 h</dd></div><div><dt>On task</dt><dd>88%</dd></div><div><dt>Best hours</dt><dd>9 to 11</dd></div></dl></div>
-      </div>
-      <div class="trust"><h3>He asks before he acts.</h3><ul><li>He checks before closing tabs in a set-up, and you can bring them back.</li><li>He never types into password or payment fields.</li><li>He keeps short notes, never recordings. Delete them any time.</li></ul></div>
-      <p class="fine">Example numbers.</p>
-    </div>
-  </section>
-
-  <!-- 8. Pricing -->
-  <section class="wrap price-s" id="pricing" data-scene="village" data-dim=".42" aria-labelledby="price-h">
-    <div class="price-t"><h2 id="price-h">Free is useful. Pro knows you.</h2><p class="lead">Everyone gets 7 days of Pro. After that, Free is yours for good. Nothing to pay until launch.</p>
-      <div class="pick money" role="group" aria-label="Currency"><button type="button" data-cur="GBP" aria-pressed="true">£ GBP</button><button type="button" data-cur="USD" aria-pressed="false">$ USD</button></div>
-      <div class="pick which" role="group" aria-label="Plan"><button type="button" data-w="free" aria-pressed="false">Free</button><button type="button" data-w="pro" aria-pressed="true">Pro</button><button type="button" data-w="life" aria-pressed="false">Lifetime</button></div></div>
-    <div class="plans" data-w="pro">
-      <article class="plan glass" data-p="free"><h3>Free</h3><p>Useful every single day.</p><div class="price"><b data-gbp="0">£0</b><span>forever</span></div>
-        <ul><li>Unlimited focus blocks and site blocking</li><li>Nudges when you drift</li><li>1 set-up and 10 chats a day</li><li>Stats, streaks and your last 7 days</li></ul>
-        <button class="btn btn-line" data-join="free">Join the waitlist</button></article>
-      <article class="plan plan-hi glass" data-p="pro"><svg class="lan" viewBox="0 0 64 76" aria-hidden="true"><use href="#lantern"/></svg><h3>Pro</h3><p>Bodi gets to know you. Founding price, first 500.</p><div class="price"><b data-gbp="3.99">£3.99</b><span>a month, locked for life</span></div>
-        <ul><li>Unlimited set-ups, with one-tap recipes</li><li>He closes and locks distractions, not just nudges</li><li>He remembers how you work</li><li>Unlimited chat with the smarter model</li><li>Scheduled blocks, weekly recaps, 30 days of insights</li></ul>
-        <button class="btn" data-join="founding">Claim a founding spot</button><p class="left-n" data-left="founding" hidden></p>
-        <small>After the founding spots, Pro is <span data-gbp="7.99">£7.99</span> a month or <span data-gbp="49.99">£49.99</span> a year.</small></article>
-      <article class="plan glass" data-p="life"><h3>Lifetime</h3><p>Pay once. First 200 only.</p><div class="price"><b data-gbp="69.99">£69.99</b><span>once</span></div>
-        <ul><li>Everything in Pro</li><li>Every future update</li><li>Fair use applies</li></ul><p class="left-n" data-left="lifetime" hidden></p>
-        <button class="btn btn-line" data-join="lifetime">Get lifetime access</button></article>
-    </div>
-    <p class="fine">No card until launch. Prices in <span data-curname>GBP</span>.</p>
-  </section>
-
-  <!-- 9. Questions -->
-  <section class="wrap faq-s" id="faq" data-scene="summit" data-dim=".4" aria-labelledby="faq-h">
+  <!-- 11. Questions, all open, so there is nothing to click. build.py reads these for search engines -->
+  <section class="faq-s" id="faq" data-depth=".34" aria-labelledby="faq-h">
     <h2 id="faq-h">Things people ask.</h2>
-    <div class="qa">
-      <details open><summary>What is Bodi?</summary><p>Bodi is an AI focus app that lives in Chrome. You tell him the task, he sets up your work, runs the timer and brings you back when you drift. Think of him as a focus buddy who can also do things for you. <a href="what-is-bodi.html">Read the full facts</a>.</p></details>
-      <details><summary>Does it work outside Chrome?</summary><p>Setting up work and blocking distractions happen in Chrome on a computer. That’s where we’re starting.</p></details>
-      <details><summary>How does he know what’s a distraction?</summary><p>He compares the page with what you’re working on. A coding tutorial stays open during a coding block, and a random video doesn’t. You can set your own lists too.</p></details>
-      <details><summary>What can he see?</summary><p>The tabs and sites you allow. He keeps short notes about how you work, never recordings, and you can delete them.</p></details>
-      <details><summary>What’s the difference between Free and Pro?</summary><p>Free does the daily basics: unlimited focus blocks and blocking, nudges when you drift, one set-up and ten chats a day. With Pro, Bodi remembers how you work, sets you up the way you like, closes distractions for you and starts blocks on a schedule. Everyone gets 7 days of Pro when they install.</p></details>
-      <details><summary>What does “unlimited” mean for Lifetime?</summary><p>Unlimited focus blocks, blocking and stats. Set-ups have a fair-use limit of 30 a day, so Bodi stays affordable for everyone.</p></details>
-      <details><summary>Is this BODi, the workout app?</summary><p>No. Bodi helps you focus on work in Chrome. BODi is a separate fitness service, once called Beachbody. We just share a name.</p></details>
-      <details><summary>When can I use it?</summary><p>We’re starting with a small pilot. Founding members get in first, then the waitlist from the top of the leaderboard. Every friend who joins with your link moves you up.</p></details>
-    </div>
+    <dl>
+      <div><dt>What is Bodi?</dt><dd>Bodi is an AI focus app that lives in Chrome. You tell him the task, he sets up your work, runs the timer and brings you back when you drift. Think of him as a focus buddy who can also do things for you. <a href="what-is-bodi.html">Read the full facts</a>.</dd></div>
+      <div><dt>Does it work outside Chrome?</dt><dd>Setting up work and blocking distractions happen in Chrome on a computer. That’s where we’re starting.</dd></div>
+      <div><dt>How does he know what’s a distraction?</dt><dd>He compares the page with what you’re working on. A coding tutorial stays open during a coding block, and a random video doesn’t. You can set your own lists too.</dd></div>
+      <div><dt>What can he see?</dt><dd>The tabs and sites you allow. He keeps short notes about how you work, never recordings, and you can delete them.</dd></div>
+      <div><dt>What’s the difference between Free and Pro?</dt><dd>Free does the daily basics: unlimited focus blocks and blocking, nudges when you drift, one set-up and ten chats a day. With Pro, Bodi remembers how you work, sets you up the way you like, closes distractions for you and starts blocks on a schedule. Everyone gets 7 days of Pro when they install.</dd></div>
+      <div><dt>What does “unlimited” mean for Lifetime?</dt><dd>Unlimited focus blocks, blocking and stats. Set-ups have a fair-use limit of 30 a day, so Bodi stays affordable for everyone.</dd></div>
+      <div><dt>Is this BODi, the workout app?</dt><dd>No. Bodi helps you focus on work in Chrome. BODi is a separate fitness service, once called Beachbody. We just share a name.</dd></div>
+      <div><dt>When can I use it?</dt><dd>We’re starting with a small pilot. Founding members get in first, then the waitlist from the top of the leaderboard. Every friend who joins with your link moves you up.</dd></div>
+    </dl>
   </section>
 
-  <!-- 10. Last call. What people type here goes into the sign-up with their answers. -->
-  <section class="end" id="s-cta" data-scene="dawn" data-dim=".08" aria-labelledby="h-end">
-    <h2 id="h-end">What’s the one thing you need to finish?</h2>
-    <form class="try ask" id="ask"><label class="sr" for="ask-t">The one thing you need to finish</label><input id="ask-t" type="text" maxlength="120" autocomplete="off" placeholder="The pitch deck"><button class="js-cta" type="submit">Join<span class="lg">&nbsp;the waitlist</span></button></form>
-    <small>He’ll have it ready when you get in.</small>
+  <!-- 12. Back up, and it's morning -->
+  <section class="end" id="s-cta" data-depth="0" aria-labelledby="h-end">
+    <h2 id="h-end">Come up with it&nbsp;done.</h2>
+    <button class="btn js-cta" data-join="free">Join the waitlist</button>
+    <small>For Chrome. Free to join, no card needed.</small>
   </section>
 </main>
 <button type="button" class="still" id="d-pause" aria-label="Pause the animations"><svg class="bodi-glyph" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path class="i-pause" d="M8 5V19M16 5V19"/><path class="i-play" d="M6 5Q6 2 9 4L20 11Q21 12 20 13L9 20Q6 22 6 19Z"/></svg></button>
