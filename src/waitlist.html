@@ -1,80 +1,40 @@
+<!-- The waitlist page. One screen on the lake: leave your email, and it turns into "You're on the waitlist", with your own lantern going up. No ranks, no invites. -->
 <a class="skip" href="#top">Skip to the page</a>
-<header class="nav solid" id="nav">
+<header class="nav" id="nav">
   <div class="nav-in">
     <a class="logo" href="./" aria-label="Bodi home"><img src="bodi/brand/brand-mark-small-256.webp" width="34" height="34" alt="">Bodi</a>
-    <nav class="nav-l" aria-label="Pages"><a href="./">Home</a><a href="./#features">Film</a><a href="./#pricing">Pricing</a><a href="waitlist.html" aria-current="page">Leaderboard</a></nav>
-    <div class="nav-r"><a class="btn btn-line btn-sm" href="./">Home</a><a class="btn btn-sm" href="#join">Join the waitlist</a></div>
+    <nav class="nav-l" aria-label="Pages"><a href="./#features">Film</a><a href="./#how">Focus</a><a href="./#planning">Planning</a><a href="./#pricing">Pricing</a></nav>
+    <div class="nav-r"><a class="btn btn-line btn-sm" href="./">Home</a></div>
   </div>
 </header>
-
-<picture class="sky" aria-hidden="true"><source media="(max-aspect-ratio:4/5)" srcset="scenes/night-s.webp"><img src="scenes/night.webp" width="2400" height="1350" alt=""></picture>
+<picture class="lake" aria-hidden="true"><source media="(max-aspect-ratio:4/5)" srcset="scenes/aurora-s.webp"><img src="scenes/aurora.webp" width="2048" height="1152" alt=""></picture>
 
 <main id="top" tabindex="-1">
-  <section class="head">
-    <h1 id="wl-title">Climb the board. Get in first.</h1>
-    <p class="lead" id="wl-lead">Bodi lets people in from the top of the leaderboard. Join free, share your link, and every friend who joins moves you up.</p>
-    <p class="count"><i aria-hidden="true"></i><span id="wl-count">Early access opens in batches</span></p>
+  <!-- not joined -->
+  <section class="wl" id="wl-join">
+    <h1>Join the waitlist.</h1>
+    <p class="lead" id="wl-lead">We’re letting people in bit by bit. Leave your email and we’ll write when it’s your turn.</p>
+    <form id="wl-form" novalidate>
+      <label class="sr" for="wl-name">First name, optional</label><input id="wl-name" type="text" autocomplete="given-name" placeholder="First name" maxlength="40">
+      <label class="sr" for="wl-email">Email address</label><input id="wl-email" type="email" autocomplete="email" placeholder="Email address" required>
+      <input id="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="hp">
+      <button class="btn" type="submit" id="wl-go">Join</button>
+    </form>
+    <p class="ob-err" id="wl-err" role="alert" hidden></p>
+    <p class="wl-fine"><svg class="bodi-glyph" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10V7Q7 2 12 2T17 7V10M4 14Q4 10 8 10H16Q20 10 20 14V18Q20 22 16 22H8Q4 22 4 18ZM12 15V17"/></svg><span>Free, no card needed. We only email you about Bodi. <a href="privacy.html">Privacy</a>.</span></p>
   </section>
 
-  <section class="duo" id="join">
-    <!-- not joined -->
-        <form class="card" id="wl-form" novalidate>
-          <h2>Join the waitlist</h2><p class="sub">Free. You get your invite link straight away.</p>
-          <div class="ob-fields">
-            <div class="ob-fld"><input id="wl-email" type="email" autocomplete="email" placeholder=" " required><label for="wl-email">Email address</label></div>
-            <div class="ob-fld"><input id="wl-name" type="text" autocomplete="given-name" placeholder=" " maxlength="40"><label for="wl-name">First name <span>· shown on the board</span></label></div>
-            <input id="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="hp">
-          </div>
-          <p class="ob-err" id="wl-err" role="alert" hidden></p>
-          <button class="btn go" type="submit" id="wl-go">Join and get my link <svg class="bodi-glyph" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12H20M13 5L20 12L13 19"/></svg></button>
-          <p class="wl3-fine"><svg class="bodi-glyph" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10V7Q7 2 12 2T17 7V10M4 14Q4 10 8 10H16Q20 10 20 14V18Q20 22 16 22H8Q4 22 4 18ZM12 15V17"/></svg><span>Only your first name is shown. We only email you about Bodi. Unsubscribe anytime. <a href="privacy.html">Privacy</a>.</span></p>
-        </form>
-    <div class="card dark" id="wl-howto">
-      <h2>How you get in</h2>
-      <ol class="howto">
-        <li><span>1</span><div><b>Join free</b><small>Your invite link is ready the moment you sign up.</small></div></li>
-        <li><span>2</span><div><b>Share it</b><small>Every friend who joins through your link moves you up.</small></div></li>
-        <li><span>3</span><div><b>Get in first</b><small>We open Bodi to the top of the board first, in batches.</small></div></li>
-      </ol>
-    </div>
-
-    <!-- joined -->
-    <div class="card dark" id="wl-status" hidden aria-live="polite">
-      <span class="k">Your rank</span>
-      <div class="rank"><b id="wl-pos">&mdash;</b><small id="wl-of"></small></div>
-      <h3 id="wl-h">You’re on the board.</h3><p class="sub" id="wl-sub">Share your link to climb.</p>
-      <div class="bar" aria-hidden="true"><i id="wl-bar"></i></div>
-      <div class="meta"><span id="wl-bar-l">Back of the line</span><span id="wl-bar-r">Top, first in</span></div>
-      <div class="stats"><div><b id="wl-refs">0</b><small>Friends joined</small></div><div><b id="wl-next">&mdash;</b><small>Invites to move up</small></div></div>
-    </div>
-    <div class="card" id="wl-share" hidden>
-      <h2>Share your link</h2><p class="sub">Each friend who joins with it moves you up the board.</p>
-          <div class="link"><input id="wl-link" readonly aria-label="Your invite link"><button type="button" id="wl-copy">Copy link</button></div>
-          <div class="share">
-            <a id="sh-x" target="_blank" rel="noopener"><svg class="bodi-glyph" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5L19 19M19 5L5 19"/></svg>Post</a>
-            <a id="sh-wa" target="_blank" rel="noopener"><svg class="bodi-glyph" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16Q0 3 12 3Q21 3 21 12T9 20L3 21ZM9 8Q9 14 15 15"/></svg>WhatsApp</a>
-            <a id="sh-sms"><svg class="bodi-glyph" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9Q3 4 8 4H16Q21 4 21 9V13Q21 18 16 18H10L5 22V18Q3 18 3 13ZM8 10H16"/></svg>Text</a>
-            <a id="sh-mail"><svg class="bodi-glyph" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9Q2 5 6 5H18Q22 5 22 9V15Q22 19 18 19H6Q2 19 2 15ZM3 7L12 14L21 7"/></svg>Email</a>
-            <a id="sh-li" target="_blank" rel="noopener"><svg class="bodi-glyph" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3H16Q21 3 21 8V15M3 11Q3 7 7 7H13Q17 7 17 11V17Q17 21 13 21H7Q3 21 3 17Z"/></svg>LinkedIn</a>
-            <button type="button" id="sh-more"><svg class="bodi-glyph" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M6 9L12 3L18 9M3 14V17Q3 21 7 21H17Q21 21 21 17V14"/></svg>Share</button>
-          </div>
-      <p class="note" id="wl-note" hidden></p>
-    </div>
+  <!-- joined -->
+  <section class="wl" id="wl-in" hidden>
+    <h2 class="h1" id="wl-h" tabindex="-1">You’re on the waitlist.</h2>
+    <p class="lead" id="wl-sub">That’s it, nothing else to do. We’ll email you when it’s your turn.</p>
+    <p class="wl-plan" id="wl-plan" hidden></p>
   </section>
-
-  <section class="board" aria-labelledby="board-h">
-    <div class="board-h"><h2 id="board-h">Leaderboard</h2><span>Top 10, updates live</span></div>
-    <ol class="podium" id="podium" aria-live="polite"></ol>
-    <ol class="lb" id="lb" aria-live="polite"><li class="sk"></li><li class="sk"></li><li class="sk"></li></ol>
-  </section>
-
-  <section class="rules">
-    <div><h3>The top gets in first</h3><p>We open Bodi in batches, starting from number 1. Invites are the only way up.</p></div>
-    <div><h3>Real friends only</h3><p>Each email counts once. Repeat or fake signups don’t move you up.</p></div>
-    <div><h3>Want it sooner?</h3><p>See the Founding and Lifetime plans on the <a href="./#pricing">pricing page</a>.</p></div>
-  </section>
+  <div class="up" id="wl-up" aria-hidden="true" hidden><svg viewBox="0 0 64 76"><defs><radialGradient id="lg" cx=".5" cy=".62" r=".7"><stop stop-color="#FFE9B8"/><stop offset=".55" stop-color="#FFC36B"/><stop offset="1" stop-color="#E8923C"/></radialGradient></defs><path fill="url(#lg)" d="M13 9h38c3 0 5 2 4.700 5l-4 47c-.3 3-2.400 5-5.400 5H17.700c-3 0-5.100-2-5.400-5l-4-47C8 11 10 9 13 9z"/><path d="M9.500 22h45M12 53h40" stroke="#B4601F" stroke-opacity=".4" stroke-width="1.200"/><path fill="#5B3218" d="M12 4h40a2 2 0 0 1 2 2v4H10V6a2 2 0 0 1 2-2zM14 65h36v4a2 2 0 0 1-2 2H16a2 2 0 0 1-2-2z"/></svg><b id="wl-tag">You</b></div>
+  <div class="far" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <img class="row" src="scenes/bodi-boat.webp" width="900" height="544" alt="">
 </main>
 
-<footer class="foot">
+<footer class="foot wl-foot">
   <div class="foot-base wrap"><span class="logo"><img class="face" src="bodi/brand/brand-mark-small-256.webp" width="32" height="32" alt="">Bodi</span><span><a href="./">Home</a> &nbsp; <a href="./#pricing">Pricing</a> &nbsp; <a href="./#faq">FAQ</a> &nbsp; <a href="privacy.html">Privacy</a></span><span>© 2026 Bodi</span></div>
 </footer>

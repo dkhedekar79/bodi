@@ -6,7 +6,7 @@
     // Respect Do Not Track and Global Privacy Control.
     if(navigator.doNotTrack==='1'||navigator.globalPrivacyControl)return;
     const body={event,distinct_id:MYCODE,timestamp:new Date().toISOString(),
-      properties:{...(props||{}),utm_source:SRC.utm_source,utm_campaign:SRC.utm_campaign,ref:SRC.ref,device:deviceKind(),page:pageName(),$lib:'bodi-site'}};
+      properties:{...(props||{}),utm_source:SRC.utm_source,utm_campaign:SRC.utm_campaign,device:deviceKind(),page:pageName(),$lib:'bodi-site'}};
     try{if(window.__bodiTrackSink)window.__bodiTrackSink(body);}catch(e){}
     if(!TRACK_CFG.KEY||TRACK_CFG.KEY.indexOf('YOUR_')===0)return;
     try{const u=TRACK_CFG.HOST+'/i/v0/e/',blob=JSON.stringify({api_key:TRACK_CFG.KEY,...body});
@@ -15,7 +15,6 @@
   (function initTracking(){
     const $$=s=>[...document.querySelectorAll(s)];
     track('page_view');
-    if(qp.get('ref'))track('ref_landing',{ref_code:qp.get('ref').slice(0,20)});
     // sections
     const SECTIONS={hero:'#s-hero',features:'#features',how:'#how',planning:'#planning',groups:'#groups',pricing:'#pricing',faq:'#faq',cta:'#s-cta'};
     if('IntersectionObserver' in window){

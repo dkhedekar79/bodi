@@ -1,14 +1,14 @@
 # Bodi landing page — deploy guide
 
-Two static pages (`index.html`, `waitlist.html`) plus a free Google Sheet as the backend for users, the leaderboard and plan demand. No server.
+Two static pages (`index.html`, `waitlist.html`) plus a free Google Sheet as the backend for users and plan demand. No server.
 
 ## Files
 
 | File | What it is |
 | --- | --- |
 | `index.html` | Landing page, pricing (with £/$ toggle) and the 5-step signup funnel |
-| `waitlist.html` | Waitlist leaderboard: join, get an invite link, see your rank and the top 10 |
-| `apps-script.gs` | Backend: `Users`, `Events` and `Clicks` tabs, plus rank and leaderboard lookups |
+| `waitlist.html` | Join the waitlist, then a "You're on the waitlist" screen |
+| `apps-script.gs` | Backend: `Users`, `Events` and `Clicks` tabs. Its rank and leaderboard lookups are no longer used by the site |
 | `og.png` | Link preview image for Reddit, X, iMessage and Discord |
 
 ## 1. Create the waitlist sheet (5 min)
@@ -31,10 +31,9 @@ const CONFIG={ENDPOINT:'https://script.google.com/macros/s/XXXX/exec', GBP_USD:1
 
 Then run `python3 src/build.py`. It copies `ENDPOINT` into both `index.html` and `waitlist.html`.
 
-## 2b. Demand tracking and the leaderboard
+## 2b. Demand tracking
 
 - **Clicks tab:** every pricing button click (Free, Founding, Pro, Lifetime) is logged with no email needed. Count rows by `plan` to compare demand, e.g. how many people clicked Lifetime. Nobody is charged for anything.
-- **Leaderboard:** `waitlist.html` ranks everyone by friends invited (ties go to whoever joined first). The board shows the top 10 by **first name only**; people who left the name blank show as "Someone". Emails are never returned.
 
 ## 2c. Rate limiting
 
@@ -68,7 +67,7 @@ Optional: connect a domain like `bodi.app` or `getbodi.com` in your host's setti
 
 1. Open your live URL and go through the funnel with your own email.
 2. Check the sheet. `Events` should have 2 rows (`stage = email`, then `stage = complete`) and `Users` one row for your email.
-3. Open `waitlist.html` on the same browser. It should show your rank on the leaderboard.
+3. Open `waitlist.html` on the same browser. It should say "You're on the waitlist."
 4. Delete your test rows.
 
 ## 5. Track where people come from
@@ -79,8 +78,6 @@ Add UTM tags to every link you post, so the sheet shows which channel works:
 https://your-site.com/?utm_source=reddit&utm_campaign=r-adhd
 https://your-site.com/?utm_source=tiktok&utm_campaign=video-1
 ```
-
-Each person also gets a personal invite link (`?ref=abc123`). When someone joins through it, the `ref` column shows who referred them.
 
 ## Reading the results
 
@@ -103,7 +100,7 @@ Each person also gets a personal invite link (`?ref=abc123`). When someone joins
 Don't edit `index.html` directly. The page is built from `../src/`:
 
 - `body.html`: all page text and layout
-- `waitlist.html` + `waitlist.js`: the leaderboard page
+- `waitlist.html` + `waitlist.js`: the waitlist page
 - `main.js`: demos and the waitlist funnel
 - `style.css` + `extra.css`: styles
 

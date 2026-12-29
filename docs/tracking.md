@@ -8,7 +8,7 @@ PostHog (free tier), **one project for the site and the extension**, so one pers
 
 | Where | `distinct_id` | Notes |
 |---|---|---|
-| Site | The random invite code stored in the visitor's browser (`bodi-code`) | Same code as their `?ref=` invite link |
+| Site | The random code stored in the visitor's browser (`bodi-code`) | Also saved with their sign-up |
 | Extension | A random install UUID made on install | Never the browser's profile, email or account |
 | Link | On install the extension opens `welcome.html?x=<install id>`. That page sends one `$create_alias` event joining the two IDs, plus `install_landing`. | Works only if the person installs in the same browser they visited the site in |
 
@@ -18,7 +18,7 @@ If someone installs from the Chrome Web Store without ever visiting the site, th
 
 | Where | Always sent |
 |---|---|
-| Site | `utm_source`, `utm_campaign`, `ref`, `device` (mobile, tablet, desktop), `page` (index, waitlist, welcome), `$lib: bodi-site` |
+| Site | `utm_source`, `utm_campaign`, `device` (mobile, tablet, desktop), `page` (index, waitlist, welcome), `$lib: bodi-site` |
 | Extension | `$lib: bodi-extension`, `ext_version`, and `$geoip_disable: true` |
 
 ## Site events
@@ -26,7 +26,6 @@ If someone installs from the Chrome Web Store without ever visiting the site, th
 | Event | When | Extra properties |
 |---|---|---|
 | `page_view` | Page load | |
-| `ref_landing` | Arrived through someone's invite link | `ref_code` |
 | `section_view` | A section is 35% visible, once per page load | `section`: hero, features, how, pricing, faq, cta |
 | `scroll_depth` | First time the visitor passes 25, 50, 75, 100% | `percent` |
 | `cta_click` | Any join button or nav link | `location`: nav, hero, pricing, closing, other. `label`: button text |
@@ -37,7 +36,6 @@ If someone installs from the Chrome Web Store without ever visiting the site, th
 | `waitlist_join` | Email saved | `via`: funnel or waitlist_page. `plan` (funnel) or `existing` (waitlist page) |
 | `survey_abandon` | Signup closed before the end | `last_step`, `plan` |
 | `signup_complete` | Last survey step done | `plan`, `pilot` |
-| `share_click` | A share button on the waitlist page | `channel`: copy, post, whatsapp, native |
 | `install_landing` | Welcome page opened by the extension | |
 
 Nothing is sent if the browser has Do Not Track or Global Privacy Control on.
@@ -90,7 +88,7 @@ Create a dashboard called for each, with these insights. All steps are in **Prod
 
 ### 1. Waitlist funnel
 
-- **Funnel**, steps in order: `page_view` (page = index) > `cta_click` > `survey_step` (step = 1) > `signup_complete` > `share_click`.
+- **Funnel**, steps in order: `page_view` (page = index) > `cta_click` > `survey_step` (step = 1) > `signup_complete`.
 - Conversion window 14 days. Breakdown by `utm_source`, then by `device`.
 - Add a **Trends** insight: `section_view` by `section` (unique users), to see where people drop off on the page.
 - Add a **Trends** insight: `plan_click` by `plan`.

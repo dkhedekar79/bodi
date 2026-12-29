@@ -26,11 +26,11 @@
   <div class="nav-in">
     <a class="logo" href="./" aria-label="Bodi home"><img src="bodi/brand/brand-mark-small-256.webp" width="34" height="34" alt="">Bodi</a>
     <nav class="nav-l" aria-label="Page"><a href="#features">Film</a><a href="#how">Focus</a><a href="#planning">Planning</a><a href="#groups">Groups</a><a href="#pricing">Pricing</a></nav>
-    <div class="nav-r"><a class="btn btn-line btn-sm" href="waitlist.html">Leaderboard</a><button class="btn btn-sm js-cta" data-join="free">Join<span class="lg">&nbsp;the waitlist</span></button><button type="button" class="nav-m" id="menu-o" aria-label="Menu" aria-haspopup="dialog"><svg class="bodi-glyph" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9H20M4 16H20"/></svg></button></div>
+    <div class="nav-r"><button class="btn btn-sm js-cta" data-join="free">Join<span class="lg">&nbsp;the waitlist</span></button><button type="button" class="nav-m" id="menu-o" aria-label="Menu" aria-haspopup="dialog"><svg class="bodi-glyph" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9H20M4 16H20"/></svg></button></div>
   </div>
 </header>
 <dialog class="menu" id="menu" aria-label="Menu"><div class="menu-t"><span class="logo"><img src="bodi/brand/brand-mark-small-256.webp" width="34" height="34" alt="">Bodi</span><button type="button" class="nav-m" id="menu-x" aria-label="Close the menu"><svg class="bodi-glyph" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5L19 19M19 5L5 19"/></svg></button></div>
-  <nav aria-label="Menu"><a href="#features">Film</a><a href="#how">Focus</a><a href="#planning">Planning</a><a href="#groups">Groups</a><a href="#pricing">Pricing</a><a href="#faq">Questions</a><a href="waitlist.html">Leaderboard</a></nav><img class="menu-b" src="bodi/mood/mood-peek.webp" width="512" height="512" alt="" loading="lazy"></dialog>
+  <nav aria-label="Menu"><a href="#features">Film</a><a href="#how">Focus</a><a href="#planning">Planning</a><a href="#groups">Groups</a><a href="#pricing">Pricing</a><a href="#faq">Questions</a></nav><img class="menu-b" src="bodi/mood/mood-peek.webp" width="512" height="512" alt="" loading="lazy"></dialog>
 
 <main id="top" tabindex="-1">
 
@@ -49,14 +49,13 @@
     <img class="swim" id="swim" src="scenes/bodi-swim.webp" width="1000" height="444" alt="">
   </div></section>
 
-  <!-- 3. The overview film, inside an air bubble that grows until it is the whole screen. Browsers keep these files for a day, so a new cut gets a new file name -->
-  <section class="film-s" id="features" data-depth=".3" aria-labelledby="h-film"><div class="pin">
-    <h2 class="sr" id="h-film">Bodi in 49 seconds</h2>
-    <div class="film" id="film-box"><video id="film-v" poster="film/overview-3.webp" width="1920" height="1080" muted loop playsinline preload="none" aria-describedby="film-d" tabindex="-1"></video></div>
-    <i class="film-r" aria-hidden="true"></i>
-    <button type="button" id="film-s"><svg class="bodi-glyph" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10V14H7L12 18V6L7 10Z"/><path class="i-on" d="M15.5 9Q17.5 12 15.5 15M18 6.5Q22 12 18 17.5"/><path class="i-off" d="M16 10L20 14M20 10L16 14"/></svg><span>Sound on</span></button>
-    <p class="sr" id="film-d">A short black and white animation. It is 11:41 PM and a wide-awake eye is stuck on one more video. Then the night starts again at 9:00 PM, with Bodi. You tell him the task. He opens the tabs you need, starts the draft with his own cursor and starts the clock. When you drift he nudges, closes, then locks. You ask to open x.com, he asks what for, and gives you five minutes. Only the noise goes. He plans tomorrow, moves it and starts it. You focus with friends, and he learns your best hours. This time you end the night fast asleep.</p>
-  </div></section>
+  <!-- 3. The overview film, in a rounded box that floats up as you reach it. It never fills the screen. Browsers keep these files for a day, so a new cut gets a new file name -->
+  <section class="film-s" id="features" data-depth=".3" aria-labelledby="h-film">
+    <h2 class="sr" id="h-film">Bodi in 44 seconds</h2>
+    <div class="film" id="film-box"><video id="film-v" poster="film/overview-4.webp" width="1920" height="1080" muted loop playsinline preload="none" aria-describedby="film-d" tabindex="-1"></video>
+      <button type="button" id="film-s"><svg class="bodi-glyph" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10V14H7L12 18V6L7 10Z"/><path class="i-on" d="M15.5 9Q17.5 12 15.5 15M18 6.5Q22 12 18 17.5"/><path class="i-off" d="M16 10L20 14M20 10L16 14"/></svg><span>Sound on</span></button></div>
+    <p class="sr" id="film-d">A short, colourful animation. Meet Bodi, a penguin in headphones. What are you putting off? The launch post. He opens the tabs you need, starts the draft with his own cursor and keeps watch while the clock runs. You drift to x.com, so he nudges, closes it, then locks it. You ask to open it, he asks what for, gives you five minutes and shuts it again. He plans your day, and moves it when a call runs over. You focus with friends, and you’re done by ten.</p>
+  </section>
 
   <!-- 4. The set-up. It plays by itself: a task is typed, what it needs floats up, the clock starts. TASKS in home.js -->
   <section class="set" id="setup" data-depth=".5" aria-labelledby="h-set">
@@ -80,13 +79,16 @@
       <div><h3>Still at it? Locked.</h3><p class="lead">Need it after all? Ask him, and say what for. You choose how firm he is.</p></div></div>
   </div></section>
 
-  <!-- 6. The day is a current. It flows past him by itself, and he keeps it in order. DAY in home.js -->
-  <section class="flow" id="planning" data-depth=".85" aria-labelledby="h-plan">
+  <!-- 6. The day is a current, and scrolling carries you through everything he does with it: one step for each planner feature. The same seven jobs move through every step. CAL in home.js -->
+  <section class="cal" id="planning" data-depth=".85" aria-labelledby="h-plan"><div class="pin" id="cal" data-k="0">
     <h2 id="h-plan">He plans the day around your meetings.</h2>
-    <div class="cur" id="cur" role="img" aria-label="An example Thursday. Stand-up, lunch and an investor call come from Google Calendar. Bodi puts the launch post, the sign-up bug, comparing email tools and answering beta users around them, starts focus for each one, and moves the last from 4:00 to 5:00 when the call runs on."><svg aria-hidden="true"><path/><path/><path/></svg><img class="swim" src="scenes/bodi-swim.webp" width="1000" height="444" alt="" loading="lazy"></div>
-    <div class="flow-b" aria-hidden="true"><b id="fl-t">10:10</b><p id="fl-s"><span>Launch post, in your best hour. Focus started by itself.</span></p></div>
-    <p class="flow-s"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#l-gc"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#l-no"/></svg><span>Reads Google Calendar, Notion and any iCal link. Splits big jobs, nudges you before each one, and wraps up your week.</span></p>
-  </section>
+    <ol class="cal-w"><li><h3>All your calendars, in one stream.</h3><p class="lead">Google Calendar, Notion, and any Apple, Outlook or iCal link.</p></li><li><h3>He knows what needs focus.</h3><p class="lead">Work gets a lantern. Meetings and breaks stay a small dot, so they never lock you in.</p></li><li><h3>One press plans the day.</h3><p class="lead">He fits your work around your meetings. Deadlines first, and the longest job in your best hour.</p></li><li><h3>Big jobs get cut up.</h3><p class="lead">Too big to start? He splits it into blocks you can finish.</p></li><li><h3>He nudges you first.</h3><p class="lead">Five minutes before, he says what’s next and offers to set it up.</p></li><li><h3>Focus starts by itself.</h3><p class="lead">The timer runs and distractions shut. It stops for your breaks too.</p></li><li><h3>Call ran over? He moves things.</h3><p class="lead">He finds your last job a new time today, and asks before moving it to another day.</p></li><li><h3>He wraps up the week.</h3><p class="lead">What got done, what slipped, and a draft of next week. Nothing is saved until you say so.</p></li></ol>
+    <div class="cur" id="cur" aria-hidden="true"><svg><path/><path/><path/></svg>
+      <i class="src"><svg viewBox="0 0 24 24"><use href="#l-gc"/></svg>Google</i><i class="src"><svg viewBox="0 0 24 24"><use href="#l-no"/></svg>Notion</i><i class="src"><b>+</b>Any iCal link</i>
+      <span class="say">Launch post in 5 min.<br>Want me to set it up?</span><b class="tick" id="cal-t">80:00</b><b class="wrapd">12 done, 2 to carry over</b>
+      <img class="swim" src="scenes/bodi-swim.webp" width="1000" height="444" alt="" loading="lazy"></div>
+    <ul class="cal-n" aria-hidden="true"><li><i></i>Calendars</li><li><i></i>Sorts</li><li><i></i>Plans</li><li><i></i>Splits</li><li><i></i>Nudges</li><li><i></i>Starts</li><li><i></i>Re-plans</li><li><i></i>Reviews</li></ul>
+  </div></section>
 
   <!-- 7. Groups. Everyone floats as high as their score -->
   <section class="crew" id="groups" data-depth="1" aria-labelledby="h-group">
@@ -99,12 +101,13 @@
     </ol>
   </section>
 
-  <!-- 8. The week, spelled out by drifting lights (a canvas). NUMS in home.js -->
-  <section class="lit" data-depth="1" aria-labelledby="h-week">
+  <!-- 8. The week: every light on the canvas is part of one of these five, and they all form together. LIT in home.js places the numbers and these captions -->
+  <section class="lit" data-depth="1" aria-labelledby="h-week"><div class="pin">
     <h2 id="h-week">He keeps count, so you can see it add up.</h2>
-    <p class="sr">An example week: 15 hours of focus, 88 percent on task, best hours 9 to 11, 14 days in a row.</p>
-    <canvas id="lit" aria-hidden="true"></canvas><p class="lit-c" id="lit-c" aria-hidden="true">of real focus this week</p>
-  </section>
+    <canvas id="lit" aria-hidden="true"></canvas>
+    <p class="sr">An example: 15 hours of focus this week, 88 percent of it on task, best hours 9 to 11, 14 days in a row, and twelve weeks of focused days in a grid.</p>
+    <ul class="lit-c" id="lit-c" aria-hidden="true"><li>of real focus this week</li><li>your last 12 weeks</li><li>on task</li><li>your best hours</li><li>in a row</li></ul>
+  </div></section>
 
   <!-- 9. The lake bed. The painting is in .sea and rises as this section arrives -->
   <section class="bed" id="trust" data-depth="1" aria-labelledby="h-trust">
@@ -141,7 +144,7 @@
       <div><dt>What’s the difference between Free and Pro?</dt><dd>Free does the daily basics: unlimited focus blocks and blocking, nudges when you drift, one set-up and ten chats a day. With Pro, Bodi remembers how you work, sets you up the way you like, closes distractions for you and starts blocks on a schedule. Everyone gets 7 days of Pro when they install.</dd></div>
       <div><dt>What does “unlimited” mean for Lifetime?</dt><dd>Unlimited focus blocks, blocking and stats. Set-ups have a fair-use limit of 30 a day, so Bodi stays affordable for everyone.</dd></div>
       <div><dt>Is this BODi, the workout app?</dt><dd>No. Bodi helps you focus on work in Chrome. BODi is a separate fitness service, once called Beachbody. We just share a name.</dd></div>
-      <div><dt>When can I use it?</dt><dd>We’re starting with a small pilot. Founding members get in first, then the waitlist from the top of the leaderboard. Every friend who joins with your link moves you up.</dd></div>
+      <div><dt>When can I use it?</dt><dd>We’re starting with a small pilot. Founding members get in first, then the rest of the waitlist. We’ll email you when it’s your turn.</dd></div>
     </dl>
   </section>
 
@@ -159,7 +162,7 @@
     <div><a class="logo" href="./"><img src="bodi/brand/brand-mark-small-256.webp" width="34" height="34" alt="" loading="lazy">Bodi</a><p>Got your back.</p></div>
     <nav aria-label="Product"><b>Product</b><a href="#features">Film</a><a href="#how">Focus</a><a href="#planning">Planning</a><a href="#groups">Groups</a><a href="#pricing">Pricing</a></nav>
     <nav aria-label="Guides"><b>Guides</b><a href="what-is-bodi.html">What is Bodi?</a><a href="ai-focus-app.html">AI focus apps</a><a href="agentic-focus-app.html">Agentic focus apps</a><a href="best-ai-focus-apps.html">Focus apps compared</a><a href="guides.html">All guides</a></nav>
-    <nav aria-label="Waitlist"><b>Waitlist</b><a href="waitlist.html">Leaderboard</a><a href="#faq">Questions</a><a href="privacy.html">Privacy</a></nav>
+    <nav aria-label="Waitlist"><b>Waitlist</b><a href="waitlist.html">Join</a><a href="#faq">Questions</a><a href="privacy.html">Privacy</a></nav>
   </div>
   <div class="foot-base wrap"><button type="button" id="ob-preview" aria-label="© 2026 Bodi">© 2026 Bodi</button><span>Made for people who mean to start.</span></div>
 </footer>

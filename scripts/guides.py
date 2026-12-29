@@ -85,12 +85,12 @@ def head(c, p, ld):
 
 
 def script(c, slug):
-    # Remember which guide someone landed on, so a later signup says where it came from. A campaign link or an invite always wins.
+    # Remember which guide someone landed on, so a later signup says where it came from. A campaign link always wins.
     return '''<script>
 (function(){
   %s
   let own=false;try{own=new URL(document.referrer).origin===location.origin;}catch(e){}
-  if(!own&&!SRC.utm_source&&!SRC.ref){SRC.utm_source='guide';SRC.utm_campaign=%s;try{localStorage.setItem('bodi-src',JSON.stringify(SRC));}catch(e){}}
+  if(!own&&!SRC.utm_source){SRC.utm_source='guide';SRC.utm_campaign=%s;try{localStorage.setItem('bodi-src',JSON.stringify(SRC));}catch(e){}}
 })();
 </script>''' % (c['save'], json.dumps(slug))
 

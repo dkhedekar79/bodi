@@ -4,18 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Join the Bodi waitlist: early access to the AI focus buddy</title>
-<meta name="description" content="Join the free waitlist for Bodi, the AI focus buddy for Chrome. Share your link to move up the leaderboard and get early access first.">
+<meta name="description" content="Join the free waitlist for Bodi, the AI focus buddy for Chrome. Leave your email and we’ll write when it’s your turn.">
 <link rel="canonical" href="https://www.usebodi.com/waitlist.html">
 <meta property="og:site_name" content="Bodi">
 <meta property="og:url" content="https://www.usebodi.com/waitlist.html">
 <meta property="og:title" content="Join the Bodi waitlist: early access to the AI focus buddy">
-<meta property="og:description" content="Join the free waitlist for Bodi, the AI focus buddy for Chrome. Share your link to move up the leaderboard and get early access first.">
+<meta property="og:description" content="Join the free waitlist for Bodi, the AI focus buddy for Chrome. Leave your email and we’ll write when it’s your turn.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://www.usebodi.com/og.png">
 <meta property="og:image:alt" content="Bodi, a penguin in headphones, working on a laptop at night, under the words: The AI buddy that keeps you locked in">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Join the Bodi waitlist: early access to the AI focus buddy">
-<meta name="twitter:description" content="Join the free waitlist for Bodi, the AI focus buddy for Chrome. Share your link to move up the leaderboard and get early access first.">
+<meta name="twitter:description" content="Join the free waitlist for Bodi, the AI focus buddy for Chrome. Leave your email and we’ll write when it’s your turn.">
 <meta name="twitter:image" content="https://www.usebodi.com/og.png">
 <meta name="theme-color" content="#0B111B">
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32">
@@ -23,7 +23,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <!-- Cloudflare Web Analytics goes here once CF_ANALYTICS_TOKEN is set in src/build.py (see docs/analytics.md) -->
 <style>/* The public site's look: the app's Midnight Alpine colours (web/app/tokens.css), one painted valley behind everything, round glass, and the Apple system font throughout.
-   The leaderboard page loads this file too (waitlist.css adds to it), so shared pieces come first and the home page's sections after. */
+   The waitlist page loads this file too (waitlist.css adds to it), so shared pieces come first and the home page's sections after. */
 :root{--deep:#090E17;--bg:#0B111B;--raised:#131E2D;--up:#192637;--sel:#293F55;--ink:#F2F5F9;--mid:#B2BFD0;--soft:#93A4BA;--line:rgba(210,230,255,.12);--line-2:rgba(210,230,255,.2);
   --cyan:#8BE3F0;--cyan-h:#A4EBF5;--on-cyan:#0C1924;--warm:#F4D9AC;--err:#F29B9B;--ctl:#66788F;--sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;--head:var(--sans);--ease:cubic-bezier(.2,.7,.1,1);--gap:clamp(96px,12vw,176px)}
 *{box-sizing:border-box}
@@ -131,10 +131,9 @@ html:not(.paused) .wave path{animation:wave 9s linear infinite reverse}html:not(
 .dive{height:210vh}.dive .pin{display:grid;place-content:center;padding-bottom:13vh;text-align:center}.dive h2{font-size:clamp(52px,10.5vw,176px);line-height:.94;letter-spacing:-.045em}.dive h2 span{display:block;color:#A9F3EA}.dive .lead{margin:30px auto 0;max-width:34em;text-wrap:balance}
 .dive .swim{position:absolute;left:0;top:0;width:clamp(260px,34vw,600px);margin:calc(clamp(260px,34vw,600px)*-.22) 0 0 calc(clamp(260px,34vw,600px)*-.5);transform:translate(-60vw,0)}
 
-/* ---------- 3. the film, in a bubble ---------- */
-.film-s{height:270vh}.film{position:absolute;inset:0;display:grid;place-items:center;background:#0A0A0A;clip-path:circle(var(--r,0px) at 50% var(--cy,50%))}.film video{width:100%;height:100%;object-fit:contain}@media (min-aspect-ratio:3/2) and (max-aspect-ratio:2/1){.film video{object-fit:cover}}
-.film-r{position:absolute;left:50%;top:var(--cy,50%);width:calc(var(--r,0px)*2);aspect-ratio:1;translate:-50% -50%;border-radius:50%;pointer-events:none;background:radial-gradient(circle at 30% 24%,rgba(255,255,255,.75) 0 1.5%,rgba(255,255,255,.2) 5%,transparent 13%);box-shadow:inset 0 0 0 2px rgba(200,255,250,.7),inset 0 0 90px rgba(120,230,240,.4),0 0 90px rgba(80,200,230,.3)}
-#film-s{position:absolute;right:24px;bottom:24px;display:flex;align-items:center;gap:8px;height:46px;padding:0 18px 0 14px;border-radius:99px;background:rgba(9,17,31,.78);color:#fff;font-weight:600;font-size:15px;box-shadow:inset 0 0 0 1px rgba(210,230,255,.3);opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s}.film-s.full #film-s{opacity:1;visibility:visible;transition:opacity .3s}#film-s:hover{background:#20324C}#film-s svg{width:18px;height:18px}.i-on,.loud .i-off{display:none}.loud .i-on{display:inline}
+/* ---------- 3. the film, in a box ---------- */
+.film-s{display:grid;place-items:center;padding:clamp(60px,12vh,130px) 24px clamp(90px,18vh,190px)}.film{position:relative;width:min(1080px,100%,(100svh - 190px)*1.7778);aspect-ratio:16/9;border-radius:clamp(24px,3vw,44px);background:#0A1630;box-shadow:0 0 0 1px rgba(200,250,255,.35),0 0 0 10px rgba(160,235,250,.09),0 0 120px rgba(70,190,230,.3),0 50px 110px rgba(2,10,30,.55);will-change:transform}.film video{display:block;width:100%;height:100%;border-radius:inherit;object-fit:cover}
+#film-s{position:absolute;right:16px;bottom:16px;display:flex;align-items:center;gap:8px;height:44px;padding:0 17px 0 13px;border-radius:99px;background:rgba(9,17,31,.72);color:#fff;font-weight:600;font-size:15px;box-shadow:inset 0 0 0 1px rgba(210,230,255,.3)}#film-s:hover{background:#20324C}#film-s svg{width:18px;height:18px}.i-on,.loud .i-off{display:none}.loud .i-on{display:inline}
 
 /* ---------- 4. the set-up ---------- */
 .set{min-height:max(108svh,800px);display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);grid-template-rows:auto 1fr;gap:0 40px;padding:clamp(110px,17vh,190px) clamp(24px,6vw,110px) clamp(40px,8vh,90px);overflow:clip}
@@ -157,14 +156,19 @@ html:not(.paused) .wave path{animation:wave 9s linear infinite reverse}html:not(
 .bait-w{position:absolute;z-index:3;inset:auto 24px clamp(40px,9svh,100px);display:grid;text-align:center}.bait-w>div{grid-area:1/1;align-self:end;opacity:0;visibility:hidden;transform:translateY(50px);transition:transform .4s ease-in,opacity .2s,visibility 0s .2s}.bait-w h2,.bait-w h3{font:600 clamp(42px,min(7.6vw,13svh),128px)/.98 var(--head);letter-spacing:-.04em;text-shadow:0 2px 40px rgba(3,10,26,.6)}.bait-w .lead{margin:18px auto 0;max-width:36em;text-wrap:balance}
 .pin[data-k="0"] .bait-w>:nth-child(1),.pin[data-k="1"] .bait-w>:nth-child(2),.pin[data-k="2"] .bait-w>:nth-child(3),.pin[data-k="3"] .bait-w>:nth-child(4){opacity:1;visibility:visible;transform:none;transition:transform .7s .12s var(--ease),opacity .4s .12s}
 
-/* ---------- 6. the day is a current ---------- */
-.flow{min-height:max(110svh,800px);display:grid;grid-template-rows:auto minmax(330px,1fr) auto;grid-template-columns:1fr auto;padding:clamp(100px,15vh,170px) 0 clamp(50px,9vh,100px);overflow:clip}.flow h2{grid-column:1/-1;max-width:11em;margin-left:clamp(24px,6vw,110px)}
-.cur{grid-column:1/-1;position:relative}.cur>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.cur path{fill:none;stroke:#7FE6E6;stroke-opacity:.5;stroke-width:2;stroke-dasharray:90 46 14 46;stroke-linecap:round}.cur path:nth-child(1){stroke-opacity:.2}.cur path:nth-child(3){stroke-opacity:.28;stroke-dasharray:40 80}
-.cur .swim{position:absolute;z-index:3;left:0;top:0;width:clamp(190px,21vw,380px);max-width:none}
-.fe{position:absolute;z-index:2;left:0;top:0;display:grid;justify-items:center;width:150px;margin-left:-75px;text-align:center;font-weight:600;font-size:clamp(15px,1.3vw,20px);line-height:1.25;will-change:transform;text-shadow:0 1px 14px rgba(3,10,26,.95)}.fe .lan{width:clamp(50px,5vw,84px);margin-bottom:12px;filter:none;opacity:.6;transition:opacity .5s,filter .5s,transform .7s cubic-bezier(.2,1.6,.4,1)}.fe>i{width:26px;height:26px;margin:22px 0 24px;border-radius:50%;background:radial-gradient(circle at 34% 28%,#fff,#BFD9EE 60%,#7FA3C4)}.fe small{font-weight:450;font-size:.86em;color:#C9D8E8}
-.fe.on .lan{opacity:1;transform:scale(1.35) translateY(-8px);filter:drop-shadow(0 0 22px rgba(255,176,82,.9)) drop-shadow(0 0 60px rgba(255,160,66,.6))}.fe.done .lan{opacity:.95;filter:drop-shadow(0 0 14px rgba(255,176,82,.6))}
-.flow-b{display:flex;align-items:end;gap:clamp(18px,2.4vw,40px);margin-left:clamp(24px,6vw,110px)}.flow-b b{font:600 clamp(72px,11vw,190px)/.8 var(--sans);letter-spacing:-.06em;font-variant-numeric:tabular-nums}.flow-b p{max-width:16em;min-height:3.9em;display:flex;align-items:end;font-weight:550;font-size:clamp(17px,1.55vw,24px);line-height:1.3;color:#FFDFA3}.flow-b span{animation:up .5s var(--ease)}@keyframes up{from{opacity:0;transform:translateY(16px)}}
-.flow-s{align-self:end;display:flex;flex-wrap:wrap;gap:12px 16px;max-width:380px;margin-right:clamp(24px,6vw,110px);color:#C9D8E8;font-size:16px}.flow-s svg{width:26px;height:26px;fill:#fff}.flow-s span{width:100%}
+/* ---------- 6. the day is a current: eight steps, one for each thing the planner does ---------- */
+.cal{height:660vh}.cal .pin{overflow:clip}.cal h2{position:absolute;z-index:3;left:0;right:0;top:clamp(88px,12svh,120px);font:600 clamp(17px,1.5vw,22px)/1.3 var(--sans);letter-spacing:-.01em;text-align:center;color:#A9F3EA}
+.cal-w{position:absolute;z-index:3;inset:clamp(120px,16.5svh,164px) 24px auto;display:grid;text-align:center}.cal-w li{grid-area:1/1;opacity:0;visibility:hidden;transform:translateY(46px);transition:transform .3s ease-in,opacity .16s,visibility 0s .16s}.cal-w h3{font:600 clamp(38px,min(6.2vw,10.5svh),104px)/1 var(--head);letter-spacing:-.04em;text-shadow:0 2px 40px rgba(3,10,26,.6);text-wrap:balance}.cal-w .lead{margin:16px auto 0;max-width:36em;text-wrap:balance}
+.pin[data-k="0"] .cal-w>:nth-child(1),.pin[data-k="1"] .cal-w>:nth-child(2),.pin[data-k="2"] .cal-w>:nth-child(3),.pin[data-k="3"] .cal-w>:nth-child(4),.pin[data-k="4"] .cal-w>:nth-child(5),.pin[data-k="5"] .cal-w>:nth-child(6),.pin[data-k="6"] .cal-w>:nth-child(7),.pin[data-k="7"] .cal-w>:nth-child(8){opacity:1;visibility:visible;transform:none;transition:transform .55s .1s var(--ease),opacity .3s .1s}
+.cur{position:absolute;inset:41svh 0 74px}.cur>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.cur path{fill:none;stroke:#7FE6E6;stroke-opacity:.75;stroke-width:2.5;stroke-dasharray:90 46 14 46;stroke-linecap:round}.cur path:nth-child(1){stroke-opacity:.35}.cur path:nth-child(3){stroke-opacity:.45;stroke-dasharray:40 80}
+.cur .swim{position:absolute;z-index:3;left:0;top:0;width:clamp(150px,min(17vw,30svh),300px);max-width:none}.cur>:not(svg){position:absolute;left:0;top:0;will-change:transform}
+/* one job: a dot on the water, and a lantern above it if it is work (--w). --t brings in its time */
+.fe{z-index:2;width:0;height:0;font-weight:600;font-size:clamp(15px,1.25vw,19px);line-height:1.2;text-shadow:0 1px 14px rgba(3,10,26,.95)}.fe>*{position:absolute;translate:-50% 0;white-space:nowrap}.fe .lan{max-width:none;width:clamp(46px,min(5vw,9svh),84px);bottom:12px;transform:scale(var(--w,0));transform-origin:50% 100%;opacity:var(--w,0);filter:drop-shadow(0 0 14px rgba(255,176,82,.7))}.fe>i{width:20px;height:20px;top:-10px;border-radius:50%;background:radial-gradient(circle at 34% 28%,#fff,#BFD9EE 60%,#7FA3C4);opacity:calc(1 - var(--w,0))}.fe span{top:16px}.fe small{top:calc(18px + 1.25em);font-weight:500;font-size:.88em;color:#C9D8E8;opacity:var(--t,0)}.fe.hot .lan{filter:drop-shadow(0 0 22px rgba(255,176,82,.95)) drop-shadow(0 0 60px rgba(255,160,66,.7))}.fe.hot small{color:#FFDFA3}
+.src{z-index:2;display:flex;align-items:center;gap:10px;translate:-50% -50%;padding:12px 20px 12px 15px;border-radius:99px;font:600 clamp(14px,1.2vw,18px)/1 var(--sans);white-space:nowrap;background:radial-gradient(circle at 20% 10%,rgba(255,255,255,.4),transparent 40%),rgba(110,220,240,.16);box-shadow:inset 0 0 0 1.5px rgba(200,250,255,.6),0 0 50px rgba(70,190,230,.25)}.src svg{width:20px;height:20px;fill:#fff}.src b{font-size:22px;line-height:18px}
+.say{z-index:4;padding:16px 24px;border-radius:28px 28px 28px 8px;background:#F5F2EB;color:#17243A;font-weight:600;font-size:clamp(16px,1.4vw,22px);line-height:1.3;white-space:nowrap;transform-origin:0 100%}.tick{z-index:2;font:600 clamp(72px,min(10vw,17svh),170px)/.9 var(--sans);letter-spacing:-.06em;font-variant-numeric:tabular-nums}
+.run{z-index:2;display:flex;align-items:center;justify-content:space-between;gap:10px;height:44px;padding:0 18px;border-radius:99px;background:#CBD7EC;color:#17243A;font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;transform-origin:0 50%}.run em{font-style:normal;color:#B02A18}
+.wk{width:0}.wk>*{position:absolute;translate:-50% 0}.wk .lan{max-width:none;width:clamp(30px,min(3.4vw,5.6svh),54px);bottom:calc(var(--i,0)*min(7svh,68px));filter:drop-shadow(0 0 12px rgba(255,176,82,.7))}.wk .lan:nth-child(2){--i:1}.wk .lan:nth-child(3){--i:2}.wk .lan:nth-child(4){--i:3}.wk .off{filter:grayscale(.85) brightness(.62)}.wk small{top:12px;font-weight:600;font-size:16px}.wrapd{translate:-50% -50%;font-weight:600;font-size:clamp(18px,1.6vw,24px);color:#FFDFA3;white-space:nowrap}
+.cal-n{position:absolute;z-index:3;inset:auto 0 24px;display:flex;justify-content:center;gap:clamp(12px,2vw,30px);font-weight:600;font-size:15px;color:#A9BDD2}.cal-n li{position:relative;padding-top:12px;transition:color .3s}.cal-n i{position:absolute;inset:0 0 auto;height:3px;border-radius:3px;background:rgba(200,240,255,.22);overflow:hidden}.cal-n .on{color:#fff}.cal-n .on i::after{content:'';position:absolute;inset:0;background:#FFD894;transform:scaleX(var(--f,0));transform-origin:0 0}
 
 /* ---------- 7. the crew ---------- */
 .crew{min-height:max(128svh,940px);padding:clamp(110px,17vh,190px) 0 0;overflow:clip}.crew-w{width:min(46vw,680px);margin-left:auto;margin-right:clamp(24px,6vw,110px);text-align:right}.crew .lead{margin:22px 0 0 auto;max-width:27em}
@@ -173,8 +177,8 @@ html:not(.paused) .wave path{animation:wave 9s linear infinite reverse}html:not(
 html:not(.paused) .jel img:first-child{animation:tent 3.4s ease-in-out infinite}html:not(.paused) .jel img+img{animation:bell 3.4s ease-in-out infinite}html:not(.paused) .jel li>span{animation:rise 3.4s ease-in-out infinite}@keyframes bell{0%,100%{transform:scale(1)}35%{transform:scale(.86,1.08)}60%{transform:scale(1.07,.95)}}@keyframes tent{0%,100%{transform:none}35%{transform:scale(.86,1.07) skewX(1.5deg)}65%{transform:scale(1.05,.96) skewX(-1.5deg)}}@keyframes rise{0%,100%{transform:none}50%{transform:translateY(-22px)}}.jel li:nth-child(2) *{animation-delay:-1.2s!important;animation-duration:4s!important}.jel li:nth-child(3) *{animation-delay:-2.3s!important}.jel li:nth-child(4) *{animation-delay:-.6s!important;animation-duration:4.6s!important}
 .jel strong{position:absolute;top:calc(var(--w)*var(--k)*.17);font:600 calc(var(--w)*var(--k)*.34)/1 var(--sans);letter-spacing:-.05em;font-variant-numeric:tabular-nums;color:#4A2204}.jel b{position:absolute;top:calc(var(--w)*var(--k)*.62);left:98%;white-space:nowrap;font-weight:650;font-size:clamp(17px,1.6vw,24px)}.jel small{position:absolute;top:calc(var(--w)*var(--k)*.62 + 1.9em);left:98%;white-space:nowrap;font-size:15px;color:#C9D8E8}.jel .me small{color:#A4EBF5}.jel .cool>span{filter:hue-rotate(165deg) saturate(.8) drop-shadow(0 0 40px rgba(255,170,70,.35))}.jel .cool strong{color:#06263A}
 
-/* ---------- 8. drifting lights that spell the week ---------- */
-.lit{height:max(118svh,820px);display:grid;grid-template-rows:auto 1fr auto;justify-items:center;padding:clamp(90px,14vh,150px) 24px clamp(60px,12vh,130px);text-align:center;overflow:clip}.lit h2{max-width:13em;font-size:clamp(34px,4.2vw,64px)}.lit canvas{position:absolute;inset:0;width:100%;height:100%}.lit-c{grid-row:3;font-weight:550;font-size:clamp(21px,2.3vw,36px);color:#FFDFA3}.lit-c.in{animation:up .6s var(--ease)}
+/* ---------- 8. drifting lights that spell the week, all of it at once ---------- */
+.lit{height:165vh}.lit .pin{overflow:clip}.lit h2{position:relative;z-index:1;padding:clamp(92px,13svh,130px) 24px 0;font-size:clamp(30px,min(4vw,6.6svh),62px);text-align:center}.lit canvas{position:absolute;inset:0;width:100%;height:100%}.lit-c{position:absolute;inset:0;opacity:0;font-weight:550;font-size:clamp(15px,1.45vw,22px);line-height:1.2;color:#FFDFA3}.lit-c li{position:absolute;translate:-50% 0;white-space:nowrap}
 
 /* ---------- 9. the lake bed ---------- */
 .bed{min-height:max(120svh,900px);display:grid;justify-items:center;align-content:start;padding:clamp(120px,20vh,220px) 24px 0;text-align:center}.bed h2{font-size:clamp(46px,8vw,132px);letter-spacing:-.04em}.bed ul{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(24px,4vw,70px);width:min(1100px,100%);margin-top:clamp(34px,5vh,60px);font-size:clamp(17px,1.35vw,20px);color:#DCE5F0}.bed img{position:absolute;bottom:5svh;width:clamp(220px,25vw,400px);filter:drop-shadow(0 0 60px rgba(255,180,80,.35))}
@@ -188,7 +192,7 @@ html:not(.paused) .jel img:first-child{animation:tent 3.4s ease-in-out infinite}
 .faq-s{padding:clamp(130px,20vh,230px) clamp(24px,6vw,110px) clamp(120px,24vh,280px)}.faq-s dl{columns:3 300px;column-gap:clamp(36px,5vw,90px);margin-top:clamp(40px,7vh,80px)}.faq-s dl>div{break-inside:avoid;padding-bottom:40px}.faq-s dt{font-weight:650;font-size:20px;line-height:1.3;letter-spacing:-.01em}.faq-s dd{margin-top:8px;color:#D3E2EE}.faq-s dd a{color:#A4EBF5}
 .end{min-height:112svh;padding:clamp(150px,27vh,300px) 24px 0;text-align:center;overflow:clip}.end::before{content:'';position:absolute;z-index:-1;left:50%;top:6%;width:min(1200px,130%);height:62%;translate:-50% 0;background:radial-gradient(closest-side,rgba(5,17,44,.62),transparent)}.end h2{font-size:clamp(52px,8.6vw,160px);line-height:.95;letter-spacing:-.045em}.end .btn{min-height:64px;margin-top:38px;padding:0 36px;font-size:19px;font-weight:600}.end>small{display:block;margin-top:18px;font-size:16px}
 
-@media (max-width:1100px){.flow-s{grid-column:1/-1;max-width:560px;margin:26px 24px 0 clamp(24px,6vw,110px)}.flow{min-height:900px}.crew-w{width:min(620px,100% - 48px);margin-inline:auto 24px}.crew{min-height:1180px}.jel{top:300px}.plan{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.plan>div:last-child{grid-column:1/-1;max-width:420px}.plan-hi>.lan{right:24px}}
+@media (max-width:1100px){.crew-w{width:min(620px,100% - 48px);margin-inline:auto 24px}.crew{min-height:1180px}.jel{top:300px}.plan{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.plan>div:last-child{grid-column:1/-1;max-width:420px}.plan-hi>.lan{right:24px}}
 
 /* ================= phones =================
    Its own design, not the wide page squeezed: words start at the left edge, lists are plain lines and not cards, and what you press sits low, under the thumb. */
@@ -211,9 +215,9 @@ html:not(.paused) .jel img:first-child{animation:tent 3.4s ease-in-out infinite}
   .end h2{max-width:none;margin:0;font-size:min(12.7vw,64px)}
   /* the dive */
   .set{display:flex;flex-direction:column;min-height:100svh;padding-inline:20px}.set-t{white-space:normal;min-height:2.3em}.set-o{align-self:stretch;justify-content:space-between;gap:12px}.pop{width:30%;font-size:14.5px}.set-b{width:62%;align-self:flex-end;margin-top:30px}.set-c{margin-top:20px;align-self:flex-start}
-  .hk b{width:68px;margin-left:-34px}.ask{font-size:15px;padding:12px 16px}.flow{grid-template-columns:1fr}.flow h2,.flow-b{margin-left:20px}.flow-b{flex-direction:column;align-items:flex-start}.flow-b p{min-height:2.7em;align-items:flex-start}.flow-s{margin:24px 20px 0}.fe{width:108px;margin-left:-54px}
+  .hk b{width:68px;margin-left:-34px}.ask{font-size:15px;padding:12px 16px}.cal-n{gap:8px;font-size:0}.cal-n li{flex:1;padding:3px 0 0}.cal-n{inset-inline:20px 76px}.say{font-size:15px;padding:12px 16px}.src{padding:9px 13px 9px 10px;font-size:12.5px;gap:6px}.wk small{font-size:14px}
   .crew-w{text-align:left;margin-inline:20px;width:auto}.crew .lead{margin-left:0}.crew{min-height:1080px}.jel li{--w:27vw}.jel li:nth-child(3){top:44%}.jel b,.jel small{left:50%;translate:-50% 0;top:calc(var(--w)*var(--k)*2.25)}.jel small{top:calc(var(--w)*var(--k)*2.25 + 1.7em);font-size:14px}.jel li:nth-child(1){--l:2%}.jel li:nth-child(2){--l:28%}.jel li:nth-child(3){--l:62%}.jel li:nth-child(4){--l:6%;top:62%}
-  .bed ul{grid-template-columns:1fr;gap:18px}.bed{min-height:960px}.plan{grid-template-columns:minmax(0,1fr)}.price{flex-wrap:wrap}.film-s{height:200vh}#film-s{right:16px;bottom:16px}
+  .bed ul{grid-template-columns:1fr;gap:18px}.bed{min-height:960px}.plan{grid-template-columns:minmax(0,1fr)}.price{flex-wrap:wrap}.film-s{padding-inline:14px}#film-s{right:6px;bottom:6px;height:40px;font-size:0;gap:0;padding:0 11px}
   .end .btn{align-self:flex-start;margin-top:24px}.end h2{font-size:min(15vw,72px)}
   .foot{padding:56px 0 calc(28px + env(safe-area-inset-bottom))}.foot-in>div{grid-column:1/-1}.foot nav a{padding:11px 0}.foot-base{margin-top:36px}
   /* sign-up comes up from the bottom edge */
@@ -225,128 +229,70 @@ html:not(.paused) .jel img:first-child{animation:tent 3.4s ease-in-out infinite}
 /* a phone on its side */
 @media (max-height:480px) and (min-width:761px){.still{position:absolute;bottom:auto;top:calc(100svh - 58px)}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition-duration:.01s!important;transition-delay:0s!important}}
-/* Leaderboard page. Sits on top of home.css: same type, colours and buttons, over the same night valley. */
-.sky{position:absolute;z-index:-1;inset:120px 0 auto;height:max(90svh,min(60vw,1100px));-webkit-mask:linear-gradient(transparent,#000 24%,#000 55%,transparent);mask:linear-gradient(transparent,#000 24%,#000 55%,transparent)}.sky img{width:100%;height:100%;object-fit:cover;object-position:50% 100%}
-body{position:relative;isolation:isolate;background:linear-gradient(#05122A,var(--bg) 1100px)}
-main{width:min(1080px,100% - 40px);margin:0 auto}
-.head{display:grid;justify-items:center;text-align:center;padding-top:clamp(120px,17vh,176px)}
-.head h1{font-size:clamp(42px,6.4vw,88px);line-height:1.05}
-.head .lead{margin-top:20px;max-width:36em;color:#D5DEE9;text-wrap:balance}
-.count{display:flex;align-items:center;gap:10px;margin-top:18px;color:#D5DEE9;font-size:15.5px}.count i{width:8px;height:8px;border-radius:50%;background:#86D5B2}
-/* one window with two halves, not two cards */
-.duo{display:grid;grid-template-columns:1.1fr 1fr;margin-top:48px;scroll-margin-top:100px;border-radius:36px;background:#131E2D;box-shadow:0 0 0 1px var(--line-2),0 40px 110px rgba(0,0,0,.5);overflow:hidden}.duo>*{min-width:0}
-.card{padding:40px}.card.dark{background:rgba(210,230,255,.045)}
-.card h2{font-size:32px}.sub{margin-top:8px;color:var(--mid)}
-.go{width:100%;padding:0 24px;border-radius:99px;font-size:16px;margin-top:16px}.go svg{width:16px;height:16px}.go.is-busy{pointer-events:none;opacity:.8}
-.wl3-fine{display:flex;gap:9px;margin-top:16px;font-size:14px;line-height:1.5;color:var(--mid)}.wl3-fine svg{width:16px;height:16px;flex:none;margin-top:3px}.ob-fld label span{font-size:.86em}
-.howto{display:grid;gap:22px;margin-top:28px}.howto li{display:flex;gap:18px}.howto span{flex:none;width:1em;font:600 32px/1.05 var(--head);color:var(--cyan)}.howto b{display:block;font-weight:550;font-size:18px}.howto small{display:block;font-size:15.5px;line-height:1.45;color:var(--mid)}
-.k,.dark .meta,.dark small{color:var(--mid)}.rank{display:flex;align-items:baseline;gap:12px;margin:4px 0 12px}.rank b{font-size:104px;font-weight:550;letter-spacing:-.06em;line-height:1}
-.bar{height:4px;margin-top:22px;border-radius:2px;background:rgba(210,230,255,.18);overflow:hidden}.bar i{display:block;width:0;height:100%;background:var(--cyan);transition:width 1s var(--ease)}.meta{display:flex;justify-content:space-between;margin-top:8px;font-size:14px}
-.stats{display:flex;gap:44px;margin-top:24px}.stats b{display:block;font-size:40px;font-weight:500;letter-spacing:-.05em;line-height:1.05}.stats small{font-size:14.5px}
-.link{display:flex;gap:6px;margin-top:22px;padding:6px;border-radius:99px;background:var(--deep);box-shadow:inset 0 0 0 1px var(--ctl)}.link input{flex:1;min-width:0;border:0;background:none;padding:0 12px;border-radius:99px;font:inherit;color:var(--ink)}.link button{min-height:46px;padding:0 18px;border-radius:99px;background:var(--cyan);color:var(--on-cyan);font-weight:550}
-.share{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.share>*{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border-radius:99px;background:rgba(210,230,255,.08);font-size:15px;text-decoration:none}.share>*:hover{background:rgba(210,230,255,.15)}.share svg{width:16px;height:16px}
-.note{margin-top:16px;color:var(--warm);font-size:15px}
-.board{margin-top:clamp(80px,10vw,136px)}.board-h{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px 20px}.board-h span{color:var(--mid);font-size:15px}
-/* the top three stand on one summit, first in the middle */
-.podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;margin-top:40px}.podium:empty{display:none}
-.podium li{display:grid;justify-items:center;text-align:center;min-width:0}.podium li:nth-child(1){order:2}.podium li:nth-child(2){order:1}.podium li:nth-child(3){order:3}
-.podium img{width:112px;height:112px;object-fit:contain;margin-bottom:-6px}.podium li:first-child img{width:148px;height:148px}
-.podium .ice{width:100%;padding:22px 14px 18px;background:linear-gradient(#22384F,var(--bg));border-top:1.5px solid #BFD3E6}.podium li:nth-child(1) .ice{height:240px;background:linear-gradient(#35597A,var(--bg));border-color:var(--cyan)}.podium li:nth-child(2) .ice{height:186px}.podium li:nth-child(3) .ice{height:150px}
-.podium .nm{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:20px;font-weight:550}.podium .ct{display:block;color:#C6D2E0;font-size:15px}.podium .rk{display:block;margin-top:8px;font:600 44px/1 var(--head)}.podium .open img{opacity:.45}.podium .me .nm{color:var(--cyan)}
-.lb{margin-top:8px}.lb li{display:flex;align-items:center;gap:16px;min-height:64px;border-bottom:1px solid var(--line)}
-.lb .rk{width:34px;font:600 22px/1 var(--head);color:var(--soft)}.lb .av{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--sel)!important;color:var(--ink);font-weight:550;font-size:15px}.lb .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:550}.lb .ct{color:var(--mid);font-size:15px}.lb .ct b{color:var(--ink)}.lb .me .nm,.lb .me .rk{color:var(--cyan)}
-.lb .gap,.lb .empty{justify-content:center;color:var(--mid);min-height:52px;text-align:center}.lb .sk{animation:sk 1.2s ease-in-out infinite alternate}@keyframes sk{to{background:rgba(210,230,255,.06)}}
-.rules{display:grid;grid-template-columns:repeat(3,1fr);gap:28px clamp(28px,5vw,64px);margin-top:clamp(72px,9vw,120px);padding-top:26px;border-top:1px solid var(--line-2)}.rules p{margin-top:6px;color:var(--mid);font-size:16px}.rules a{color:var(--cyan)}
-.foot{margin-top:96px;padding-top:32px}.foot-base{border-top:0;align-items:center;margin-top:0;padding-top:0}.foot-base a{display:inline-block;padding:10px 0}
-@media (max-width:800px){.duo,.rules{grid-template-columns:1fr}.card{padding:28px 22px}.podium img{width:76px;height:76px}.podium li:first-child img{width:100px;height:100px}.podium .ice{padding:18px 6px}.podium .nm{font-size:16px}.podium .ct{font-size:13px}.rank b{font-size:84px}.share{grid-template-columns:1fr 1fr}.foot-base{align-items:flex-start;flex-direction:column}}
+/* The waitlist page. Sits on top of home.css: same type, colours and buttons, on the same lake as the first screen. */
+html{background:#050E22}body{background:none}.lake{position:fixed;z-index:-1;inset:0}.lake img{width:100%;height:100%;object-fit:cover;object-position:50% 72%}
+main{position:relative;display:grid;justify-items:center;min-height:max(100svh,700px);overflow:clip}main::before{content:'';position:absolute;z-index:-1;left:50%;top:0;width:min(1200px,140%);height:76%;translate:-50% 0;background:radial-gradient(closest-side,rgba(4,12,32,.8),rgba(4,12,32,.4) 60%,transparent)}
+.wl{width:min(980px,100% - 40px);padding-top:clamp(120px,19svh,210px);text-align:center}.wl h1,.wl .h1{font-size:clamp(44px,8vw,122px);line-height:.98;letter-spacing:-.04em;text-shadow:0 2px 40px rgba(3,10,26,.6);outline:0}.wl .lead{margin:22px auto 0;max-width:31em;text-wrap:balance}
+#wl-form{display:flex;width:min(680px,100%);margin:34px auto 0;padding:8px;border-radius:99px;background:rgba(7,15,31,.7);-webkit-backdrop-filter:blur(24px) saturate(1.3);backdrop-filter:blur(24px) saturate(1.3);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),inset 0 0 0 1px rgba(220,235,255,.18),0 26px 80px rgba(2,8,20,.5)}
+#wl-form>input:not(.hp){flex:1.6;min-width:0;height:56px;padding:0 22px;border:0;border-radius:99px;background:none;color:#fff;font:inherit;font-size:18px}#wl-form>#wl-name{flex:1;border-radius:99px 0 0 99px;box-shadow:1px 0 0 rgba(220,235,255,.22)}#wl-form input::placeholder{color:#B9C7D9;opacity:1}#wl-form .btn{min-height:56px;padding:0 30px;font-weight:600;font-size:17px}#wl-form .is-busy{opacity:.8}
+.wl .ob-err{font-size:16px;font-weight:550}.wl-fine{display:flex;justify-content:center;gap:9px;margin-top:18px;font-size:15px;color:#D5DFEB}.wl-fine svg{width:16px;height:16px;flex:none;margin-top:4px}
+.wl-plan{width:fit-content;max-width:100%;margin:24px auto 0;padding:11px 22px;border-radius:99px;background:rgba(255,196,110,.16);box-shadow:inset 0 0 0 1px rgba(255,216,148,.5);color:#FFE3AE;font-weight:550;font-size:16px}
+/* him, rowing by; and once you are in, your lantern with your name on it goes up from the boat */
+.row{position:absolute;bottom:4svh;width:clamp(200px,min(25vw,38svh),400px);animation:row 6s ease-in-out infinite alternate}@keyframes row{from{transform:translate(-10px,3px) rotate(-1.2deg)}to{transform:translate(12px,-5px) rotate(1.4deg)}}
+.up{position:absolute;z-index:1;left:50%;top:clamp(410px,56svh,620px);display:grid;place-items:center;width:clamp(104px,min(12vw,18svh),170px);margin-left:clamp(120px,17vw,290px);filter:drop-shadow(0 0 30px rgba(255,176,82,.8)) drop-shadow(0 0 90px rgba(255,160,66,.55));animation:hover 5s ease-in-out 2.6s infinite alternate}.up[hidden]{display:none}.up>*{grid-area:1/1}.up svg{width:100%}.up b{max-width:62%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#4A2204;font-weight:700;font-size:clamp(17px,1.7vw,25px)}@keyframes hover{to{transform:translateY(-16px) rotate(2deg)}}
+.up.new{animation:lift 2.6s cubic-bezier(.2,.75,.2,1) both,hover 5s ease-in-out 2.6s infinite alternate}@keyframes lift{from{opacity:0;transform:translate(-14vw,24svh) scale(.3) rotate(-14deg)}25%{opacity:1}to{transform:none}}
+.far{position:absolute;inset:0;z-index:-1;opacity:0;transition:opacity 2s 1s}.in .far{opacity:1}.far i{position:absolute;width:var(--s);aspect-ratio:.84;border-radius:22%;background:radial-gradient(circle at 50% 62%,#FFE9B8,#FFC36B 55%,#E8923C);box-shadow:0 0 22px rgba(255,176,82,.8);animation:hover calc(4s + var(--s)/10px*1s) ease-in-out infinite alternate}.far i:nth-child(1){--s:13px;left:9%;top:22%}.far i:nth-child(2){--s:21px;left:16%;top:50%}.far i:nth-child(3){--s:11px;left:27%;top:12%}.far i:nth-child(4){--s:16px;left:88%;top:18%}.far i:nth-child(5){--s:25px;left:91%;top:44%}.far i:nth-child(6){--s:10px;left:76%;top:9%}.far i:nth-child(7){--s:14px;left:5%;top:66%}
+.wl.show>*{animation:in .8s var(--ease) both}.wl.show>:nth-child(2){animation-delay:.12s}.wl.show>:nth-child(3){animation-delay:.24s}@keyframes in{from{opacity:0;transform:translateY(34px)}}
+.wl-foot{padding:28px 0;background:rgba(5,12,28,.82)}.wl-foot .foot-base{border-top:0;align-items:center;margin-top:0;padding-top:0}.wl-foot a{display:inline-block;padding:10px 0}
+@media (max-width:700px){.wl{padding-top:clamp(104px,15svh,150px)}#wl-form{flex-direction:column;gap:8px;border-radius:38px;padding:10px}#wl-form>input:not(.hp),#wl-form>#wl-name{flex:none;width:100%;border-radius:99px;box-shadow:inset 0 0 0 1px rgba(220,235,255,.18)}.wl-fine{font-size:14px;text-align:left}.up{margin-left:22px;top:auto;bottom:27svh}.row{margin-left:-24vw}.wl-foot .foot-base{align-items:flex-start;flex-direction:column}}
+@media (prefers-reduced-motion:reduce){.row,.up,.up.new,.far i,.wl.show>*{animation:none}}
 </style>
 </head>
 <body>
+<!-- The waitlist page. One screen on the lake: leave your email, and it turns into "You're on the waitlist", with your own lantern going up. No ranks, no invites. -->
 <a class="skip" href="#top">Skip to the page</a>
-<header class="nav solid" id="nav">
+<header class="nav" id="nav">
   <div class="nav-in">
     <a class="logo" href="./" aria-label="Bodi home"><img src="bodi/brand/brand-mark-small-256.webp" width="34" height="34" alt="">Bodi</a>
-    <nav class="nav-l" aria-label="Pages"><a href="./">Home</a><a href="./#features">Film</a><a href="./#pricing">Pricing</a><a href="waitlist.html" aria-current="page">Leaderboard</a></nav>
-    <div class="nav-r"><a class="btn btn-line btn-sm" href="./">Home</a><a class="btn btn-sm" href="#join">Join the waitlist</a></div>
+    <nav class="nav-l" aria-label="Pages"><a href="./#features">Film</a><a href="./#how">Focus</a><a href="./#planning">Planning</a><a href="./#pricing">Pricing</a></nav>
+    <div class="nav-r"><a class="btn btn-line btn-sm" href="./">Home</a></div>
   </div>
 </header>
-
-<picture class="sky" aria-hidden="true"><source media="(max-aspect-ratio:4/5)" srcset="scenes/night-s.webp"><img src="scenes/night.webp" width="2400" height="1350" alt=""></picture>
+<picture class="lake" aria-hidden="true"><source media="(max-aspect-ratio:4/5)" srcset="scenes/aurora-s.webp"><img src="scenes/aurora.webp" width="2048" height="1152" alt=""></picture>
 
 <main id="top" tabindex="-1">
-  <section class="head">
-    <h1 id="wl-title">Climb the board. Get in first.</h1>
-    <p class="lead" id="wl-lead">Bodi lets people in from the top of the leaderboard. Join free, share your link, and every friend who joins moves you up.</p>
-    <p class="count"><i aria-hidden="true"></i><span id="wl-count">Early access opens in batches</span></p>
+  <!-- not joined -->
+  <section class="wl" id="wl-join">
+    <h1>Join the waitlist.</h1>
+    <p class="lead" id="wl-lead">We’re letting people in bit by bit. Leave your email and we’ll write when it’s your turn.</p>
+    <form id="wl-form" novalidate>
+      <label class="sr" for="wl-name">First name, optional</label><input id="wl-name" type="text" autocomplete="given-name" placeholder="First name" maxlength="40">
+      <label class="sr" for="wl-email">Email address</label><input id="wl-email" type="email" autocomplete="email" placeholder="Email address" required>
+      <input id="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="hp">
+      <button class="btn" type="submit" id="wl-go">Join</button>
+    </form>
+    <p class="ob-err" id="wl-err" role="alert" hidden></p>
+    <p class="wl-fine"><svg class="bodi-glyph" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10V7Q7 2 12 2T17 7V10M4 14Q4 10 8 10H16Q20 10 20 14V18Q20 22 16 22H8Q4 22 4 18ZM12 15V17"/></svg><span>Free, no card needed. We only email you about Bodi. <a href="privacy.html">Privacy</a>.</span></p>
   </section>
 
-  <section class="duo" id="join">
-    <!-- not joined -->
-        <form class="card" id="wl-form" novalidate>
-          <h2>Join the waitlist</h2><p class="sub">Free. You get your invite link straight away.</p>
-          <div class="ob-fields">
-            <div class="ob-fld"><input id="wl-email" type="email" autocomplete="email" placeholder=" " required><label for="wl-email">Email address</label></div>
-            <div class="ob-fld"><input id="wl-name" type="text" autocomplete="given-name" placeholder=" " maxlength="40"><label for="wl-name">First name <span>· shown on the board</span></label></div>
-            <input id="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="hp">
-          </div>
-          <p class="ob-err" id="wl-err" role="alert" hidden></p>
-          <button class="btn go" type="submit" id="wl-go">Join and get my link <svg class="bodi-glyph" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12H20M13 5L20 12L13 19"/></svg></button>
-          <p class="wl3-fine"><svg class="bodi-glyph" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10V7Q7 2 12 2T17 7V10M4 14Q4 10 8 10H16Q20 10 20 14V18Q20 22 16 22H8Q4 22 4 18ZM12 15V17"/></svg><span>Only your first name is shown. We only email you about Bodi. Unsubscribe anytime. <a href="privacy.html">Privacy</a>.</span></p>
-        </form>
-    <div class="card dark" id="wl-howto">
-      <h2>How you get in</h2>
-      <ol class="howto">
-        <li><span>1</span><div><b>Join free</b><small>Your invite link is ready the moment you sign up.</small></div></li>
-        <li><span>2</span><div><b>Share it</b><small>Every friend who joins through your link moves you up.</small></div></li>
-        <li><span>3</span><div><b>Get in first</b><small>We open Bodi to the top of the board first, in batches.</small></div></li>
-      </ol>
-    </div>
-
-    <!-- joined -->
-    <div class="card dark" id="wl-status" hidden aria-live="polite">
-      <span class="k">Your rank</span>
-      <div class="rank"><b id="wl-pos">&mdash;</b><small id="wl-of"></small></div>
-      <h3 id="wl-h">You’re on the board.</h3><p class="sub" id="wl-sub">Share your link to climb.</p>
-      <div class="bar" aria-hidden="true"><i id="wl-bar"></i></div>
-      <div class="meta"><span id="wl-bar-l">Back of the line</span><span id="wl-bar-r">Top, first in</span></div>
-      <div class="stats"><div><b id="wl-refs">0</b><small>Friends joined</small></div><div><b id="wl-next">&mdash;</b><small>Invites to move up</small></div></div>
-    </div>
-    <div class="card" id="wl-share" hidden>
-      <h2>Share your link</h2><p class="sub">Each friend who joins with it moves you up the board.</p>
-          <div class="link"><input id="wl-link" readonly aria-label="Your invite link"><button type="button" id="wl-copy">Copy link</button></div>
-          <div class="share">
-            <a id="sh-x" target="_blank" rel="noopener"><svg class="bodi-glyph" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5L19 19M19 5L5 19"/></svg>Post</a>
-            <a id="sh-wa" target="_blank" rel="noopener"><svg class="bodi-glyph" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16Q0 3 12 3Q21 3 21 12T9 20L3 21ZM9 8Q9 14 15 15"/></svg>WhatsApp</a>
-            <a id="sh-sms"><svg class="bodi-glyph" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9Q3 4 8 4H16Q21 4 21 9V13Q21 18 16 18H10L5 22V18Q3 18 3 13ZM8 10H16"/></svg>Text</a>
-            <a id="sh-mail"><svg class="bodi-glyph" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9Q2 5 6 5H18Q22 5 22 9V15Q22 19 18 19H6Q2 19 2 15ZM3 7L12 14L21 7"/></svg>Email</a>
-            <a id="sh-li" target="_blank" rel="noopener"><svg class="bodi-glyph" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3H16Q21 3 21 8V15M3 11Q3 7 7 7H13Q17 7 17 11V17Q17 21 13 21H7Q3 21 3 17Z"/></svg>LinkedIn</a>
-            <button type="button" id="sh-more"><svg class="bodi-glyph" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M6 9L12 3L18 9M3 14V17Q3 21 7 21H17Q21 21 21 17V14"/></svg>Share</button>
-          </div>
-      <p class="note" id="wl-note" hidden></p>
-    </div>
+  <!-- joined -->
+  <section class="wl" id="wl-in" hidden>
+    <h2 class="h1" id="wl-h" tabindex="-1">You’re on the waitlist.</h2>
+    <p class="lead" id="wl-sub">That’s it, nothing else to do. We’ll email you when it’s your turn.</p>
+    <p class="wl-plan" id="wl-plan" hidden></p>
   </section>
-
-  <section class="board" aria-labelledby="board-h">
-    <div class="board-h"><h2 id="board-h">Leaderboard</h2><span>Top 10, updates live</span></div>
-    <ol class="podium" id="podium" aria-live="polite"></ol>
-    <ol class="lb" id="lb" aria-live="polite"><li class="sk"></li><li class="sk"></li><li class="sk"></li></ol>
-  </section>
-
-  <section class="rules">
-    <div><h3>The top gets in first</h3><p>We open Bodi in batches, starting from number 1. Invites are the only way up.</p></div>
-    <div><h3>Real friends only</h3><p>Each email counts once. Repeat or fake signups don’t move you up.</p></div>
-    <div><h3>Want it sooner?</h3><p>See the Founding and Lifetime plans on the <a href="./#pricing">pricing page</a>.</p></div>
-  </section>
+  <div class="up" id="wl-up" aria-hidden="true" hidden><svg viewBox="0 0 64 76"><defs><radialGradient id="lg" cx=".5" cy=".62" r=".7"><stop stop-color="#FFE9B8"/><stop offset=".55" stop-color="#FFC36B"/><stop offset="1" stop-color="#E8923C"/></radialGradient></defs><path fill="url(#lg)" d="M13 9h38c3 0 5 2 4.700 5l-4 47c-.3 3-2.400 5-5.400 5H17.700c-3 0-5.100-2-5.400-5l-4-47C8 11 10 9 13 9z"/><path d="M9.500 22h45M12 53h40" stroke="#B4601F" stroke-opacity=".4" stroke-width="1.200"/><path fill="#5B3218" d="M12 4h40a2 2 0 0 1 2 2v4H10V6a2 2 0 0 1 2-2zM14 65h36v4a2 2 0 0 1-2 2H16a2 2 0 0 1-2-2z"/></svg><b id="wl-tag">You</b></div>
+  <div class="far" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <img class="row" src="scenes/bodi-boat.webp" width="900" height="544" alt="">
 </main>
 
-<footer class="foot">
+<footer class="foot wl-foot">
   <div class="foot-base wrap"><span class="logo"><img class="face" src="bodi/brand/brand-mark-small-256.webp" width="32" height="32" alt="">Bodi</span><span><a href="./">Home</a> &nbsp; <a href="./#pricing">Pricing</a> &nbsp; <a href="./#faq">FAQ</a> &nbsp; <a href="privacy.html">Privacy</a></span><span>© 2026 Bodi</span></div>
 </footer>
 
 <script>
 (function(){
   const $=s=>document.querySelector(s);
-  const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   // ===== CONFIG: paste your Google Apps Script web app URL (or a Formspree URL) here =====
   // GBP_USD: rate used to show USD prices. Update it now and then.
   const CONFIG={ENDPOINT:'https://script.google.com/macros/s/AKfycbwPrFU-gwo7piQWs_K08kSrqtbb0zqKcqWs45ldQdD8IlKnKe7UmNFAsyTx_SWUKKAC/exec', GBP_USD:1.27};
@@ -354,16 +300,15 @@ main{width:min(1080px,100% - 40px);margin:0 auto}
   const qp=new URLSearchParams(location.search);
   // Where this person came from. Saved in the browser so a signup later, or on the waitlist page, still has it.
   const SRC=(()=>{let o={};try{o=JSON.parse(localStorage.getItem('bodi-src')||'{}')||{};}catch(e){}
-    ['ref','utm_source','utm_medium','utm_campaign'].forEach(k=>{const v=(qp.get(k)||'').slice(0,100);if(v)o[k]=v;});
+    ['utm_source','utm_medium','utm_campaign'].forEach(k=>{const v=(qp.get(k)||'').slice(0,100);if(v)o[k]=v;});
     try{const r=document.referrer;if(r&&!o.referrer&&new URL(r).origin!==location.origin)o.referrer=r.slice(0,200);}catch(e){}
     try{localStorage.setItem('bodi-src',JSON.stringify(o));}catch(e){}
-    return {ref:o.ref||'',utm_source:o.utm_source||'',utm_medium:o.utm_medium||'',utm_campaign:o.utm_campaign||'',referrer:o.referrer||''};})();
+    return {utm_source:o.utm_source||'',utm_medium:o.utm_medium||'',utm_campaign:o.utm_campaign||'',referrer:o.referrer||''};})();
   let MYCODE='';try{MYCODE=localStorage.getItem('bodi-code')||'';}catch(e){}
   if(!MYCODE){MYCODE=Math.random().toString(36).slice(2,8);try{localStorage.setItem('bodi-code',MYCODE);}catch(e){}}
   const setCode=c=>{if(/^[a-z0-9]{4,12}$/.test(c||'')){MYCODE=c;try{localStorage.setItem('bodi-code',c);}catch(e){}}};
   let JOINED=null;try{JOINED=JSON.parse(localStorage.getItem('bodi-joined')||'null');}catch(e){}
-  const markJoined=(plan,email)=>{JOINED={plan,at:new Date().toISOString()};try{localStorage.setItem('bodi-joined',JSON.stringify(JOINED));if(email)localStorage.setItem('bodi-email',email);}catch(e){}};
-  const inviteLink=()=>location.origin+location.pathname.replace(/[^/]*$/,'')+'?ref='+MYCODE;
+  const markJoined=(plan,email,name)=>{JOINED={plan,name:(name||'').slice(0,40),at:new Date().toISOString()};try{localStorage.setItem('bodi-joined',JSON.stringify(JOINED));if(email)localStorage.setItem('bodi-email',email);}catch(e){}};
   // Prices are set in GBP, with set USD prices for each plan (USD_PRICE). Anything else converts at CONFIG.GBP_USD.
   let CUR='GBP';try{CUR=localStorage.getItem('bodi-cur')||((navigator.language||'').startsWith('en-US')?'USD':'GBP');}catch(e){}
   const USD_PRICE={3.99:4.99,7.99:9.99,49.99:59.99,69.99:89};
@@ -379,10 +324,6 @@ main{width:min(1080px,100% - 40px);margin:0 auto}
     if(!CONFIG.ENDPOINT)return null;
     try{const r=await fetch(CONFIG.ENDPOINT+'?'+q);const j=await r.json();return j.ok?j:null;}catch(e){return null;}
   }
-  async function status(code){
-    if(!CONFIG.ENDPOINT)return null;
-    try{const r=await fetch(CONFIG.ENDPOINT+'?action=status&code='+encodeURIComponent(code));const j=await r.json();return j.ok?j:null;}catch(e){return null;}
-  }
   // ---------- tracking (PostHog, no cookies). Event list: docs/tracking.md ----------
   const TRACK_CFG={KEY:'YOUR_POSTHOG_PROJECT_KEY',HOST:'https://eu.i.posthog.com'};
   const deviceKind=()=>innerWidth<700?'mobile':innerWidth<1024?'tablet':'desktop';
@@ -391,7 +332,7 @@ main{width:min(1080px,100% - 40px);margin:0 auto}
     // Respect Do Not Track and Global Privacy Control.
     if(navigator.doNotTrack==='1'||navigator.globalPrivacyControl)return;
     const body={event,distinct_id:MYCODE,timestamp:new Date().toISOString(),
-      properties:{...(props||{}),utm_source:SRC.utm_source,utm_campaign:SRC.utm_campaign,ref:SRC.ref,device:deviceKind(),page:pageName(),$lib:'bodi-site'}};
+      properties:{...(props||{}),utm_source:SRC.utm_source,utm_campaign:SRC.utm_campaign,device:deviceKind(),page:pageName(),$lib:'bodi-site'}};
     try{if(window.__bodiTrackSink)window.__bodiTrackSink(body);}catch(e){}
     if(!TRACK_CFG.KEY||TRACK_CFG.KEY.indexOf('YOUR_')===0)return;
     try{const u=TRACK_CFG.HOST+'/i/v0/e/',blob=JSON.stringify({api_key:TRACK_CFG.KEY,...body});
@@ -400,7 +341,6 @@ main{width:min(1080px,100% - 40px);margin:0 auto}
   (function initTracking(){
     const $$=s=>[...document.querySelectorAll(s)];
     track('page_view');
-    if(qp.get('ref'))track('ref_landing',{ref_code:qp.get('ref').slice(0,20)});
     // sections
     const SECTIONS={hero:'#s-hero',features:'#features',how:'#how',planning:'#planning',groups:'#groups',pricing:'#pricing',faq:'#faq',cta:'#s-cta'};
     if('IntersectionObserver' in window){
@@ -435,83 +375,36 @@ main{width:min(1080px,100% - 40px);margin:0 auto}
     try{await fetch(CONFIG.ENDPOINT,{method:'POST',mode:'no-cors',body});return {ok:true,opaque:true};}
     catch(e){console.error('[Bodi] signup failed',e);return {ok:false,error:'network'};}
   }
-  const qc=(qp.get('code')||'').toLowerCase();
-  if(qc)setCode(qc);
   // the phone home page's plan buttons come here with ?plan=
   const PLAN=['founding','lifetime'].includes(qp.get('plan'))?qp.get('plan'):'free';
-  let me=null;
-  const COLORS=['#F0612A','#6A4BD6','#2F6FDE','#2E9E5B','#D6457A','#C98A0E','#178F94','#8A5A3C'];
-  const avatar=n=>{let h=0;for(const c of n)h=(h*31+c.charCodeAt(0))>>>0;return `<span class="av" style="background:${COLORS[h%COLORS.length]}">${esc((n[0]||'?').toUpperCase())}</span>`;};
-  const plural=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
+  const nav=$('#nav'),solid=()=>nav.classList.toggle('solid',scrollY>24);solid();addEventListener('scroll',solid,{passive:true});
 
-  const row=(r,isMe)=>`<li class="${r.rank<=3?'top r'+r.rank:''}${isMe?' me':''}"><span class="rk">${r.rank}</span>${avatar(r.name)}<span class="nm">${esc(r.name)}${isMe?' · you':''}</span><span class="ct"><b>${r.referrals}</b> ${r.referrals===1?'invite':'invites'}</span></li>`;
-  // the top three stand on the ice; everyone else is a row underneath
-  const MOODS=['celebrate','proud','watch'];
-  const step=(r,i,isMe)=>`<li class="${r?'':'open'}${isMe?' me':''}"><img src="bodi/mood/mood-${MOODS[i]}-256.webp" width="132" height="132" alt=""><div class="ice"><span class="nm">${r?esc(r.name)+(isMe?' · you':''):'Open spot'}</span><span class="ct">${r?plural(r.referrals,'invite'):'Could be you'}</span><span class="rk">${i+1}</span></div></li>`;
-  async function board(){
-    const j=await getJSON('action=leaderboard');const lb=$('#lb'),pod=$('#podium');
-    if(!j){pod.innerHTML='';lb.innerHTML='<li class="empty">The leaderboard appears here once people start joining.</li>';return;}
-    $('#wl-count').textContent=plural(j.total,'person').replace('persons','people')+' on the waitlist';
-    const inTop=me&&me.position<=j.top.length,mine=r=>!!(r&&inTop&&r.rank===me.position);
-    pod.innerHTML=[0,1,2].map(i=>step(j.top[i],i,mine(j.top[i]))).join('');
-    lb.innerHTML=j.top.slice(3).map(r=>row(r,mine(r))).join('')
-      +(me&&!inTop?'<li class="gap" aria-hidden="true">···</li>'+row({rank:me.position,name:me.name||'You',referrals:me.referrals},true):'');
-  }
-
-  function share(){
-    const link=inviteLink(),msg='I keep losing whole evenings to tabs. I just joined the waitlist for Bodi, an AI buddy that sets up your work and pulls you back when you drift. Get in early with my link:';
-    $('#wl-link').value=link;
-    $('#sh-x').href='https://x.com/intent/post?text='+encodeURIComponent(msg)+'&url='+encodeURIComponent(link);
-    $('#sh-wa').href='https://wa.me/?text='+encodeURIComponent(msg+' '+link);
-    $('#sh-sms').href='sms:?&body='+encodeURIComponent(msg+' '+link);
-    $('#sh-mail').href='mailto:?subject='+encodeURIComponent('This might actually help you focus')+'&body='+encodeURIComponent(msg+'\n\n'+link);
-    $('#sh-li').href='https://www.linkedin.com/sharing/share-offsite/?url='+encodeURIComponent(link);
-    $('#sh-sms').onclick=()=>track('share_click',{channel:'sms'});$('#sh-mail').onclick=()=>track('share_click',{channel:'email'});$('#sh-li').onclick=()=>track('share_click',{channel:'linkedin'});
-    $('#sh-x').onclick=()=>track('share_click',{channel:'post'});$('#sh-wa').onclick=()=>track('share_click',{channel:'whatsapp'});
-    $('#sh-more').onclick=async()=>{if(navigator.share)track('share_click',{channel:'native'});if(navigator.share){try{await navigator.share({title:'Bodi',text:msg,url:link});}catch(e){}}else $('#wl-copy').click();};
-    $('#wl-copy').onclick=async()=>{track('share_click',{channel:'copy'});const i=$('#wl-link');try{await navigator.clipboard.writeText(i.value);}catch(e){i.select();document.execCommand&&document.execCommand('copy');}$('#wl-copy').textContent='Copied';setTimeout(()=>$('#wl-copy').textContent='Copy link',1800);};
-  }
-
-  async function showJoined(){
-    $('#wl-form').hidden=true;$('#wl-howto').hidden=true;$('.nav-r .btn').hidden=true;$('#wl-status').hidden=false;$('#wl-share').hidden=false;share();
-    if(qp.get('welcome')){$('#wl-title').textContent='You’re in. Now climb.';$('#wl-lead').textContent='Your spot is saved. Share your link below. The more friends who join, the sooner you get Bodi.';}
-    if(qp.get('back')){$('#wl-note').hidden=false;$('#wl-note').textContent='That email is already on the waitlist, so we’ve brought you back to your spot.';}
-    if(JOINED&&JOINED.plan&&JOINED.plan!=='free'){$('#wl-note').hidden=false;$('#wl-note').textContent=({founding:'Founding spot held: Pro at '+money(3.99)+'/month for life, half the launch price. Nothing to pay today.',lifetime:'You’re down for Lifetime access. We’ll be in touch before launch. Nothing to pay today.',pro:'You’re down for Pro. Nothing to pay today.'})[JOINED.plan]+($('#wl-note').textContent&&qp.get('back')?' '+$('#wl-note').textContent:'');}
-    me=await status(MYCODE);
-    if(!me){
-      // New signups can take a moment to land in the sheet.
-      $('#wl-pos').textContent='…';$('#wl-sub').textContent='Saving your spot. This takes a few seconds.';
-      setTimeout(async()=>{me=await status(MYCODE);if(me)paint();else{$('#wl-pos').textContent='—';$('#wl-sub').textContent='Your rank shows here shortly. Share your link in the meantime.';}board();},3500);
-    }else paint();
-    board();
-  }
-  function paint(){
-    $('#wl-pos').textContent='#'+me.position.toLocaleString();
-    $('#wl-of').textContent='of '+me.total.toLocaleString();
-    $('#wl-refs').textContent=me.referrals;
-    $('#wl-next').textContent=me.position===1?'—':me.toNext;
-    $('#wl-h').textContent=me.position===1?'You’re top of the board.':(me.name&&me.name!=='Someone'?`Nice, ${me.name}. You’re on the board.`:'You’re on the board.');
-    $('#wl-sub').textContent=me.position===1?'Keep sharing to hold the top spot.':`Get ${plural(me.toNext,'more friend')} to join and you pass #${me.position-1}.`;
-    const pct=me.total>1?Math.max(4,Math.round((1-(me.position-1)/(me.total-1))*100)):100;
-    requestAnimationFrame(()=>$('#wl-bar').style.width=pct+'%');
-    
+  // you're in: the form goes, and a lantern with your name on it goes up
+  function joined(fresh,back){
+    const n=(JOINED.name||'').trim(),p=JOINED.plan;
+    $('#wl-join').hidden=true;$('#wl-in').hidden=false;$('#wl-up').hidden=false;$('main').classList.add('in');
+    $('#wl-tag').textContent=n||'You';
+    if(back)$('#wl-sub').textContent='You’d already joined with that email, so your spot is safe. We’ll email you when it’s your turn.';
+    const note={founding:'Founding spot held: Pro at '+money(3.99)+' a month for life. Nothing to pay today.',lifetime:'You’re down for Lifetime at '+money(69.99)+'. Nothing to pay today.',pro:'You’re down for Pro. Nothing to pay today.'}[p];
+    if(note){$('#wl-plan').textContent=note;$('#wl-plan').hidden=false;}
+    document.title='You’re on the Bodi waitlist';
+    if(fresh){$('#wl-in').classList.add('show');$('#wl-up').classList.add('new');scrollTo(0,0);$('#wl-h').focus({preventScroll:true});}
   }
 
   $('#wl-form').addEventListener('submit',async ev=>{
     ev.preventDefault();
-    const e=$('#wl-email'),err=$('#wl-err'),v=e.value.trim(),go=$('#wl-go');
-    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)){err.textContent='Enter a valid email so we can send your invite.';err.hidden=false;e.focus();return;}
-    const label=go.innerHTML;go.classList.add('is-busy');go.innerHTML='<i class="ob-spin"></i>Joining';
-    const r=await send({stage:'email',plan:PLAN,email:v,name:$('#wl-name').value.trim(),at:new Date().toISOString()});
-    if(r&&r.error==='rate'){go.classList.remove('is-busy');go.innerHTML=label;err.textContent='Too many attempts. Wait a few minutes and try again.';err.hidden=false;return;}
-    if(r&&r.ok===false){go.classList.remove('is-busy');go.innerHTML=label;err.textContent='Something went wrong. Check your connection and try again.';err.hidden=false;return;}
-    markJoined(PLAN,v);track('waitlist_join',{via:'waitlist_page',existing:!!(r&&r.existing)});
-    history.replaceState(null,'','?'+(r&&r.existing?'back=1':'welcome=1'));
-    location.reload();
+    const e=$('#wl-email'),err=$('#wl-err'),v=e.value.trim(),name=$('#wl-name').value.trim(),go=$('#wl-go'),fail=m=>{go.classList.remove('is-busy');go.textContent='Join';err.textContent=m;err.hidden=false;};
+    if(go.classList.contains('is-busy'))return;
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)){fail('Enter a valid email so we can tell you when it’s your turn.');e.focus();return;}
+    err.hidden=true;go.classList.add('is-busy');go.innerHTML='<i class="ob-spin"></i>Joining';
+    const r=await send({stage:'email',plan:PLAN,email:v,name,at:new Date().toISOString()});
+    if(r&&r.error==='rate')return fail('Too many attempts. Wait a few minutes and try again.');
+    if(!r||r.ok===false)return fail('Something went wrong. Check your connection and try again.');
+    markJoined(PLAN,v,name);track('waitlist_join',{via:'waitlist_page',existing:!!r.existing});joined(true,!!r.existing);
   });
 
-  if(PLAN!=='free')$('#wl-form .sub').textContent=PLAN==='founding'?'This holds a founding spot: Pro at '+money(3.99)+' a month for life. Nothing to pay today.':'This puts you down for Lifetime at '+money(69.99)+'. Nothing to pay today.';
-  if(JOINED||qc)showJoined();else board();
+  if(PLAN!=='free')$('#wl-lead').textContent=PLAN==='founding'?'This holds a founding spot: Pro at '+money(3.99)+' a month for life. Nothing to pay today.':'This puts you down for Lifetime at '+money(69.99)+'. Nothing to pay today.';
+  if(JOINED)joined(!!qp.get('welcome')||!!qp.get('back'),!!qp.get('back'));
 })();
 
 </script>

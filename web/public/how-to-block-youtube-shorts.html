@@ -95,16 +95,15 @@
   const qp=new URLSearchParams(location.search);
   // Where this person came from. Saved in the browser so a signup later, or on the waitlist page, still has it.
   const SRC=(()=>{let o={};try{o=JSON.parse(localStorage.getItem('bodi-src')||'{}')||{};}catch(e){}
-    ['ref','utm_source','utm_medium','utm_campaign'].forEach(k=>{const v=(qp.get(k)||'').slice(0,100);if(v)o[k]=v;});
+    ['utm_source','utm_medium','utm_campaign'].forEach(k=>{const v=(qp.get(k)||'').slice(0,100);if(v)o[k]=v;});
     try{const r=document.referrer;if(r&&!o.referrer&&new URL(r).origin!==location.origin)o.referrer=r.slice(0,200);}catch(e){}
     try{localStorage.setItem('bodi-src',JSON.stringify(o));}catch(e){}
-    return {ref:o.ref||'',utm_source:o.utm_source||'',utm_medium:o.utm_medium||'',utm_campaign:o.utm_campaign||'',referrer:o.referrer||''};})();
+    return {utm_source:o.utm_source||'',utm_medium:o.utm_medium||'',utm_campaign:o.utm_campaign||'',referrer:o.referrer||''};})();
   let MYCODE='';try{MYCODE=localStorage.getItem('bodi-code')||'';}catch(e){}
   if(!MYCODE){MYCODE=Math.random().toString(36).slice(2,8);try{localStorage.setItem('bodi-code',MYCODE);}catch(e){}}
   const setCode=c=>{if(/^[a-z0-9]{4,12}$/.test(c||'')){MYCODE=c;try{localStorage.setItem('bodi-code',c);}catch(e){}}};
   let JOINED=null;try{JOINED=JSON.parse(localStorage.getItem('bodi-joined')||'null');}catch(e){}
-  const markJoined=(plan,email)=>{JOINED={plan,at:new Date().toISOString()};try{localStorage.setItem('bodi-joined',JSON.stringify(JOINED));if(email)localStorage.setItem('bodi-email',email);}catch(e){}};
-  const inviteLink=()=>location.origin+location.pathname.replace(/[^/]*$/,'')+'?ref='+MYCODE;
+  const markJoined=(plan,email,name)=>{JOINED={plan,name:(name||'').slice(0,40),at:new Date().toISOString()};try{localStorage.setItem('bodi-joined',JSON.stringify(JOINED));if(email)localStorage.setItem('bodi-email',email);}catch(e){}};
   // Prices are set in GBP, with set USD prices for each plan (USD_PRICE). Anything else converts at CONFIG.GBP_USD.
   let CUR='GBP';try{CUR=localStorage.getItem('bodi-cur')||((navigator.language||'').startsWith('en-US')?'USD':'GBP');}catch(e){}
   const USD_PRICE={3.99:4.99,7.99:9.99,49.99:59.99,69.99:89};
@@ -120,10 +119,6 @@
     if(!CONFIG.ENDPOINT)return null;
     try{const r=await fetch(CONFIG.ENDPOINT+'?'+q);const j=await r.json();return j.ok?j:null;}catch(e){return null;}
   }
-  async function status(code){
-    if(!CONFIG.ENDPOINT)return null;
-    try{const r=await fetch(CONFIG.ENDPOINT+'?action=status&code='+encodeURIComponent(code));const j=await r.json();return j.ok?j:null;}catch(e){return null;}
-  }
   // ---------- tracking (PostHog, no cookies). Event list: docs/tracking.md ----------
   const TRACK_CFG={KEY:'YOUR_POSTHOG_PROJECT_KEY',HOST:'https://eu.i.posthog.com'};
   const deviceKind=()=>innerWidth<700?'mobile':innerWidth<1024?'tablet':'desktop';
@@ -132,7 +127,7 @@
     // Respect Do Not Track and Global Privacy Control.
     if(navigator.doNotTrack==='1'||navigator.globalPrivacyControl)return;
     const body={event,distinct_id:MYCODE,timestamp:new Date().toISOString(),
-      properties:{...(props||{}),utm_source:SRC.utm_source,utm_campaign:SRC.utm_campaign,ref:SRC.ref,device:deviceKind(),page:pageName(),$lib:'bodi-site'}};
+      properties:{...(props||{}),utm_source:SRC.utm_source,utm_campaign:SRC.utm_campaign,device:deviceKind(),page:pageName(),$lib:'bodi-site'}};
     try{if(window.__bodiTrackSink)window.__bodiTrackSink(body);}catch(e){}
     if(!TRACK_CFG.KEY||TRACK_CFG.KEY.indexOf('YOUR_')===0)return;
     try{const u=TRACK_CFG.HOST+'/i/v0/e/',blob=JSON.stringify({api_key:TRACK_CFG.KEY,...body});
@@ -141,7 +136,6 @@
   (function initTracking(){
     const $$=s=>[...document.querySelectorAll(s)];
     track('page_view');
-    if(qp.get('ref'))track('ref_landing',{ref_code:qp.get('ref').slice(0,20)});
     // sections
     const SECTIONS={hero:'#s-hero',features:'#features',how:'#how',planning:'#planning',groups:'#groups',pricing:'#pricing',faq:'#faq',cta:'#s-cta'};
     if('IntersectionObserver' in window){
@@ -177,7 +171,7 @@
     catch(e){console.error('[Bodi] signup failed',e);return {ok:false,error:'network'};}
   }
   let own=false;try{own=new URL(document.referrer).origin===location.origin;}catch(e){}
-  if(!own&&!SRC.utm_source&&!SRC.ref){SRC.utm_source='guide';SRC.utm_campaign="how-to-block-youtube-shorts";try{localStorage.setItem('bodi-src',JSON.stringify(SRC));}catch(e){}}
+  if(!own&&!SRC.utm_source){SRC.utm_source='guide';SRC.utm_campaign="how-to-block-youtube-shorts";try{localStorage.setItem('bodi-src',JSON.stringify(SRC));}catch(e){}}
 })();
 </script>
 </body>

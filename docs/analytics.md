@@ -38,7 +38,7 @@ https://www.usebodi.com/?utm_source=reddit&utm_campaign=r-adhd
 https://www.usebodi.com/?utm_source=tiktok&utm_campaign=video-1
 ```
 
-Each signup saves `utm_source`, `utm_medium`, `utm_campaign`, `ref` (who invited them) and the referring site. They're remembered in the visitor's browser, so a signup later, or on the waitlist page, still carries the original source. Find them in the `Users` and `Events` tabs of the sheet.
+Each signup saves `utm_source`, `utm_medium`, `utm_campaign` and the referring site. They're remembered in the visitor's browser, so a signup later, or on the waitlist page, still carries the original source. Find them in the `Users` and `Events` tabs of the sheet.
 
 ## Update the privacy page when you switch it on
 

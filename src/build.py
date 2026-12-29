@@ -14,7 +14,7 @@ body = (SRC / 'body.html').read_text(encoding='utf-8')
 funnel = (SRC / 'funnel.js').read_text(encoding='utf-8')
 js = (SRC / 'main.js').read_text(encoding='utf-8').replace('/*@FUNNEL@*/', funnel)
 # The home page has its own html, css and js. body.html, main.js and the css files above are an older design:
-# they still make bodi.html, and the css still styles the other pages. The leaderboard page shares home.css.
+# they still make bodi.html, and the css still styles the other pages. The waitlist page shares home.css.
 home_body = (SRC / 'home.html').read_text(encoding='utf-8')
 home_css = (SRC / 'home.css').read_text(encoding='utf-8')
 home_js = (SRC / 'home.js').read_text(encoding='utf-8').replace('/*@FUNNEL@*/', funnel)
@@ -46,16 +46,15 @@ TRACK = (SRC / 'track.js').read_text(encoding='utf-8').replace('__PH_KEY__', POS
 COMMON = """const qp=new URLSearchParams(location.search);
   // Where this person came from. Saved in the browser so a signup later, or on the waitlist page, still has it.
   const SRC=(()=>{let o={};try{o=JSON.parse(localStorage.getItem('bodi-src')||'{}')||{};}catch(e){}
-    ['ref','utm_source','utm_medium','utm_campaign'].forEach(k=>{const v=(qp.get(k)||'').slice(0,100);if(v)o[k]=v;});
+    ['utm_source','utm_medium','utm_campaign'].forEach(k=>{const v=(qp.get(k)||'').slice(0,100);if(v)o[k]=v;});
     try{const r=document.referrer;if(r&&!o.referrer&&new URL(r).origin!==location.origin)o.referrer=r.slice(0,200);}catch(e){}
     try{localStorage.setItem('bodi-src',JSON.stringify(o));}catch(e){}
-    return {ref:o.ref||'',utm_source:o.utm_source||'',utm_medium:o.utm_medium||'',utm_campaign:o.utm_campaign||'',referrer:o.referrer||''};})();
+    return {utm_source:o.utm_source||'',utm_medium:o.utm_medium||'',utm_campaign:o.utm_campaign||'',referrer:o.referrer||''};})();
   let MYCODE='';try{MYCODE=localStorage.getItem('bodi-code')||'';}catch(e){}
   if(!MYCODE){MYCODE=Math.random().toString(36).slice(2,8);try{localStorage.setItem('bodi-code',MYCODE);}catch(e){}}
   const setCode=c=>{if(/^[a-z0-9]{4,12}$/.test(c||'')){MYCODE=c;try{localStorage.setItem('bodi-code',c);}catch(e){}}};
   let JOINED=null;try{JOINED=JSON.parse(localStorage.getItem('bodi-joined')||'null');}catch(e){}
-  const markJoined=(plan,email)=>{JOINED={plan,at:new Date().toISOString()};try{localStorage.setItem('bodi-joined',JSON.stringify(JOINED));if(email)localStorage.setItem('bodi-email',email);}catch(e){}};
-  const inviteLink=()=>location.origin+location.pathname.replace(/[^/]*$/,'')+'?ref='+MYCODE;
+  const markJoined=(plan,email,name)=>{JOINED={plan,name:(name||'').slice(0,40),at:new Date().toISOString()};try{localStorage.setItem('bodi-joined',JSON.stringify(JOINED));if(email)localStorage.setItem('bodi-email',email);}catch(e){}};
   // Prices are set in GBP, with set USD prices for each plan (USD_PRICE). Anything else converts at CONFIG.GBP_USD.
   let CUR='GBP';try{CUR=localStorage.getItem('bodi-cur')||((navigator.language||'').startsWith('en-US')?'USD':'GBP');}catch(e){}
   const USD_PRICE={3.99:4.99,7.99:9.99,49.99:59.99,69.99:89};
@@ -70,10 +69,6 @@ COMMON = """const qp=new URLSearchParams(location.search);
   async function getJSON(q){
     if(!CONFIG.ENDPOINT)return null;
     try{const r=await fetch(CONFIG.ENDPOINT+'?'+q);const j=await r.json();return j.ok?j:null;}catch(e){return null;}
-  }
-  async function status(code){
-    if(!CONFIG.ENDPOINT)return null;
-    try{const r=await fetch(CONFIG.ENDPOINT+'?action=status&code='+encodeURIComponent(code));const j=await r.json();return j.ok?j:null;}catch(e){return null;}
   }"""
 
 SAVE_ARTIFACT = "const CONFIG={ENDPOINT:'', GBP_USD:1.27};\n  const track=()=>{};\n  " + COMMON + """
@@ -138,7 +133,7 @@ import guides as _guides
 # Shown in search results and share previews. The other pages swap these for their own.
 HOME_TITLE = 'Bodi: the AI focus app and focus buddy for Chrome'
 HOME_DESC = 'Tell Bodi the task. He sets up your work in Chrome, runs the timer and brings you back when you drift. Planning and focus groups too. Free to join.'
-HOME_UPDATED = '2026-12-28'  # change this when the home page text changes
+HOME_UPDATED = '2026-12-29'  # change this when the home page text changes
 OG_ALT = 'Bodi, a penguin in headphones, working on a laptop at night, under the words: The AI buddy that keeps you locked in'
 def head_for(h, file, title, desc):
     """The shared <head>, with this page's own title, description and address."""
@@ -163,8 +158,8 @@ LD_HOME = '<script type="application/ld+json">' + _json.dumps({
     # Google picks the site name it shows from this. The alternates are in order of preference, with the domain last, as its site name guide asks.
     {"@type": "WebSite", "@id": SITE_URL + "#site", "name": "Bodi", "alternateName": ["Bodi AI", "Bodi focus buddy", "usebodi.com"], "url": SITE_URL, "publisher": {"@id": SITE_URL + "#org"}},
     APP_LD,
-    {"@type": "VideoObject", "name": "Bodi in 49 seconds: the AI focus app for Chrome", "description": _strip(re.search(r'id="film-d">(.*?)</p>', home_body, re.S)[1]),
-     "thumbnailUrl": SITE_URL + "film/overview-3.webp", "contentUrl": SITE_URL + "film/overview-3.mp4", "uploadDate": "2026-12-26T20:46:00+00:00", "duration": "PT49S", "publisher": {"@id": SITE_URL + "#org"}},
+    {"@type": "VideoObject", "name": "Bodi in 44 seconds: the AI focus app for Chrome", "description": _strip(re.search(r'id="film-d">(.*?)</p>', home_body, re.S)[1]),
+     "thumbnailUrl": SITE_URL + "film/overview-4.webp", "contentUrl": SITE_URL + "film/overview-4.mp4", "uploadDate": "2026-12-29T15:30:00+00:00", "duration": "PT44S", "publisher": {"@id": SITE_URL + "#org"}},
     {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": _strip(q), "acceptedAnswer": {"@type": "Answer", "text": _strip(a)}} for q, a in _faq]}
   ]}, ensure_ascii=False).replace('</', '<\\/') + '</script>'
 
@@ -234,7 +229,7 @@ site_home = site[:site.index('<meta name="theme-color"')] + f"""{GOOGLE_VERIFY}
 site_path.write_text(site_home, encoding='utf-8')
 
 # ---- the home page on phones: bodi-site/mobile.html. web/proxy.ts shows it at the same address, "/", so the title, canonical and share preview are the home page's ----
-# Its only script notes where a visitor came from (?ref=, utm_), counts sections and shows dollars to US visitors. Nothing on the page waits for it.
+# Its only script notes where a visitor came from (utm_), counts sections and shows dollars to US visitors. Nothing on the page waits for it.
 mob_body = (SRC / 'mobile.html').read_text(encoding='utf-8')
 _mob_faq = re.findall(r'<dt>(.*?)</dt><dd>(.*?)</dd>', mob_body, re.S)
 LD_MOB = '<script type="application/ld+json">' + _json.dumps({"@context": "https://schema.org", "@graph": [g for g in _json.loads(LD_HOME[LD_HOME.index('{'):LD_HOME.rindex('}') + 1])['@graph'] if g['@type'] not in ('VideoObject', 'FAQPage')]
@@ -267,7 +262,7 @@ wl_js = (SRC / 'waitlist.js').read_text(encoding='utf-8')
 head_end = site.index('</head>')
 wl_css = (SRC / 'waitlist.css').read_text(encoding='utf-8')
 wl_head = site[:site.index('<meta name="theme-color"')] + f'<meta name="theme-color" content="#0B111B">\n{FAV}\n{ANALYTICS}\n<style>{home_css}{wl_css}</style>\n'
-wl = head_for(wl_head, 'waitlist.html', 'Join the Bodi waitlist: early access to the AI focus buddy', 'Join the free waitlist for Bodi, the AI focus buddy for Chrome. Share your link to move up the leaderboard and get early access first.') + '</head>\n<body>\n' + wl_body + '\n<script>\n' + wl_js.replace('/*@SAVE@*/', SAVE_SITE) + '\n</script>\n</body>\n</html>\n'
+wl = head_for(wl_head, 'waitlist.html', 'Join the Bodi waitlist: early access to the AI focus buddy', 'Join the free waitlist for Bodi, the AI focus buddy for Chrome. Leave your email and we’ll write when it’s your turn.') + '</head>\n<body>\n' + wl_body + '\n<script>\n' + wl_js.replace('/*@SAVE@*/', SAVE_SITE) + '\n</script>\n</body>\n</html>\n'
 (ROOT / 'bodi-site' / 'waitlist.html').write_text(wl, encoding='utf-8')
 print('built', len(artifact), len(site), 'endpoint kept' if endpoint else 'no endpoint set')
 

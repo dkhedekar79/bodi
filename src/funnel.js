@@ -12,11 +12,11 @@
       el.textContent=`${left} of ${cap} left`;el.classList.toggle('out',left===0);el.hidden=false;});
   })();
 
-  // ---------- already joined: send people to their leaderboard instead of signing up again ----------
-  const toBoard=extra=>{location.href='waitlist.html'+(extra||'');};
+  // ---------- already joined: show people their spot instead of signing up again ----------
+  const toSpot=extra=>{location.href='waitlist.html'+(extra||'');};
   if(JOINED){
     $$('[data-join]').forEach(b=>{b.dataset.joinedLabel=b.textContent;});
-    $$('.js-cta').forEach(b=>{b.textContent='See your rank';});
+    $$('.js-cta').forEach(b=>{b.textContent='You’re on the list';});
     document.documentElement.classList.add('is-joined');
   }
 
@@ -42,7 +42,7 @@
       <div class="ob-head"><h3 id="f-title">Save your spot</h3><p>${st.task?`First job: “${tidy(st.task)}”. `:''}Takes 30 seconds. ${st.plan==='free'?'Free forever.':'Nothing to pay today.'}</p></div>
       <div class="ob-fields">
         <div class="ob-fld"><input id="f-email" type="email" autocomplete="email" placeholder=" " required><label for="f-email">Email address</label></div>
-        <div class="ob-fld"><input id="f-name" type="text" autocomplete="given-name" placeholder=" " maxlength="40"><label for="f-name">First name <span>· shown on the leaderboard</span></label></div>
+        <div class="ob-fld"><input id="f-name" type="text" autocomplete="given-name" placeholder=" " maxlength="40"><label for="f-name">First name <span>· optional</span></label></div>
         <input id="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="hp">
       </div>
       <p class="ob-err" id="f-err" role="alert" hidden></p>
@@ -50,12 +50,12 @@
     bind(){const e=$('#f-email'),n=$('#f-name'),err=$('#f-err');e.value=st.email||'';n.value=st.name||'';setTimeout(()=>e.focus(),60);
       const fail=m=>{err.textContent=m;err.hidden=false;};
       const sub=async()=>{if(busy)return;const v=e.value.trim();
-        if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)){fail('Enter a valid email so we can send your invite.');e.focus();return;}
+        if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)){fail('Enter a valid email so we can tell you when it’s your turn.');e.focus();return;}
         st.email=v;st.name=n.value.trim();if(PREVIEW){next();return;}busy=true;const nb=$('#f-next');nb.classList.add('is-busy');nb.innerHTML='<i class="ob-spin"></i>Saving';
         const r=await send({stage:'email',plan:st.plan,email:st.email,name:st.name,...(st.task?{want:'To finish: '+st.task}:{}),at:new Date().toISOString()});busy=false;
         if(r&&r.error==='rate'){nb.classList.remove('is-busy');nb.innerHTML='Continue '+ICO.arrow;fail('Too many attempts. Wait a few minutes and try again.');return;}
-        if(r&&r.existing){markJoined(st.plan,st.email);toBoard('?back=1');return;}
-        markJoined(st.plan,st.email);track('waitlist_join',{via:'funnel',plan:st.plan});track('survey_step',{step:1,question:'email',answer:'(not tracked)'});next();};
+        if(r&&r.existing){markJoined(st.plan,st.email,st.name);toSpot('?back=1');return;}
+        markJoined(st.plan,st.email,st.name);track('waitlist_join',{via:'funnel',plan:st.plan});track('survey_step',{step:1,question:'email',answer:'(not tracked)'});next();};
       $('#f-next').onclick=sub;[e,n].forEach(x=>x.onkeydown=ev=>{if(ev.key==='Enter')sub();});}};
 
   const qs=[
@@ -95,14 +95,14 @@
   function next(){if(step<all.length-1)obGo(step+1,1);else finish();}
   async function finish(){
     body.onkeydown=null;$('#f-prog').innerHTML=all.map(()=>'<i class="done"></i>').join('');$('#f-step').textContent='Done';
-    if(PREVIEW){body.innerHTML='<div class="ob-saving"><bodi-sprite moment="waitlist-success" size="128" loading="eager"></bodi-sprite><h3 id="f-title">Preview finished</h3><p style="color:var(--mut2);font-size:14px">Nothing was sent or saved. Real users go to the leaderboard here.</p><button class="ob-next" id="f-again" style="margin:6px auto 0">Run it again</button></div>';$('#f-again').onclick=()=>{st={plan:st.plan};obGo(0,1);};return;}
-    body.innerHTML='<div class="ob-saving"><bodi-sprite moment="waitlist-success" size="128" loading="eager"></bodi-sprite><h3 id="f-title">Building your spot on the board…</h3></div>';
+    if(PREVIEW){body.innerHTML='<div class="ob-saving"><bodi-sprite moment="waitlist-success" size="128" loading="eager"></bodi-sprite><h3 id="f-title">Preview finished</h3><p style="color:var(--mut2);font-size:14px">Nothing was sent or saved. Real people go to their waitlist page here.</p><button class="ob-next" id="f-again" style="margin:6px auto 0">Run it again</button></div>';$('#f-again').onclick=()=>{st={plan:st.plan};obGo(0,1);};return;}
+    body.innerHTML='<div class="ob-saving"><bodi-sprite moment="waitlist-success" size="128" loading="eager"></bodi-sprite><h3 id="f-title">Saving your spot…</h3></div>';
     const rec={stage:'complete',plan:st.plan,email:st.email,name:st.name||'',struggle:st.struggle,want:[...st.want,...(st.task?['To finish: '+st.task]:[])],adhd:st.adhd[0],use:st.use[0],stake:st.stake[0],pilot:/^Yes/.test((st.pilot||[''])[0])?'yes':'no',at:new Date().toISOString()};
-    await send(rec);markJoined(st.plan,st.email);FINISHED=true;track('signup_complete',{plan:st.plan,pilot:rec.pilot});
-    setTimeout(()=>toBoard('?welcome=1'),500);}
+    await send(rec);markJoined(st.plan,st.email,st.name);FINISHED=true;track('signup_complete',{plan:st.plan,pilot:rec.pilot});
+    setTimeout(()=>toSpot('?welcome=1'),500);}
   function open(plan,preview,task){
     PREVIEW=!!preview;
-    if(JOINED&&!PREVIEW){toBoard();return;}
+    if(JOINED&&!PREVIEW){toSpot();return;}
     lastFocus=document.activeElement;st={plan,task};previewBar();ov.hidden=false;document.body.style.overflow='hidden';
     requestAnimationFrame(()=>ov.classList.add('show'));obGo(0,1);}
   function close(){if(!PREVIEW&&!FINISHED&&ov.classList.contains('show'))track('survey_abandon',{last_step:step+1,plan:st.plan});ov.classList.remove('show');setTimeout(()=>{ov.hidden=true;},180);document.body.style.overflow='';lastFocus&&lastFocus.focus();}

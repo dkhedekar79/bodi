@@ -32,13 +32,12 @@ const named = (evs, name) => evs.filter((e) => e.event === name);
 
 // ---- landing page
 {
-  const { page, events, ctx } = await open(base + '?utm_source=reddit&utm_campaign=r-adhd&ref=abc123');
+  const { page, events, ctx } = await open(base + '?utm_source=reddit&utm_campaign=r-adhd');
   let evs = await events();
   const pv = named(evs, 'page_view')[0];
-  assert.ok(pv); assert.equal(pv.properties.utm_source, 'reddit'); assert.equal(pv.properties.utm_campaign, 'r-adhd'); assert.equal(pv.properties.ref, 'abc123');
+  assert.ok(pv); assert.equal(pv.properties.utm_source, 'reddit'); assert.equal(pv.properties.utm_campaign, 'r-adhd');
   assert.equal(pv.properties.device, 'desktop'); assert.equal(pv.properties.page, 'index'); assert.match(pv.distinct_id, /^[a-z0-9]{6}$/);
-  assert.equal(named(evs, 'ref_landing').length, 1);
-  ok('page_view and ref_landing carry utm_source, utm_campaign, ref, device, page');
+  ok('page_view carries utm_source, utm_campaign, device, page');
 
   for (const id of ['features', 'how', 'planning', 'groups', 'pricing', 'faq']) { await page.locator('#' + id).scrollIntoViewIfNeeded(); await page.waitForTimeout(250); }
   await page.locator('#s-cta').scrollIntoViewIfNeeded(); await page.waitForTimeout(300);
@@ -101,20 +100,15 @@ const named = (evs, name) => evs.filter((e) => e.event === name);
   ok('signup_complete fires once, no abandon');
   await ctx.close();
 }
-// ---- waitlist page: join, share
+// ---- waitlist page: join, then "you're on the waitlist", also after coming back
 {
-  const { page, events, ctx } = await open(base + 'waitlist.html?utm_source=x&ref=zzz999', 390);
+  const { page, events, ctx } = await open(base + 'waitlist.html?utm_source=x', 390);
   assert.equal(named(await events(), 'page_view')[0].properties.device, 'mobile');
   await page.fill('#wl-email', 'w@example.com'); await page.click('#wl-go'); await page.waitForTimeout(1200);
-  await page.waitForTimeout(800);
-  // after reload the joined view shows share buttons
-  await page.evaluate(() => { sessionStorage.setItem('ev', '[]'); });
-  await page.click('#sh-x', { modifiers: [] }).catch(() => {}); // opens a new tab; fine
-  await page.click('#wl-copy'); await page.click('#sh-wa').catch(() => {});
-  const evs = await page.evaluate(() => JSON.parse(sessionStorage.getItem('ev') || '[]'));
-  const ch = named(evs, 'share_click').map((e) => e.properties.channel);
-  assert.ok(ch.includes('copy') && ch.includes('post') && ch.includes('whatsapp'), ch.join());
-  ok('share_click for copy, post, whatsapp');
+  assert.equal(await page.locator('#wl-in').isVisible(), true); assert.equal(await page.locator('#wl-form').isVisible(), false);
+  await page.reload(); await page.waitForTimeout(500); assert.equal(await page.locator('#wl-in').isVisible(), true);
+  assert.doesNotMatch(await page.textContent('body'), /leaderboard|invite|rank/i);
+  ok('the waitlist page shows you are on the list, with no ranks or invites');
   await ctx.close();
 }
 // waitlist_join on the waitlist page itself
