@@ -59,6 +59,9 @@ export function dueWork(items, now, fired = {}) {
   return workWindows(items).find((w) => now >= w.start && w.end - now >= MIN_BLOCK_MS && !fired[w.item.id]?.skipped) || null;
 }
 
+/** Everything planned for right now, whatever its kind. End a session by hand and none of it may start another one. */
+export const onNow = (items, now) => items.filter((x) => !x.allDay && x.start <= now && x.end > now);
+
 /** The next thing starting within `lead` minutes that Bodi hasn't mentioned yet. */
 export function dueNudge(items, now, lead, fired = {}) {
   if (!lead) return null;

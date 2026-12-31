@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { kindFromTitle, withKinds, workWindows, dueWork, dueNudge, nudgeFor, pruneFired } from '../lib/agenda.js';
+import { kindFromTitle, withKinds, workWindows, dueWork, dueNudge, nudgeFor, pruneFired, onNow } from '../lib/agenda.js';
 import { readIcs, calendarUrl, notionColumns, notionItem, fetchNotion } from '../lib/calendar.js';
 import { focusQuality } from '../lib/core.js';
 
@@ -99,4 +99,9 @@ test('Notion: finds the date column, skips finished tasks, reads dates and times
 test('focus quality is the share of real work', () => {
   assert.equal(focusQuality({ working: 45 * MIN, idle: 10 * MIN, distracted: 5 * MIN }), 75);
   assert.equal(focusQuality({ working: 30000 }), null); assert.equal(focusQuality(null), null);
+});
+test('everything on right now is what ending a session turns off', () => {
+  const now = 1e12, x = (id, start, end, more) => ({ id, start: now + start * MIN, end: now + end * MIN, ...more });
+  const items = [x('on', -10, 60), x('twin', 0, 30, { kind: null }), x('over', -60, 0), x('later', 1, 60), x('day', -60, 600, { allDay: true })];
+  assert.deepEqual(onNow(items, now).map((i) => i.id), ['on', 'twin']);
 });

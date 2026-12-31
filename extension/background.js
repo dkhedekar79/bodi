@@ -18,7 +18,7 @@ import { createCloud } from './lib/cloud.js';
 import { isBodiSite, openSite, siteLink } from './lib/site.js';
 import { cleanUrl } from './lib/api.js';
 import { createPlanner } from './lib/planner.js';
-import { dueNudge, dueWork, nudgeFor, pruneFired } from './lib/agenda.js';
+import { dueNudge, dueWork, nudgeFor, onNow, pruneFired } from './lib/agenda.js';
 import { effectiveSettings, isPro, getPlan, DEFAULT as DEFAULT_PLAN, UPGRADE_URL } from './lib/plan.js';
 import { validate, sanitize, KINDS, ASK, consented, remember } from './lib/actions.js';
 import { createDoc, createFile, fileUrlFor, trashDoc, batchUpdate, getDoc, docUrlFor, GoogleError } from './lib/google.js';
@@ -663,7 +663,7 @@ async function finishBlock(st, now, completed) {
   reportTime(b, now);
   cloud.event(completed ? 'session_completed' : 'session_stopped', {});
   await saveRecap(st, b, now, completed);
-  if (b.plan && !completed) await markPlan(b.plan, { skipped: true }, now); // you ended it, so it doesn't start again
+  if (!completed) await quietPlans(st, b.plan, now); // you ended it, so nothing that's on now starts another one
   st.block = null;
   st.track.offOutside = 0;
   clearBlockAlarms();
@@ -733,6 +733,14 @@ const planTime = (ms) => new Date(ms).toLocaleTimeString([], { hour: 'numeric', 
 async function markPlan(id, patch, now = Date.now()) {
   const { plannerFired = {} } = await store.get('plannerFired');
   await store.set({ plannerFired: { ...pruneFired(plannerFired, now), [id]: { ...plannerFired[id], ...patch, at: now } } });
+}
+/** You ended a session by hand: whatever your calendar, planner or schedule has on right now stays off. Later things still start. */
+async function quietPlans(st, plan, now) {
+  const on = await planner.agenda(now).then((items) => onNow(items, now).map((x) => x.id), () => []);
+  for (const id of new Set([...(plan ? [plan] : []), ...on])) await markPlan(id, { skipped: true }, now);
+  const { schedFired = {} } = await store.get('schedFired'), fired = { ...schedFired };
+  for (let s; (s = dueSchedule(st.settings.schedules || [], now, fired));) fired[s.id] = dayKey(now);
+  await store.set({ schedFired: fired });
 }
 const PLAN_NOTE = 'bodi-plan:';
 /** On the page if Bodi is showing there, otherwise as a notification with the same buttons. */

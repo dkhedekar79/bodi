@@ -172,6 +172,24 @@ try {
   await ext.goto(`${EXT_URL}/app/app.html#insights`); await ext.reload(); await sleep(1500); await shot(ext, '8-insights');
   ok(`ending a planned block early keeps it off; the recap says ${recap.quality}% focus quality`);
 
+  // 8b. The same when you started it yourself and two things are on: your calendar doesn't lock you back in
+  const running = [['mine', 'Essay writing', Date.now() - 10 * MIN, 100], ['twin', 'History revision', Date.now() - 5 * MIN, 90]], before = events;
+  await ext.evaluate(() => chrome.runtime.sendMessage({ type: 'start', task: 'my own thing', length: 25 }));
+  await until(async () => (await get('block'))?.task === 'my own thing', 'your own session');
+  events = [...events, ...running]; await shift(0);
+  await until(async () => Object.values(await get('calendarItems')).flat().some((x) => x.title === 'History revision'), 'the new events');
+  assert.equal((await get('block')).plan, undefined);
+  await ext.evaluate(() => chrome.runtime.sendMessage({ type: 'end' }));
+  await page.bringToFront(); await tick(); await sleep(2500);
+  assert.equal(await get('block') ?? null, null);
+  assert.equal(await sw.evaluate(() => chrome.declarativeNetRequest.getDynamicRules().then((r) => r.length)), 0);
+  events = [...before, ['later', 'Biology revision', Date.now() - MIN, 60]]; await shift(0);
+  await until(async () => (await get('block'))?.task === 'Biology revision', 'a later event to still start');
+  await ext.evaluate(() => chrome.runtime.sendMessage({ type: 'end' }));
+  events = before; await shift(0); await sleep(1500);
+  assert.equal(await get('block') ?? null, null);
+  ok('ending your own session keeps everything on now off, and something new still starts');
+
   // 9. Breaks and activities never lock you in
   await page.bringToFront();
   await shift(65); // moved events count as new ones, so nothing here has been turned down
