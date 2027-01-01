@@ -3,7 +3,7 @@
 // and every handler runs through one queue so reads and writes never overlap.
 import {
   DEFAULT_SETTINGS, DEFAULT_ALLOWLIST, matchBlocklist, cleanList, hostOf, siteName, pickDriftLine, LINES,
-  dayKey, streak, focusQuality, minLeft, msToMin, emptyDay, addActivity, activitySummary, urlKey, isAllowlisted, topSites, neverSend, aiDriftLine, parseSources, deriveTask, shortTitle, siteCategory,
+  dayKey, streak, focusQuality, minLeft, ranMs, timeWord, msToMin, emptyDay, addActivity, activitySummary, urlKey, isAllowlisted, topSites, neverSend, aiDriftLine, parseSources, deriveTask, shortTitle, siteCategory,
 } from './lib/core.js';
 import { ready as bodiReady, bodiAsset } from './bodi/bodi.js';
 import { classifyPage, chatReply, outlineRequest, planRequest, installId, refreshUsage } from './lib/ai.js';
@@ -93,12 +93,18 @@ const cloud = createCloud({
   focusStatus: async () => {
     const st = await load(); const b = st.block; const { today } = await store.get('today');
     return {
-      session: b ? { task: b.task, status: b.paused ? 'break' : 'active', minutesLeft: minLeft(b, Date.now()) } : null,
+      session: b ? { task: b.task, status: b.paused ? 'break' : 'active', minutesLeft: minLeft(b, Date.now()), ...(b.stopwatch && { stopwatch: true, elapsed: Math.round(ranMs(b) / 1000) }) } : null,
       todaysList: ((today && today.date === dayKey(Date.now()) && today.tasks) || []).map((t) => ({ text: t.text, done: t.done })),
       alwaysBlock: st.settings.blocklist, alwaysAllow: st.settings.allowlist || DEFAULT_ALLOWLIST,
     };
   },
-  startFocus: (task, minutes) => change(async (st, now) => { if (st.block) await finishBlock(st, now, false); await startBlock(st, { task: clip(task, 200), length: minutes }, now); return true; }),
+  startFocus: (task, minutes, stopwatch = false) => change(async (st, now) => {
+    const b = st.block;
+    if (stopwatch && b && b.stopwatch && b.paused && b.task === clip(task, 200)) return resumeBlock(st, now); // back from a break, so the clock carries on
+    if (b) await finishBlock(st, now, false);
+    await startBlock(st, { task: clip(task, 200), length: minutes, stopwatch }, now);
+    return true;
+  }),
   startBreak: (minutes) => change((st, now) => startBreak(st, minutes, now)),
   stopFocus: () => change(async (st, now) => { if (!st.block) return false; await finishBlock(st, now, false); return true; }),
   closeTabs: (tabs) => change(async (st, now) => {
@@ -125,14 +131,14 @@ const cloud = createCloud({
 function updateBadge(st, now = Date.now()) {
   const today = st.stats[dayKey(now)] || emptyDay();
   const tip = [
-    st.block ? `Bodi: ${minLeft(st.block, now)} min left on ${st.block.task}` : 'Bodi: got your back',
+    st.block ? `Bodi: ${timeWord(st.block, now)} on ${st.block.task}` : 'Bodi: got your back',
     `${msToMin(today.locked)} min locked in today`,
     `${msToMin(today.off)} min off task`,
     `${streak(st.days, now)} day streak`,
   ].join('\n');
   chrome.action.setTitle({ title: tip });
   if (st.block) {
-    const m = minLeft(st.block, now);
+    const m = st.block.stopwatch ? msToMin(ranMs(st.block, now)) : minLeft(st.block, now);
     chrome.action.setBadgeBackgroundColor({ color: st.block.paused ? '#6B7F99' : '#F0612A' });
     chrome.action.setBadgeTextColor?.({ color: '#FFFFFF' });
     chrome.action.setBadgeText({ text: st.block.paused ? '||' : `${m}m` });
@@ -376,7 +382,7 @@ async function intervene(st, tab, now, force = false) {
   await setShown(seen);
 
   const site = siteName(tab.url);
-  const left = minLeft(b, now);
+  const left = b.stopwatch ? null : minLeft(b, now);
   // Only a coarse site category goes out, never the address.
   track('drift_detected', { source: aiOff ? 'ai' : 'local', category: siteCategory(tab.url) });
   track('nudge_shown', { kind: step === 'lock' ? 'lock' : 'drift', mode: step });
@@ -564,6 +570,7 @@ function reportTime(b, now) {
 // The site takes at most 90 minutes at a time, so a longer block is sent on in parts.
 const SITE_MAX_MIN = 90;
 function reportStart(b, now) {
+  if (b.stopwatch) { cloud.event('session_started', { task: clip(b.task, 200), duration: SITE_MAX_MIN, stopwatch: true, elapsed: Math.round(ranMs(b, now) / 1000) }); return; }
   const mins = Math.min(SITE_MAX_MIN, Math.max(1, minLeft(b, now)));
   b.siteUntil = now + mins * MIN;
   cloud.event('session_started', { task: clip(b.task, 200), duration: mins });
@@ -610,10 +617,12 @@ async function removeLock(before = Infinity) {
   } catch (e) { /* nothing to remove */ }
 }
 
-async function startBlock(st, { task, length, windowId, plan }, now) {
+// A stopwatch counts up until you end it. Underneath it's a block with a far-off end, so one left on overnight still stops.
+const STOPWATCH_MAX_MIN = 240;
+async function startBlock(st, { task, length, windowId, plan, stopwatch }, now) {
   if (st.block) return;
   if (windowId == null) { try { windowId = (await chrome.windows.getLastFocused()).id; } catch (e) { windowId = null; } }
-  const len = Math.max(1, Math.round(length || 25));
+  const len = stopwatch ? STOPWATCH_MAX_MIN : Math.max(1, Math.round(length || 25));
   st.block = {
     task: (task || '').trim() || 'your work',
     windowId: windowId ?? null, // the shared window: Bodi watches all of it, and only it
@@ -621,7 +630,8 @@ async function startBlock(st, { task, length, windowId, plan }, now) {
     startedAt: now,
     endsAt: now + len * MIN,
     halfAt: now + (len * MIN) / 2,
-    halfShown: false,
+    halfShown: !!stopwatch, // no halfway without an end
+    ...(stopwatch && { stopwatch: true }),
     paused: false,
     snoozeUsed: false,
     snoozeUntil: 0,
@@ -651,19 +661,22 @@ function clearBlockAlarms() { ['end', 'half', 'snoozeEnd', 'breakEnd', 'linger']
 async function finishBlock(st, now, completed) {
   const b = st.block;
   if (!b) return;
+  const byHand = !completed, ran = ranMs(b, now);
+  if (b.stopwatch) completed = ran >= MIN; // you end a stopwatch yourself, so ending it is finishing it
+  const length = b.stopwatch ? Math.max(1, msToMin(ran)) : b.length;
   const day = st.stats[dayKey(now)] || (st.stats[dayKey(now)] = emptyDay());
   if (completed) {
     day.finished += 1;
     const k = dayKey(now);
     if (!st.days.includes(k)) st.days.push(k);
   }
-  if (completed) track('block_complete', { length: b.length, minutes_off: msToMin(b.offMs || 0) });
-  else track('block_abandon', { minutes_done: msToMin(Math.max(0, now - b.startedAt)), length: b.length });
+  if (completed) track('block_complete', { length, minutes_off: msToMin(b.offMs || 0) });
+  else track('block_abandon', { minutes_done: msToMin(Math.max(0, now - b.startedAt)), length });
   reportDrift(b);
   reportTime(b, now);
-  cloud.event(completed ? 'session_completed' : 'session_stopped', {});
-  await saveRecap(st, b, now, completed);
-  if (!completed) await quietPlans(st, b.plan, now); // you ended it, so nothing that's on now starts another one
+  cloud.event(!byHand ? 'session_completed' : 'session_stopped', {});
+  await saveRecap(st, b, now, completed, length);
+  if (byHand) await quietPlans(st, b.plan, now); // you ended it, so nothing that's on now starts another one
   st.block = null;
   st.track.offOutside = 0;
   clearBlockAlarms();
@@ -672,30 +685,30 @@ async function finishBlock(st, now, completed) {
   for (const [id, r] of Object.entries(dnr || {})) if (r.blockAt === b.startedAt) await removeBlockRule(+id);
   await forgetPasses(st);
   const tab = await activeTab();
-  if (completed) {
+  if (!byHand) {
     notify('Bodi', LINES.done, 'block-done');
     if (tab) {
       await showOnTab(tab.id, {
         kind: 'done', moment: 'block-done', text: LINES.done, ttl: 12,
         buttons: [{ id: 'another', label: 'One more', primary: true }, { id: 'recap', label: 'See recap' }, { id: 'dismiss', label: 'Thanks, Bodi' }],
-        task: b.task, length: b.length,
+        task: b.task, length,
       });
     }
   }
   // clear drift bubbles and locks everywhere
   const seen = await shown();
-  for (const id of Object.keys(seen)) { if (!tab || +id !== tab.id || !completed) hideOnTab(+id); }
+  for (const id of Object.keys(seen)) { if (!tab || +id !== tab.id || byHand) hideOnTab(+id); }
   await setShown({});
 }
 
 // The end-of-block recap the app shows: plain numbers Bodi already has, no AI.
-async function saveRecap(st, b, now, completed) {
-  const ran = Math.max(0, b.length * MIN - (b.paused ? b.remainingMs || 0 : Math.max(0, b.endsAt - now))); // pauses shift endsAt, so this is time really run
+async function saveRecap(st, b, now, completed, length) {
+  const ran = ranMs(b, now);
   const closed = st.log.filter((e) => e.blockAt === b.startedAt && (e.type === 'closed' || e.type === 'blocked')).length;
   const k = dayKey(now);
   const days = completed && !st.days.includes(k) ? [...st.days, k] : st.days;
   const recap = {
-    id: newId(), task: b.task, length: b.length, startedAt: b.startedAt, endedAt: now, completed: !!completed,
+    id: newId(), task: b.task, length, startedAt: b.startedAt, endedAt: now, completed: !!completed,
     focusMs: Math.max(0, ran - (b.offMs || 0)), offMs: b.offMs || 0, drifts: b.drifts || 0, closed, streak: streak(days, now),
     focus: b.focus || null, quality: focusQuality(b.focus),
   };
@@ -1055,7 +1068,7 @@ async function bubbleAction(st, id, tabId, now, auto) {
       if (b) break;
       const last = (await store.get('lastBlock')).lastBlock;
       const tab = await activeTab();
-      await startBlock(st, { task: last ? last.task : '', windowId: tab ? tab.windowId : undefined, length: last ? last.length : 25 }, now);
+      await startBlock(st, { task: last ? last.task : '', windowId: tab ? tab.windowId : undefined, length: last ? last.length : 25, stopwatch: !!(last && last.stopwatch) }, now);
       break;
     }
     case 'pass-done': case 'pass-leave': case 'pass-honest':
@@ -1072,7 +1085,7 @@ async function bubbleAction(st, id, tabId, now, auto) {
 chrome.storage.onChanged.addListener((ch, area) => {
   if (area === 'local' && ch.block && ch.block.newValue) {
     const v = ch.block.newValue;
-    store.set({ lastBlock: { task: v.task === 'your work' ? '' : v.task, length: v.length } });
+    store.set({ lastBlock: { task: v.task === 'your work' ? '' : v.task, length: v.stopwatch ? 25 : v.length, stopwatch: !!v.stopwatch } });
   }
 });
 
@@ -1108,7 +1121,7 @@ async function localCommand(text, senderTab) {
   switch (cmd.type) {
     case 'time':
       reply = !b ? 'No block running. Open me from the toolbar and say what you are getting done.'
-        : `${b.paused ? 'Paused. ' : ''}${minLeft(b, now)} ${plural(minLeft(b, now))} left on ${b.task}.`;
+        : `${b.paused ? 'Paused. ' : ''}${timeWord(b, now)} on ${b.task}.`;
       break;
     case 'pause':
       reply = !b ? 'Nothing to pause. No block running.'
@@ -1116,8 +1129,8 @@ async function localCommand(text, senderTab) {
         : (await pauseBlock(st, now), "Paused. Say 'resume' when you're ready.");
       break;
     case 'resume':
-      reply = !b ? 'No block running.' : !b.paused ? `Already going. ${minLeft(b, now)} ${plural(minLeft(b, now))} left.`
-        : (await resumeBlock(st, now), `Back at it. ${minLeft(b, now)} ${plural(minLeft(b, now))} left.`);
+      reply = !b ? 'No block running.' : !b.paused ? `Already going. ${timeWord(b, now)}.`
+        : (await resumeBlock(st, now), `Back at it. ${timeWord(b, now)}.`);
       break;
     case 'close_but':
       reply = await closeAllBut(st, cmd.arg, senderTab, now);
@@ -1178,8 +1191,8 @@ async function chatAi(msg, senderTab) {
   const messages = (Array.isArray(msg.history) ? msg.history : []).slice(-8);
   const last = messages[messages.length - 1];
   const r = await chatReply({
-    task: b ? b.task : '',
-    minLeft: b ? minLeft(b, Date.now()) : null,
+    task: b ? (b.stopwatch ? `${b.task} (stopwatch running, ${timeWord(b)})` : b.task) : '',
+    minLeft: b ? (b.stopwatch ? undefined : minLeft(b, Date.now())) : null,
     pageTitle: senderTab ? senderTab.title : '',
     messages,
     deep: !!(last && wantsDeep(last.content)),
@@ -1527,7 +1540,7 @@ async function passInfo(st, url, now) {
   const t = (await getTalks())[why.entry] || {};
   const recent = t.ended && now - t.ended.at < 10 * MIN ? t.ended : null;
   return {
-    ok: true, name: siteName(url), kind: why.kind, task: st.block && st.block.task !== 'your work' ? st.block.task : '', until: why.until, paused: !!(st.block && st.block.paused && why.kind !== 'asked'),
+    ok: true, name: siteName(url), kind: why.kind, task: st.block && st.block.task !== 'your work' ? st.block.task : '', until: why.until, stopwatch: !!(st.block && st.block.stopwatch && why.kind !== 'asked'), paused: !!(st.block && st.block.paused && why.kind !== 'asked'),
     final: (t.noes || 0) >= MAX_NOES, offer: t.offer || null, ended: recent,
   };
 }
@@ -1748,7 +1761,7 @@ function snapshot(st, now, today) {
     focusPercent: focusQuality(day.focus), focus: day.focus || null, state: focusKind(t),
     longestMs: day.longest || 0, drifts: day.drifts || 0, blocksDone: day.finished || 0,
     streak: streak(st.days, now),
-    block: b ? { quality: focusQuality(b.focus), task: b.task, leftMs: b.paused ? b.remainingMs : Math.max(0, b.endsAt - now), paused: !!b.paused, limit: st.settings.limit, locked: !!b.locked, next: stepFor({ drifts: (b.drifts || 0) + 1, limit: st.settings.limit, locked: b.locked }), length: b.length, startedAt: b.startedAt, drifts: b.drifts || 0, offMs: b.offMs || 0 } : null,
+    block: b ? { quality: focusQuality(b.focus), task: b.task, leftMs: b.paused ? b.remainingMs : Math.max(0, b.endsAt - now), paused: !!b.paused, limit: st.settings.limit, locked: !!b.locked, next: stepFor({ drifts: (b.drifts || 0) + 1, limit: st.settings.limit, locked: b.locked }), length: b.length, ...(b.stopwatch && { stopwatch: true }), ranMs: ranMs(b, now), startedAt: b.startedAt, drifts: b.drifts || 0, offMs: b.offMs || 0 } : null,
     top: topSites(a, 3),
     tasks: (today && today.tasks) || [],
     companion: st.settings.companion !== false,

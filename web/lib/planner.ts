@@ -40,7 +40,7 @@ export function validateCommand(type: unknown, payload: unknown): Command {
     }
     case "start_focus": {
       const task = cleanText(p.task, 200); if (!task) throw "task required";
-      return { type, payload: { task, duration: dur(p.duration, 1, 90) } };
+      return { type, payload: { task, duration: dur(p.duration, 1, 90), ...(p.stopwatch === true && { stopwatch: true }) } };
     }
     case "start_break": return { type, payload: { duration: dur(p.duration ?? 5, 1, 30) } };
     case "stop_focus": return { type, payload: {} };

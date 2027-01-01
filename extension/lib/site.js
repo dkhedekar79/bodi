@@ -4,9 +4,9 @@ import { OLD_WEB_URLS, WEB_URL } from './config.js';
 
 const PAGE = { today: '/dashboard', home: '/dashboard', focus: '/lockin', recap: '/progress', insights: '/progress', settings: '/account', rules: '/account', memory: '/account', setup: '/dashboard', welcome: '/onboarding', connect: '/onboarding?step=chrome' };
 
-/** The address of a page on the site. `task` and `minutes` fill in the box on Home. */
-export async function siteLink(page = 'home', { task = '', minutes } = {}) {
-  const q = task ? `?${new URLSearchParams({ task, ...(minutes && { minutes: String(minutes) }) })}` : '';
+/** The address of a page on the site. `task`, `minutes` and `stopwatch` fill in the box on Home. */
+export async function siteLink(page = 'home', { task = '', minutes, stopwatch } = {}) {
+  const q = task ? `?${new URLSearchParams({ task, ...(minutes && { minutes: String(minutes) }), ...(stopwatch && { stopwatch: '1' }) })}` : '';
   return `${await webUrl()}${PAGE[page] || PAGE.home}${q}`;
 }
 export async function openSite(page, fill) { return chrome.tabs.create({ url: await siteLink(page, fill) }); }

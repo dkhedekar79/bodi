@@ -6,7 +6,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { askExtension, chromeOnline, clock, controls, extensionVersion, markLaunchQueued, minutesLabel, useLive, useNow, type Live } from "./app-client";
+import { askExtension, chromeOnline, controls, extensionVersion, markLaunchQueued, minutesLabel, sessionClock, useLive, useNow, type Live } from "./app-client";
 import { api, ApiError } from "./lib-client";
 import { agentText, type FocusPlan } from "@/lib/focus-plan";
 import Chat, { ChatComposer } from "./chat";
@@ -15,7 +15,7 @@ import { useStats } from "./use-stats";
 import { X } from "./icons";
 
 // ---------- shared pet state (one pet per tab, survives page changes) ----------
-export interface PlanRequest { task: string; minutes: number; }
+export interface PlanRequest { task: string; minutes: number; stopwatch?: boolean; }
 interface PetState { open: boolean; plan: PlanRequest | null; planId: number; }
 let pet: PetState = { open: false, plan: null, planId: 0 };
 const subs = new Set<() => void>();
@@ -182,7 +182,7 @@ function PetStats({ live }: { live: Live }) {
   return (
     <div className="pet-stats" role="status">
       {running && <p className="pet-live"><span>{session.status === "break" ? "On a break" : "Focusing"} · {session.task}</span>
-        <strong>{now ? clock(Date.parse(session.endsAt) - now) : "--:--"}</strong></p>}
+        <strong>{now ? sessionClock(session, now) : "--:--"}</strong></p>}
       <dl>
         <div><dt>Today</dt><dd>{today ? minutesLabel(today.minutes) : "…"}</dd></div>
         <div><dt>Sessions</dt><dd>{today ? today.blocks : "…"}</dd></div>
@@ -200,7 +200,7 @@ type Turn = { from: "me"; text: string } | { from: "bodi"; plan: FocusPlan } | {
 function PlanChat({ req, live }: { req: PlanRequest; live: Live }) {
   const router = useRouter();
   const { reload } = useLive(0);
-  const [turns, setTurns] = useState<Turn[]>([{ from: "me", text: `${req.task}, ${req.minutes} min` }]);
+  const [turns, setTurns] = useState<Turn[]>([{ from: "me", text: `${req.task}, ${req.stopwatch ? "stopwatch" : `${req.minutes} min`}` }]);
   const [loading, setLoading] = useState(true);
   const [adjusting, setAdjusting] = useState(false);
   const [text, setText] = useState("");
@@ -209,11 +209,14 @@ function PlanChat({ req, live }: { req: PlanRequest; live: Live }) {
   const online = chromeOnline(live.connections);
   const latest = [...turns].reverse().find((t): t is Extract<Turn, { from: "bodi" }> => t.from === "bodi")?.plan;
 
+  // Asking for a length while adjusting turns it back into a timer.
+  const countsUp = (plan: FocusPlan) => !!req.stopwatch && plan.minutes === req.minutes;
+
   const ask = async (request?: string, previous?: FocusPlan) => {
     setLoading(true);
     try {
       const r = await api<{ plan: FocusPlan }>("/api/focus-plan", { method: "POST", body: { task: req.task, minutes: previous?.minutes ?? req.minutes, request, previous } });
-      setTurns((t) => [...t, { from: "bodi", plan: r.plan }]);
+      setTurns((t) => [...t, { from: "bodi", plan: countsUp(r.plan) ? { ...r.plan, closing: "Then I’ll start the stopwatch and keep distractions blocked until you say you’re done." } : r.plan }]);
     } catch (e) {
       setTurns((t) => [...t, { from: "sys", text: e instanceof ApiError && e.status === 429 ? "That’s a lot of plans. Give it a minute." : "I couldn’t make a plan just now. Try again." }]);
     } finally { setLoading(false); }
@@ -237,7 +240,7 @@ function PlanChat({ req, live }: { req: PlanRequest; live: Live }) {
     if (!latest || launching) return;
     setLaunching(true);
     try {
-      const where = await controls.start(live.connections, req.task, latest.minutes);
+      const where = await controls.start(live.connections, req.task, latest.minutes, countsUp(latest));
       if (where === "chrome") {
         markLaunchQueued();
         await controls.ask(agentText(latest)).catch(() => {
@@ -247,8 +250,8 @@ function PlanChat({ req, live }: { req: PlanRequest; live: Live }) {
       await reload();
       setPet({ open: false, plan: null });
       router.push("/lockin");
-    } catch {
-      setTurns((t) => [...t, { from: "sys", text: "Couldn’t start. Check your connection and try again." }]);
+    } catch (e) {
+      setTurns((t) => [...t, { from: "sys", text: e instanceof ApiError && e.status === 426 ? e.message : "Couldn’t start. Check your connection and try again." }]);
       setLaunching(false);
     }
   };

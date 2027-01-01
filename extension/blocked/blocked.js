@@ -31,6 +31,8 @@ const back = () => send('pass-back');
 const open = async () => { const r = await send('pass-open'); if (!r || !r.ok) refresh(true); };
 const leftText = () => {
   if (info.paused) return ['Your block is on pause.'];
+  if (info.stopwatch) return info.kind === 'page' && info.task ? ['That page didn’t look like part of ', bold(info.task), '.']
+    : info.task ? ['You’re on ', bold(info.task), ' until you end it.'] : ['It opens when you end your session.'];
   const n = Math.max(1, Math.ceil((info.until - Date.now()) / 60000));
   if (info.kind === 'page' && info.task) return ['That page didn’t look like part of ', bold(info.task), '. ', bold(minutes(n), 'num'), ' to go.'];
   return info.kind === 'asked' ? ['You asked me to keep it shut for another ', bold(minutes(n), 'num'), '.']

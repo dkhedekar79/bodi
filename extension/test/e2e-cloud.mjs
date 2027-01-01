@@ -177,6 +177,24 @@ try {
   await until(async () => (await siteApi('/session')).session?.status === 'stopped', 'the site to see the end');
   ok('ending a block reaches the site');
 
+  // A stopwatch started on the site: a break holds its time, "Back to it" carries on, and ending it finishes it
+  const watch = { task: 'Stopwatch task', duration: 90, stopwatch: true };
+  const live = async () => (await siteApi('/session')).session;
+  const order = async (type, payload) => { await siteApi('/commands', { type, payload }); await bridge('poll'); };
+  await order('start_focus', watch);
+  await until(async () => (await live())?.stopwatch && (await live()).status === 'active', 'the site to see the stopwatch');
+  await sw.evaluate(async () => { const { block: x } = await chrome.storage.local.get('block'); x.startedAt -= 600000; x.endsAt -= 600000; await chrome.storage.local.set({ block: x }); });
+  await order('start_break', { duration: 5 });
+  await until(async () => (await live()).status === 'break', 'the stopwatch break');
+  await order('start_focus', watch);
+  const on = await until(async () => { const s = await live(); return s.status === 'active' ? s : null; }, 'the stopwatch to carry on');
+  const so = Date.now() - Date.parse(on.startedAt);
+  assert.ok(on.stopwatch && so > 595000 && so < 660000, `ten minutes kept, got ${so}`);
+  await ext.evaluate(() => chrome.runtime.sendMessage({ type: 'end' }));
+  const over = await until(async () => { const s = await live(); return s.status === 'active' ? null : s; }, 'the stopwatch to end');
+  assert.equal(over.status, 'completed'); assert.ok(over.duration >= 10 && over.duration <= 11);
+  ok('a stopwatch from the site counts up in Chrome, keeps its time over a break, and ends finished');
+
   // 9. Chat from the site's lock-in tab
   await siteApi('/commands', { type: 'agent_task', payload: { text: 'read my notes again' } });
   await bridge('poll');

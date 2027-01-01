@@ -16,8 +16,8 @@ import { useStart } from "../use-start";
 import { useStats } from "../use-stats";
 import { Arc } from "./arc";
 import "./lockin.css";
-import { Button, ButtonLink, IconButton, Menu, Skeleton } from "../ui";
-import StartForm from "../start-form";
+import { Button, ButtonLink, IconButton, Menu, Segmented, Skeleton } from "../ui";
+import StartForm, { MinutesInput } from "../start-form";
 import { FocusBreakdown, useCurrentBlock } from "../focus-breakdown";
 
 /** True while someone is moving about; false after four still seconds. Keyboard focus counts as moving. */
@@ -81,16 +81,21 @@ function Timer({ live, reload }: { live: Live; reload: () => Promise<void> }) {
   const onBreak = session.status === "break";
   const breakEv = onBreak ? lastOf(events, "break_started") : null;
   const total = onBreak ? (Number(breakEv?.data.duration) || 5) * 60_000 : session.duration * 60_000;
+  // A stopwatch has no end to fly to: the lantern sets off briskly and slows, always still on its way.
+  const up = session.stopwatch && !onBreak;
+  const focused = up ? Math.max(0, now ? now - Date.parse(session.startedAt) : 0) : 0;
+  const along = (ms: number) => 1 - Math.exp(-ms / (40 * 60_000));
   const left = now ? Math.max(0, Date.parse(session.endsAt) - now) : total;
-  const pct = Math.min(1, Math.max(0, left / total));
+  const gone = up ? along(focused) : 1 - Math.min(1, Math.max(0, left / total));
+  const time = up ? focused : left;
   const [busy, setBusy] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
   // Show the time left in the tab title so it's visible from other tabs.
   useEffect(() => {
     if (!now) return;
-    document.title = `${clock(left)} · ${onBreak ? "Break" : session.task} · Bodi`;
+    document.title = `${clock(time)} · ${onBreak ? "Break" : session.task} · Bodi`;
     return () => { document.title = "Lock in · Bodi"; };
-  }, [now, left, onBreak, session.task]);
+  }, [now, time, onBreak, session.task]);
   const act = async (name: string, fn: () => Promise<unknown>) => {
     setBusy(name); setErr(null);
     try { await fn(); await reload(); } catch (e) { setErr(e instanceof ApiError ? "That didn’t go through. Let’s try again." : "You look offline. Try again."); }
@@ -98,26 +103,26 @@ function Timer({ live, reload }: { live: Live; reload: () => Promise<void> }) {
   };
   const endsLabel = new Date(session.endsAt).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
   const takeBreak = (minutes: number) => act("break", () => controls.break(connections, minutes));
-  const began = Date.parse(session.endsAt) - total;
-  const drifts = onBreak ? [] : events.filter((e) => e.type === "browser_distraction").map((e) => (Date.parse(e.occurredAt) - began) / total).filter((t) => t > 0 && t < 1);
+  const began = up ? Date.parse(session.startedAt) : Date.parse(session.endsAt) - total;
+  const drifts = onBreak ? [] : events.filter((e) => e.type === "browser_distraction").map((e) => { const ms = Date.parse(e.occurredAt) - began; return up ? along(ms) : ms / total; }).filter((t) => t > 0 && t < 1);
   return (
     <section className="flight" aria-label="Focus timer">
-      <Scenery hour={onBreak ? "dusk" : "dawn"} sun={onBreak ? 0 : Math.max(.001, 1 - pct)} />
-      <Arc at={1 - pct} drifts={drifts} />
+      <Scenery hour={onBreak ? "dusk" : "dawn"} sun={onBreak ? 0 : Math.max(.001, gone)} />
+      <Arc at={gone} drifts={drifts} />
       <div className="flight-in">
         <p className="flight-task">{onBreak ? "Break. Go and look at something far away." : session.task}</p>
-        <strong className="flight-time" data-long={left >= 3_600_000 || undefined} role="timer" aria-live="off">{clock(left)}</strong>
-        <p className="ends-at">{left === 0 && now ? "Wrapping up…" : onBreak ? `Back to it at ${endsLabel}` : `Until ${endsLabel}`}</p>
+        <strong className="flight-time" data-long={time >= 3_600_000 || undefined} role="timer" aria-live="off">{clock(time)}</strong>
+        <p className="ends-at">{up ? "Counting up. End it when you’re done." : left === 0 && now ? "Wrapping up…" : onBreak ? `Back to it at ${endsLabel}` : `Until ${endsLabel}`}</p>
       </div>
       <h1 className="sr-only">{onBreak ? "On a break" : `Focusing on ${session.task}`}</h1>
       <div className="flight-foot">
         <div className="flight-dock glass">
           {onBreak
-            ? <Button variant="primary" size="lg" disabled={!!busy} busy={busy === "resume"} onClick={() => act("resume", () => controls.start(connections, session.task, Math.max(5, session.duration)))}>{busy === "resume" ? "Starting" : "Back to it"}</Button>
+            ? <Button variant="primary" size="lg" disabled={!!busy} busy={busy === "resume"} onClick={() => act("resume", () => controls.start(connections, session.task, Math.max(5, session.duration), session.stopwatch))}>{busy === "resume" ? "Starting" : "Back to it"}</Button>
             : <Menu side="top" trigger={(p) => <Button size="lg" disabled={!!busy} busy={busy === "break"} {...p}>{busy !== "break" && <Coffee size={18} strokeWidth={1.7} aria-hidden="true" />}Take a break</Button>}>
               {(close) => [5, 10].map((m) => <button key={m} type="button" role="menuitem" onClick={() => { close(); void takeBreak(m); }}>{m} minutes</button>)}
             </Menu>}
-          <Button variant="ghost" size="lg" disabled={!!busy} busy={busy === "stop"} aria-live="polite" onClick={() => act("stop", () => controls.stop(session))}>{busy === "stop" ? "Ending" : "End session"}</Button>
+          <Button variant="ghost" size="lg" disabled={!!busy} busy={busy === "stop"} aria-live="polite" onClick={() => act("stop", () => controls.stop(session))}>{busy === "stop" ? "Ending" : session.stopwatch ? "Finish session" : "End session"}</Button>
         </div>
         {err && <p className="form-error" role="alert">{err}</p>}
         <p className="note">{chromeOnline(connections) ? (drifts.length ? `Chrome is keeping you on task. ${drifts.length} ${drifts.length === 1 ? "drift" : "drifts"} so far.` : "Chrome is keeping you on task.") : <Link className="link" href="/account#devices">Connect Chrome to block distractions</Link>}</p>
@@ -163,8 +168,10 @@ function StartPanel({ owner, live, reload }: { owner: string; live: Live; reload
         </div>
       ) : (
         <><h1 className="sr-only">Set your focus timer</h1>
-        <Arc minutes={s.minutes} onMinutes={s.setMinutes} />
-        <p className="flight-time" aria-hidden="true">{s.minutes}<small>min</small></p></>
+        {s.mode === "stopwatch" ? <><Arc at={0} /><p className="flight-time">00:00</p></>
+          : <><Arc minutes={s.minutes} onMinutes={s.setMinutes} /><p className="flight-time"><MinutesInput value={s.minutes} onChange={s.setMinutes} /><small>min</small></p></>}
+        <Segmented label="How to keep time" value={s.mode} onChange={s.setMode} options={[{ id: "timer", label: "Timer" }, { id: "stopwatch", label: "Stopwatch" }]} />
+        <p className="mode-note">{s.mode === "stopwatch" ? "Counts up from zero until you finish." : "Drag the lantern, or press the number and type, up to 90."}</p></>
       )}
       <StartForm s={s} conns={connections} id="lock" time={!!review} placeholder={review ? "Ready for another?" : undefined}
         chips={[...next, ...(review && !plan?.done ? [{ task: session.task, minutes: session.duration }] : [])]} />
@@ -219,7 +226,7 @@ function SessionFocus({ sessionKey }: { sessionKey: string }) {
 function friendly(e: PubEvent): string | null {
   const d = e.data as Record<string, unknown>;
   switch (e.type) {
-    case "session_started": return `Started ${d.duration} minutes`;
+    case "session_started": return d.stopwatch ? "Started the stopwatch" : `Started ${d.duration} minutes`;
     case "break_started": return `Took a ${d.duration ?? 5} min break`;
     case "break_ended": return "Back from the break";
     case "browser_distraction": return `Drifted to ${d.domain}`;

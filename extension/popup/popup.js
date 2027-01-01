@@ -1,11 +1,11 @@
 import '../bodi/bodi.js';
 import { icon, hydrateIcons } from '../shared/icons.js';
 import { openSite } from '../lib/site.js';
-import { streak, msToMin, dayKey, emptyDay, LINES, topSites } from '../lib/core.js';
+import { streak, msToMin, dayKey, emptyDay, LINES, topSites, ranMs } from '../lib/core.js';
 
 const $ = (id) => document.getElementById(id);
 let state = { block: null, stats: {}, days: [], log: [], activity: {}, track: {} };
-let len = 25;
+let len = 25, stopwatch = false;
 let faceState = '';
 let myWindowId = null;
 
@@ -42,7 +42,8 @@ function render() {
 
   if (b) {
     const msLeft = b.paused ? b.remainingMs : b.endsAt - now;
-    $('left').textContent = fmt(msLeft);
+    $('left').textContent = fmt(b.stopwatch ? ranMs(b, now) : msLeft);
+    $('bar').hidden = !!b.stopwatch;
     const onBreak = now < (b.breakUntil || 0);
     $('what').textContent = onBreak ? `Break. ${b.task}` : b.paused ? `Paused. ${b.task}` : b.task;
     const total = b.length * 60000;
@@ -123,18 +124,29 @@ function renderLog() {
 }
 
 function setLen(n) {
-  len = Math.min(90, Math.max(5, +n || 25));
-  $('len').value = len; $('mins').textContent = len;
-  $('len').style.setProperty('--at', `${(100 * (len - 5)) / 85}%`);
+  len = Math.min(90, Math.max(1, Math.round(+n) || 25));
+  $('len').value = len;
+  if (document.activeElement !== $('mins')) $('mins').value = len; // not while you're typing in it
+  $('len').style.setProperty('--at', `${Math.max(0, (100 * (len - 5)) / 85)}%`);
 }
+function setStopwatch(on) {
+  stopwatch = on;
+  $('mode').setAttribute('aria-pressed', String(on));
+  $('up').hidden = !on; $('set').hidden = on; $('len').hidden = on;
+}
+$('mode').addEventListener('click', () => setStopwatch(!stopwatch));
+$('mins').addEventListener('focus', () => $('mins').select());
+$('mins').addEventListener('input', () => { $('mins').value = $('mins').value.replace(/\D/g, ''); if (+$('mins').value) setLen($('mins').value); });
+$('mins').addEventListener('blur', () => { $('mins').value = len; });
+$('mins').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('mins').blur(); });
 $('len').addEventListener('input', () => setLen($('len').value));
 $('undo-all').addEventListener('click', () => chrome.runtime.sendMessage({ type: 'undo-batch', batch: $('undo-all').dataset.batch }));
 const go = async (page, fill) => { await openSite(page, fill); window.close(); };
-$('to-setup').addEventListener('click', () => go('setup', { task: $('task').value.trim(), minutes: len }));
+$('to-setup').addEventListener('click', () => go('setup', { task: $('task').value.trim(), minutes: len, stopwatch }));
 $('go').addEventListener('click', async () => {
   const task = $('task').value.trim();
-  try { await chrome.storage.local.set({ lastTask: task, lastLen: len }); } catch (e) {}
-  await chrome.runtime.sendMessage({ type: 'start', task, windowId: myWindowId ?? undefined, length: len });
+  try { await chrome.storage.local.set({ lastTask: task, lastLen: len, lastStopwatch: stopwatch }); } catch (e) {}
+  await chrome.runtime.sendMessage({ type: 'start', task, windowId: myWindowId ?? undefined, length: len, stopwatch });
   await read(); render();
 });
 $('task').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('go').click(); });
@@ -165,9 +177,9 @@ chrome.storage.onChanged.addListener(async () => { await read(); render(); });
 
 (async () => {
   hydrateIcons(document);
-  const saved = await chrome.storage.local.get(['lastTask', 'lastLen']);
+  const saved = await chrome.storage.local.get(['lastTask', 'lastLen', 'lastStopwatch']);
   if (saved.lastTask) $('task').value = saved.lastTask;
-  setLen(saved.lastLen);
+  setLen(saved.lastLen); setStopwatch(!!saved.lastStopwatch);
   try { myWindowId = (await chrome.windows.getCurrent()).id; } catch (e) {}
   await read(); await showCode(false);
   setInterval(render, 1000);

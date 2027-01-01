@@ -25,6 +25,9 @@ export async function tickSnap() {
 }
 export async function saveSettings(patch) { S.settings = { ...S.settings, ...patch }; await store.set({ settings: S.settings }); }
 
+/** What the block's clock shows: time left, or time so far on a stopwatch. */
+export const blockMs = (b) => { const el = b.paused ? 0 : Date.now() - S.snapAt; return b.stopwatch ? b.ranMs + el : Math.max(0, b.leftMs - el); };
+
 // live numbers between snapshots
 export function live() {
   const s = S.snap; if (!s) return null;

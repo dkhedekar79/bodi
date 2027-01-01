@@ -25,7 +25,7 @@
 .flight-time { display:block; font-size:clamp(88px,15.5vw,224px); line-height:.95; font-weight:500; letter-spacing:-.065em; color:#fff; font-variant-numeric:tabular-nums; white-space:nowrap; text-shadow:0 6px 60px rgba(3,10,24,.55); }
 .flight-time[data-long] { font-size:clamp(72px,12vw,176px); }
 .flight-time small { margin-left:.12em; font-size:.2em; letter-spacing:-.02em; font-weight:500; color:#FFE3B3; }
-.lock-start > .flight-time { margin-top:clamp(-250px,-25vh,-120px); font-size:clamp(88px,13vw,188px); pointer-events:none; }
+.lock-start > .flight-time { position:relative; z-index:1; margin-top:clamp(-250px,-25vh,-120px); font-size:clamp(88px,13vw,188px); pointer-events:none; }
 .flight { grid-template-rows:auto auto 1fr; } .flight-in { margin-top:clamp(-250px,-26vh,-120px); width:100%; }
 .flight-task { max-width:24ch; margin:0 auto var(--s2); font:600 clamp(24px,2.600vw,38px)/1.22 var(--font-head); color:#FFE3B3; text-wrap:balance; overflow-wrap:anywhere; text-shadow:0 2px 20px rgba(3,10,24,.8); }
 .flight .ends-at { margin-top:var(--s3); font-size:18px; line-height:28px; color:#EDF3FA; font-variant-numeric:tabular-nums; text-shadow:0 1px 12px rgba(3,10,24,.9); }
@@ -34,6 +34,9 @@
 .flight .note { font-size:14px; line-height:21px; color:#E3EBF5; text-shadow:0 1px 10px rgba(3,10,24,.9); } .flight .note .link { color:#A9EEF8; }
 
 /* choosing */
+.lock-start .minutes-in { text-align:center; pointer-events:auto; border-radius:.16em; transition:background var(--t-hover); } .lock-start .minutes-in:hover { background:rgba(220,235,255,.1); }
+.lock-start > .seg { z-index:1; margin-top:var(--s4); background:rgba(8,16,30,.66); } .mode-note { text-wrap:balance; margin-top:var(--s2); font-size:14px; line-height:21px; color:#E3EBF5; text-shadow:0 1px 10px rgba(3,10,24,.9); }
+.lock-start > .mode-note + .prompt-wrap { margin-top:clamp(20px,4vh,44px); }
 .lock .prompt-wrap { margin-top:clamp(28px,7vh,76px); }
 
 /* done: the sun is up */

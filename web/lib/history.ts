@@ -1,6 +1,7 @@
 // Turns a user's recorded events into focus blocks and dashboard stats. Pure, so it is unit-tested.
 // A block starts with session_started and ends with session_completed / session_stopped / the next
 // start of a different task. A break in the middle that resumes the same task stays one block.
+import { STOPWATCH_MAX_MIN } from "./stopwatch";
 
 export interface HistoryEvent { type: string; data: Record<string, unknown>; occurred_at: string; session_id?: string; }
 /** Seconds of a session's focus time, as measured by the Chrome extension (see extension/lib/activity.js). */
@@ -50,7 +51,7 @@ function summarize(blocks: FocusBlock[]): ActivitySummary {
 
 export function buildBlocks(events: HistoryEvent[], now = Date.now(), live?: { status: string; task: string } | null): FocusBlock[] {
   const sorted = [...events].sort((a, b) => a.occurred_at.localeCompare(b.occurred_at));
-  const blocks: (FocusBlock & { segStart: number | null; planEnd: number; onBreakSince: number | null })[] = [];
+  const blocks: (FocusBlock & { segStart: number | null; planEnd: number; onBreakSince: number | null; stopwatch: boolean })[] = [];
   let open: (typeof blocks)[number] | null = null;
   const t = (e: HistoryEvent) => Date.parse(e.occurred_at);
 
@@ -63,6 +64,8 @@ export function buildBlocks(events: HistoryEvent[], now = Date.now(), live?: { s
   const finish = (at: number, outcome: FocusBlock["outcome"]) => {
     if (!open) return;
     closeSegment(at);
+    // You end a stopwatch yourself, so ending it is finishing it.
+    if (open.stopwatch) outcome = open.focusMinutes >= 1 ? "completed" : "stopped";
     open.endedAt = new Date(at).toISOString();
     open.outcome = outcome;
     open = null;
@@ -74,9 +77,11 @@ export function buildBlocks(events: HistoryEvent[], now = Date.now(), live?: { s
       case "session_started": {
         const task = String(e.data.task ?? "Focus").slice(0, 200);
         const minutes = Math.max(1, Math.min(90, Number(e.data.duration) || 25));
+        const stopwatch = e.data.stopwatch === true;
+        const planEnd = at + (stopwatch ? STOPWATCH_MAX_MIN : minutes) * MIN;
         // Coming back from a break to the same task continues the same block.
         if (open && open.task === task && open.onBreakSince !== null && at - open.onBreakSince < RESUME_WINDOW) {
-          open.segStart = at; open.planEnd = at + minutes * MIN; open.onBreakSince = null;
+          open.segStart = at; open.planEnd = planEnd; open.onBreakSince = null;
           break;
         }
         if (open) finish(at, at >= open.planEnd - MIN ? "completed" : "stopped");
@@ -85,7 +90,7 @@ export function buildBlocks(events: HistoryEvent[], now = Date.now(), live?: { s
         open = {
           id: `${e.session_id ?? "s"}:${at}`, task, plannedMinutes: minutes, startedAt: e.occurred_at, endedAt: null,
           focusMinutes: 0, breaks: 0, outcome: "in_progress", distractions: 0, sites: [],
-          activity: null, focusPercent: null, segStart: at, planEnd: at + minutes * MIN, onBreakSince: null,
+          activity: null, focusPercent: null, segStart: at, planEnd, onBreakSince: null, stopwatch,
         };
         blocks.push(open);
         break;
@@ -125,9 +130,10 @@ export function buildBlocks(events: HistoryEvent[], now = Date.now(), live?: { s
       o.segStart = null;
     } else finish(Math.min(now, o.planEnd), "completed");
   }
-  return blocks.filter((b) => !(b.outcome === "stopped" && b.focusMinutes < 1)).map(({ segStart, planEnd, onBreakSince, ...b }) => {
+  return blocks.filter((b) => !(b.outcome === "stopped" && b.focusMinutes < 1)).map(({ segStart, planEnd, onBreakSince, stopwatch, ...b }) => {
     void segStart; void planEnd; void onBreakSince;
-    return { ...b, focusMinutes: Math.round(b.focusMinutes), focusPercent: focusPercent(b.activity) };
+    const focusMinutes = Math.round(b.focusMinutes);
+    return { ...b, focusMinutes, ...(stopwatch && { plannedMinutes: focusMinutes }), focusPercent: focusPercent(b.activity) };
   }).reverse();
 }
 

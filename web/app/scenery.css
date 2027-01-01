@@ -36,15 +36,22 @@
 .prompt-chips span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .prompt-chips small { flex:none; font-size:13px; color:#B9C7D8; }
 .prompt-note { margin-top:10px; padding:6px 16px; border-radius:20px; background:rgba(8,16,30,.62); font-size:14px; line-height:20px; text-align:center; text-wrap:balance; color:#E3EBF5; } .prompt-note .link { color:#A9EEF8; }
 .prompt-wrap .form-error { margin-top:10px; padding:8px 16px; border-radius:99px; background:rgba(8,16,30,.85); } .prompt-wrap .pending-launch { width:100%; border-radius:30px; background:rgba(12,21,37,.82); }
+/* The number you can type over. It sits in the sentence like plain text until you reach for it. */
+.minutes-in { box-sizing:content-box; padding:0; border:0; background:none; font:inherit; letter-spacing:inherit; color:inherit; font-variant-numeric:tabular-nums; text-align:right; cursor:text; outline:none; }
+.minutes-in:focus { text-decoration:underline; text-decoration-color:var(--brand-primary); text-decoration-thickness:2px; text-underline-offset:.16em; }
+.minutes .minutes-in { min-height:32px; padding:0 4px; margin-left:-4px; border-radius:10px; font-weight:600; color:#FFE3B3; } .minutes .minutes-in:hover { background:rgba(220,235,255,.1); }
+.counts-up { padding:0 4px 0 12px; font-size:15px; color:#FFE3B3; }
+.mode-pill { display:inline-flex; align-items:center; gap:7px; min-height:36px; padding:0 14px; border-radius:99px; font-size:14px; font-weight:500; color:#D5E0EE; transition:background var(--t-hover); } .mode-pill:hover { background:rgba(220,235,255,.1); } .mode-pill[aria-pressed=true] { background:rgba(255,215,154,.16); color:#FFE3B3; }
+@media (pointer:coarse) { .mode-pill { min-height:44px; } }
 /* How long: one line, warm up to where you are */
-.minutes { display:flex; align-items:center; gap:12px; min-height:44px; padding:0 8px 0 12px; font-size:15px; color:#D5E0EE; font-variant-numeric:tabular-nums; } .minutes > span { min-width:56px; white-space:nowrap; } .minutes b { font-weight:600; color:#FFE3B3; }
-.minutes input { appearance:none; width:132px; height:44px; margin:0; background:none; cursor:grab; border-radius:99px; } .minutes input:active { cursor:grabbing; }
-.minutes input::-webkit-slider-runnable-track { height:6px; border-radius:6px; background:linear-gradient(90deg,#F7B65B,#FFE3B3) 0/calc(9px + var(--at)*(100% - 18px)) 100% no-repeat,rgba(220,235,255,.2); }
-.minutes input::-moz-range-track { height:6px; border-radius:6px; background:linear-gradient(90deg,#F7B65B,#FFE3B3) 0/calc(9px + var(--at)*(100% - 18px)) 100% no-repeat,rgba(220,235,255,.2); }
-.minutes input::-webkit-slider-thumb { appearance:none; width:18px; height:18px; margin-top:-6px; border-radius:50%; background:#FFF3DA; box-shadow:0 0 0 4px rgba(255,190,98,.25),0 0 16px 3px rgba(255,180,80,.5); transition:box-shadow var(--t-control); } .minutes input:hover::-webkit-slider-thumb { box-shadow:0 0 0 6px rgba(255,190,98,.3),0 0 20px 5px rgba(255,180,80,.6); }
-.minutes input::-moz-range-thumb { width:18px; height:18px; border:0; border-radius:50%; background:#FFF3DA; box-shadow:0 0 0 4px rgba(255,190,98,.25),0 0 16px 3px rgba(255,180,80,.5); }
+.minutes { display:flex; align-items:center; gap:12px; min-height:44px; padding:0 8px 0 12px; font-size:15px; color:#D5E0EE; font-variant-numeric:tabular-nums; } .minutes > span { min-width:56px; white-space:nowrap; }
+.minutes input[type=range] { appearance:none; width:132px; height:44px; margin:0; background:none; cursor:grab; border-radius:99px; } .minutes input[type=range]:active { cursor:grabbing; }
+.minutes input[type=range]::-webkit-slider-runnable-track { height:6px; border-radius:6px; background:linear-gradient(90deg,#F7B65B,#FFE3B3) 0/calc(9px + var(--at)*(100% - 18px)) 100% no-repeat,rgba(220,235,255,.2); }
+.minutes input[type=range]::-moz-range-track { height:6px; border-radius:6px; background:linear-gradient(90deg,#F7B65B,#FFE3B3) 0/calc(9px + var(--at)*(100% - 18px)) 100% no-repeat,rgba(220,235,255,.2); }
+.minutes input[type=range]::-webkit-slider-thumb { appearance:none; width:18px; height:18px; margin-top:-6px; border-radius:50%; background:#FFF3DA; box-shadow:0 0 0 4px rgba(255,190,98,.25),0 0 16px 3px rgba(255,180,80,.5); transition:box-shadow var(--t-control); } .minutes input[type=range]:hover::-webkit-slider-thumb { box-shadow:0 0 0 6px rgba(255,190,98,.3),0 0 20px 5px rgba(255,180,80,.6); }
+.minutes input[type=range]::-moz-range-thumb { width:18px; height:18px; border:0; border-radius:50%; background:#FFF3DA; box-shadow:0 0 0 4px rgba(255,190,98,.25),0 0 16px 3px rgba(255,180,80,.5); }
 @media (pointer:coarse) { .prompt-chips button { min-height:44px; padding-block:11px; } }
-@media (max-width:640px) { .prompt { border-radius:30px; } .prompt-text { font-size:17px; line-height:25px; } .prompt-text > * { min-height:50px; } .minutes { flex:1 1 auto; } .minutes input { flex:1; width:90px; min-width:0; } .prompt-go { width:100%; } .prompt-go .btn-main { flex:1; min-width:0; padding:0 10px; } .prompt-go .btn-main svg { display:none; } .prompt-go .btn-ghost { padding:0 10px; } }
+@media (max-width:640px) { .prompt { border-radius:30px; } .prompt-text { font-size:17px; line-height:25px; } .prompt-text > * { min-height:50px; } .minutes { flex:1 1 auto; } .minutes input[type=range] { flex:1; width:90px; min-width:0; } .prompt-go { width:100%; } .prompt-go .btn-main { flex:1; min-width:0; padding:0 10px; } .prompt-go .btn-main svg { display:none; } .prompt-go .btn-ghost { padding:0 10px; } }
 
 /* A lantern's glow can reach past the edge; the page never scrolls sideways for it */
 .home,.lock { overflow-x:clip; }

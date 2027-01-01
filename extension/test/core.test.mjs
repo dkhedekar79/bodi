@@ -38,7 +38,7 @@ test('Bodi speaks plainly', () => {
   assert.equal(pickDriftLine({ site: 'YouTube', minLeft: 18, task: 'the intro' }, () => 0), "That's YouTube. 18 minutes left on the intro.");
 });
 
-import { isAllowlisted, neverSend, urlKey, aiDriftLine, DEFAULT_ALLOWLIST } from '../lib/core.js';
+import { isAllowlisted, neverSend, urlKey, aiDriftLine, ranMs, timeWord, LINES, DEFAULT_ALLOWLIST } from '../lib/core.js';
 test('allowlist: work site, Docs, Canvas pass; random sites do not', () => {
   const work = 'https://www.example.edu/essay';
   assert.ok(isAllowlisted('https://docs.google.com/document/d/1', work, DEFAULT_ALLOWLIST));
@@ -161,4 +161,15 @@ test('page data decides the category when the site name does not', () => {
   assert.equal(categoryFromPage({ title: 'My page', ogType: 'video.other' }), 'video');
   assert.equal(siteCategory('https://example.org/', { title: 'Home' }), 'other');
   assert.equal(siteCategory('https://youtube.com/', { title: 'Shop deals' }), 'video'); // known site names win
+});
+
+test('a stopwatch counts time run, keeps it through a pause, and never says what is left', () => {
+  const b = { stopwatch: true, length: 240, startedAt: 0, endsAt: 240 * 60000, paused: false };
+  assert.equal(ranMs(b, 12 * 60000), 12 * 60000);
+  assert.equal(timeWord(b, 12 * 60000), '12 minutes in');
+  assert.equal(ranMs({ ...b, paused: true, remainingMs: 228 * 60000 }, 99 * 60000), 12 * 60000);
+  assert.equal(timeWord({ length: 25, endsAt: 25 * 60000 }, 24 * 60000), '1 minute left');
+  for (const r of [0, .3, .6, .9]) assert.doesNotMatch(pickDriftLine({ site: 'YouTube', minLeft: null, task: 'the intro' }, () => r), /\d|left|null|NaN/);
+  assert.equal(LINES.closing({ site: 'YouTube', minLeft: null }), "That's YouTube. Closing it and taking you back.");
+  assert.equal(aiDriftLine({ why: 'a vlog', minLeft: null, task: 'the intro' }), 'A vlog. Back to the intro.');
 });

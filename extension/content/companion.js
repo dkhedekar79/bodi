@@ -186,13 +186,14 @@
   const minutes = (ms) => { const m = Math.round(ms / 60000); return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60} min`.replace(/ 0 min$/, ''); };
   const block = () => state.snap?.block || null;
   function leftMs() { const b = block(); return b ? Math.max(0, b.leftMs - (b.paused ? 0 : Date.now() - stateAt)) : 0; }
+  const shownMs = () => { const b = block(); return b?.stopwatch ? b.ranMs + (b.paused ? 0 : Date.now() - stateAt) : leftMs(); }; // a stopwatch counts up
 
   function renderClock() {
     const b = block();
     widget.dataset.running = String(!!b && !b.paused);
     live.hidden = !b;
     if (!b) return;
-    const s = Math.ceil(leftMs() / 1000);
+    const s = Math.ceil(shownMs() / 1000);
     liveTask.textContent = `${b.paused ? 'Paused' : STATE[state.snap.state] || 'Focusing'} · ${b.task || 'Focus block'}`;
     liveTime.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
   }

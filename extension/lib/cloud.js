@@ -23,7 +23,7 @@ const retryable = (e) => e.status === 0 || e.status >= 500 || e.status === 429;
 const clip = (s, n) => String(s || '').replace(/\s+/g, ' ').trim().slice(0, n);
 
 /**
- * host: { notify(title, message), focusStatus(), startFocus(task, minutes), startBreak(minutes), stopFocus(),
+ * host: { notify(title, message), focusStatus(), startFocus(task, minutes, stopwatch), startBreak(minutes), stopFocus(),
  *         planner, closeTabs(tabs), addSteps(items), lists(), setLists({ block, allow }), settings(), setSettings(patch), setWork(note), badge() }
  */
 export function createCloud(host) {
@@ -38,7 +38,7 @@ export function createCloud(host) {
     planAt = 0;
     await heartbeat();
     const f = await host.focusStatus();
-    if (f.session) await event('session_started', { task: f.session.task, duration: Math.max(1, f.session.minutesLeft) });
+    if (f.session) await event('session_started', { task: f.session.task, duration: Math.min(90, Math.max(1, f.session.minutesLeft)), ...(f.session.stopwatch && { stopwatch: true, elapsed: f.session.elapsed }) });
     watch();
     return true;
   }
@@ -181,7 +181,7 @@ export function createCloud(host) {
   async function runCommand(c) {
     const d = c.payload || {};
     if (c.type === 'setup_workspace') { await host.startFocus(d.task, d.duration); if (d.outline?.length) await host.addSteps(d.outline); }
-    else if (c.type === 'start_focus') await host.startFocus(d.task, d.duration);
+    else if (c.type === 'start_focus') await host.startFocus(d.task, d.duration, d.stopwatch === true);
     else if (c.type === 'start_break') { if (!(await host.startBreak(d.duration ?? 5))) throw new Error('No block is running.'); }
     else if (c.type === 'stop_focus') await host.stopFocus();
     else if (c.type === 'agent_task') {

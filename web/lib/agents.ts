@@ -1,3 +1,4 @@
+import { isStopwatch } from "./stopwatch";
 import "server-only";
 // Other people's AI agents, let into someone's plan by that person. An agent can see when they're busy and the task list, and can
 // suggest steps and leave notes. It never sees event names, sites or drift, and it can never drive the browser.
@@ -142,14 +143,16 @@ export async function busyTimes(userId: string, days: number) {
   const [[shared], tasks, user] = await Promise.all([db().find<BusyRow>("bodi_busy", { id: userId }), listTasks(userId), db().userById(userId)]);
   const session = user?.current_session_id ? await db().sessionById(user.current_session_id) : null;
   const focusing = !!session && session.status === "active" && Date.parse(session.ends_at) > now;
+  // Nobody knows when a stopwatch will end, so it holds the next half hour.
+  const focusEnd = !focusing ? now : isStopwatch(session) ? now + 30 * MIN : Date.parse(session.ends_at);
   const spans: [number, number][] = [
     ...(shared?.spans ?? []),
     ...tasks.filter((t) => t.at && !t.done).map((t): [number, number] => [Date.parse(t.at!), Date.parse(t.at!) + t.minutes * MIN]),
-    ...(focusing ? [[now, Date.parse(session.ends_at)] as [number, number]] : []),
+    ...(focusing ? [[now, focusEnd] as [number, number]] : []),
   ];
   return {
     timezone: shared?.timezone ?? "UTC", now: iso(now), until: iso(until),
-    focusingUntil: focusing ? iso(Date.parse(session.ends_at)) : null,
+    focusingUntil: focusing ? iso(focusEnd) : null,
     busy: mergeSpans(spans, now, until).map(([start, end]) => ({ start: iso(start), end: iso(end) })),
     calendarIncluded: !!shared, ...(shared && { calendarUpdatedAt: iso(Date.parse(shared.updated_at)) }),
   };

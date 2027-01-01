@@ -3,6 +3,7 @@ import { randomUUID, createHash } from "crypto";
 import { bearer, sha256 } from "./auth";
 import { db, type CommandRow, type ConnectionRow, type EventRow, type SessionRow } from "./db";
 import { HttpError } from "./http";
+import { timesOf } from "./stopwatch";
 
 export type Role = "web" | "extension";
 export interface Auth { role: Role; session: SessionRow; connection?: ConnectionRow; user?: import("./db").UserRow; }
@@ -38,7 +39,7 @@ export async function authenticate(req: Request, need?: Role): Promise<Auth> {
 }
 
 export function publicSession(s: SessionRow) {
-  return { id: s.id, task: s.task, duration: s.duration, status: s.status, startedAt: s.started_at, endsAt: s.ends_at };
+  return { id: s.id, task: s.task, status: s.status, ...timesOf(s) };
 }
 
 export function activeExtension(conns: ConnectionRow[]) {

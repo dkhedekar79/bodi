@@ -4,7 +4,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { dayKey } from "@/lib/day-plan";
 import { biggestPull, ideas, restOfDay, rightNow, type DayItem } from "@/lib/home";
 import { AppShell, PageSkeleton } from "../app-shell";
-import { clock, greeting, minutesLabel, useLive, useNow, type Live } from "../app-client";
+import { greeting, minutesLabel, sessionClock, useLive, useNow, type Live } from "../app-client";
 import { useAgenda } from "../planner/calendar";
 import { usePlans } from "../planner/plans";
 import { Replan } from "../planner/replan";
@@ -43,7 +43,7 @@ export default function Dashboard() {
   const plan = plans.find((p) => !p.done && p.id === params.get("plan"));
   const event = params.get("task")?.trim().slice(0, 200);
   const asked = plan ?? (event ? { task: event, minutes: Number(params.get("minutes")) || 25 } : undefined);
-  const s = useStart({ suggested: asked, conns: live?.connections ?? null, onStarted: async (task) => {
+  const s = useStart({ suggested: asked, counting: params.get("stopwatch") === "1", conns: live?.connections ?? null, onStarted: async (task) => {
     await reload();
     const from = plans.find((p) => !p.done && p.task === task);
     router.push(from ? `/lockin?plan=${from.id}` : "/lockin");
@@ -102,14 +102,14 @@ function Glance({ minutes, done, items, now }: { minutes: number; done: number; 
 
 function LiveSession({ live }: { live: Live }) {
   const now = useNow();
-  const { status, startedAt, endsAt, task } = live.session;
+  const { status, startedAt, endsAt, task, stopwatch } = live.session;
   const length = Date.parse(endsAt) - Date.parse(startedAt);
   const resting = status === "break";
   return <section className="live-session" aria-label="Your session">
     <p className="live-kicker">{resting ? "On a break from" : "You’re on"}</p>
     <p className="live-task">{task}</p>
-    <strong>{now ? clock(Date.parse(endsAt) - now) : "--:--"}</strong>
-    {!resting && now > 0 && length > 0 && <ProgressBar value={(now - Date.parse(startedAt)) / length} label="How far through the session you are" />}
+    <strong>{now ? sessionClock(live.session, now) : "--:--"}</strong>
+    {!resting && !stopwatch && now > 0 && length > 0 && <ProgressBar value={(now - Date.parse(startedAt)) / length} label="How far through the session you are" />}
     <ButtonLink variant="primary" size="lg" href="/lockin">Back to your session</ButtonLink>
   </section>;
 }

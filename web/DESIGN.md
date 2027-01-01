@@ -56,6 +56,8 @@ These pages are places, not panels. They show the painted valley at full strengt
 
 **Focus** is the length of the block made visible. Before you start, drag the lantern along the arc to set the length (it is a real slider underneath). Once running, it crosses the sky by itself while night fades into morning. Pink dots mark where you drifted. A break is dusk; finishing is full sunrise.
 
+The number can be typed over too (`MinutesInput`), 1 to 90, wherever a length is chosen. **Stopwatch** is the other way to keep time: it counts up, the lantern slows but never lands, and ending it is finishing it. It stops by itself after four hours (`lib/stopwatch.ts`).
+
 - Words on a painting sit on a shade layer. Check contrast against the actual pixels, at all three times of day.
 - Warm (`#FFE3B3`) means lantern light: the chosen length, finished things, today. Cyan is still the one main button.
 - Lanterns bob a little. That stops with reduced motion and with "Keep the background still".

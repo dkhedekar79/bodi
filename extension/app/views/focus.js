@@ -1,6 +1,6 @@
 // Focus: the block, full screen. A timer ring over the night scene, the task, pause and end,
 // drifts this block, and everything Bodi closed with an undo. With no block running, a quick start.
-import { $, S, esc, send, clock, short, timeOf, tickSnap, loadAll, startBlock, toast } from '../state.js';
+import { $, S, esc, send, clock, blockMs, short, timeOf, tickSnap, loadAll, startBlock, toast } from '../state.js';
 import { icon } from '../../shared/icons.js';
 
 const R = 170, C = 2 * Math.PI * R;
@@ -64,13 +64,13 @@ export function tick(root) {
   const b = S.snap && S.snap.block;
   if (!$('f-left')) return;
   if (!b) return;
-  const left = b.paused ? b.leftMs : Math.max(0, b.leftMs - (Date.now() - S.snapAt));
+  const left = blockMs(b);
   const total = (b.length || 25) * 60000;
   $('f-left').textContent = clock(left);
-  $('f-of').textContent = `of ${b.length} min`;
+  $('f-of').textContent = b.stopwatch ? 'so far' : `of ${b.length} min`;
   $('f-next').textContent = b.locked ? 'Locked' : { nudge: 'I nudge', redirect: 'I close it', lock: 'I lock it' }[b.next];
   $('f-next-l').textContent = b.locked ? 'until the block ends' : b.drifts ? 'if you drift again' : 'if you drift';
-  $('f-prog').style.strokeDashoffset = String(C * (1 - left / total));
+  $('f-prog').style.strokeDashoffset = String(b.stopwatch ? 0 : C * (1 - left / total));
   $('f-state').textContent = b.paused ? 'Paused' : 'Locked in';
   $('f-pause').innerHTML = b.paused ? `${icon('play')}Resume` : `${icon('pause')}Pause`;
   $('f-quality').textContent = b.quality == null ? '–' : `${b.quality}%`;

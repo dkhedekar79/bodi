@@ -23,13 +23,13 @@
   <div id="rest" hidden>
     <section id="idle" class="glass box" hidden>
       <input id="task" maxlength="60" placeholder="What are we working on?" aria-label="What are we working on?" autocomplete="off">
-      <label class="time"><span><b id="mins" class="num">25</b> min</span><input id="len" type="range" min="5" max="90" step="5" value="25" aria-label="Minutes"></label>
+      <div class="time"><span id="up" hidden>Counts up</span><span id="set"><input id="mins" class="num" type="text" inputmode="numeric" maxlength="3" value="25" autocomplete="off" title="Type a number" aria-label="Minutes, 1 to 90"> min</span><input id="len" type="range" min="5" max="90" step="5" value="25" aria-label="Minutes"><button id="mode" type="button" aria-pressed="false">Stopwatch</button></div>
       <div class="acts"><button id="to-setup" class="btn ghost">Set me up</button><button id="go" class="btn pri lg">Lock in</button></div>
     </section>
 
     <section id="active" hidden>
       <b id="left" class="num">0:00</b>
-      <div class="bar" aria-hidden="true"><i id="prog"></i></div>
+      <div class="bar" id="bar" aria-hidden="true"><i id="prog"></i></div>
       <p id="what"></p>
       <div class="acts mid"><button id="pause" class="btn"></button><button id="end" class="btn ghost">End block</button></div>
     </section>

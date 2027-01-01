@@ -109,7 +109,16 @@ const DRIFT_LINES = [
   ({ site, min }) => `${site} will still be there in ${min} ${plural(min)}.`,
 ];
 
+// On a stopwatch there is nothing left to count, so these leave the minutes out.
+const OPEN_LINES = [
+  ({ site }) => `${site}? Come on. Your work is still open.`,
+  ({ site, on }) => `Nope. ${site} can wait. Back to it${on}.`,
+  ({ site }) => `${site}? Really? The clock's still running.`,
+  ({ task }) => `${task || 'Your work'} is waiting.`,
+];
+
 export function pickDriftLine({ site, minLeft, task }, rnd = Math.random) {
+  if (minLeft == null) return OPEN_LINES[Math.floor(rnd() * OPEN_LINES.length)]({ site, task, on: task ? ` on ${task}` : '' });
   const min = Math.max(1, Math.round(minLeft));
   const on = task ? ` on ${task}` : '';
   const fn = DRIFT_LINES[Math.floor(rnd() * DRIFT_LINES.length)];
@@ -122,7 +131,7 @@ export const LINES = {
   done: 'Block done. Proud of you.',
   back: 'Back to it. I\'m here.',
   checkin: (min) => `You've been off task for ${min} minutes. Quick 20-minute block?`,
-  closing: ({ site, minLeft }) => `That's ${site}. Closing it and taking you back. ${Math.max(1, Math.round(minLeft))} ${plural(Math.max(1, Math.round(minLeft)))} left.`,
+  closing: ({ site, minLeft }) => `That's ${site}. Closing it and taking you back.${minLeft == null ? '' : ` ${Math.max(1, Math.round(minLeft))} ${plural(Math.max(1, Math.round(minLeft)))} left.`}`,
   idle: 'Got your back.',
 };
 
@@ -149,6 +158,17 @@ export function minLeft(block, now = Date.now()) {
   const ms = block.paused ? block.remainingMs : block.endsAt - now;
   return Math.max(0, Math.ceil(ms / 60000));
 }
+
+/** Milliseconds a block has run for, pauses left out. `endsAt` moves with every pause, so this is time really run. */
+export function ranMs(block, now = Date.now()) {
+  if (!block) return 0;
+  return Math.max(0, block.length * 60000 - Math.max(0, block.paused ? block.remainingMs || 0 : block.endsAt - now));
+}
+/** "12 minutes left", or "12 minutes in" on a stopwatch, which has no end to count to. */
+export const timeWord = (block, now = Date.now()) => {
+  const n = block.stopwatch ? msToMin(ranMs(block, now)) : minLeft(block, now);
+  return `${n} ${plural(n)} ${block.stopwatch ? 'in' : 'left'}`;
+};
 
 export function msToMin(ms) { return Math.round((ms || 0) / 60000); }
 
@@ -195,6 +215,7 @@ const cap = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
 export function aiDriftLine({ why, minLeft, task }) {
   const min = Math.max(1, Math.round(minLeft));
   const reason = cap(String(why || '').replace(/[.!?\s]+$/, '')) || 'Not sure that helps';
+  if (minLeft == null) return `${reason}.${task ? ` Back to ${task}.` : ''}`;
   return `${reason}. ${min} ${plural(min)} left${task ? ` on ${task}` : ''}.`;
 }
 

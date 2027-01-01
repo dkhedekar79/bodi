@@ -1,7 +1,7 @@
 "use client";
 // Client-side API helpers. Web token lives in sessionStorage only; never in URLs or logs.
 
-export interface PubSession { id: string; task: string; duration: number; status: "active" | "break" | "completed" | "stopped"; startedAt: string; endsAt: string; }
+export interface PubSession { id: string; task: string; duration: number; status: "active" | "break" | "completed" | "stopped"; startedAt: string; endsAt: string; /** Counts up until you end it. */ stopwatch: boolean; }
 export interface PubEvent { eventId: string; type: string; data: Record<string, unknown>; occurredAt: string; receivedAt: string; }
 export interface Conns { extensionConnected: boolean; extensionPaired: boolean; }
 export type PlannerEngine = "elevenlabs" | "groq" | "nebius" | "rules";
@@ -45,7 +45,7 @@ export function fmt(ms: number) {
 export function describe(e: { type: string; data: Record<string, unknown> }): string {
   const d = e.data;
   switch (e.type) {
-    case "session_started": return `Focus started: ${d.task} (${d.duration} min)`;
+    case "session_started": return `Focus started: ${d.task} (${d.stopwatch ? "stopwatch" : `${d.duration} min`})`;
     case "browser_distraction": return `Drifted to ${d.domain}`;
     case "user_refocused": return "Back on task";
     case "break_started": return `Break started (${d.duration} min)`;

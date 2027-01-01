@@ -2,6 +2,7 @@
 // Signed-in app helpers: who you are, your live session, the extension bridge and session controls.
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { Plan } from "@/lib/plan";
+import { isExtensionOutdated, STOPWATCH_EXTENSION } from "@/lib/extension-version";
 import { api, ApiError, event, type Conns, type PubEvent, type PubSession } from "./lib-client";
 
 export interface Me { id: string; name: string; firstName: string; onboarded: boolean; memberSince: string; personality?: string; plan?: Plan; /** Saved to a Clerk account rather than only this browser. */ account: boolean; }
@@ -151,8 +152,12 @@ async function run(conns: Conns | null | undefined, command: { type: string; pay
   return "web" as const;
 }
 export const controls = {
-  start: (conns: Conns | null | undefined, task: string, duration: number) =>
-    run(conns, { type: "start_focus", payload: { task, duration } }, { type: "session_started", data: { task, duration } }),
+  start: async (conns: Conns | null | undefined, task: string, duration: number, stopwatch = false) => {
+    const data = stopwatch ? { task, duration: 90, stopwatch } : { task, duration };
+    const version = stopwatch && chromeOnline(conns) ? extensionVersion() : null;
+    if (version && isExtensionOutdated(version, STOPWATCH_EXTENSION)) throw new ApiError(426, "extension_outdated", "The stopwatch needs the newest Bodi for Chrome. Update it, or use the timer for now.");
+    return run(conns, { type: "start_focus", payload: data }, { type: "session_started", data });
+  },
   break: (conns: Conns | null | undefined, duration: number) =>
     run(conns, { type: "start_break", payload: { duration } }, { type: "break_started", data: { duration } }),
   stop: async (session: PubSession) => {
@@ -173,6 +178,10 @@ export function minutesLabel(m: number) {
   if (m < 60) return `${Math.round(m)} min`;
   const h = Math.floor(m / 60), r = Math.round(m % 60);
   return r ? `${h} h ${r} min` : `${h} h`;
+}
+/** What a running session's clock shows: time left, or time so far on a stopwatch. */
+export function sessionClock(s: PubSession, now: number) {
+  return clock(s.stopwatch && s.status === "active" ? now - Date.parse(s.startedAt) : Date.parse(s.endsAt) - now);
 }
 export function clock(ms: number) {
   const s = Math.max(0, Math.round(ms / 1000));

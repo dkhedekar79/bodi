@@ -1,6 +1,6 @@
 // The Bodi app shell: sidebar, routing, the live clock. Each place is its own module in views/,
 // loaded when you open it. A view exports { render(root, params), tick?(root), leave?() }.
-import { $, S, esc, clock, loadAll, tickSnap, sprite } from './state.js';
+import { $, S, esc, clock, blockMs, loadAll, tickSnap, sprite } from './state.js';
 import { hydrateIcons } from '../shared/icons.js';
 import { openSite } from '../lib/site.js';
 
@@ -34,10 +34,10 @@ window.bodiRerender = rerender;
 function sideNow() {
   const s = S.snap; if (!s) return;
   const b = s.block;
-  const left = b ? (b.paused ? b.leftMs : Math.max(0, b.leftMs - (Date.now() - S.snapAt))) : 0;
+  const left = b ? blockMs(b) : 0;
   $('nav-timer').hidden = !b; if (b) $('nav-timer').textContent = clock(left);
   const html = b
-    ? `<div class="sn-k"><i class="dot ${b.paused ? '' : 'on'}"></i>${b.paused ? 'Paused' : 'Locked in'}</div><b class="sn-t">${esc(b.task)}</b><div class="bar"><i style="width:${Math.min(100, 100 - (left / (b.length * 60000)) * 100)}%"></i></div>`
+    ? `<div class="sn-k"><i class="dot ${b.paused ? '' : 'on'}"></i>${b.paused ? 'Paused' : 'Locked in'}</div><b class="sn-t">${esc(b.task)}</b>${b.stopwatch ? '' : `<div class="bar"><i style="width:${Math.min(100, 100 - (left / (b.length * 60000)) * 100)}%"></i></div>`}`
     : `<div class="sn-k"><i class="dot ${s.off ? 'off' : ''}"></i>${s.off ? 'Off task' : 'Not locked in'}</div><b class="sn-t">${s.streak} day streak</b><a class="btn sm pri wide" href="#settings" data-site="home">Lock in</a>`;
   if ($('side-now').dataset.k !== html) { $('side-now').innerHTML = html; $('side-now').dataset.k = html; }
 }

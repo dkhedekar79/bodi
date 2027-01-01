@@ -1,19 +1,40 @@
 "use client";
-import { ArrowUp, Plus } from "./icons";
+import { ArrowUp, Plus, Timer } from "./icons";
 import Link from "next/link";
-import { useRef, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { chromeOnline } from "./app-client";
 import type { Conns } from "./lib-client";
-import type { Draft, Start } from "./use-start";
+import { clampMinutes, type Draft, type Start } from "./use-start";
 import { Button } from "./ui";
 
-/** How long, as one smooth line you drag. */
+/** The number itself: press it and type. Enter or leaving it keeps what you typed, Escape puts the old one back. */
+export function MinutesInput({ value, onChange }: { value: number; onChange: (m: number) => void }) {
+  const [text, setText] = useState<string | null>(null);
+  const undo = useRef(value);
+  const shown = text ?? String(value);
+  return <input className="minutes-in" type="text" inputMode="numeric" autoComplete="off" aria-label="Minutes, 1 to 90" title="Type a number" maxLength={3} value={shown}
+    style={{ width: `${Math.max(1, shown.length)}ch` }}
+    onFocus={(e) => { undo.current = value; e.currentTarget.select(); }}
+    onChange={(e) => {
+      const next = e.target.value.replace(/\D/g, "");
+      setText(next);
+      if (Number(next)) onChange(clampMinutes(Number(next)));
+    }}
+    onBlur={() => setText(null)}
+    onKeyDown={(e) => {
+      if (e.key === "Escape") { e.stopPropagation(); onChange(undo.current); setText(null); e.currentTarget.select(); }
+      else if (e.key === "Enter") { e.preventDefault(); e.currentTarget.blur(); }
+      else if (e.key === "ArrowUp" || e.key === "ArrowDown") { e.preventDefault(); setText(null); onChange(clampMinutes(value + (e.key === "ArrowUp" ? 1 : -1) || 1)); }
+    }} />;
+}
+
+/** How long, as one smooth line you drag, with a number you can type over. */
 export function Minutes({ value, onChange }: { value: number; onChange: (m: number) => void }) {
   return (
-    <label className="minutes" style={{ "--at": (Math.min(90, Math.max(5, value)) - 5) / 85 } as React.CSSProperties}>
-      <span aria-hidden="true"><b>{value}</b> min</span>
+    <div className="minutes" style={{ "--at": (Math.min(90, Math.max(5, value)) - 5) / 85 } as React.CSSProperties}>
+      <span><MinutesInput value={value} onChange={onChange} /> min</span>
       <input type="range" aria-label="How long" min={5} max={90} step={5} value={value} aria-valuetext={`${value} minutes`} onChange={(e) => onChange(Number(e.target.value))} />
-    </label>
+    </div>
   );
 }
 
@@ -42,7 +63,8 @@ export default function StartForm({ s, conns, id, time = true, chips = [], onSav
             onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); e.currentTarget.form?.requestSubmit(); } }} />
         </div>
         <div className="prompt-row">
-          {time && <Minutes value={s.minutes} onChange={s.setMinutes} />}
+          {time && (s.mode === "stopwatch" ? <span className="counts-up">Counts up</span> : <Minutes value={s.minutes} onChange={s.setMinutes} />)}
+          {time && <button type="button" className="mode-pill" aria-pressed={s.mode === "stopwatch"} onClick={() => s.setMode(s.mode === "stopwatch" ? "timer" : "stopwatch")}><Timer size={16} strokeWidth={1.8} aria-hidden="true" />Stopwatch</button>}
           {onSave && s.clean && <Button variant="ghost" className="prompt-save" onClick={() => { onSave({ task: s.clean, minutes: s.minutes }); s.pick({ task: "", minutes: s.minutes }); box.current?.focus(); }}><Plus size={17} strokeWidth={1.8} aria-hidden="true" />Save for later</Button>}
           <span className="prompt-go">
             <Button variant="ghost" busy={s.busy} disabled={s.busy} onClick={withTask(() => void s.start())}>{s.busy ? "Starting" : "Just start"}</Button>

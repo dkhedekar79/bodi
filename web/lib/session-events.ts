@@ -1,6 +1,7 @@
 import { db, type SessionRow, type Status } from "@/lib/db";
 import { json, HttpError } from "@/lib/http";
 import { type Auth, activeExtension, HEARTBEAT_TIMEOUT_MS, uuidFrom } from "@/lib/core";
+import { breakStopwatch, elapsedOf, finishStopwatch, isStopwatch, startStopwatch, STOPWATCH_DURATION, STOPWATCH_MAX_MIN, timesOf } from "@/lib/stopwatch";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const DOMAIN = /^(?=.{1,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/;
@@ -16,7 +17,10 @@ function validateData(type: string, d: Record<string, unknown>): Record<string, 
       const task = typeof d.task === "string" ? d.task.replace(/\s+/g, " ").trim() : "";
       if (!task || task.length > 200) throw new HttpError(400, "invalid_data", "task");
       const duration = int(d.duration, 1, 90, "duration"); if (!Number.isInteger(duration)) throw new HttpError(400, "invalid_data", "duration");
-      return { task, duration };
+      if (d.stopwatch !== true) return { task, duration };
+      // Seconds already on the clock, when Chrome carries on a stopwatch after a pause.
+      const elapsed = d.elapsed === undefined ? {} : { elapsed: Math.round(int(d.elapsed, 0, STOPWATCH_MAX_MIN * 60, "elapsed")) };
+      return { task, duration: STOPWATCH_DURATION, stopwatch: true, ...elapsed };
     }
     case "browser_distraction": {
       let domain = typeof d.domain === "string" ? d.domain.toLowerCase().trim() : "";
@@ -54,7 +58,7 @@ export async function applySessionEvent(a: Auth, body: Record<string, unknown>) 
     if (!WEB_ALLOWED.has(type)) throw new HttpError(403, "event_not_allowed_for_web");
     // Ending a session must not wait behind an agent command or a pending approval.
     if (type === "session_stopped") {
-      if (rawData.startedAt && Date.parse(String(rawData.startedAt)) !== Date.parse(s.started_at)) {
+      if (rawData.startedAt && Date.parse(String(rawData.startedAt)) !== Date.parse(timesOf(s).startedAt)) {
         throw new HttpError(409, "session_changed", "A different session has started.");
       }
       if (s.status !== "active" && s.status !== "break") return json({ ok: true, eventId });
@@ -73,30 +77,48 @@ export async function applySessionEvent(a: Auth, body: Record<string, unknown>) 
 
   // Record an elapsed focus timer on its next transition, even if the user starts
   // a new timer or presses stop just after the deadline instead of taking a break.
-  const score = WEB_ALLOWED.has(type) ? completedLockIn(s, Math.min(occ, nowMs)) : {};
+  const stopwatch = isStopwatch(s);
+  const carriesOn = type === "session_started" && stopwatch && data.stopwatch === true && data.task === s.task && (s.status === "break" || Number(data.elapsed) > 0);
+  const score = !WEB_ALLOWED.has(type) ? {} : stopwatch ? (type === "break_started" || carriesOn ? {} : completedStopwatch(s, nowMs)) : completedLockIn(s, Math.min(occ, nowMs));
   const inserted = await db().insertEvent({ session_id: s.id, event_id: eventId, type, data: { ...data, ...score, source: a.role }, occurred_at: new Date(occ).toISOString() });
   if (!inserted) return json({ ok: true, eventId, duplicate: true });
 
   const set = (patch: Record<string, unknown>, notStatus?: Status) => db().updateSession(s.id, patch, notStatus);
   switch (type) {
     case "session_started": {
-      const d = data as { task: string; duration: number };
+      const d = data as { task: string; duration: number; stopwatch?: boolean; elapsed?: number };
+      if (d.stopwatch) {
+        await set({ task: d.task, ...startStopwatch(nowMs, d.elapsed !== undefined ? d.elapsed * 1000 : carriesOn ? elapsedOf(s, nowMs) : 0) });
+        break;
+      }
       await set({ task: d.task, duration: d.duration, status: "active", started_at: now, ends_at: new Date(nowMs + d.duration * 60_000).toISOString() });
       break;
     }
     case "break_started": {
-      await set({ status: "break", ends_at: new Date(nowMs + (data.duration as number) * 60_000).toISOString() }, "break");
+      await set(stopwatch ? breakStopwatch(s, nowMs, data.duration as number) : { status: "break", ends_at: new Date(nowMs + (data.duration as number) * 60_000).toISOString() }, "break");
       break;
     }
     case "break_ended":
     case "session_completed":
+      if (stopwatch) { if (isRunning(s)) await set(finishStopwatch(s, nowMs)); break; }
       await set({ status: "completed", ends_at: s.status === "active" ? now : s.ends_at });
       break;
     case "session_stopped":
+      // Chrome reports the end too, after the website already has. What was finished stays finished.
+      if (stopwatch) { if (isRunning(s)) await set(finishStopwatch(s, nowMs)); break; }
       await set({ status: "stopped", ends_at: now });
       break;
   }
   return json({ ok: true, eventId });
+}
+
+const isRunning = (s: SessionRow) => s.status === "active" || s.status === "break";
+
+/** A stopwatch counts as a lock-in when it ends, once it has run for a minute. */
+function completedStopwatch(s: SessionRow, now: number): Record<string, string> {
+  const elapsed = elapsedOf(s, now);
+  if (!isRunning(s) || elapsed < 60_000) return {};
+  return { lockinStartedAt: new Date(now - elapsed).toISOString(), lockinFinishedAt: new Date(now).toISOString() };
 }
 
 function completedLockIn(session: SessionRow, now: number): Record<string, string> {
@@ -112,14 +134,14 @@ export async function finishUnattendedTimer(session: SessionRow): Promise<Sessio
   const store = db();
   const extension = activeExtension(await store.listConnections(session.id));
   if (extension?.last_seen_at && now - Date.parse(extension.last_seen_at) < HEARTBEAT_TIMEOUT_MS) return session;
-  const finished = await store.updateSession(session.id, { status: "completed" }, undefined, session);
+  const finished = await store.updateSession(session.id, isStopwatch(session) ? finishStopwatch(session, now, Date.parse(session.ends_at)) : { status: "completed" }, undefined, session);
   if (!finished) return await store.sessionById(session.id) ?? session;
   await store.insertEvent({
     session_id: session.id,
     event_id: uuidFrom(`unattended_timer:${session.id}:${session.ends_at}`),
     type: session.status === "break" ? "break_ended" : "session_completed",
     occurred_at: session.ends_at,
-    data: { source: "web", ...completedLockIn(session, now) },
+    data: { source: "web", ...(isStopwatch(session) ? completedStopwatch(session, Date.parse(session.ends_at)) : completedLockIn(session, now)) },
   });
   return finished;
 }
