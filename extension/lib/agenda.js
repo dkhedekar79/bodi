@@ -2,7 +2,7 @@
 // should speak up and when focus mode should be on. No chrome.* calls, so it can be unit tested.
 const MIN = 60000;
 export const KIND_NAMES = ['work', 'meeting', 'break', 'activity'];
-export const DEFAULT_PREFS = { lead: 5, auto: true, ai: true };
+export const DEFAULT_PREFS = { lead: 5, auto: false, ai: true }; // auto: planned work starts a session by itself. Off, Bodi only nudges
 export const MIN_BLOCK_MS = 3 * MIN; // a sliver of planned time isn't worth a block
 
 export const titleKey = (t) => String(t || '').toLowerCase().replace(/\s+/g, ' ').trim().slice(0, 120);

@@ -91,7 +91,7 @@ try {
   await site.locator('.cal-settings').waitFor(); await site.getByRole('button', { name: 'Close' }).click();
   await row('Chem revision').waitFor();
   assert.deepEqual(await Promise.all(['Chem revision', 'Lunch', 'Football', 'Sam'].map((t) => row(t).getAttribute('data-kind'))), ['work', 'break', 'activity', 'unsure']);
-  assert.match(await row('Chem revision').textContent(), /focus mode for 1 h 30 min/);
+  assert.doesNotMatch(await row('Chem revision').textContent(), /focus mode/); // off until you turn it on
   ok('a calendar link is checked, then its events land in the planner, sorted by kind');
   assert.ok(!JSON.stringify(await bridge('planner', { request: { op: 'get' } })).includes('secret-abc'));
   ok('the site never gets the private link back');
@@ -138,9 +138,33 @@ try {
   assert.equal(await get('block') ?? null, null);
   ok('a few minutes before: ' + text.split('\n')[0]);
 
-  // 6. Focus mode comes on when the event starts, up to the planned break
+  // 5b. Planned work starts: he asks, and nothing is blocked until you say yes. An auto: true left by an older version isn't a yes.
+  await set({ plannerPrefs: { lead: 5, auto: true, ai: true } });
   const shift = async (mins) => { events = events.map(([id, t, s, ...x]) => [id, t, s - mins * MIN, ...x]); await set({ calendars: (await get('calendars')).map((c) => ({ ...c, triedAt: 0 })) }); await tick(); };
+  const press = (label) => inPet(`(r) => [...r.querySelectorAll('.say button')].find((b) => b.innerText === '${label}')?.click()`);
+  const rules = () => sw.evaluate(() => chrome.declarativeNetRequest.getDynamicRules().then((r) => r.map((x) => x.id)));
   await shift(6);
+  assert.match(await until(async () => { const t = await bubble(); return /is on until/.test(t) && t; }, 'the offer'), /Want to lock in\?/);
+  await tick(); await sleep(1500);
+  assert.equal(await get('block') ?? null, null); assert.deepEqual(await rules(), []);
+  ok('planned work only nudges by default: no session starts and nothing is blocked');
+  await press('Lock me in');
+  const mine = await until(() => get('block'), 'the session you said yes to');
+  assert.equal(mine.task, 'Chem revision'); assert.ok(Math.abs(mine.length - 58) <= 1, String(mine.length));
+  const act = await ctx.newPage(); await act.goto(`${EXT_URL}/app/app.html#focus`);
+  await act.evaluate(() => chrome.runtime.sendMessage({ type: 'run-action', name: 'block_sites', args: { sites: ['asked.test'], minutes: 60 }, consent: 'once' }));
+  await until(async () => (await rules()).length === 1, 'the block you asked for');
+  await sw.evaluate(() => chrome.declarativeNetRequest.updateDynamicRules({ addRules: [{ id: 5000, priority: 2, action: { type: 'block' }, condition: { urlFilter: '||left.test', resourceTypes: ['main_frame'] } }] }));
+  await act.evaluate(() => chrome.runtime.sendMessage({ type: 'end' }));
+  await until(async () => !(await get('block')) && !(await rules()).length, 'everything to open again');
+  await sw.evaluate(() => chrome.declarativeNetRequest.updateDynamicRules({ addRules: [{ id: 5000, priority: 2, action: { type: 'block' }, condition: { urlFilter: '||left.test', resourceTypes: ['main_frame'] } }] }));
+  await tick(); await until(async () => !(await rules()).length, 'a leftover lock to go');
+  await act.close(); await page.bringToFront();
+  ok('"Lock me in" starts it, ending it opens everything, and a leftover lock is cleared');
+
+  // 6. With the switch on, focus mode comes on when the event starts, up to the planned break
+  assert.ok((await bridge('planner', { request: { op: 'prefs', prefs: { auto: true } } })).ok);
+  await set({ plannerFired: {} }); await tick();
   const block = await until(() => get('block'), 'focus mode');
   assert.equal(block.task, 'Chem revision'); assert.ok(Math.abs(block.length - 58) <= 1, String(block.length));
   assert.match(await until(async () => { const t = await bubble(); return /is on/.test(t) && t; }, 'the note'), /You're locked in until/);

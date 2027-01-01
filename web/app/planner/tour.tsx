@@ -47,7 +47,7 @@ const STEPS: { title: string; lead: string; points: ReactNode[]; demo: ReactNode
   },
   {
     title: "He turns up on time", lead: "Before something starts, Bodi tells you and offers to get it ready.",
-    points: [<>Pick how early the nudge comes, from <b>2 to 15 minutes</b>, or turn it off.</>, <><b>Focus mode starts by itself</b> for planned work, and stops for planned breaks.</>, <>Meetings, breaks and activities never lock you in.</>, <>This part needs Bodi for Chrome.</>],
+    points: [<>Pick how early the nudge comes, from <b>2 to 15 minutes</b>, or turn it off.</>, <>When planned work starts he <b>asks if you want to lock in</b>. Nothing is blocked until you say yes. He can also start by himself: that’s a switch, under Calendars.</>, <>Meetings, breaks and activities never lock you in.</>, <>This part needs Bodi for Chrome.</>],
     demo: <div className="demo-nudge"><p><b>Chemistry revision</b> is coming up in 5 min. Want me to set it up?</p><div><em>Set it up</em><span>Not now</span></div><Image src="/bodi/mood/mood-watch-256.webp" alt="" width={104} height={104} /></div>,
   },
   {

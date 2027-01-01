@@ -11,7 +11,7 @@ const clip = (v, n) => String(v || '').replace(/\s+/g, ' ').trim().slice(0, n);
 
 async function read() {
   const d = await store.get(KEYS);
-  return { calendars: d.calendars || [], items: d.calendarItems || {}, tasks: d.plannerTasks || [], kinds: d.plannerKinds || {}, prefs: { ...DEFAULT_PREFS, ...d.plannerPrefs } };
+  return { calendars: d.calendars || [], items: d.calendarItems || {}, tasks: d.plannerTasks || [], kinds: d.plannerKinds || {}, prefs: { ...DEFAULT_PREFS, ...d.plannerPrefs, auto: d.plannerPrefs?.autoOn ?? DEFAULT_PREFS.auto } }; // autoOn: older versions saved auto: true without being asked
 }
 // Changes happen one at a time, so a refresh can't bring back a calendar you just removed.
 let chain = Promise.resolve();
@@ -135,7 +135,7 @@ export function createPlanner({ askKinds = async () => null, changed = () => {},
     }),
     prefs: (m) => alone(async () => {
       const { prefs } = await read(), p = m.prefs || {};
-      await store.set({ plannerPrefs: { lead: [0, 2, 5, 10, 15].includes(p.lead) ? p.lead : prefs.lead, auto: typeof p.auto === 'boolean' ? p.auto : prefs.auto, ai: typeof p.ai === 'boolean' ? p.ai : prefs.ai } });
+      await store.set({ plannerPrefs: { lead: [0, 2, 5, 10, 15].includes(p.lead) ? p.lead : prefs.lead, autoOn: typeof p.auto === 'boolean' ? p.auto : prefs.auto, ai: typeof p.ai === 'boolean' ? p.ai : prefs.ai } });
     }),
     tasks: async (m) => {
       const tasks = (Array.isArray(m.tasks) ? m.tasks : []).slice(0, 200).map((t) => ({

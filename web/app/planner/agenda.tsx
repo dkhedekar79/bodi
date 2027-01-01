@@ -36,7 +36,7 @@ export function ConnectCalendar({ ask, first }: { ask: Ask; first: boolean }) {
   const s = source && SOURCES[source];
   const pick = (next: typeof source) => { setSource(next === source ? null : next); setValue(""); setError(null); };
   return <div className="connect-cal">
-    {first && <p>Bring your calendar in and Bodi will tell you when something’s coming up, offer to set it up, and turn focus mode on for the work ones.</p>}
+    {first && <p>Bring your calendar in and Bodi will tell you when something’s coming up, offer to set it up, and ask if you want to lock in for the work ones.</p>}
     <div className="connect-pick">{(Object.keys(SOURCES) as (keyof typeof SOURCES)[]).map(k =>
       <button key={k} type="button" className={first && k === "google" && !source ? "btn-main" : "btn-quiet"} aria-expanded={source === k} onClick={() => pick(k)}>{first ? "Connect" : "Add"} {SOURCES[k].label}</button>)}</div>
     {s && <form onSubmit={async e => {
@@ -65,7 +65,7 @@ export function CalendarSettings({ agenda, ask }: { agenda: Agenda; ask: Ask }) 
         <select className="select" value={prefs.lead} onChange={e => void ask({ op: "prefs", prefs: { lead: Number(e.target.value) } })}>
           {[0, 2, 5, 10, 15].map(n => <option key={n} value={n}>{n ? `${n} min before` : "Never"}</option>)}
         </select></label>
-      <SwitchRow title="Turn focus mode on during planned work" note="Breaks, activities and meetings don’t count." checked={prefs.auto} onChange={e => void ask({ op: "prefs", prefs: { auto: e.target.checked } })} />
+      <SwitchRow title="Start a session by itself for planned work" note="Off, Bodi only nudges you. On, he locks you in until it ends, but not for breaks, activities or meetings." checked={prefs.auto} onChange={e => void ask({ op: "prefs", prefs: { auto: e.target.checked } })} />
       <SwitchRow title="Let Bodi’s AI sort titles it can’t place" note="Sends the title, start time and length only." checked={prefs.ai} onChange={e => void ask({ op: "prefs", prefs: { ai: e.target.checked } })} />
       <ConnectCalendar ask={ask} first={false} />
   </div>;
