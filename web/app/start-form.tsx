@@ -38,7 +38,7 @@ export function Minutes({ value, onChange }: { value: number; onChange: (m: numb
   );
 }
 
-/** The box you tell Bodi things in. `time` is off where the length is set another way; `chips` are one-press ways to fill it. */
+/** The box you tell Bodi things in. `time` is off where the length is set another way, the stopwatch switch stays; `chips` are one-press ways to fill it. */
 export default function StartForm({ s, conns, id, time = true, chips = [], onSave, placeholder = "What are we working on?" }: {
   s: Start; conns: Conns | null; id: string; time?: boolean; chips?: Draft[]; /** Puts it on the list instead of starting. */ onSave?: (d: Draft) => void; placeholder?: string;
 }) {
@@ -64,7 +64,7 @@ export default function StartForm({ s, conns, id, time = true, chips = [], onSav
         </div>
         <div className="prompt-row">
           {time && (s.mode === "stopwatch" ? <span className="counts-up">Counts up</span> : <Minutes value={s.minutes} onChange={s.setMinutes} />)}
-          {time && <button type="button" className="mode-pill" aria-pressed={s.mode === "stopwatch"} onClick={() => s.setMode(s.mode === "stopwatch" ? "timer" : "stopwatch")}><Timer size={16} strokeWidth={1.8} aria-hidden="true" />Stopwatch</button>}
+          <button type="button" className="mode-pill" aria-pressed={s.mode === "stopwatch"} onClick={() => s.setMode(s.mode === "stopwatch" ? "timer" : "stopwatch")}><Timer size={16} strokeWidth={1.8} aria-hidden="true" />Stopwatch</button>
           {onSave && s.clean && <Button variant="ghost" className="prompt-save" onClick={() => { onSave({ task: s.clean, minutes: s.minutes }); s.pick({ task: "", minutes: s.minutes }); box.current?.focus(); }}><Plus size={17} strokeWidth={1.8} aria-hidden="true" />Save for later</Button>}
           <span className="prompt-go">
             <Button variant="ghost" busy={s.busy} disabled={s.busy} onClick={withTask(() => void s.start())}>{s.busy ? "Starting" : "Just start"}</Button>

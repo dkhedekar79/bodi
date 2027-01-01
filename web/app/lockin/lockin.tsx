@@ -16,7 +16,7 @@ import { useStart } from "../use-start";
 import { useStats } from "../use-stats";
 import { Arc } from "./arc";
 import "./lockin.css";
-import { Button, ButtonLink, IconButton, Menu, Segmented, Skeleton } from "../ui";
+import { Button, ButtonLink, IconButton, Menu, Skeleton } from "../ui";
 import StartForm, { MinutesInput } from "../start-form";
 import { FocusBreakdown, useCurrentBlock } from "../focus-breakdown";
 
@@ -169,9 +169,7 @@ function StartPanel({ owner, live, reload }: { owner: string; live: Live; reload
       ) : (
         <><h1 className="sr-only">Set your focus timer</h1>
         {s.mode === "stopwatch" ? <><Arc at={0} /><p className="flight-time">00:00</p></>
-          : <><Arc minutes={s.minutes} onMinutes={s.setMinutes} /><p className="flight-time"><MinutesInput value={s.minutes} onChange={s.setMinutes} /><small>min</small></p></>}
-        <Segmented label="How to keep time" value={s.mode} onChange={s.setMode} options={[{ id: "timer", label: "Timer" }, { id: "stopwatch", label: "Stopwatch" }]} />
-        <p className="mode-note">{s.mode === "stopwatch" ? "Counts up from zero until you finish." : "Drag the lantern, or press the number and type, up to 90."}</p></>
+          : <><Arc minutes={s.minutes} onMinutes={s.setMinutes} /><p className="flight-time"><MinutesInput value={s.minutes} onChange={s.setMinutes} /><small>min</small></p></>}</>
       )}
       <StartForm s={s} conns={connections} id="lock" time={!!review} placeholder={review ? "Ready for another?" : undefined}
         chips={[...next, ...(review && !plan?.done ? [{ task: session.task, minutes: session.duration }] : [])]} />

@@ -34,9 +34,7 @@
 .flight .note { font-size:14px; line-height:21px; color:#E3EBF5; text-shadow:0 1px 10px rgba(3,10,24,.9); } .flight .note .link { color:#A9EEF8; }
 
 /* choosing */
-.lock-start .minutes-in { text-align:center; pointer-events:auto; border-radius:.16em; transition:background var(--t-hover); } .lock-start .minutes-in:hover { background:rgba(220,235,255,.1); }
-.lock-start > .seg { z-index:1; margin-top:var(--s4); background:rgba(8,16,30,.66); } .mode-note { text-wrap:balance; margin-top:var(--s2); font-size:14px; line-height:21px; color:#E3EBF5; text-shadow:0 1px 10px rgba(3,10,24,.9); }
-.lock-start > .mode-note + .prompt-wrap { margin-top:clamp(20px,4vh,44px); }
+.lock-start .minutes-in { text-align:center; pointer-events:auto; } .lock-start .minutes-in:not(:focus):hover { text-decoration:underline; text-decoration-color:rgba(255,227,179,.45); text-decoration-thickness:2px; text-underline-offset:.16em; }
 .lock .prompt-wrap { margin-top:clamp(28px,7vh,76px); }
 
 /* done: the sun is up */
